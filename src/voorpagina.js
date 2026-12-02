@@ -2,7 +2,7 @@
    Wie nog niet gekoppeld is, ziet deze pagina. Oefenen kan alleen met een ouderaccount (koppelcode uit het ouderportaal).
    Prijzen staan niet hier, alleen een link naar de prijzenpagina van de basissite. */
 const VP = {
-  basis: 'https://taalenrekenenopniveau.nl/',
+  basis: 'https://op-niveau.nl/',
   kenmerken: [
     ['🗺️', 'Op een echte kaart', 'Geen losse lijstjes: uw kind oefent op een echte kaart van Nederland, Europa en de wereld. Wat het kent, kleurt groen. Zo loopt de kaart vanzelf vol.'],
     ['🎯', 'Slim oefenen', 'De app kiest zelf de vragen. Een nieuwe plek begint makkelijk met kiezen, daarna aanwijzen op de kaart en tot slot de naam typen.'],
