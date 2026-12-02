@@ -1,7 +1,7 @@
 /* ===== Schermen ===== */
 let SCHERM = 'home', R = null, KAART = null;
 function ster(vul) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l2.9 6.6 7.2.7-5.4 4.8 1.6 7.1L12 17.3 5.7 21l1.6-7.1L1.9 9.1l7.2-.7z" fill="' + (vul ? 'var(--goud)' : 'none') + '" stroke="' + (vul ? '#a8800f' : '#c8c4ba') + '" stroke-width="1.6" stroke-linejoin="round"/></svg>'; }
-function go(s, a, b) { SCHERM = s; try { speechSynthesis.cancel(); } catch (e) { } if (R && R.klok) clearInterval(R.klok); window.scrollTo(0, 0); document.body.dataset.scherm = s; profiel(); band(''); ({ welkom: schWelkom, home: schHome, gebied: schGebied, set: schSet, ouder: schOuder })[s](a, b); }
+function go(s, a, b) { s = gezinBlok(s); SCHERM = s; try { speechSynthesis.cancel(); } catch (e) { } if (R && R.klok) clearInterval(R.klok); window.scrollTo(0, 0); document.body.dataset.scherm = s; profiel(); band(''); ({ welkom: schWelkom, home: schHome, gebied: schGebied, set: schSet, ouder: schOuder, gezinKoppel: schGezinKoppel, gezinGesloten: schGezinGesloten })[s](a, b); }
 function profiel() {
   const p = $('#profiel'); if (!p) return;
   p.innerHTML = S.naam ? '<span class="chip" title="Topo-sterren">' + ster(1) + ' ' + S.sterren + '</span><button class="chip knopje" id="stemknop" aria-pressed="' + S.stem + '">' + (S.stem ? '🔊' : '🔇') + '</button><button class="chip knopje" id="ouderknop">Ouders</button>' : '';
@@ -13,9 +13,9 @@ function band(eyb, titel, tekst) { const b = $('#bandhero'); if (!b) return; b.i
 
 function schWelkom() {
   band('Groep 4 tot en met de brugklas', 'Topografie op een echte kaart', 'Nederland, Europa en de wereld. De kaart kleurt groen als je het kent.');
-  app().innerHTML = '<div class="wrap"><div class="welkom kaart"><span class="eyebrow">Welkom</span><h1>Topo op Niveau</h1><p class="zacht">Leer Nederland, Europa en de wereld kennen. Je oefent op een echte kaart, en de kaart kleurt groen als je het kent. Hoe heet jij?</p><input class="invoer" id="nm" maxlength="20" autocomplete="off" spellcheck="false" style="text-align:center"><button class="knop groot" id="ok">Start</button></div></div>';
+  app().innerHTML = '<div class="wrap"><div class="welkom kaart"><span class="eyebrow">Welkom</span><h1>Topo op Niveau</h1><p class="zacht">Leer Nederland, Europa en de wereld kennen. Je oefent op een echte kaart, en de kaart kleurt groen als je het kent. Hoe heet jij?</p><input class="invoer" id="nm" maxlength="20" autocomplete="off" spellcheck="false" style="text-align:center"><button class="knop groot" id="ok">Start</button>' + (gezinAan() ? '<button class="terug" id="gzWelkom" style="margin-top:8px">Ik heb een koppelcode van mijn ouder</button>' : '') + '</div></div>';
   const ok = () => { const v = $('#nm').value.trim(); if (!v) { $('#nm').focus(); return; } S.naam = v.slice(0, 20); bewaar(); zeg('Welkom, ' + S.naam + '!'); go('home'); };
-  $('#ok').onclick = ok; $('#nm').addEventListener('keydown', e => { if (e.key === 'Enter') ok(); }); $('#nm').focus();
+  $('#ok').onclick = ok; const gzw = $('#gzWelkom'); if (gzw) gzw.onclick = () => go('gezinKoppel'); $('#nm').addEventListener('keydown', e => { if (e.key === 'Enter') ok(); }); $('#nm').focus();
 }
 
 // ---------- dashboard ----------

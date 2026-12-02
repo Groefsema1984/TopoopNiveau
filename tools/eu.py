@@ -189,7 +189,7 @@ BERGEN = [('alpen', 'Alpen', 'ALPS', 'Het hoogste gebergte van West-Europa, met 
           ('oeral', 'Oeral', 'URAL MOUNTAINS', 'De oostgrens van Europa.'), ('kaukasus', 'Kaukasus', 'CAUCASUS MTS.'), ('balkangebergte', 'Balkangebergte', 'Balkan Mts.'),
           ('dinarische-alpen', 'Dinarische Alpen', 'Dinaric Alps'), ('ardennen', 'Ardennen', 'Ardennes'), ('vogezen', 'Vogezen', 'Vosges'), ('jura', 'Jura', 'Jura'),
           ('harz', 'Harz', 'Harz'), ('ertsgebergte', 'Ertsgebergte', 'Erzgebirge'), ('massif-central', 'Centraal Massief', 'Massif Central'), ('schotse-hooglanden', 'Schotse Hooglanden', 'Grampian Mts.'),
-          ('sierra-nevada', 'Sierra Nevada', 'S. Nevada'), ('cantabrisch-gebergte', 'Cantabrisch Gebergte', 'Cord. Cantábrica'), ('tatra', 'Tatra', 'Tatra Mts.'), ('pindus', 'Pindus', 'Pindus Mts.')]
+          ('cantabrisch-gebergte', 'Cantabrisch Gebergte', 'Cord. Cantábrica'), ('tatra', 'Tatra', 'Tatra Mts.'), ('pindus', 'Pindus', 'Pindus Mts.')]
 berg_ids = [regio('berg:' + b[0], b[1], b[2], tip=b[3] if len(b) > 3 else None) for b in BERGEN]
 EILANDEN = [('groot-brittannie', 'Groot-Brittannië', 'GREAT BRITAIN'), ('ierland-eiland', 'Ierland (eiland)', 'IRELAND'), ('sicilie', 'Sicilië', 'Sicilia'), ('sardinie', 'Sardinië', 'Sardegna'),
             ('corsica', 'Corsica', 'Corse'), ('kreta', 'Kreta', 'Crete'), ('mallorca', 'Mallorca', 'Mallorca'), ('balearen', 'Balearen', 'Balearic Islands'), ('faeroer', 'Faeröer', 'Føroyar'),

@@ -3,7 +3,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm'), assert = r
 const code = fs.readFileSync(path.join(__dirname, '..', 'src', 'motor.js'), 'utf8') +
   '\n;globalThis.T = { get S() { return S; }, stap, noteer, toetsGoed, isDue, pctGekend, pctGevuld, kiesRonde, keur, norm, vorm, DAG };';
 const opslag = {};
-const ctx = { BOUW: 'test', console, Math, Date, JSON, Object, Set, String, Array, Promise, setTimeout: () => 0,
+const ctx = { BOUW: 'test', gezinEvent() { }, gezinVuil() { }, sync() { }, console, Math, Date, JSON, Object, Set, String, Array, Promise, setTimeout: () => 0,
   localStorage: { getItem: k => opslag[k] || null, setItem: (k, v) => { opslag[k] = v; } },
   document: { createElement: () => ({}), body: { appendChild() { } }, querySelector: () => null }, window: {} };
 vm.createContext(ctx); vm.runInContext(code, ctx);
