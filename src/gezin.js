@@ -1,10 +1,11 @@
 /* ===== Ouderomgeving Op Niveau: koppelen met een ouderaccount, voortgang bewaren, abonnement =====
-   Staat uit zolang GEZIN.url leeg is (zoals nu): dan werkt de app helemaal op het apparaat, zoals altijd.
-   Bij de lancering vul je GEZIN.url in (of zet je window.GEZIN_URL). Dan:
+   Topo op Niveau werkt alleen met een ouderaccount: zonder koppeling ziet het kind de voorpagina.
+   GEZIN.url = de ouderomgeving (Supabase-project Op Niveau, EU). Voor tests: window.GEZIN_URL = '' zet hem uit
+   (dan werkt de app helemaal op het apparaat). De master-ontwikkelaarscode (master.js) opent de app ook zonder koppeling.
    - koppelt een kind de app met de koppelcode uit het ouderportaal (link ...?koppel=ABCD-EFGH),
    - gaat de voortgang naar de ouderomgeving (functie app?app=topo) en terug naar andere apparaten,
    - stopt het oefenen netjes als het abonnement afloopt; niets gaat verloren. */
-const GEZIN = { url: (typeof window !== 'undefined' && window.GEZIN_URL) || '', portaal: 'https://taalenrekenenopniveau.nl/account.html', app: 'topo' };
+const GEZIN = { url: typeof window !== 'undefined' && typeof window.GEZIN_URL === 'string' ? window.GEZIN_URL : 'https://pgdnappzbdlukhtjpkhk.supabase.co', portaal: 'https://taalenrekenenopniveau.nl/account.html', app: 'topo' };
 const GEZIN_SLEUTEL_OUTBOX = 'topoopniveau-outbox';
 const GEZIN_KOPPEL = (() => { try { return (new URLSearchParams(location.search).get('koppel') || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 12); } catch (e) { return ''; } })();
 let syncStatus = '', syncFout = '', _syncBezig = null, _vuil = false;
@@ -12,7 +13,13 @@ let syncStatus = '', syncFout = '', _syncBezig = null, _vuil = false;
 const gezinAan = () => !!GEZIN.url;
 const gezinUrl = () => GEZIN.url.replace(/\/$/, '') + '/functions/v1/app?app=' + GEZIN.app;
 function gezinToegang() { if (!S.gezin) return true; const t = S.toegang; return !t || (t.ok !== false && (!t.tot || Date.now() < t.tot)); }
-function gezinBlok(naam) { return S.gezin && !gezinToegang() && !['gezinGesloten', 'gezinKoppel', 'welkom'].includes(naam) ? 'gezinGesloten' : naam; }
+// dicht: zonder koppeling (en zonder master-code) alleen de voorpagina en het koppelscherm
+const gezinDicht = () => gezinAan() && !S.gezin && !(typeof gsMaster === 'function' && gsMaster());
+function gezinBlok(naam) {
+  if (gezinDicht()) return ['voorpagina', 'gezinKoppel'].includes(naam) ? naam : 'voorpagina';
+  if (naam === 'voorpagina' && S.naam) return 'home';
+  return S.gezin && !gezinToegang() && !['gezinGesloten', 'gezinKoppel', 'welkom'].includes(naam) ? 'gezinGesloten' : naam;
+}
 
 // ---------- outbox met antwoorden (blijft bewaard tot de server ze heeft) ----------
 function outbox() { try { return JSON.parse(localStorage.getItem(GEZIN_SLEUTEL_OUTBOX) || '[]'); } catch (e) { return []; } }
@@ -69,14 +76,17 @@ function schGezinKoppel() {
   band('Ouderaccount', 'Koppel dit apparaat', 'Met de koppelcode uit het ouderportaal bewaar je je voortgang veilig, ook op andere apparaten.');
   app().innerHTML = '<div class="wrap"><div class="welkom kaart"><span class="eyebrow">Koppelen</span><h2>Typ de koppelcode</h2><p class="zacht">Je ouder maakt de code in het ouderportaal. Hij is 15 minuten geldig.</p>' +
     '<input class="invoer" id="gzCode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-EFGH" maxlength="12" value="' + esc(GEZIN_KOPPEL) + '">' +
-    '<div class="rij" style="margin-top:12px"><button class="knop" id="gzStart">Koppelen</button>' + (S.naam ? '<button class="terug" id="gzTerug">← Terug</button>' : '') + '</div><div id="gzMelding"></div></div></div>';
+    '<div class="rij" style="margin-top:12px"><button class="knop" id="gzStart">Koppelen</button><button class="terug" id="gzTerug">← Terug</button></div><div id="gzMelding"></div>' +
+    '<p class="klein zacht" style="margin-top:8px">Bent u de ouder? Log in op het <a href="' + GEZIN.portaal + '">ouderportaal</a> om een koppelcode te maken. Nog geen account? <a href="' + GEZIN.portaal + '?aanmelden=1">Aanmelden</a>.</p></div></div>';
   const doe = async () => {
     const b = $('#gzStart'); b.disabled = true; $('#gzMelding').innerHTML = '';
-    try { await gezinKoppel($('#gzCode').value); toast('Gekoppeld! Welkom, ' + S.naam + '.'); go('home'); }
+    const code = $('#gzCode').value;
+    if (code.replace(/[^A-Za-z0-9]/g, '').length !== 8 && typeof gsMasterIn === 'function' && await gsMasterIn(code)) { toast('Ontwikkelaarsmodus aan op dit apparaat.'); go(S.naam ? 'home' : 'welkom'); return; }
+    try { await gezinKoppel(code); toast('Gekoppeld! Welkom, ' + S.naam + '.'); go('home'); }
     catch (e) { $('#gzMelding').innerHTML = '<div class="melding fout">' + esc(e.status === 429 ? 'Te vaak geprobeerd. Wacht een kwartiertje.' : e.message || 'Deze koppelcode klopt niet.') + '</div>'; b.disabled = false; }
   };
   $('#gzStart').onclick = doe; $('#gzCode').addEventListener('keydown', e => { if (e.key === 'Enter') doe(); });
-  const t = $('#gzTerug'); if (t) t.onclick = () => go('home');
+  const t = $('#gzTerug'); if (t) t.onclick = () => go(S.naam ? 'home' : 'voorpagina');
 }
 
 // ---------- abonnement gestopt ----------

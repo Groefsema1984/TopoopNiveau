@@ -78,6 +78,7 @@ const dekHtml = (html, zicht) => `<div id="filmdek" style="pointer-events:none;p
   // 0. titel over de app heen, zodat het klaarzetten niet in beeld komt
   const begin = dekHtml(kaart('Zo werkt Topo op Niveau', 'Topografie oefenen op een echte kaart: Nederland, Europa en de wereld. Een korte uitleg voor ouders.', 'Van groep 4 tot de brugklas'), true);
   await p.addInitScript(h => { if (window.top !== window) return; const zet = () => { if (document.getElementById('filmdek') || !document.documentElement) return; const t = document.createElement('template'); t.innerHTML = h; document.documentElement.appendChild(t.content.firstChild); }; zet(); document.addEventListener('DOMContentLoaded', zet); }, begin);
+  await p.addInitScript(() => { window.GEZIN_URL = ''; });
   await p.goto(APP); await w(500); merk('begin'); const tBegin = Date.now();
   await p.evaluate(() => { try { localStorage.clear(); } catch (e) { } });
   await p.reload(); await p.waitForSelector('#nm');

@@ -35,10 +35,10 @@ await new Promise(r => setTimeout(r, 800));
 
 const browser = await chromium.launch();
 try {
-  // zonder ouderomgeving (zoals nu): niets van te zien
-  let page = await browser.newPage();
+  // ouderomgeving uitgezet (alleen voor tests): niets van te zien
+  let page = await browser.newPage(); await page.addInitScript(() => { window.GEZIN_URL = ''; });
   await page.goto('http://127.0.0.1:' + APP_POORT + '/?koppel=ABCD-EFGH'); await page.waitForSelector('#nm');
-  ok(!(await page.$('#gzCode')) && !(await page.$('#gzWelkom')), 'ouderomgeving staat uit: koppel-link doet niets');
+  ok(!(await page.$('#gzCode')) && !(await page.$('#gzWelkom')), 'ouderomgeving uit: koppel-link doet niets');
   await page.close();
 
   // met ouderomgeving
@@ -46,8 +46,10 @@ try {
   await ctx.addInitScript(p => { window.GEZIN_URL = 'http://127.0.0.1:' + p; }, API_POORT);
   page = await ctx.newPage();
   page.on('pageerror', e => { fouten++; console.log('✗ fout in de pagina: ' + e.message); });
-  await page.goto('http://127.0.0.1:' + APP_POORT + '/'); await page.waitForSelector('#nm');
-  ok(!!(await page.$('#gzWelkom')), 'welkomstscherm: knop voor een koppelcode');
+  await page.goto('http://127.0.0.1:' + APP_POORT + '/'); await page.waitForSelector('.vp');
+  ok(await page.evaluate(() => document.body.dataset.scherm) === 'voorpagina', 'zonder koppeling: voorpagina');
+  await page.evaluate(() => go('gebied', 'nl'));
+  ok(await page.evaluate(() => document.body.dataset.scherm) === 'voorpagina', 'zonder koppeling: oefenen zit dicht');
   await page.goto('http://127.0.0.1:' + APP_POORT + '/?koppel=ABCD-EFGH'); await page.waitForSelector('#gzCode');
   ok(await page.inputValue('#gzCode') === 'ABCD-EFGH', 'code uit de link ingevuld');
   await page.fill('#gzCode', 'ABCD-EFGX'); await page.click('#gzStart'); await page.waitForSelector('#gzMelding .melding');

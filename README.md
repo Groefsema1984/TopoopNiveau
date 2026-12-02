@@ -40,3 +40,11 @@ De broncode staat in `src/` (motor, kaart, schermen, spel, stijl). Niet `index.h
 Kaarten: [Natural Earth](https://www.naturalearthdata.com) (publiek domein). De Krim staat, zoals op school, bij Oekraïne. Ingetekende streken en rivieren van Nederland komen uit Topo-Tour Nederland.
 
 © 2026 Op Niveau. Alle rechten voorbehouden.
+
+## Ouderaccount en voorpagina
+
+Topo op Niveau werkt alleen met een ouderaccount. Zonder koppeling ziet een bezoeker de voorpagina (`src/voorpagina.js`) met uitleg, het filmpje (`media/`) en schermafbeeldingen (`voorpagina/`). Aanmelden en Prijzen gaan naar de basissite. Inloggen opent het koppelscherm: het kind typt de koppelcode uit het ouderportaal.
+
+- `GEZIN.url` in `src/gezin.js` wijst naar de ouderomgeving (functie `app?app=topo`).
+- Tests en de filmopname zetten `window.GEZIN_URL = ''`: dan werkt alles op het apparaat.
+- De master-ontwikkelaarscode (`src/master.js`, typ hem in het koppelveld) opent de app op dit apparaat zonder koppeling.

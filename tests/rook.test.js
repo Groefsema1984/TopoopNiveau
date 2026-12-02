@@ -10,6 +10,18 @@ const POORT = 8799, root = path.join(__dirname, '..');
     for (const breed of [1280, 390]) {
       const p = await b.newPage({ viewport: { width: breed, height: 900 } });
       p.on('pageerror', e => fouten.push(breed + ': ' + e.message)); p.on('console', m => { if (m.type() === 'error') fouten.push(breed + ': ' + m.text()); });
+      // zonder koppeling: voorpagina, oefenen zit dicht
+      await p.goto('http://localhost:' + POORT + '/'); await p.waitForSelector('.vp');
+      assert.equal(await p.evaluate(() => document.body.dataset.scherm), 'voorpagina');
+      assert.equal(await p.$$eval('.vpschermen img', l => l.length), 6); assert(await p.$('.vpfilm video'));
+      assert(await p.evaluate(() => [...document.querySelectorAll('a.knop')].some(a => a.href.includes('account.html?aanmelden=1'))));
+      await p.evaluate(() => go('home')); assert.equal(await p.evaluate(() => document.body.dataset.scherm), 'voorpagina', 'oefenen dicht zonder koppeling');
+      await p.click('#vpInloggen'); await p.waitForSelector('#gzCode'); await p.click('#gzTerug'); await p.waitForSelector('.vp');
+      await p.evaluate(() => scrollTo(0, 99999)); await p.waitForTimeout(300);
+      assert(await p.$$eval('.vpschermen img', l => l.every(i => i.complete && i.naturalWidth > 0)), 'schermafbeeldingen laden');
+      assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'geen horizontaal scrollen op de voorpagina');
+      // verder zonder ouderomgeving (alles op het apparaat)
+      await p.addInitScript(() => { window.GEZIN_URL = ''; });
       await p.goto('http://localhost:' + POORT + '/'); await p.waitForTimeout(500);
       await p.fill('#nm', 'Test'); await p.click('#ok'); await p.waitForTimeout(500);
       for (const [g, set] of [['nl', 'nl-1'], ['eu', 'eu-1-buren'], ['wereld', 'w-1-delen'], ['wereld', 'w-5-staten']]) {
