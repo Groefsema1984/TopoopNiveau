@@ -66,8 +66,10 @@ class Kaart {
       if (neutraal) n.classList.add('neutraal');
       n.dataset.id = id; this.nodes[id] = n;
     };
-    for (const id of (ctx || [])) if (ids.indexOf(id) < 0) teken(id, true);
-    for (const id of ids) teken(id, false);
+    // grote vlakken eerst, zodat een klein gebied dat erin ligt (Lesotho, Berlijn, Brussel) erbovenop komt en zichtbaar blijft
+    const opGrootte = l => l.map((id, i) => [id, i, I[id] && I[id].v === 'poly' ? oppervlak(I[id]) : 0]).sort((x, y) => (y[2] - x[2]) || (x[1] - y[1])).map(x => x[0]);
+    for (const id of opGrootte((ctx || []).filter(id => ids.indexOf(id) < 0))) teken(id, true);
+    for (const id of opGrootte(ids)) teken(id, false);
     this.schaal();
   }
   kleur(fn) { for (const id of this.ids) { const n = this.nodes[id]; if (!n) continue; n.classList.remove('s-0', 's-1', 's-2', 's-3', 'neutraal'); const k = fn(id); if (k === 'neutraal') n.classList.add('neutraal'); else n.classList.add('s-' + k); } }
@@ -110,7 +112,7 @@ class Kaart {
     svg.addEventListener('wheel', e => { e.preventDefault(); const p = this.punt(e); this.zoomRond(e.deltaY > 0 ? 1.15 : 1 / 1.15, p[0], p[1]); }, { passive: false });
   }
   // welke plek is aangetikt (uit de lijst ids)
-  raak(p, ids) {
+  raak(p, ids, doel) {
     const u = this.u(), I = this.g.items; let best = null, bs = 1e9;
     for (const id of ids) {
       const it = I[id]; if (!it) continue; const d = afstand(it, p[0], p[1]);
@@ -119,6 +121,8 @@ class Kaart {
       if (it.v === 'punt') s = -1e6 + d; else if (it.v === 'lijn') s = -5e5 + d; else s = d > 0 ? 1e5 + d : Math.log(1 + oppervlak(it));
       if (s < bs) { bs = s; best = id; }
     }
+    // tik je binnen het gevraagde gebied op een deel ervan (Mallorca in de Balearen, Rijnmond in de Randstad), dan is dat goed
+    if (doel && best && best !== doel && I[doel] && (I[doel].ov || []).indexOf(best) >= 0 && afstand(I[doel], p[0], p[1]) === 0) return doel;
     return best;
   }
 }

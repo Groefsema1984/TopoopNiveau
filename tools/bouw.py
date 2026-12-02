@@ -10,7 +10,7 @@ HIER = os.path.dirname(__file__)
 # Nederlandse namen die we zelf vastleggen (Natural Earth heeft soms een rare of verouderde naam)
 LANDNAAM = {
     'GBR': 'Verenigd Koninkrijk', 'CZE': 'Tsjechië', 'MKD': 'Noord-Macedonië', 'BIH': 'Bosnië en Herzegovina', 'BLR': 'Belarus',
-    'MDA': 'Moldavië', 'RUS': 'Rusland', 'VAT': 'Vaticaanstad', 'KOS': 'Kosovo', 'IRL': 'Ierland', 'ISL': 'IJsland',
+    'MDA': 'Moldavië', 'RUS': 'Rusland', 'CHN': 'China', 'VAT': 'Vaticaanstad', 'KOS': 'Kosovo', 'IRL': 'Ierland', 'ISL': 'IJsland',
     'USA': 'Verenigde Staten', 'COD': 'Congo-Kinshasa', 'COG': 'Congo-Brazzaville', 'CIV': 'Ivoorkust', 'CAF': 'Centraal-Afrikaanse Republiek',
     'PRK': 'Noord-Korea', 'KOR': 'Zuid-Korea', 'TLS': 'Oost-Timor', 'SWZ': 'Eswatini', 'CPV': 'Kaapverdië', 'GNQ': 'Equatoriaal-Guinea',
     'SSD': 'Zuid-Soedan', 'SDN': 'Soedan', 'DOM': 'Dominicaanse Republiek', 'ARE': 'Verenigde Arabische Emiraten', 'SAU': 'Saoedi-Arabië',
@@ -105,6 +105,11 @@ def hoofdsteden():
             p = max(hoofd, key=lambda x: x['POP_MAX'])
             nl = STADNAAM.get(p['NAME']) or STADNAAM.get(p['NAMEASCII']) or (p.get('NAME_NL') or p['NAME'])
         uit[a3] = (nl, p['LONGITUDE'], p['LATITUDE'], p['NAME'], iso2(a3))
+    # Westelijke Sahara: Natural Earth noemt Bir Lehlou; in de atlas staat El Aaiún (Laâyoune)
+    for f in geo.laad('ne_10m_populated_places'):
+        p = f['properties']
+        if p['NAME'] == 'Laayoune':
+            uit['SAH'] = ('El Aaiún', p['LONGITUDE'], p['LATITUDE'], p['NAME'], iso2('SAH'))
     return uit
 
 
@@ -231,6 +236,8 @@ class Gebied:
         return {'id': id_, 'naam': naam, 'items': ids, 'vb': kader or self.kader(ids), 'uitleg': uitleg}
 
     def schrijf(self):
+        import namen
+        namen.afwerken(self.items, self.lagen)
         uit = {'id': self.id, 'naam': self.naam, 'vb': self.vb, 'basis': self.basis, 'lagen': self.lagen, 'items': self.items}
         js = 'TOPO_DATA(' + json.dumps(uit, ensure_ascii=False, separators=(',', ':')) + ');\n'
         pad = os.path.join(HIER, '..', 'data', self.id + '.js')

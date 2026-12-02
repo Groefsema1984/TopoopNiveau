@@ -173,6 +173,8 @@ lagen = [
         set_('nl-4-' + slug(p), p, alle_plaatsen[p], None, 'De bekende plaatsen in ' + p + '.') for p in PLAATSEN]},
 ]
 
+import namen
+namen.afwerken(items, lagen)
 uit = {'id': 'nl', 'naam': 'Nederland', 'vb': heel, 'basis': basis, 'lagen': lagen, 'items': items}
 os.makedirs(os.path.join(HIER, '..', 'data'), exist_ok=True)
 js = 'TOPO_DATA(' + json.dumps(uit, ensure_ascii=False, separators=(',', ':')) + ');\n'

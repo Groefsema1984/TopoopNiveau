@@ -38,4 +38,18 @@ ok(T.keur('Kyiv', { n: 'Kyiv' }) === 'goed', 'y en ij');
 ok(T.keur('Grooningen', { n: 'Groningen' }) === 'bijna', 'kleine tikfout is bijna');
 ok(T.keur('Zwolle', { n: 'Groningen' }) === 'fout', 'andere plaats is fout');
 ok(T.keur('Mönchen', { n: 'München' }) !== 'goed', 'geen valse goedkeuring');
+ok(T.keur('Ierland', { n: 'Ierland (eiland)' }) === 'goed', 'deel tussen haakjes mag weg');
+ok(T.keur('Ierland (eiland)', { n: 'Ierland (eiland)' }) === 'goed', 'met haakjes mag ook');
+const gb = { items: { a: { n: 'Gambia' }, b: { n: 'Zambia' } } };
+ok(T.keur('Zambia', gb.items.a, gb) === 'fout', 'de naam van een andere plek is geen tikfout');
+ok(T.keur('Gammbia', gb.items.a, gb) === 'bijna', 'een echte tikfout blijft bijna');
+
+// echte data: andere schrijfwijzen die goed moeten zijn
+const DATA = {}; const c2 = { TOPO_DATA: d => { DATA[d.id] = d; } }; vm.createContext(c2);
+for (const g of ['nl', 'eu', 'wereld']) vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'data', g + '.js'), 'utf8'), c2);
+const zoek = (g, naam) => Object.values(DATA[g].items).find(x => x.n === naam);
+for (const [g, naam, typ] of [['nl', "'s-Hertogenbosch", 'Den Bosch'], ['nl', 'Biesbosch', 'Biesbos'], ['wereld', 'China', 'china'], ['eu', 'Kyiv', 'Kiev'],
+  ['eu', 'Belarus', 'Wit-Rusland'], ['wereld', 'Groenland (eiland)', 'Groenland'], ['eu', 'Weichsel', 'Wisla'], ['wereld', 'Verenigde Staten', 'VS']]) {
+  const x = zoek(g, naam); ok(x, 'plek bestaat: ' + naam); ok(T.keur(typ, x, DATA[g]) === 'goed', typ + ' is goed voor ' + naam);
+}
 console.log(n + ' controles geslaagd');

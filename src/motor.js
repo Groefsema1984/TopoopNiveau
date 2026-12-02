@@ -83,7 +83,16 @@ function schud(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { cons
 function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 function norm(s) { return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ĳ/g, 'ij').replace(/y/g, 'ij').replace(/[\s\-–'’.]/g, ''); }
 function lev(a, b) { const m = []; for (let i = 0; i <= a.length; i++) { m[i] = [i]; for (let j = 1; j <= b.length; j++) m[i][j] = i ? Math.min(m[i - 1][j] + 1, m[i][j - 1] + 1, m[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)) : j; } return m[a.length][b.length]; }
-function keur(inv, it) { const x = norm(inv); if (!x) return 'leeg'; const opties = [it.n].concat(it.alt || []).map(norm); if (opties.indexOf(x) >= 0) return 'goed'; const max = x.length >= 12 ? 2 : x.length >= 5 ? 1 : 0; return opties.some(o => lev(x, o) <= max) ? 'bijna' : 'fout'; }
+// Typen nakijken. Hoofdletters, accenten, spaties en streepjes tellen niet; een deel tussen haakjes mag weg ("Ierland" bij "Ierland (eiland)").
+// Een kleine tikfout is 'bijna' (telt goed), maar niet als je precies de naam van een andere plek typt (Gambia/Zambia).
+function zonderHaakjes(s) { return String(s).replace(/\s*\([^)]*\)\s*/g, ' ').trim(); }
+function keur(inv, it, g) {
+  const x = norm(zonderHaakjes(inv)); if (!x) return 'leeg';
+  const namen = [it.n].concat(it.alt || []); const opties = namen.map(norm).concat(namen.map(n => norm(zonderHaakjes(n))));
+  if (opties.indexOf(x) >= 0) return 'goed';
+  if (g && g.items) for (const k in g.items) { const o = g.items[k]; if (o !== it && o.n !== it.n && norm(zonderHaakjes(o.n)) === x) return 'fout'; }
+  const max = x.length >= 12 ? 2 : x.length >= 5 ? 1 : 0; return opties.some(o => lev(x, o) <= max) ? 'bijna' : 'fout';
+}
 function metLw(it, hoofd) { const s = (it.lw ? it.lw + ' ' : '') + it.n; return hoofd ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
 let STEM = null, AC = null;
 function kiesStem() { try { const v = speechSynthesis.getVoices(); STEM = v.find(x => /^nl[-_]NL/i.test(x.lang)) || v.find(x => /^nl/i.test(x.lang)) || null; } catch (e) { } }

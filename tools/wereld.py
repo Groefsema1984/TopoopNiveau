@@ -15,7 +15,7 @@ TOL = 0.35
 DEELNAAM = {'Europe': 'Europa', 'Asia': 'Azië', 'Africa': 'Afrika', 'North America': 'Noord-Amerika', 'South America': 'Zuid-Amerika', 'Oceania': 'Oceanië'}
 ZEVENZEEEN = {'MDV': 'Asia', 'MUS': 'Africa', 'SYC': 'Africa'}
 TYPES = ('Sovereign country', 'Country', 'Sovereignty', 'Disputed', 'Indeterminate')
-OVERSLAAN = {'ATA', 'KAS', 'IOT', 'FLK', 'ATC', 'IOA', 'CYN', 'SOL', 'KOS_'}
+OVERSLAAN = {'ATA', 'KAS', 'IOT', 'FLK', 'ATC', 'IOA', 'CYN', 'SOL', 'KOS_', 'ALD', 'HKG', 'MAC', 'GGY', 'JEY', 'IMN'}  # Åland, Hongkong, Macau, Kanaaleilanden en Man zijn geen landen
 landen = {}
 for f in geo.laad('ne_50m_admin_0_countries'):
     p = f['properties']; a3 = p['ADM0_A3']
@@ -28,8 +28,8 @@ for f in geo.laad('ne_50m_admin_0_countries'):
 # Noord-Cyprus en Somaliland horen bij Cyprus en Somalië
 for f in geo.laad('ne_50m_admin_0_countries'):
     a3 = f['properties']['ADM0_A3']
-    if a3 in ('CYN', 'SOL'):
-        doel = {'CYN': 'CYP', 'SOL': 'SOM'}[a3]
+    if a3 in ('CYN', 'SOL', 'ALD', 'HKG', 'MAC'):
+        doel = {'CYN': 'CYP', 'SOL': 'SOM', 'ALD': 'FIN', 'HKG': 'CHN', 'MAC': 'CHN'}[a3]
         landen[doel]['g'] = landen[doel]['g'].union(shape(f['geometry']).buffer(0))
 
 landen['RUS']['g'], landen['UKR']['g'] = bouw.krim_bij_oekraine(landen['RUS']['g'], landen['UKR']['g'])
@@ -181,7 +181,9 @@ for f in geo.laad('ne_10m_admin_1_states_provinces'):
         n = STAAT_NL.get(p['name'], p['name'])
         staat_ids.append(gb.poly('regio:us:' + slug(n), n, 'land', shape(f['geometry']).buffer(0), 0.2 if p['name'] == 'Alaska' else 0.06, punt_als_klein=0.15,
                                  tip={'Texas': 'De grootste staat na Alaska.', 'Alaska': 'De grootste staat, ver in het noorden.', 'Florida': 'Het schiereiland in het zuidoosten.',
-                                      'California': 'Aan de Stille Oceaan, met Los Angeles en San Francisco.'}.get(p['name'])))
+                                      'California': 'Aan de Stille Oceaan, met Los Angeles en San Francisco.',
+                                      'Washington': 'De staat in het noordwesten, met Seattle. De hoofdstad Washington D.C. ligt aan de andere kant, in het oosten.',
+                                      'New York': 'De staat in het noordoosten; de stad New York ligt helemaal in het zuiden ervan.'}.get(p['name'])))
 staat_ids.sort(key=lambda i: gb.items[i]['n'])
 VS_STEDEN = ['Washington, D.C.', 'New York', 'Los Angeles', 'Chicago', 'Houston', 'Miami', 'San Francisco', 'Seattle', 'Boston', 'Las Vegas', 'New Orleans', 'Denver',
              'Philadelphia', 'Detroit', 'Atlanta', 'Dallas', 'Phoenix', 'Anchorage', 'Honolulu', 'Orlando', 'Salt Lake City']

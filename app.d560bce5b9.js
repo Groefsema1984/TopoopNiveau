@@ -1,4 +1,4 @@
-const BOUW = '01a3fd8949';
+const BOUW = 'd560bce5b9';
 /* ===== Motor: gebieden laden, voortgang, beheersing en slim herhalen ===== */
 const GEBIEDEN = [
   { id: 'nl', naam: 'Nederland', bestand: 'data/nl.js', sub: 'Provincies, plaatsen, wateren en streken' },
@@ -84,7 +84,16 @@ function schud(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { cons
 function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 function norm(s) { return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ĳ/g, 'ij').replace(/y/g, 'ij').replace(/[\s\-–'’.]/g, ''); }
 function lev(a, b) { const m = []; for (let i = 0; i <= a.length; i++) { m[i] = [i]; for (let j = 1; j <= b.length; j++) m[i][j] = i ? Math.min(m[i - 1][j] + 1, m[i][j - 1] + 1, m[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)) : j; } return m[a.length][b.length]; }
-function keur(inv, it) { const x = norm(inv); if (!x) return 'leeg'; const opties = [it.n].concat(it.alt || []).map(norm); if (opties.indexOf(x) >= 0) return 'goed'; const max = x.length >= 12 ? 2 : x.length >= 5 ? 1 : 0; return opties.some(o => lev(x, o) <= max) ? 'bijna' : 'fout'; }
+// Typen nakijken. Hoofdletters, accenten, spaties en streepjes tellen niet; een deel tussen haakjes mag weg ("Ierland" bij "Ierland (eiland)").
+// Een kleine tikfout is 'bijna' (telt goed), maar niet als je precies de naam van een andere plek typt (Gambia/Zambia).
+function zonderHaakjes(s) { return String(s).replace(/\s*\([^)]*\)\s*/g, ' ').trim(); }
+function keur(inv, it, g) {
+  const x = norm(zonderHaakjes(inv)); if (!x) return 'leeg';
+  const namen = [it.n].concat(it.alt || []); const opties = namen.map(norm).concat(namen.map(n => norm(zonderHaakjes(n))));
+  if (opties.indexOf(x) >= 0) return 'goed';
+  if (g && g.items) for (const k in g.items) { const o = g.items[k]; if (o !== it && o.n !== it.n && norm(zonderHaakjes(o.n)) === x) return 'fout'; }
+  const max = x.length >= 12 ? 2 : x.length >= 5 ? 1 : 0; return opties.some(o => lev(x, o) <= max) ? 'bijna' : 'fout';
+}
 function metLw(it, hoofd) { const s = (it.lw ? it.lw + ' ' : '') + it.n; return hoofd ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
 let STEM = null, AC = null;
 function kiesStem() { try { const v = speechSynthesis.getVoices(); STEM = v.find(x => /^nl[-_]NL/i.test(x.lang)) || v.find(x => /^nl/i.test(x.lang)) || null; } catch (e) { } }
@@ -162,8 +171,10 @@ class Kaart {
       if (neutraal) n.classList.add('neutraal');
       n.dataset.id = id; this.nodes[id] = n;
     };
-    for (const id of (ctx || [])) if (ids.indexOf(id) < 0) teken(id, true);
-    for (const id of ids) teken(id, false);
+    // grote vlakken eerst, zodat een klein gebied dat erin ligt (Lesotho, Berlijn, Brussel) erbovenop komt en zichtbaar blijft
+    const opGrootte = l => l.map((id, i) => [id, i, I[id] && I[id].v === 'poly' ? oppervlak(I[id]) : 0]).sort((x, y) => (y[2] - x[2]) || (x[1] - y[1])).map(x => x[0]);
+    for (const id of opGrootte((ctx || []).filter(id => ids.indexOf(id) < 0))) teken(id, true);
+    for (const id of opGrootte(ids)) teken(id, false);
     this.schaal();
   }
   kleur(fn) { for (const id of this.ids) { const n = this.nodes[id]; if (!n) continue; n.classList.remove('s-0', 's-1', 's-2', 's-3', 'neutraal'); const k = fn(id); if (k === 'neutraal') n.classList.add('neutraal'); else n.classList.add('s-' + k); } }
@@ -206,7 +217,7 @@ class Kaart {
     svg.addEventListener('wheel', e => { e.preventDefault(); const p = this.punt(e); this.zoomRond(e.deltaY > 0 ? 1.15 : 1 / 1.15, p[0], p[1]); }, { passive: false });
   }
   // welke plek is aangetikt (uit de lijst ids)
-  raak(p, ids) {
+  raak(p, ids, doel) {
     const u = this.u(), I = this.g.items; let best = null, bs = 1e9;
     for (const id of ids) {
       const it = I[id]; if (!it) continue; const d = afstand(it, p[0], p[1]);
@@ -215,6 +226,8 @@ class Kaart {
       if (it.v === 'punt') s = -1e6 + d; else if (it.v === 'lijn') s = -5e5 + d; else s = d > 0 ? 1e5 + d : Math.log(1 + oppervlak(it));
       if (s < bs) { bs = s; best = id; }
     }
+    // tik je binnen het gevraagde gebied op een deel ervan (Mallorca in de Balearen, Rijnmond in de Randstad), dan is dat goed
+    if (doel && best && best !== doel && I[doel] && (I[doel].ov || []).indexOf(best) >= 0 && afstand(I[doel], p[0], p[1]) === 0) return doel;
     return best;
   }
 }
@@ -385,15 +398,17 @@ function vraagAanwijzen(id) {
   $('#pv').innerHTML = '<div class="kaart"><div class="vraag">Wijs <b>' + esc(metLw(it)) + '</b> aan.</div><p class="zacht klein" style="margin:8px 0 0">' + esc(CATNAAM[it.c] || '') + '. Tik op de kaart. Je kunt in- en uitzoomen.</p></div>';
   zeg('Wijs ' + metLw(it) + ' aan.');
   KAART.opTik = p => {
-    if (R.klaar) return; const raak = KAART.raak(p, R.set.items); KAART.tikStip(p);
+    if (R.klaar) return; const raak = KAART.raak(p, R.set.items, id); KAART.tikStip(p);
     if (raak === id) { R.klaar = true; KAART.flits(id, true); antwoord(true, 'Dat is ' + esc(metLw(it)) + '.'); }
     else { R.klaar = true; if (raak) KAART.flits(raak, false); KAART.puls(id); antwoord(false, raak ? 'Dat is ' + esc(metLw(R.g.items[raak])) + '. ' + esc(metLw(it, true)) + ' is oranje gemaakt.' : esc(metLw(it, true)) + ' is oranje gemaakt.'); }
   };
   R.klaar = false;
 }
 function opties(id) {
-  const it = R.g.items[id]; let pool = R.set.items.filter(x => x !== id);
-  if (pool.length < 3) pool = pool.concat(Object.keys(R.g.items).filter(x => x !== id && R.g.items[x].c === it.c && pool.indexOf(x) < 0));
+  // geen afleiders die ook goed zouden zijn: niet dezelfde naam, en geen gebied dat de oranje plek overlapt (Balearen bij Mallorca)
+  const it = R.g.items[id]; const mag = x => x !== id && R.g.items[x].n !== it.n && (it.ov || []).indexOf(x) < 0;
+  let pool = R.set.items.filter(mag);
+  if (pool.length < 3) pool = pool.concat(Object.keys(R.g.items).filter(x => mag(x) && R.g.items[x].c === it.c && pool.indexOf(x) < 0));
   return schud([id].concat(schud(pool).slice(0, 3)));
 }
 function vraagBenoemen(id) {
@@ -412,7 +427,7 @@ function vraagSchrijven(id) {
   $('#pv').innerHTML = '<div class="kaart"><div class="vraag">Typ de naam van de oranje plek.</div><p class="zacht klein" style="margin:8px 0 12px">' + esc(CATNAAM[it.c] || '') + '. Kleine spelfoutjes rekenen we goed.</p><input class="invoer" id="inv" autocomplete="off" autocapitalize="words" spellcheck="false"><div class="rij" style="margin-top:10px"><button class="knop" id="ok">Controleer</button><button class="knop zacht" id="weet">Weet ik niet</button></div></div>';
   const inv = $('#inv'); inv.focus(); R.klaar = false;
   const ok = (opgeven) => {
-    if (R.klaar) return; const k = opgeven ? 'fout' : keur(inv.value, it); if (k === 'leeg') { inv.focus(); return; }
+    if (R.klaar) return; const k = opgeven ? 'fout' : keur(inv.value, it, R.g); if (k === 'leeg') { inv.focus(); return; }
     R.klaar = true; inv.disabled = true; const goed = k === 'goed' || k === 'bijna'; inv.classList.add(goed ? 'goed' : 'fout');
     antwoord(goed, goed ? (k === 'bijna' ? 'Let op de spelling: <b>' + esc(it.n) + '</b>.' : '') : 'Het is <b>' + esc(it.n) + '</b>.');
   };
@@ -457,7 +472,7 @@ function volgendeRace() {
   $('#pv').innerHTML = '<div class="kaart"><div class="rij"><span class="klok" id="klok">' + rest() + '</span><span class="zacht">seconden</span><span class="sp"></span><b style="font-size:24px">' + R.goed + '</b><span class="zacht">goed</span></div><div class="vraag" style="margin-top:10px">Wijs <b>' + esc(metLw(it)) + '</b> aan.</div></div>';
   if (!R.klok) R.klok = setInterval(() => { const k = $('#klok'); if (k) k.textContent = rest(); if (rest() <= 0) { clearInterval(R.klok); R.klok = null; raceEinde(); } }, 250);
   KAART.opTik = p => {
-    if (rest() <= 0) return; const raak = KAART.raak(p, ids);
+    if (rest() <= 0) return; const raak = KAART.raak(p, ids, id);
     if (raak === id) { R.goed++; noteer(id, true); punten(5); piep('goed'); KAART.flits(id, true); }
     else { noteer(id, false); piep('fout'); if (raak) KAART.flits(raak, false); }
     bewaar(); volgendeRace();
@@ -491,7 +506,7 @@ function puzzel() {
     const up = ev => {
       document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up); z.remove(); c.style.opacity = 1;
       const r = KAART.svg.getBoundingClientRect(); if (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom) return;
-      const p = KAART.punt(ev); const raak = KAART.raak(p, ids);
+      const p = KAART.punt(ev); const raak = KAART.raak(p, ids, id);
       if (raak === id) { goed.add(id); noteer(id, true); punten(8); piep('goed'); KAART.flits(id, true); }
       else { fouten++; noteer(id, false); piep('fout'); if (raak) KAART.flits(raak, false); toast(raak ? 'Dat is niet ' + g.items[id].n : 'Daar ligt geen plek uit de puzzel'); }
       bewaar(); KAART.labels(ids.map(i => ({ id: i, tekst: goed.has(i) ? g.items[i].n : '•' }))); kleurNu(); teken();
@@ -521,7 +536,7 @@ function toetsVraag() {
 }
 function toetsEinde() {
   KAART.doel(null); KAART.wisExtra(); let goed = 0; const fout = [];
-  for (const id of R.qs) { const k = keur(R.ant[id] || '', R.g.items[id]); if (k === 'goed' || k === 'bijna') { goed++; toetsGoed(id); } else { noteer(id, false); fout.push(id); } }
+  for (const id of R.qs) { const k = keur(R.ant[id] || '', R.g.items[id], R.g); if (k === 'goed' || k === 'bijna') { goed++; toetsGoed(id); } else { noteer(id, false); fout.push(id); } }
   const n = R.qs.length, cijfer = Math.round((1 + 9 * goed / n) * 10) / 10, pct = Math.round(100 * goed / n), gehaald = pct >= 80;
   S.toetsen.push({ set: R.set.id, naam: R.set.naam, datum: vandaag(), goed, van: n, cijfer }); if (gehaald) S.stempel[R.set.id] = true; punten(goed * 5); rondeKlaar(); bewaar();
   KAART.kleur(id => (R.qs.indexOf(id) < 0 ? 'neutraal' : fout.indexOf(id) < 0 ? 3 : 'neutraal'));
