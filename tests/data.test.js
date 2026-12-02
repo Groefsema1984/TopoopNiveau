@@ -31,5 +31,12 @@ for (const [gid, g] of Object.entries(DATA)) {
   }
   console.log(gid, Object.keys(g.items).length, 'plekken,', setIds.size, 'sets');
 }
+// geen gebieden die geen land zijn tussen de landen, en de schoolnamen
+const W = DATA.wereld.items;
+for (const a3 of ['GGY', 'JEY', 'IMN', 'ALD', 'HKG', 'MAC']) if (W['land:' + a3]) { fout++; console.log('FOUT geen land:', a3); }
+if (W['land:CHN'].n !== 'China') { fout++; console.log('FOUT China heet', W['land:CHN'].n); }
+// overlappende gebieden (ov) verwijzen naar bestaande plekken, en nooit tussen landen/provincies (enclaves zijn geen overlap)
+for (const g of Object.values(DATA)) for (const [id, it] of Object.entries(g.items)) for (const o of it.ov || [])
+  if (!g.items[o] || (it.c === 'land' && g.items[o].c === 'land')) { fout++; console.log('FOUT ov', id, o); }
 assert.strictEqual(fout, 0, fout + ' fouten in de kaartdata');
 console.log('kaartdata in orde');

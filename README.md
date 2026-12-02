@@ -8,7 +8,7 @@ Topografie oefenen op een echte kaart, van groep 4 tot en met de brugklas. Onder
 |---|---|---|
 | Nederland | provincies · hoofdsteden · grote plaatsen, Waddeneilanden, streken, wateren · plaatsen per provincie | 249 |
 | Europa | landen (per regio) · hoofdsteden · steden, zeeën, meren, rivieren · gebergtes, eilanden, schiereilanden · dieper per land (Duitsland, België, Frankrijk, VK, Spanje, Italië) | 341 |
-| De wereld | werelddelen en oceanen · landen per werelddeel · hoofdsteden en wereldsteden · rivieren, zeeën, meren, gebergtes, woestijnen, eilanden · de 50 staten van de VS | 616 |
+| De wereld | werelddelen en oceanen · landen per werelddeel · hoofdsteden en wereldsteden · rivieren, zeeën, meren, gebergtes, woestijnen, eilanden · de 50 staten van de VS | 610 |
 
 - **Slim oefenen**: per plek houdt de app bij hoe goed het kind hem kent (nieuw, bezig, gekend, beheerst). Hooguit 4 nieuwe plekken tegelijk; gekende plekken komen terug na 2, 5, 12 en 30 dagen. De vraagvorm groeit mee: eerst kiezen uit vier namen, dan aanwijzen, dan zelf typen.
 - **Spelvormen**: ontdekken, aanwijzen, benoemen, schrijven, kaartpuzzel (namen slepen) en een snelheidsrace van 60 seconden.
