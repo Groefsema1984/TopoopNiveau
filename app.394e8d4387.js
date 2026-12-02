@@ -1,4 +1,4 @@
-const BOUW = '6aeaef1513';
+const BOUW = '394e8d4387';
 /* ===== Motor: gebieden laden, voortgang, beheersing en slim herhalen ===== */
 const GEBIEDEN = [
   { id: 'nl', naam: 'Nederland', bestand: 'data/nl.js', sub: 'Provincies, plaatsen, wateren en streken' },
@@ -239,9 +239,9 @@ function go(s, a, b) { s = gezinBlok(s); SCHERM = s; try { speechSynthesis.cance
 function profiel() {
   const p = $('#profiel'); if (!p) return;
   const m = $('#menu');
-  if (m) m.innerHTML = SCHERM === 'voorpagina' ? '<a href="' + VP.basis + '#apps">De apps</a><a href="#zo-ziet-het-eruit" id="menuZo">Zo werkt het</a><a href="' + VP.basis + 'prijzen.html">Prijzen</a><a href="' + VP.basis + '">Voor ouders</a><a href="' + VP.basis + '#scholen">Voor scholen</a>' : '';
+  if (m) m.innerHTML = SCHERM === 'voorpagina' ? '<a href="' + VP.basis + '#apps">De apps</a><a href="#zo-ziet-het-eruit" id="menuZo">Zo werkt het</a><a href="' + VP.basis + 'prijzen.html">Prijzen</a><a href="' + VP.basis + '#scholen">Voor scholen</a>' : '';
   const mz = $('#menuZo'); if (mz) mz.onclick = e => { e.preventDefault(); const d = $('#zo-ziet-het-eruit'); if (d) d.scrollIntoView({ behavior: 'smooth' }); };
-  if (SCHERM === 'voorpagina' || SCHERM === 'gezinKoppel') { p.innerHTML = SCHERM === 'voorpagina' ? '<a class="kopnavlink" href="#inloggen" id="kopInloggen">Inloggen</a><a class="knop kopaanmeld" href="' + VP.basis + 'account.html?aanmelden=1">Aanmelden</a>' : ''; const k = $('#kopInloggen'); if (k) k.onclick = e => { e.preventDefault(); go('gezinKoppel'); }; return; }
+  if (SCHERM === 'voorpagina' || SCHERM === 'gezinKoppel') { p.innerHTML = SCHERM === 'voorpagina' ? '<a class="kopnavlink" href="#inloggen" id="kopInloggen">Inloggen</a><a class="knop oranje kopaanmeld" href="' + VP.basis + 'account.html?aanmelden=1">Aanmelden</a>' : ''; const k = $('#kopInloggen'); if (k) k.onclick = e => { e.preventDefault(); go('gezinKoppel'); }; return; }
   p.innerHTML = S.naam ? '<span class="chip" title="Topo-sterren">' + ster(1) + ' ' + S.sterren + '</span><button class="chip knopje" id="stemknop" aria-pressed="' + S.stem + '">' + (S.stem ? '🔊' : '🔇') + '</button><button class="chip knopje" id="ouderknop">Ouders</button>' : '';
   const st = $('#stemknop'); if (st) st.onclick = () => { S.stem = !S.stem; bewaar(); profiel(); };
   const ok = $('#ouderknop'); if (ok) ok.onclick = () => go('ouder');
