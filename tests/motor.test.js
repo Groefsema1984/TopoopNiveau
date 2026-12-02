@@ -49,7 +49,7 @@ const DATA = {}; const c2 = { TOPO_DATA: d => { DATA[d.id] = d; } }; vm.createCo
 for (const g of ['nl', 'eu', 'wereld']) vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'data', g + '.js'), 'utf8'), c2);
 const zoek = (g, naam) => Object.values(DATA[g].items).find(x => x.n === naam);
 for (const [g, naam, typ] of [['nl', "'s-Hertogenbosch", 'Den Bosch'], ['nl', 'Biesbosch', 'Biesbos'], ['wereld', 'China', 'china'], ['eu', 'Kyiv', 'Kiev'],
-  ['eu', 'Belarus', 'Wit-Rusland'], ['wereld', 'Groenland (eiland)', 'Groenland'], ['eu', 'Weichsel', 'Wisla'], ['wereld', 'Verenigde Staten', 'VS']]) {
+  ['eu', 'Belarus', 'Wit-Rusland'], ['wereld', 'Groenland (eiland)', 'Groenland'], ['eu', 'Weichsel', 'Wisla'], ['wereld', 'Verenigde Staten', 'VS'], ['wereld', 'Sucre', 'La Paz']]) {
   const x = zoek(g, naam); ok(x, 'plek bestaat: ' + naam); ok(T.keur(typ, x, DATA[g]) === 'goed', typ + ' is goed voor ' + naam);
 }
 console.log(n + ' controles geslaagd');

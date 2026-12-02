@@ -34,6 +34,8 @@ for (const [gid, g] of Object.entries(DATA)) {
 // geen gebieden die geen land zijn tussen de landen, en de schoolnamen
 const W = DATA.wereld.items;
 for (const a3 of ['GGY', 'JEY', 'IMN', 'ALD', 'HKG', 'MAC']) if (W['land:' + a3]) { fout++; console.log('FOUT geen land:', a3); }
+const euSet = DATA.wereld.lagen[1].sets.find(s => s.id === 'w-2-europa').items, azSet = DATA.wereld.lagen[1].sets.find(s => s.id === 'w-2-azie').items;
+for (const a3 of ['CYP', 'TUR']) if (!euSet.includes('land:' + a3) || !azSet.includes('land:' + a3)) { fout++; console.log('FOUT', a3, 'hoort in Europa en Azië'); }
 if (W['land:CHN'].n !== 'China') { fout++; console.log('FOUT China heet', W['land:CHN'].n); }
 // overlappende gebieden (ov) verwijzen naar bestaande plekken, en nooit tussen landen/provincies (enclaves zijn geen overlap)
 for (const g of Object.values(DATA)) for (const [id, it] of Object.entries(g.items)) for (const o of it.ov || [])

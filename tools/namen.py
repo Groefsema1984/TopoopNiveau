@@ -39,7 +39,7 @@ ALT = {
     'Göteborg': ['Gotenburg'], 'Krakau': ['Kraków'], 'Gdańsk': ['Danzig'], 'Odesa': ['Odessa'], 'Keulen': ['Köln'], 'Aken': ['Aachen'],
     'Neurenberg': ['Nürnberg'], 'Rijsel': ['Lille'], 'Straatsburg': ['Strasbourg'], 'Luik': ['Liège'], 'Namen': ['Namur'], 'Aarlen': ['Arlon'],
     'Milaan': ['Milano'], 'Napels': ['Napoli'], 'Turijn': ['Torino'], 'Venetië': ['Venezia'], 'Genua': ['Genova'], 'Florence': ['Firenze'],
-    'Sevilla': ['Seville'], 'Córdoba': ['Cordova'], 'Genève': ['Genf'], 'El Aaiún': ['Laâyoune', 'Laayoune'],
+    'Sevilla': ['Seville'], 'Córdoba': ['Cordova'], 'Genève': ['Genf'], 'Sucre': ['La Paz'], 'El Aaiún': ['Laâyoune', 'Laayoune'],
     # water
     'Weichsel': ['Wisła', 'Wisla'], 'Theems': ['Thames'], 'Taag': ['Tajo', 'Tejo'], 'Douro': ['Duero'], 'Dnjepr': ['Dnipro'],
     'Dnjestr': ['Dnister'], 'Moezel': ['Mosel', 'Moselle'], 'Schelde': ['Escaut'], 'Maas': ['Meuse'], 'Rijn': ['Rhein'],
