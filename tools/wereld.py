@@ -36,6 +36,11 @@ landen['RUS']['g'], landen['UKR']['g'] = bouw.krim_bij_oekraine(landen['RUS']['g
 TIPS = {'RUS': 'Het grootste land ter wereld, in Europa én Azië.', 'CAN': 'Het op een na grootste land ter wereld.', 'CHN': 'Het land met de Chinese Muur.',
         'BRA': 'Het grootste land van Zuid-Amerika, met het Amazonegebied.', 'AUS': 'Een land dat ook een heel werelddeel vult.', 'EGY': 'Het land van de piramides en de Nijl.',
         'SUR': 'Hier spreken ze ook Nederlands.', 'IND': 'Een driehoek die in de Indische Oceaan steekt.', 'GRL': 'Het grootste eiland ter wereld, hoort bij Denemarken.',
+        'ABW': 'Een land binnen het Koninkrijk der Nederlanden, net als Curaçao en Sint Maarten. Geen lid van de Verenigde Naties.',
+        'CUW': 'Een land binnen het Koninkrijk der Nederlanden, net als Aruba en Sint Maarten. Geen lid van de Verenigde Naties.',
+        'SXM': 'Een land binnen het Koninkrijk der Nederlanden. Het noordelijke deel van het eiland hoort bij Frankrijk.',
+        'TUR': 'Een klein stukje ligt in Europa, de rest in Azië. Istanbul ligt op de grens.',
+        'CYP': 'Een eiland in de Middellandse Zee. Het ligt bij Azië, maar hoort bij de Europese Unie.',
         'JPN': 'Een rij eilanden in de Stille Oceaan.', 'IDN': 'Het grootste eilandenrijk ter wereld.', 'ZAF': 'Helemaal in het zuiden van Afrika.'}
 land_id = {}
 for a3, d in sorted(landen.items()):
@@ -85,7 +90,7 @@ hfd_id = {}
 for a3 in landen:
     if a3 in H:
         nl, lon, lat, eng, _ = H[a3]
-        hfd_id[a3] = gb.punt(stad_id(nl, a3), nl, 'hoofdstad', lon, lat, tip='Hoofdstad van ' + gb.items[land_id[a3]]['n'] + '.')
+        hfd_id[a3] = gb.punt(stad_id(nl, a3), nl, 'hoofdstad', lon, lat, tip='Hoofdstad van ' + gb.items[land_id[a3]]['n'] + '.' + (' Volgens de grondwet; de regering zit in La Paz. Ook La Paz rekenen we goed.' if a3 == 'BOL' else ''))
 
 BEKEND = ['NLD', 'BEL', 'DEU', 'FRA', 'GBR', 'ESP', 'ITA', 'RUS', 'TUR', 'USA', 'CAN', 'MEX', 'BRA', 'ARG', 'SUR', 'CHN', 'IND', 'JPN', 'IDN', 'AUS',
           'NZL', 'EGY', 'MAR', 'ZAF', 'NGA', 'KEN', 'SAU', 'GRL', 'THA', 'PER']
@@ -201,6 +206,8 @@ vs_kader = gb.kader([i for i in staat_ids if gb.items[i]['n'] not in ('Alaska', 
 
 # ---------- lagen ----------
 VB = gb.vb
+# Cyprus en Turkije liggen (grotendeels) in Azië, maar horen op school ook bij Europa: ze staan in beide lijsten
+per_deel['Europe'] = sorted(per_deel['Europe'] + ['CYP', 'TUR'], key=lambda a: gb.items[land_id[a]]['n'])
 DEELSET = [('Europe', 'Europa'), ('Asia', 'Azië'), ('Africa', 'Afrika'), ('North America', 'Noord- en Midden-Amerika'), ('South America', 'Zuid-Amerika'), ('Oceania', 'Oceanië')]
 gb.lagen = [
     {'nr': 1, 'naam': 'Werelddelen en oceanen', 'sets': [
