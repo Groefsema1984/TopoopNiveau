@@ -245,3 +245,18 @@ th{color:var(--zacht);font-weight:600}
 .vpstappen{padding-left:20px;color:var(--zacht);line-height:1.6;margin:6px 0 0}
 @media (max-width:900px){.vpheld,.vptwee{grid-template-columns:1fr}.vpkenmerken{grid-template-columns:1fr 1fr}.vpdrie,.vpschermen{grid-template-columns:1fr}}
 @media (max-width:520px){.vpkenmerken{grid-template-columns:1fr}.vpblok{padding:32px 0}.knop.groot{width:100%}}
+
+/* kop voor bezoekers zoals op-niveau.nl: logo, De apps, Zo werkt het, Prijzen, Voor scholen, rechts Inloggen + Aanmelden (oranje) */
+.topnav .menu{display:flex;gap:2px;flex-wrap:wrap;margin-left:12px}
+.menu:empty{display:none}
+.menu a{border-radius:999px;padding:8px 14px;font:700 16px var(--kop);color:#DCE3F5;white-space:nowrap;text-decoration:none}
+.menu a:hover{background:rgba(255,255,255,.08);color:#fff}
+.kopnavlink{font:700 16px var(--kop);color:#fff;text-decoration:none}
+.topnav .rechts:has(.kopnavlink){gap:22px}
+.knop.oranje.kopaanmeld{text-decoration:none;padding:9px 18px;font-size:16px;min-height:42px;background:#F28C28;color:#1B1206}
+/* voettekst zoals op-niveau.nl: logo, © 2026 Op Niveau, rechts Prijzen, Contact, Privacy, Voorwaarden */
+.voetlinks{display:flex;flex-wrap:wrap;gap:6px 26px;margin-left:auto}
+.voetlinks a{color:#DCE3F5;font-size:16px;text-decoration:none}
+.voetlinks a:hover{text-decoration:underline;color:#fff}
+@media (max-width:900px){.topnav .rij1{flex-wrap:wrap}.topnav .menu{order:3;width:100%;margin-left:-14px}}
+@media (max-width:640px){.topnav .menu{margin-left:-9px}.menu a{padding:6px 9px;font-size:14px}.topnav .rechts:has(.kopnavlink){gap:8px}.kopnavlink{font-size:15px}.knop.oranje.kopaanmeld{padding:8px 12px;font-size:14px;min-height:38px}.voetlinks{margin-left:0;gap:6px 18px}}
