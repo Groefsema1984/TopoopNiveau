@@ -1,4 +1,4 @@
-const BOUW = '469dfd24a1';
+const BOUW = '975ced7a8b';
 /* ===== Motor: gebieden laden, voortgang, beheersing en slim herhalen ===== */
 const GEBIEDEN = [
   { id: 'nl', naam: 'Nederland', bestand: 'data/nl.js', sub: 'Provincies, plaatsen, wateren en streken' },
@@ -235,9 +235,10 @@ class Kaart {
 /* ===== Schermen ===== */
 let SCHERM = 'home', R = null, KAART = null;
 function ster(vul) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l2.9 6.6 7.2.7-5.4 4.8 1.6 7.1L12 17.3 5.7 21l1.6-7.1L1.9 9.1l7.2-.7z" fill="' + (vul ? 'var(--goud)' : 'none') + '" stroke="' + (vul ? '#a8800f' : '#c8c4ba') + '" stroke-width="1.6" stroke-linejoin="round"/></svg>'; }
-function go(s, a, b) { s = gezinBlok(s); SCHERM = s; try { speechSynthesis.cancel(); } catch (e) { } if (R && R.klok) clearInterval(R.klok); window.scrollTo(0, 0); document.body.dataset.scherm = s; profiel(); band(''); ({ welkom: schWelkom, home: schHome, gebied: schGebied, set: schSet, ouder: schOuder, gezinKoppel: schGezinKoppel, gezinGesloten: schGezinGesloten })[s](a, b); }
+function go(s, a, b) { s = gezinBlok(s); SCHERM = s; try { speechSynthesis.cancel(); } catch (e) { } if (R && R.klok) clearInterval(R.klok); window.scrollTo(0, 0); document.body.dataset.scherm = s; profiel(); band(''); ({ voorpagina: schVoorpagina, welkom: schWelkom, home: schHome, gebied: schGebied, set: schSet, ouder: schOuder, gezinKoppel: schGezinKoppel, gezinGesloten: schGezinGesloten })[s](a, b); }
 function profiel() {
   const p = $('#profiel'); if (!p) return;
+  if (SCHERM === 'voorpagina' || SCHERM === 'gezinKoppel') { p.innerHTML = SCHERM === 'voorpagina' ? '<button class="chip knopje" id="kopInloggen">Inloggen</button>' : ''; const k = $('#kopInloggen'); if (k) k.onclick = () => go('gezinKoppel'); return; }
   p.innerHTML = S.naam ? '<span class="chip" title="Topo-sterren">' + ster(1) + ' ' + S.sterren + '</span><button class="chip knopje" id="stemknop" aria-pressed="' + S.stem + '">' + (S.stem ? '🔊' : '🔇') + '</button><button class="chip knopje" id="ouderknop">Ouders</button>' : '';
   const st = $('#stemknop'); if (st) st.onclick = () => { S.stem = !S.stem; bewaar(); profiel(); };
   const ok = $('#ouderknop'); if (ok) ok.onclick = () => go('ouder');
@@ -247,7 +248,7 @@ function band(eyb, titel, tekst) { const b = $('#bandhero'); if (!b) return; b.i
 
 function schWelkom() {
   band('Groep 4 tot en met de brugklas', 'Topografie op een echte kaart', 'Nederland, Europa en de wereld. De kaart kleurt groen als je het kent.');
-  app().innerHTML = '<div class="wrap"><div class="welkom kaart"><span class="eyebrow">Welkom</span><h1>Topo op Niveau</h1><p class="zacht">Leer Nederland, Europa en de wereld kennen. Je oefent op een echte kaart, en de kaart kleurt groen als je het kent. Hoe heet jij?</p><input class="invoer" id="nm" maxlength="20" autocomplete="off" spellcheck="false" style="text-align:center"><button class="knop groot" id="ok">Start</button>' + (gezinAan() ? '<button class="terug" id="gzWelkom" style="margin-top:8px">Ik heb een koppelcode van mijn ouder</button>' : '') + '</div></div>';
+  app().innerHTML = '<div class="wrap"><div class="welkom kaart"><span class="eyebrow">Welkom</span><h1>Topo op Niveau</h1><p class="zacht">Leer Nederland, Europa en de wereld kennen. Je oefent op een echte kaart, en de kaart kleurt groen als je het kent. Hoe heet jij?</p><input class="invoer" id="nm" maxlength="20" autocomplete="off" spellcheck="false" style="text-align:center"><button class="knop groot" id="ok">Start</button>' + (gezinAan() && !S.gezin ? '<button class="terug" id="gzWelkom" style="margin-top:8px">Ik heb een koppelcode van mijn ouder</button>' : '') + '</div></div>';
   const ok = () => { const v = $('#nm').value.trim(); if (!v) { $('#nm').focus(); return; } S.naam = v.slice(0, 20); bewaar(); zeg('Welkom, ' + S.naam + '!'); go('home'); };
   $('#ok').onclick = ok; const gzw = $('#gzWelkom'); if (gzw) gzw.onclick = () => go('gezinKoppel'); $('#nm').addEventListener('keydown', e => { if (e.key === 'Enter') ok(); }); $('#nm').focus();
 }
@@ -594,19 +595,51 @@ function pinScherm() {
 setInterval(() => { if (document.visibilityState === 'visible' && SCHERM === 'spel') { const d = vandaag(); S.tijd[d] = (S.tijd[d] || 0) + 15; bewaar(); } }, 15000);
 function start() {
   laadToestand();
-  $('#logo').onclick = () => { if (S.naam) { if (R && R.klok) clearInterval(R.klok); R = null; go('home'); } };
+  $('#logo').onclick = () => { if (gezinDicht()) { go('voorpagina'); return; } if (S.naam) { if (R && R.klok) clearInterval(R.klok); R = null; go('home'); } };
   app().innerHTML = '<div class="wrap"><p class="zacht">Kaarten laden…</p></div>';
   const gz = gezinStart();
-  Promise.all(GEBIEDEN.map(G => laadGebied(G.id).catch(() => null))).then(() => go(gz || (S.naam ? 'home' : 'welkom')));
+  Promise.all(GEBIEDEN.map(G => laadGebied(G.id).catch(() => null))).then(() => go(gz || (gezinDicht() ? 'voorpagina' : S.naam ? 'home' : 'welkom')));
 }
 
+// ===== Master-ontwikkelaarsinlog van Op Niveau (in alle apps precies hetzelfde bestand) =====
+// Eén persoonlijke code die in elke app alles opent: alle niveaus en levels, alles bekijken, het docentscherm.
+// - In de app staat alleen een PBKDF2-hash van de code (SHA-256, 310.000 rondes, eigen zout). De code zelf staat nergens.
+// - Intypen kan in elk docent-inlogveld. Daarna blijft dit apparaat ontgrendeld (localStorage 'gs-master').
+//   Alle apps op groefsema1984.github.io delen die opslag: één keer inloggen opent ze allemaal.
+// - Leerlinggegevens blijven op de server beveiligd: daar staat dezelfde code als scripteigenschap MASTER_CODE.
+// - Nieuwe code? node tools/masterhash.js "nieuwe code" en vervang GS_MASTER hieronder in elke app.
+const GS_MASTER = { zout:'cd0ea45b5a7fc373660cf7e7f7a0a674', rondes:310000, hash:'7edf4482ebf8427da9021ae98b87919051721583c9256b03bd2612738a856c68' };
+const GS_MASTER_KEY = 'gs-master';
+const gsMasterNorm = c => String(c||'').trim().toLowerCase();
+async function gsMasterCheck(code){
+  try{
+    const c=gsMasterNorm(code); if(!c||!(window.crypto&&crypto.subtle)) return false;
+    const zout=new Uint8Array(GS_MASTER.zout.match(/../g).map(h=>parseInt(h,16)));
+    const sleutel=await crypto.subtle.importKey('raw',new TextEncoder().encode(c),'PBKDF2',false,['deriveBits']);
+    const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:zout,iterations:GS_MASTER.rondes},sleutel,256);
+    return [...new Uint8Array(bits)].map(b=>b.toString(16).padStart(2,'0')).join('')===GS_MASTER.hash;
+  }catch(e){ return false }
+}
+// code op dit apparaat (alleen gezet na een geslaagde controle)
+const gsMasterCode = () => { try{ return localStorage.getItem(GS_MASTER_KEY)||'' }catch(e){ return '' } };
+const gsMaster = () => !!gsMasterCode();
+// controleert de code; klopt hij, dan wordt dit apparaat ontgrendeld en geeft hij true
+async function gsMasterIn(code){
+  if(!await gsMasterCheck(code)) return false;
+  try{ localStorage.setItem(GS_MASTER_KEY,gsMasterNorm(code)) }catch(e){}
+  return true;
+}
+// vergrendelt dit apparaat weer (in alle apps tegelijk)
+function gsMasterUit(){ try{ localStorage.removeItem(GS_MASTER_KEY) }catch(e){} }
+
 /* ===== Ouderomgeving Op Niveau: koppelen met een ouderaccount, voortgang bewaren, abonnement =====
-   Staat uit zolang GEZIN.url leeg is (zoals nu): dan werkt de app helemaal op het apparaat, zoals altijd.
-   Bij de lancering vul je GEZIN.url in (of zet je window.GEZIN_URL). Dan:
+   Topo op Niveau werkt alleen met een ouderaccount: zonder koppeling ziet het kind de voorpagina.
+   GEZIN.url = de ouderomgeving (Supabase-project Op Niveau, EU). Voor tests: window.GEZIN_URL = '' zet hem uit
+   (dan werkt de app helemaal op het apparaat). De master-ontwikkelaarscode (master.js) opent de app ook zonder koppeling.
    - koppelt een kind de app met de koppelcode uit het ouderportaal (link ...?koppel=ABCD-EFGH),
    - gaat de voortgang naar de ouderomgeving (functie app?app=topo) en terug naar andere apparaten,
    - stopt het oefenen netjes als het abonnement afloopt; niets gaat verloren. */
-const GEZIN = { url: (typeof window !== 'undefined' && window.GEZIN_URL) || '', portaal: 'https://taalenrekenenopniveau.nl/account.html', app: 'topo' };
+const GEZIN = { url: typeof window !== 'undefined' && typeof window.GEZIN_URL === 'string' ? window.GEZIN_URL : 'https://pgdnappzbdlukhtjpkhk.supabase.co', portaal: 'https://taalenrekenenopniveau.nl/account.html', app: 'topo' };
 const GEZIN_SLEUTEL_OUTBOX = 'topoopniveau-outbox';
 const GEZIN_KOPPEL = (() => { try { return (new URLSearchParams(location.search).get('koppel') || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 12); } catch (e) { return ''; } })();
 let syncStatus = '', syncFout = '', _syncBezig = null, _vuil = false;
@@ -614,7 +647,13 @@ let syncStatus = '', syncFout = '', _syncBezig = null, _vuil = false;
 const gezinAan = () => !!GEZIN.url;
 const gezinUrl = () => GEZIN.url.replace(/\/$/, '') + '/functions/v1/app?app=' + GEZIN.app;
 function gezinToegang() { if (!S.gezin) return true; const t = S.toegang; return !t || (t.ok !== false && (!t.tot || Date.now() < t.tot)); }
-function gezinBlok(naam) { return S.gezin && !gezinToegang() && !['gezinGesloten', 'gezinKoppel', 'welkom'].includes(naam) ? 'gezinGesloten' : naam; }
+// dicht: zonder koppeling (en zonder master-code) alleen de voorpagina en het koppelscherm
+const gezinDicht = () => gezinAan() && !S.gezin && !(typeof gsMaster === 'function' && gsMaster());
+function gezinBlok(naam) {
+  if (gezinDicht()) return ['voorpagina', 'gezinKoppel'].includes(naam) ? naam : 'voorpagina';
+  if (naam === 'voorpagina' && S.naam) return 'home';
+  return S.gezin && !gezinToegang() && !['gezinGesloten', 'gezinKoppel', 'welkom'].includes(naam) ? 'gezinGesloten' : naam;
+}
 
 // ---------- outbox met antwoorden (blijft bewaard tot de server ze heeft) ----------
 function outbox() { try { return JSON.parse(localStorage.getItem(GEZIN_SLEUTEL_OUTBOX) || '[]'); } catch (e) { return []; } }
@@ -671,14 +710,17 @@ function schGezinKoppel() {
   band('Ouderaccount', 'Koppel dit apparaat', 'Met de koppelcode uit het ouderportaal bewaar je je voortgang veilig, ook op andere apparaten.');
   app().innerHTML = '<div class="wrap"><div class="welkom kaart"><span class="eyebrow">Koppelen</span><h2>Typ de koppelcode</h2><p class="zacht">Je ouder maakt de code in het ouderportaal. Hij is 15 minuten geldig.</p>' +
     '<input class="invoer" id="gzCode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-EFGH" maxlength="12" value="' + esc(GEZIN_KOPPEL) + '">' +
-    '<div class="rij" style="margin-top:12px"><button class="knop" id="gzStart">Koppelen</button>' + (S.naam ? '<button class="terug" id="gzTerug">← Terug</button>' : '') + '</div><div id="gzMelding"></div></div></div>';
+    '<div class="rij" style="margin-top:12px"><button class="knop" id="gzStart">Koppelen</button><button class="terug" id="gzTerug">← Terug</button></div><div id="gzMelding"></div>' +
+    '<p class="klein zacht" style="margin-top:8px">Bent u de ouder? Log in op het <a href="' + GEZIN.portaal + '">ouderportaal</a> om een koppelcode te maken. Nog geen account? <a href="' + GEZIN.portaal + '?aanmelden=1">Aanmelden</a>.</p></div></div>';
   const doe = async () => {
     const b = $('#gzStart'); b.disabled = true; $('#gzMelding').innerHTML = '';
-    try { await gezinKoppel($('#gzCode').value); toast('Gekoppeld! Welkom, ' + S.naam + '.'); go('home'); }
+    const code = $('#gzCode').value;
+    if (code.replace(/[^A-Za-z0-9]/g, '').length !== 8 && typeof gsMasterIn === 'function' && await gsMasterIn(code)) { toast('Ontwikkelaarsmodus aan op dit apparaat.'); go(S.naam ? 'home' : 'welkom'); return; }
+    try { await gezinKoppel(code); toast('Gekoppeld! Welkom, ' + S.naam + '.'); go('home'); }
     catch (e) { $('#gzMelding').innerHTML = '<div class="melding fout">' + esc(e.status === 429 ? 'Te vaak geprobeerd. Wacht een kwartiertje.' : e.message || 'Deze koppelcode klopt niet.') + '</div>'; b.disabled = false; }
   };
   $('#gzStart').onclick = doe; $('#gzCode').addEventListener('keydown', e => { if (e.key === 'Enter') doe(); });
-  const t = $('#gzTerug'); if (t) t.onclick = () => go('home');
+  const t = $('#gzTerug'); if (t) t.onclick = () => go(S.naam ? 'home' : 'voorpagina');
 }
 
 // ---------- abonnement gestopt ----------
@@ -727,4 +769,56 @@ function gezinStart() {
   if (GEZIN_KOPPEL) return 'gezinKoppel';
   if (S.gezin) sync().then(() => { if (!gezinToegang() && SCHERM !== 'gezinGesloten') go('gezinGesloten'); });
   return null;
+}
+
+/* ===== Voorpagina: wat is Topo op Niveau, voor wie, hoe ziet het eruit =====
+   Wie nog niet gekoppeld is, ziet deze pagina. Oefenen kan alleen met een ouderaccount (koppelcode uit het ouderportaal).
+   Prijzen staan niet hier, alleen een link naar de prijzenpagina van de basissite. */
+const VP = {
+  basis: 'https://taalenrekenenopniveau.nl/',
+  kenmerken: [
+    ['🗺️', 'Op een echte kaart', 'Geen losse lijstjes: uw kind oefent op een echte kaart van Nederland, Europa en de wereld. Wat het kent, kleurt groen. Zo loopt de kaart vanzelf vol.'],
+    ['🎯', 'Slim oefenen', 'De app kiest zelf de vragen. Een nieuwe plek begint makkelijk met kiezen, daarna aanwijzen op de kaart en tot slot de naam typen.'],
+    ['🔁', 'Herhalen op het juiste moment', 'Twee keer achter elkaar goed is gekend. Daarna komt de plek terug na een paar dagen, een week en een maand, tot hij echt beheerst is.'],
+    ['📝', 'De overhoring van school', 'Krijgt uw kind topo op? Zet in de ouderhoek precies de plekken van het werkblad klaar, met een aftelling naar de toetsdatum.']
+  ],
+  lagen: [
+    ['Nederland', 'Provincies, provinciehoofdsteden, grote plaatsen, plaatsen per provincie, wateren, zeeën, eilanden en gebieden.'],
+    ['Europa', 'Landen en hoofdsteden per regio, grote steden, zeeën, rivieren, gebergtes, eilanden, de Duitse deelstaten en de Belgische provincies.'],
+    ['De wereld', 'Werelddelen en oceanen, landen en hoofdsteden per werelddeel, wereldsteden, rivieren, woestijnen, gebergtes en de staten van Amerika.']
+  ],
+  schermen: [
+    ['home', 'Kaarten die vollopen', 'Per kaart en per onderdeel ziet uw kind hoe ver het is. Bovenaan staat de overhoring van school, met de dagen tot de toets.'],
+    ['aanwijzen', 'Aanwijzen op de kaart', 'Mis? Dan wordt de goede plek oranje, met een geheugensteuntje erbij.'],
+    ['schrijven', 'Zelf de naam typen', 'Kleine spelfoutjes rekenen we goed, met de juiste schrijfwijze erbij.'],
+    ['toets', 'Een toets zoals op school', 'Nummers op de kaart, uw kind typt de namen. Bij 80% goed volgt een stempel.'],
+    ['ouders', 'De ouderhoek', 'Kies een onderdeel, vink aan wat op het werkblad staat en voeg zelf plekken toe.'],
+    ['puzzel', 'Zeven spelvormen', 'Ook ontdekken, benoemen, een kaartpuzzel en een snelheidsrace van een minuut.']
+  ]
+};
+
+function schVoorpagina() {
+  band('Groep 4 tot en met de brugklas', 'Topografie oefenen op een echte kaart', 'Nederland, Europa en de wereld. Slim herhalen, toetsen zoals op school, en de kaart kleurt groen als je het kent.');
+  const b = VP.basis;
+  app().innerHTML = '<main class="vp">' +
+    '<section class="vpblok"><div class="vpin vpheld">' +
+    '<div><span class="eyebrow">Topo op Niveau</span><h2>Leer Nederland, Europa en de wereld kennen</h2>' +
+    '<p class="vplead">Topo op Niveau is een online oefenprogramma voor topografie, van groep 4 tot en met de brugklas. Uw kind oefent op een echte kaart, op het eigen tempo, en u zet de overhoring van school met een paar klikken klaar.</p>' +
+    '<div class="rij vpknoppen"><a class="knop groot" href="' + b + 'account.html?aanmelden=1">Aanmelden</a><button class="knop groot zacht" id="vpInloggen" type="button">Inloggen</button><a class="vplink" href="' + b + 'prijzen.html">Prijzen</a></div>' +
+    '<ul class="vpusp"><li>Op een echte kaart</li><li>Slim herhalen</li><li>De topo van school</li></ul></div>' +
+    '<figure class="vpfilm kaart"><video controls preload="none" playsinline poster="media/uitleg-topo-poster.jpg" width="1600" height="900"><source src="media/uitleg-topo.mp4" type="video/mp4"></video><figcaption>Zo werkt Topo op Niveau, in drie minuten (zonder geluid).</figcaption></figure>' +
+    '</div></section>' +
+    '<section class="vpblok vpgrijs"><div class="vpin"><span class="eyebrow">Hoe het werkt</span><h2>Van grof naar fijn, tot het echt vastzit</h2>' +
+    '<div class="vpkenmerken">' + VP.kenmerken.map(([i, t, x]) => '<div class="kaart vpkenmerk"><span class="vpicoon" aria-hidden="true">' + i + '</span><h3>' + esc(t) + '</h3><p>' + esc(x) + '</p></div>').join('') + '</div></div></section>' +
+    '<section class="vpblok"><div class="vpin"><span class="eyebrow">Wat leert uw kind?</span><h2>Drie kaarten, laag voor laag</h2>' +
+    '<div class="vpdrie">' + VP.lagen.map(([t, x], i) => '<div class="kaart vplaag"><span class="nr">' + (i + 1) + '</span><h3>' + esc(t) + '</h3><p>' + esc(x) + '</p></div>').join('') + '</div>' +
+    '<p class="zacht">Alles staat open. In de ouderhoek kunt u onderdelen dichtzetten die uw kind nog niet hoeft te leren.</p></div></section>' +
+    '<section class="vpblok vpgrijs" id="zo-ziet-het-eruit"><div class="vpin"><span class="eyebrow">Zo ziet het eruit</span><h2>Een kijkje in de app</h2>' +
+    '<div class="vpschermen">' + VP.schermen.map(([f, t, x]) => '<figure class="kaart"><img src="voorpagina/' + f + '.jpg" alt="' + esc(t) + '" loading="lazy" width="960" height="745"><figcaption><b>' + esc(t) + '</b>' + esc(x) + '</figcaption></figure>').join('') + '</div></div></section>' +
+    '<section class="vpblok"><div class="vpin"><div class="vptwee">' +
+    '<div class="kaart vpdoel"><span class="eyebrow">Voor ouders</span><h3>Zo begint u</h3><ol class="vpstappen"><li>Maak een ouderaccount aan. De eerste 7 dagen zijn gratis.</li><li>Maak in het ouderportaal een koppelcode voor uw kind.</li><li>Kies hier Inloggen en typ de code. Uw kind heeft geen e-mailadres of wachtwoord nodig.</li></ol>' +
+    '<div class="rij"><a class="knop" href="' + b + 'account.html?aanmelden=1">Aanmelden</a><a class="knop zacht" href="' + b + 'account.html">Naar het ouderportaal</a><a class="vplink" href="' + b + 'prijzen.html">Prijzen</a></div></div>' +
+    '<div class="kaart vpdoel"><span class="eyebrow">Veilig</span><h3>Zonder reclame, zonder gedoe</h3><ul class="vpstappen"><li>Geen reclame en geen aankopen in de app.</li><li>De voortgang staat veilig in de ouderomgeving in Europa, ook op andere apparaten.</li><li>Uw kind heeft alleen een voornaam nodig.</li><li>Opzeggen kan altijd in het ouderportaal.</li></ul></div>' +
+    '</div></div></section></main>';
+  $('#vpInloggen').onclick = () => go('gezinKoppel');
 }

@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="author" content="Op Niveau">
-<meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="https://topoopniveau.nl/">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Topo op Niveau">
@@ -23,7 +23,9 @@
 <meta property="og:locale" content="nl_NL">
 <meta property="og:title" content="Topo op Niveau · Topografie oefenen van Nederland tot de wereld">
 <meta property="og:description" content="Topografie oefenen op een echte kaart, van groep 4 tot de brugklas.">
-<meta property="og:image" content="huisstijl/logo/png/og-topo.png">
+<meta property="og:image" content="https://topoopniveau.nl/huisstijl/logo/png/og-topo.png">
+<meta property="og:url" content="https://topoopniveau.nl/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://rekenenopniveau.nl/#op-niveau", "name": "Op Niveau", "url": "https://rekenenopniveau.nl/", "logo": "https://rekenenopniveau.nl/icon-512.png", "sameAs": ["https://topoopniveau.nl/"]}, {"@type": "WebSite", "@id": "https://topoopniveau.nl/#website", "url": "https://topoopniveau.nl/", "name": "Topo op Niveau", "inLanguage": "nl-NL", "publisher": {"@id": "https://rekenenopniveau.nl/#op-niveau"}}, {"@type": "WebApplication", "@id": "https://topoopniveau.nl/#app", "name": "Topo op Niveau", "url": "https://topoopniveau.nl/", "description": "Topografie oefenen op een echte kaart: provincies, hoofdsteden, plaatsen, rivieren, Europa en de wereld. Van groep 4 tot de brugklas, met slim herhalen, toetsen en de overhoring van school.", "applicationCategory": "EducationalApplication", "operatingSystem": "Alle (werkt in de browser, ook op Chromebook en iPad)", "inLanguage": "nl-NL", "educationalLevel": "Groep 4 tot en met de brugklas", "about": "Topografie van Nederland, Europa en de wereld", "audience": [{"@type": "EducationalAudience", "educationalRole": "student"}, {"@type": "EducationalAudience", "educationalRole": "parent"}], "image": "https://topoopniveau.nl/huisstijl/logo/png/og-topo.png", "publisher": {"@id": "https://rekenenopniveau.nl/#op-niveau"}}]}</script>
 <style>
 /* Topo op Niveau © 2026 Op Niveau. Huisstijl Op Niveau (2-12-2026): nachtblauwe banner met de golvende pijl,
    Montserrat voor koppen, Lexend voor tekst (uit huisstijl/), vakkleur Topo #9A6B00 (in de banner geel #F7C948). */
@@ -238,6 +240,41 @@ th{color:var(--zacht);font-weight:600}
 .topnav .chip{background:rgba(12,29,72,.55)}
 @media (max-width:480px){.topnav .rij1{gap:6px;min-height:58px}.wm img{height:34px}.topnav .rechts{gap:5px}.topnav .chip{padding:5px 9px;font-size:13px}}
 
+/* ---------- voorpagina ---------- */
+.vp{display:block}
+.vpblok{padding:48px 0}
+.vpgrijs{background:#EEF0F5}
+.vpin{max-width:1180px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))}
+.vpin h2{font-size:clamp(26px,3.4vw,36px);margin:8px 0 14px;line-height:1.15}
+.vplead{font-size:18px;line-height:1.6;color:var(--ink);max-width:760px}
+.vpheld{display:grid;grid-template-columns:1fr 1.15fr;gap:40px;align-items:center}
+.vpknoppen{gap:12px;flex-wrap:wrap;align-items:center;margin:18px 0 10px}
+.knop.groot{font-size:18px;padding:14px 26px}
+.knop.zacht{background:#fff;color:var(--navy);border:1px solid var(--lijn)}
+.vplink{font-weight:700;color:var(--acc);text-decoration:none;padding:8px 4px}
+.vplink:hover{text-decoration:underline}
+.vpusp{list-style:none;padding:0;margin:12px 0 0;display:flex;gap:18px;flex-wrap:wrap;color:var(--zacht);font-weight:600}
+.vpusp li::before{content:"✓ ";color:var(--goed)}
+.vpfilm{margin:0;padding:10px}
+.vpfilm video{width:100%;height:auto;border-radius:10px;display:block;background:var(--navy)}
+.vpfilm figcaption{font-size:14px;color:var(--zacht);padding:8px 4px 2px}
+.vpkenmerken{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:18px}
+.vpkenmerk h3,.vplaag h3,.vpdoel h3{font-size:19px;margin:8px 0 6px}
+.vpkenmerk p,.vplaag p,.vpdoel p{color:var(--zacht);line-height:1.55;margin:0}
+.vpicoon{font-size:28px}
+.vpdrie{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:18px 0}
+.vplaag .nr{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--navy);color:#fff;font-weight:800}
+.vpschermen{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:18px}
+.vpschermen figure{margin:0;padding:0;overflow:hidden}
+.vpschermen img{width:100%;height:auto;display:block;border-bottom:1px solid var(--lijn)}
+.vpschermen figcaption{padding:12px 14px 14px;color:var(--zacht);font-size:15px;line-height:1.5}
+.vpschermen figcaption b{display:block;color:var(--ink);font-size:16px;margin-bottom:2px}
+.vptwee{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.vpdoel .rij{gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.vpstappen{padding-left:20px;color:var(--zacht);line-height:1.6;margin:6px 0 0}
+@media (max-width:900px){.vpheld,.vptwee{grid-template-columns:1fr}.vpkenmerken{grid-template-columns:1fr 1fr}.vpdrie,.vpschermen{grid-template-columns:1fr}}
+@media (max-width:520px){.vpkenmerken{grid-template-columns:1fr}.vpblok{padding:32px 0}.knop.groot{width:100%}}
+
 </style>
 </head>
 <body>
@@ -261,7 +298,7 @@ th{color:var(--zacht);font-weight:600}
 </header>
 <div id="app"></div>
 <footer class="onder"><svg class="draad" aria-hidden="true"><use href="#draad"/></svg><div class="in"><span class="wm"><img src="huisstijl/logo/woordmerk-algemeen-licht.svg" alt="Op Niveau"></span><span>© 2026 Op Niveau · Topo op Niveau</span><span style="margin-left:auto">Kaarten: Natural Earth</span></div></footer>
-<script src="app.469dfd24a1.js"></script>
+<script src="app.975ced7a8b.js"></script>
 <script>
 start();
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)) window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
