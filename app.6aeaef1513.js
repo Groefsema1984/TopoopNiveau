@@ -1,4 +1,4 @@
-const BOUW = '3ef0589eae';
+const BOUW = '6aeaef1513';
 /* ===== Motor: gebieden laden, voortgang, beheersing en slim herhalen ===== */
 const GEBIEDEN = [
   { id: 'nl', naam: 'Nederland', bestand: 'data/nl.js', sub: 'Provincies, plaatsen, wateren en streken' },
@@ -238,7 +238,10 @@ function ster(vul) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d
 function go(s, a, b) { s = gezinBlok(s); SCHERM = s; try { speechSynthesis.cancel(); } catch (e) { } if (R && R.klok) clearInterval(R.klok); window.scrollTo(0, 0); document.body.dataset.scherm = s; profiel(); band(''); ({ voorpagina: schVoorpagina, welkom: schWelkom, home: schHome, gebied: schGebied, set: schSet, ouder: schOuder, gezinKoppel: schGezinKoppel, gezinGesloten: schGezinGesloten })[s](a, b); }
 function profiel() {
   const p = $('#profiel'); if (!p) return;
-  if (SCHERM === 'voorpagina' || SCHERM === 'gezinKoppel') { p.innerHTML = SCHERM === 'voorpagina' ? '<button class="chip knopje" id="kopInloggen">Inloggen</button>' : ''; const k = $('#kopInloggen'); if (k) k.onclick = () => go('gezinKoppel'); return; }
+  const m = $('#menu');
+  if (m) m.innerHTML = SCHERM === 'voorpagina' ? '<a href="' + VP.basis + '#apps">De apps</a><a href="#zo-ziet-het-eruit" id="menuZo">Zo werkt het</a><a href="' + VP.basis + 'prijzen.html">Prijzen</a><a href="' + VP.basis + '">Voor ouders</a><a href="' + VP.basis + '#scholen">Voor scholen</a>' : '';
+  const mz = $('#menuZo'); if (mz) mz.onclick = e => { e.preventDefault(); const d = $('#zo-ziet-het-eruit'); if (d) d.scrollIntoView({ behavior: 'smooth' }); };
+  if (SCHERM === 'voorpagina' || SCHERM === 'gezinKoppel') { p.innerHTML = SCHERM === 'voorpagina' ? '<a class="kopnavlink" href="#inloggen" id="kopInloggen">Inloggen</a><a class="knop kopaanmeld" href="' + VP.basis + 'account.html?aanmelden=1">Aanmelden</a>' : ''; const k = $('#kopInloggen'); if (k) k.onclick = e => { e.preventDefault(); go('gezinKoppel'); }; return; }
   p.innerHTML = S.naam ? '<span class="chip" title="Topo-sterren">' + ster(1) + ' ' + S.sterren + '</span><button class="chip knopje" id="stemknop" aria-pressed="' + S.stem + '">' + (S.stem ? '🔊' : '🔇') + '</button><button class="chip knopje" id="ouderknop">Ouders</button>' : '';
   const st = $('#stemknop'); if (st) st.onclick = () => { S.stem = !S.stem; bewaar(); profiel(); };
   const ok = $('#ouderknop'); if (ok) ok.onclick = () => go('ouder');
@@ -814,10 +817,10 @@ function schVoorpagina() {
     '<div class="vpdrie">' + VP.lagen.map(([t, x], i) => '<div class="kaart vplaag"><span class="nr">' + (i + 1) + '</span><h3>' + esc(t) + '</h3><p>' + esc(x) + '</p></div>').join('') + '</div>' +
     '<p class="zacht">Alles staat open. In de ouderhoek kunt u onderdelen dichtzetten die uw kind nog niet hoeft te leren.</p></div></section>' +
     '<section class="vpblok vpgrijs" id="zo-ziet-het-eruit"><div class="vpin"><span class="eyebrow">Zo ziet het eruit</span><h2>Een kijkje in de app</h2>' +
-    '<div class="vpschermen">' + VP.schermen.map(([f, t, x]) => '<figure class="kaart"><img src="voorpagina/' + f + '.jpg" alt="' + esc(t) + '" loading="lazy" width="960" height="745"><figcaption><b>' + esc(t) + '</b>' + esc(x) + '</figcaption></figure>').join('') + '</div></div></section>' +
+    '<div class="vpschermen">' + VP.schermen.map(([f, t, x], i) => '<figure class="kaart"><img src="voorpagina/' + f + '.jpg" alt="' + esc(t) + '" loading="lazy" width="960" height="745"><figcaption><b>' + (i + 1) + '. ' + esc(t) + '</b>' + esc(x) + '</figcaption></figure>').join('') + '</div></div></section>' +
     '<section class="vpblok"><div class="vpin"><div class="vptwee">' +
     '<div class="kaart vpdoel"><span class="eyebrow">Voor ouders</span><h3>Zo begint u</h3><ol class="vpstappen"><li>Maak een ouderaccount aan. De eerste 7 dagen zijn gratis.</li><li>Maak in het ouderportaal een koppelcode voor uw kind.</li><li>Kies hier Inloggen en typ de code. Uw kind heeft geen e-mailadres of wachtwoord nodig.</li></ol>' +
-    '<div class="rij"><a class="knop" href="' + b + 'account.html?aanmelden=1">Aanmelden</a><a class="knop zacht" href="' + b + 'account.html">Naar het ouderportaal</a><a class="vplink" href="' + b + 'prijzen.html">Prijzen</a></div></div>' +
+    '<div class="rij"><a class="knop" href="' + b + 'account.html?aanmelden=1">Aanmelden</a><a class="knop zacht" href="' + b + 'account.html">Ouderportaal</a><a class="vplink" href="' + b + 'prijzen.html">Prijzen</a></div></div>' +
     '<div class="kaart vpdoel"><span class="eyebrow">Veilig</span><h3>Zonder reclame, zonder gedoe</h3><ul class="vpstappen"><li>Geen reclame en geen aankopen in de app.</li><li>De voortgang staat veilig in de ouderomgeving in Europa, ook op andere apparaten.</li><li>Uw kind heeft alleen een voornaam nodig.</li><li>Opzeggen kan altijd in het ouderportaal.</li></ul></div>' +
     '</div></div></section></main>';
   $('#vpInloggen').onclick = () => go('gezinKoppel');

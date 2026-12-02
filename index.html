@@ -275,6 +275,18 @@ th{color:var(--zacht);font-weight:600}
 @media (max-width:900px){.vpheld,.vptwee{grid-template-columns:1fr}.vpkenmerken{grid-template-columns:1fr 1fr}.vpdrie,.vpschermen{grid-template-columns:1fr}}
 @media (max-width:520px){.vpkenmerken{grid-template-columns:1fr}.vpblok{padding:32px 0}.knop.groot{width:100%}}
 
+/* kop en menu voor bezoekers, zoals op op-niveau.nl: Inloggen + Aanmelden, daaronder De apps, Zo werkt het, Prijzen, Voor ouders, Voor scholen */
+.topnav .menu{max-width:1280px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left)) 10px;display:flex;gap:4px;position:relative}
+.menu:empty{display:none}
+.menu a{border-radius:999px;padding:9px 18px;font:700 15px var(--kop);color:#DCE3F5;white-space:nowrap;text-decoration:none}
+.menu a:hover{background:rgba(255,255,255,.08)}
+.kopnavlink{font-weight:700;color:#fff;text-decoration:none;font-size:15px;padding:0 6px}
+.knop.kopaanmeld{text-decoration:none;padding:9px 18px;font-size:15px}
+.voetlinks{display:flex;flex-wrap:wrap;gap:6px 18px}
+.voetlinks a{color:#DCE3F5;text-decoration:none}
+.voetlinks a:hover{text-decoration:underline}
+@media (max-width:640px){.topnav .menu{flex-wrap:wrap;gap:2px;padding-top:2px}.menu a{padding:6px 10px;font-size:14px}.knop.kopaanmeld{padding:8px 12px;font-size:14px}}
+
 </style>
 </head>
 <body>
@@ -294,11 +306,12 @@ th{color:var(--zacht);font-weight:600}
   <button class="wm" id="logo" aria-label="Topo op Niveau, naar het begin"><img src="huisstijl/logo/woordmerk-topo-licht.svg" alt="Topo op Niveau"></button>
   <div class="rechts" id="profiel"></div>
  </div>
+ <nav class="menu" id="menu" aria-label="Menu"></nav>
  <div class="bandhero" id="bandhero"></div>
 </header>
 <div id="app"></div>
-<footer class="onder"><svg class="draad" aria-hidden="true"><use href="#draad"/></svg><div class="in"><span class="wm"><img src="huisstijl/logo/woordmerk-algemeen-licht.svg" alt="Op Niveau"></span><span>© 2026 Op Niveau · Topo op Niveau</span><span style="margin-left:auto">Kaarten: Natural Earth</span></div></footer>
-<script src="app.3ef0589eae.js"></script>
+<footer class="onder"><svg class="draad" aria-hidden="true"><use href="#draad"/></svg><div class="in"><span class="wm"><img src="huisstijl/logo/woordmerk-algemeen-licht.svg" alt="Op Niveau"></span><nav class="voetlinks" aria-label="Voettekst"><a href="https://op-niveau.nl/contact.html">Contact</a><a href="https://op-niveau.nl/prijzen.html">Prijzen</a><a href="https://op-niveau.nl/privacy.html">Privacy</a><a href="https://op-niveau.nl/voorwaarden.html">Voorwaarden</a></nav><span>© 2026 Op Niveau · Topo op Niveau</span><span style="margin-left:auto">Kaarten: Natural Earth</span></div></footer>
+<script src="app.6aeaef1513.js"></script>
 <script>
 start();
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)) window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));

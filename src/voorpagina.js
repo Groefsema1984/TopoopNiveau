@@ -41,10 +41,10 @@ function schVoorpagina() {
     '<div class="vpdrie">' + VP.lagen.map(([t, x], i) => '<div class="kaart vplaag"><span class="nr">' + (i + 1) + '</span><h3>' + esc(t) + '</h3><p>' + esc(x) + '</p></div>').join('') + '</div>' +
     '<p class="zacht">Alles staat open. In de ouderhoek kunt u onderdelen dichtzetten die uw kind nog niet hoeft te leren.</p></div></section>' +
     '<section class="vpblok vpgrijs" id="zo-ziet-het-eruit"><div class="vpin"><span class="eyebrow">Zo ziet het eruit</span><h2>Een kijkje in de app</h2>' +
-    '<div class="vpschermen">' + VP.schermen.map(([f, t, x]) => '<figure class="kaart"><img src="voorpagina/' + f + '.jpg" alt="' + esc(t) + '" loading="lazy" width="960" height="745"><figcaption><b>' + esc(t) + '</b>' + esc(x) + '</figcaption></figure>').join('') + '</div></div></section>' +
+    '<div class="vpschermen">' + VP.schermen.map(([f, t, x], i) => '<figure class="kaart"><img src="voorpagina/' + f + '.jpg" alt="' + esc(t) + '" loading="lazy" width="960" height="745"><figcaption><b>' + (i + 1) + '. ' + esc(t) + '</b>' + esc(x) + '</figcaption></figure>').join('') + '</div></div></section>' +
     '<section class="vpblok"><div class="vpin"><div class="vptwee">' +
     '<div class="kaart vpdoel"><span class="eyebrow">Voor ouders</span><h3>Zo begint u</h3><ol class="vpstappen"><li>Maak een ouderaccount aan. De eerste 7 dagen zijn gratis.</li><li>Maak in het ouderportaal een koppelcode voor uw kind.</li><li>Kies hier Inloggen en typ de code. Uw kind heeft geen e-mailadres of wachtwoord nodig.</li></ol>' +
-    '<div class="rij"><a class="knop" href="' + b + 'account.html?aanmelden=1">Aanmelden</a><a class="knop zacht" href="' + b + 'account.html">Naar het ouderportaal</a><a class="vplink" href="' + b + 'prijzen.html">Prijzen</a></div></div>' +
+    '<div class="rij"><a class="knop" href="' + b + 'account.html?aanmelden=1">Aanmelden</a><a class="knop zacht" href="' + b + 'account.html">Ouderportaal</a><a class="vplink" href="' + b + 'prijzen.html">Prijzen</a></div></div>' +
     '<div class="kaart vpdoel"><span class="eyebrow">Veilig</span><h3>Zonder reclame, zonder gedoe</h3><ul class="vpstappen"><li>Geen reclame en geen aankopen in de app.</li><li>De voortgang staat veilig in de ouderomgeving in Europa, ook op andere apparaten.</li><li>Uw kind heeft alleen een voornaam nodig.</li><li>Opzeggen kan altijd in het ouderportaal.</li></ul></div>' +
     '</div></div></section></main>';
   $('#vpInloggen').onclick = () => go('gezinKoppel');
