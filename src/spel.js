@@ -240,7 +240,7 @@ function pinScherm() {
 setInterval(() => { if (document.visibilityState === 'visible' && SCHERM === 'spel') { const d = vandaag(); S.tijd[d] = (S.tijd[d] || 0) + 15; bewaar(); } }, 15000);
 function start() {
   laadToestand();
-  $('#logo').onclick = () => { if (gezinDicht()) { go('voorpagina'); return; } if (S.naam) { if (R && R.klok) clearInterval(R.klok); R = null; go('home'); } };
+  $('#logo').onclick = () => { if (gezinDicht() || !S.naam) { go('voorpagina'); return; } if (R && R.klok) clearInterval(R.klok); R = null; go('home'); };
   app().innerHTML = '<div class="wrap"><p class="zacht">Kaarten laden…</p></div>';
   const gz = gezinStart();
   Promise.all(GEBIEDEN.map(G => laadGebied(G.id).catch(() => null))).then(() => go(gz || (gezinDicht() ? 'voorpagina' : S.naam ? 'home' : 'welkom')));
