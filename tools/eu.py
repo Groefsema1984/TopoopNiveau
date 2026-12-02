@@ -6,6 +6,12 @@ import geo, bouw
 from bouw import Gebied, stad_id, landnaam
 from plaatsen_nl import slug
 
+LW_LAND = {"Bahama's": 'de', 'Centraal-Afrikaanse Republiek': 'de', 'Comoren': 'de', 'Dominicaanse Republiek': 'de', 'Filipijnen': 'de', 'Marshalleilanden': 'de', 'Salomonseilanden': 'de', 'Seychellen': 'de', 'Verenigd Koninkrijk': 'het', 'Verenigde Arabische Emiraten': 'de', 'Verenigde Staten': 'de'}
+
+def met_lw(naam):
+    return (LW_LAND[naam] + ' ' + naam) if naam in LW_LAND else naam
+
+
 # ---------- projectie: Lambert (gelijk oppervlak) rond 10°O 52°N, ongeveer 1000 breed ----------
 LON0, LAT0 = 10, 52
 RAND = (-25, 34, 45, 71.5)  # lon/lat die zeker in beeld moeten
@@ -87,7 +93,7 @@ hfd_id = {}
 for a3 in alle:
     if a3 in H:
         nl, lon, lat, eng, _ = H[a3]
-        hfd_id[a3] = gb.punt(stad_id(nl, a3), nl, 'hoofdstad', lon, lat, tip='Hoofdstad van ' + gb.items[land_id[a3]]['n'] + '.')
+        hfd_id[a3] = gb.punt(stad_id(nl, a3), nl, 'hoofdstad', lon, lat, tip='Hoofdstad van ' + met_lw(gb.items[land_id[a3]]['n']) + '.')
 
 # ---------- grote steden (geen hoofdstad) ----------
 HANDMATIG = {'Aachen': (6.08, 50.78), 'Kortrijk': (3.27, 50.83), 'Leuven': (4.70, 50.88), 'Mechelen': (4.48, 51.03), 'Oostende': (2.92, 51.23)}

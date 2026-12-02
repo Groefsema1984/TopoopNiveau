@@ -7,6 +7,12 @@ import geo, bouw
 from bouw import Gebied, stad_id, landnaam
 from plaatsen_nl import slug
 
+LW_LAND = {"Bahama's": 'de', 'Centraal-Afrikaanse Republiek': 'de', 'Comoren': 'de', 'Dominicaanse Republiek': 'de', 'Filipijnen': 'de', 'Marshalleilanden': 'de', 'Salomonseilanden': 'de', 'Seychellen': 'de', 'Verenigd Koninkrijk': 'het', 'Verenigde Arabische Emiraten': 'de', 'Verenigde Staten': 'de'}
+
+def met_lw(naam):
+    return (LW_LAND[naam] + ' ' + naam) if naam in LW_LAND else naam
+
+
 proj = geo.equal_earth
 gb = Gebied('wereld', 'De wereld', proj, [60, 0, 880, 440])
 TOL = 0.35
@@ -90,7 +96,7 @@ hfd_id = {}
 for a3 in landen:
     if a3 in H:
         nl, lon, lat, eng, _ = H[a3]
-        hfd_id[a3] = gb.punt(stad_id(nl, a3), nl, 'hoofdstad', lon, lat, tip='Hoofdstad van ' + gb.items[land_id[a3]]['n'] + '.' + (' Volgens de grondwet; de regering zit in La Paz. Ook La Paz rekenen we goed.' if a3 == 'BOL' else ''))
+        hfd_id[a3] = gb.punt(stad_id(nl, a3), nl, 'hoofdstad', lon, lat, tip='Hoofdstad van ' + met_lw(gb.items[land_id[a3]]['n']) + '.' + (' Volgens de grondwet; de regering zit in La Paz. Ook La Paz rekenen we goed.' if a3 == 'BOL' else ''))
 
 BEKEND = ['NLD', 'BEL', 'DEU', 'FRA', 'GBR', 'ESP', 'ITA', 'RUS', 'TUR', 'USA', 'CAN', 'MEX', 'BRA', 'ARG', 'SUR', 'CHN', 'IND', 'JPN', 'IDN', 'AUS',
           'NZL', 'EGY', 'MAR', 'ZAF', 'NGA', 'KEN', 'SAU', 'GRL', 'THA', 'PER']
