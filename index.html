@@ -25,7 +25,7 @@
 <meta property="og:description" content="Topografie oefenen op een echte kaart, van groep 4 tot de brugklas.">
 <meta property="og:image" content="https://topoopniveau.nl/huisstijl/logo/png/og-topo.png">
 <meta property="og:url" content="https://topoopniveau.nl/">
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://rekenenopniveau.nl/#op-niveau", "name": "Op Niveau", "url": "https://rekenenopniveau.nl/", "logo": "https://rekenenopniveau.nl/icon-512.png", "sameAs": ["https://topoopniveau.nl/"]}, {"@type": "WebSite", "@id": "https://topoopniveau.nl/#website", "url": "https://topoopniveau.nl/", "name": "Topo op Niveau", "inLanguage": "nl-NL", "publisher": {"@id": "https://rekenenopniveau.nl/#op-niveau"}}, {"@type": "WebApplication", "@id": "https://topoopniveau.nl/#app", "name": "Topo op Niveau", "url": "https://topoopniveau.nl/", "description": "Topografie oefenen op een echte kaart: provincies, hoofdsteden, plaatsen, rivieren, Europa en de wereld. Van groep 4 tot de brugklas, met slim herhalen, toetsen en de overhoring van school.", "applicationCategory": "EducationalApplication", "operatingSystem": "Alle (werkt in de browser, ook op Chromebook en iPad)", "inLanguage": "nl-NL", "educationalLevel": "Groep 4 tot en met de brugklas", "about": "Topografie van Nederland, Europa en de wereld", "audience": [{"@type": "EducationalAudience", "educationalRole": "student"}, {"@type": "EducationalAudience", "educationalRole": "parent"}], "image": "https://topoopniveau.nl/huisstijl/logo/png/og-topo.png", "publisher": {"@id": "https://rekenenopniveau.nl/#op-niveau"}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://op-niveau.nl/#organisatie", "name": "Op Niveau", "url": "https://op-niveau.nl/", "logo": "https://rekenenopniveau.nl/icon-512.png", "email": "info@taalenrekenenopniveau.nl", "sameAs": ["https://rekenenopniveau.nl/", "https://taal-op-niveau.nl/", "https://topoopniveau.nl/"]}, {"@type": "WebSite", "@id": "https://topoopniveau.nl/#website", "url": "https://topoopniveau.nl/", "name": "Topo op Niveau", "inLanguage": "nl-NL", "publisher": {"@id": "https://op-niveau.nl/#organisatie"}}, {"@type": "WebApplication", "@id": "https://topoopniveau.nl/#app", "name": "Topo op Niveau", "url": "https://topoopniveau.nl/", "description": "Topografie oefenen op een echte kaart: provincies, hoofdsteden, plaatsen, rivieren, Europa en de wereld. Van groep 4 tot de brugklas, met slim herhalen, toetsen en de overhoring van school.", "applicationCategory": "EducationalApplication", "operatingSystem": "Alle (werkt in de browser, ook op Chromebook en iPad)", "inLanguage": "nl-NL", "educationalLevel": "Groep 4 tot en met de brugklas", "about": "Topografie van Nederland, Europa en de wereld", "audience": [{"@type": "EducationalAudience", "educationalRole": "student"}, {"@type": "EducationalAudience", "educationalRole": "parent"}], "image": "https://topoopniveau.nl/huisstijl/logo/png/og-topo.png", "publisher": {"@id": "https://op-niveau.nl/#organisatie"}}]}</script>
 <style>
 /* Topo op Niveau © 2026 Op Niveau. Huisstijl Op Niveau (2-12-2026): nachtblauwe banner met de golvende pijl,
    Montserrat voor koppen, Lexend voor tekst (uit huisstijl/), vakkleur Topo #9A6B00 (in de banner geel #F7C948). */
@@ -290,6 +290,33 @@ th{color:var(--zacht);font-weight:600}
 @media (max-width:900px){.topnav .rij1{flex-wrap:wrap}.topnav .menu{order:3;width:100%;margin-left:-14px}}
 @media (max-width:640px){.topnav .menu{margin-left:-9px}.menu a{padding:6px 9px;font-size:14px}.topnav .rechts:has(.kopnavlink){gap:8px}.kopnavlink{font-size:15px}.knop.oranje.kopaanmeld{padding:8px 12px;font-size:14px;min-height:38px}.voetlinks{margin-left:0;gap:6px 18px}}
 
+/* vaste opbouw vakpagina (format A, 2-12) */
+body[data-scherm=voorpagina] .bandhero{padding-top:18px;padding-bottom:40px}
+body[data-scherm=voorpagina] .bandhero h1{font-size:clamp(30px,4.4vw,48px);max-width:18ch}
+.bandhero .vpusp{color:#C9D2EA}
+.knop.rand{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.7)}
+.vpfilmblok{max-width:960px}
+.vponderdelen{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:18px}
+.vponderdeel{border-top:4px solid var(--acc)}
+.vponderdeel h3{font-size:19px;margin:4px 0 6px}
+.vponderdeel p{color:var(--zacht);line-height:1.55;margin:0}
+.vpicoon{display:grid;place-items:center;width:48px;height:48px;border-radius:12px;background:#F6EFDD;color:var(--acc)}
+.vpladder{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.vpladder li{background:#fff;border:1px solid var(--lijn);border-bottom:4px solid var(--acc);border-radius:10px;padding:10px 4px;text-align:center;display:flex;flex-direction:column;gap:2px}
+.vpladder b{font:800 22px/1 var(--kop);color:var(--acc)}
+.vpladder span{font-size:13px;color:var(--zacht);font-weight:600}
+.vpstartblok{display:flex;gap:22px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}
+.vpstartblok>div:first-child{flex:1 1 420px;min-width:0}
+.vpstartblok p{color:var(--zacht);margin:0;max-width:680px;line-height:1.6}
+.vprij{gap:10px;flex-wrap:wrap}
+.vpzussen{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin-top:18px}
+.vpzuskaart{text-decoration:none;color:var(--ink);display:flex;flex-direction:column;gap:4px;border-top:4px solid var(--lijn)}
+.vpzuskaart[data-vak="rekenen"]{border-top-color:#C8651A}.vpzuskaart[data-vak="taal"]{border-top-color:#127F76}.vpzuskaart[data-vak="topo"]{border-top-color:#9A6B00}
+.vpzuskaart h3{margin:2px 0;font-size:19px}.vpzuskaart p{margin:0 0 6px;color:var(--zacht)}.vpzuskaart b{color:var(--acc)}
+.vpstart{display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:18px}
+.vpstart h3{margin:0 0 4px;font-size:19px}.vpstart p{margin:0}
+@media (max-width:640px){.vpladder{grid-template-columns:repeat(3,1fr)}}
+
 </style>
 </head>
 <body>
@@ -314,7 +341,7 @@ th{color:var(--zacht);font-weight:600}
 </header>
 <div id="app"></div>
 <footer class="onder"><svg class="draad" aria-hidden="true"><use href="#draad"/></svg><div class="in"><span class="wm"><img src="huisstijl/logo/woordmerk-algemeen-licht.svg" alt="Op Niveau"></span><span>© 2026 Op Niveau</span><nav class="voetlinks" aria-label="Voettekst"><a href="https://op-niveau.nl/prijzen.html">Prijzen</a><a href="https://op-niveau.nl/contact.html">Contact</a><a href="https://op-niveau.nl/privacy.html">Privacy</a><a href="https://op-niveau.nl/voorwaarden.html">Voorwaarden</a></nav></div></footer>
-<script src="app.394e8d4387.js"></script>
+<script src="app.43cc9de4cf.js"></script>
 <script>
 start();
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)) window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
