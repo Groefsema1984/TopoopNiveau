@@ -56,7 +56,7 @@ PLAATSEN = {
         ('Schiedam', 51.919, 4.399), ('Vlaardingen', 51.912, 4.342), ('Spijkenisse', 51.845, 4.329), ('Gorinchem', 51.834, 4.974),
         ('Katwijk', 52.201, 4.416), ('Noordwijk', 52.236, 4.433), ('Hellevoetsluis', 51.832, 4.133), ('Brielle', 51.902, 4.162),
         ('Hoek van Holland', 51.977, 4.133), ('Capelle aan den IJssel', 51.929, 4.578), ('Rijswijk', 52.036, 4.325),
-        ('Naaldwijk', 51.994, 4.210), ('Leerdam', 51.893, 5.092), ('Ridderkerk', 51.872, 4.603), ('Lisse', 52.258, 4.557),
+        ('Naaldwijk', 51.994, 4.210), ('Ridderkerk', 51.872, 4.603), ('Lisse', 52.258, 4.557),
         ('Kinderdijk', 51.884, 4.640),
     ],
     'Utrecht': [
@@ -64,7 +64,7 @@ PLAATSEN = {
         ('Zeist', 52.090, 5.233), ('Houten', 52.033, 5.168), ('Woerden', 52.086, 4.883), ('Soest', 52.174, 5.292),
         ('IJsselstein', 52.020, 5.043), ('Maarssen', 52.135, 5.040), ('Rhenen', 51.959, 5.568), ('Wijk bij Duurstede', 51.974, 5.343),
         ('Baarn', 52.212, 5.288), ('Bunschoten', 52.243, 5.373), ('Doorn', 52.033, 5.344), ('Breukelen', 52.172, 5.001),
-        ('Montfoort', 52.046, 4.952), ('Vianen', 51.992, 5.092),
+        ('Montfoort', 52.046, 4.952), ('Vianen', 51.992, 5.092), ('Leerdam', 51.893, 5.092),
     ],
     'Zeeland': [
         ('Middelburg', 51.499, 3.614), ('Vlissingen', 51.442, 3.573), ('Goes', 51.504, 3.889), ('Terneuzen', 51.336, 3.828),
