@@ -205,8 +205,9 @@ function schOuder(stapje) {
   if (S.overhoringen.length) h += '<div class="kaart" style="margin-top:16px"><span class="eyebrow">Overhoringen</span><table style="margin-top:8px"><tr><th>Naam</th><th>Plekken</th><th>Gekend</th><th>Toets</th><th></th></tr>' + S.overhoringen.map(o => '<tr><td>' + esc(o.naam) + '</td><td>' + o.items.length + '</td><td>' + pctGekend(o.items) + '%</td><td>' + (o.datum || '–') + '</td><td><button class="knop klein zacht" data-wis="' + o.id + '">' + (o.klaar ? 'Verwijderen' : 'Archiveren') + '</button></td></tr>').join('') + '</table></div>';
   h += '<div class="kaart" style="margin-top:16px"><span class="eyebrow">Onderdelen dichtzetten</span><p class="klein">Alles staat open. Zet hier dicht wat je kind (nog) niet moet zien.</p>' + GEBIEDEN.filter(G => DATA[G.id]).map(G => { const g = DATA[G.id]; return '<details style="margin:8px 0"><summary><label><input type="checkbox" data-dicht="' + g.id + '" ' + (S.dicht[g.id] ? '' : 'checked') + '> <b>' + g.naam + '</b></label></summary><div class="vinkjes" style="max-height:none">' + g.lagen.map(l => l.sets.map(s => '<label><input type="checkbox" data-dicht="' + s.id + '" ' + (S.dicht[s.id] ? '' : 'checked') + '> ' + l.nr + '. ' + esc(s.naam) + '</label>').join('')).join('') + '</div></details>'; }).join('') + '</div>';
   h += '<div class="kaart" style="margin-top:16px"><span class="eyebrow">Toetsen</span>' + (S.toetsen.length ? '<table style="margin-top:8px"><tr><th>Datum</th><th>Onderdeel</th><th>Goed</th><th>Cijfer</th></tr>' + S.toetsen.slice().reverse().map(t => '<tr><td>' + t.datum + '</td><td>' + esc(t.naam) + '</td><td>' + t.goed + ' / ' + t.van + '</td><td><b>' + t.cijfer.toFixed(1).replace('.', ',') + '</b></td></tr>').join('') + '</table>' : '<p class="zacht klein">Nog geen toetsen gemaakt.</p>') + '</div>';
+  h += gezinOuderKaart();
   h += '<div class="kaart" style="margin-top:16px"><span class="eyebrow">Alles wissen</span><p class="klein zacht">Wist alle voortgang op dit apparaat.</p><div id="rs"><button class="knop klein zacht" id="r1">Reset…</button></div></div></div>';
-  app().innerHTML = h;
+  app().innerHTML = h; gezinOuderKnoppen();
   $('#tr').onclick = () => { OUDER_OPEN = false; go('home'); };
   const og = $('#og'), os = $('#os'), vk = $('#vk'); let gekozen = new Set();
   const vulSets = () => { const g = DATA[og.value]; os.innerHTML = g.lagen.map(l => l.sets.map(s => '<option value="' + s.id + '">' + l.nr + '. ' + esc(s.naam) + '</option>').join('')).join(''); vulVinkjes(); };
@@ -237,5 +238,6 @@ function start() {
   laadToestand();
   $('#logo').onclick = () => { if (S.naam) { if (R && R.klok) clearInterval(R.klok); R = null; go('home'); } };
   app().innerHTML = '<div class="wrap"><p class="zacht">Kaarten laden…</p></div>';
-  Promise.all(GEBIEDEN.map(G => laadGebied(G.id).catch(() => null))).then(() => go(S.naam ? 'home' : 'welkom'));
+  const gz = gezinStart();
+  Promise.all(GEBIEDEN.map(G => laadGebied(G.id).catch(() => null))).then(() => go(gz || (S.naam ? 'home' : 'welkom')));
 }
