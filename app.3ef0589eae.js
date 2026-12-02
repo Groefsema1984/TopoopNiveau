@@ -1,4 +1,4 @@
-const BOUW = '975ced7a8b';
+const BOUW = '3ef0589eae';
 /* ===== Motor: gebieden laden, voortgang, beheersing en slim herhalen ===== */
 const GEBIEDEN = [
   { id: 'nl', naam: 'Nederland', bestand: 'data/nl.js', sub: 'Provincies, plaatsen, wateren en streken' },
@@ -595,7 +595,7 @@ function pinScherm() {
 setInterval(() => { if (document.visibilityState === 'visible' && SCHERM === 'spel') { const d = vandaag(); S.tijd[d] = (S.tijd[d] || 0) + 15; bewaar(); } }, 15000);
 function start() {
   laadToestand();
-  $('#logo').onclick = () => { if (gezinDicht()) { go('voorpagina'); return; } if (S.naam) { if (R && R.klok) clearInterval(R.klok); R = null; go('home'); } };
+  $('#logo').onclick = () => { if (gezinDicht() || !S.naam) { go('voorpagina'); return; } if (R && R.klok) clearInterval(R.klok); R = null; go('home'); };
   app().innerHTML = '<div class="wrap"><p class="zacht">Kaarten laden…</p></div>';
   const gz = gezinStart();
   Promise.all(GEBIEDEN.map(G => laadGebied(G.id).catch(() => null))).then(() => go(gz || (gezinDicht() ? 'voorpagina' : S.naam ? 'home' : 'welkom')));
@@ -639,7 +639,7 @@ function gsMasterUit(){ try{ localStorage.removeItem(GS_MASTER_KEY) }catch(e){} 
    - koppelt een kind de app met de koppelcode uit het ouderportaal (link ...?koppel=ABCD-EFGH),
    - gaat de voortgang naar de ouderomgeving (functie app?app=topo) en terug naar andere apparaten,
    - stopt het oefenen netjes als het abonnement afloopt; niets gaat verloren. */
-const GEZIN = { url: typeof window !== 'undefined' && typeof window.GEZIN_URL === 'string' ? window.GEZIN_URL : 'https://pgdnappzbdlukhtjpkhk.supabase.co', portaal: 'https://taalenrekenenopniveau.nl/account.html', app: 'topo' };
+const GEZIN = { url: typeof window !== 'undefined' && typeof window.GEZIN_URL === 'string' ? window.GEZIN_URL : 'https://pgdnappzbdlukhtjpkhk.supabase.co', portaal: 'https://op-niveau.nl/account.html', app: 'topo' };
 const GEZIN_SLEUTEL_OUTBOX = 'topoopniveau-outbox';
 const GEZIN_KOPPEL = (() => { try { return (new URLSearchParams(location.search).get('koppel') || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 12); } catch (e) { return ''; } })();
 let syncStatus = '', syncFout = '', _syncBezig = null, _vuil = false;
@@ -775,7 +775,7 @@ function gezinStart() {
    Wie nog niet gekoppeld is, ziet deze pagina. Oefenen kan alleen met een ouderaccount (koppelcode uit het ouderportaal).
    Prijzen staan niet hier, alleen een link naar de prijzenpagina van de basissite. */
 const VP = {
-  basis: 'https://taalenrekenenopniveau.nl/',
+  basis: 'https://op-niveau.nl/',
   kenmerken: [
     ['🗺️', 'Op een echte kaart', 'Geen losse lijstjes: uw kind oefent op een echte kaart van Nederland, Europa en de wereld. Wat het kent, kleurt groen. Zo loopt de kaart vanzelf vol.'],
     ['🎯', 'Slim oefenen', 'De app kiest zelf de vragen. Een nieuwe plek begint makkelijk met kiezen, daarna aanwijzen op de kaart en tot slot de naam typen.'],
