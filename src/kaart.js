@@ -1,0 +1,124 @@
+/* ===== Kaart: tekent een gebied als SVG, met zoomen, schuiven en tikken ===== */
+const SVGNS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs, ouder) { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (ouder) ouder.appendChild(e); return e; }
+function ringPad(rs) { let d = ''; for (const r of rs) { d += 'M' + r[0] + ',' + r[1]; for (let i = 2; i < r.length; i += 2) d += 'L' + r[i] + ',' + r[i + 1]; d += 'Z'; } return d; }
+function lijnPad(ls) { let d = ''; for (const r of ls) { d += 'M' + r[0] + ',' + r[1]; for (let i = 2; i < r.length; i += 2) d += 'L' + r[i] + ',' + r[i + 1]; } return d; }
+
+// --- meetkunde voor het tikken ---
+function inRing(x, y, r) { let c = false; for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) { const xi = r[i], yi = r[i + 1], xj = r[j], yj = r[j + 1]; if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) c = !c; } return c; }
+function dSeg(x, y, ax, ay, bx, by) { const dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy; let t = l ? ((x - ax) * dx + (y - ay) * dy) / l : 0; t = Math.max(0, Math.min(1, t)); return Math.hypot(x - ax - t * dx, y - ay - t * dy); }
+function dLijn(x, y, r, dicht) { let m = 1e9; const n = r.length; for (let i = 2; i < n; i += 2) m = Math.min(m, dSeg(x, y, r[i - 2], r[i - 1], r[i], r[i + 1])); if (dicht && n > 4) m = Math.min(m, dSeg(x, y, r[n - 2], r[n - 1], r[0], r[1])); return m; }
+function afstand(it, x, y) {
+  if (it.v === 'punt') return Math.hypot(x - it.p[0], y - it.p[1]);
+  if (it.v === 'lijn') { let m = 1e9; for (const r of it.g) m = Math.min(m, dLijn(x, y, r, false)); return m; }
+  for (const r of it.g) if (inRing(x, y, r)) return 0;
+  let m = 1e9; for (const r of it.g) m = Math.min(m, dLijn(x, y, r, true)); return m;
+}
+function oppervlak(it) {
+  if (it._opp != null) return it._opp;
+  let a = 0; if (it.v === 'poly') for (const r of it.g) { let s = 0; for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) s += (r[j] + r[i]) * (r[j + 1] - r[i + 1]); a += Math.abs(s / 2); }
+  return (it._opp = a);
+}
+function kaderVan(items, marge) {
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  const neem = (x, y) => { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; };
+  for (const it of items) { if (it.v === 'punt') neem(it.p[0], it.p[1]); else for (const r of it.g) for (let i = 0; i < r.length; i += 2) neem(r[i], r[i + 1]); }
+  let w = Math.max(x1 - x0, 60), h = Math.max(y1 - y0, 60); const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2; const m = 1 + 2 * (marge == null ? 0.12 : marge); w *= m; h *= m;
+  return [cx - w / 2, cy - h / 2, w, h];
+}
+
+class Kaart {
+  constructor(houder, gebied, opt) {
+    this.g = gebied; this.opt = opt || {}; this.houder = houder;
+    houder.classList.add('kaartvak'); if (this.opt.klein) houder.classList.add('klein');
+    houder.innerHTML = '';
+    const svg = this.svg = el('svg', { viewBox: gebied.vb.join(' '), preserveAspectRatio: 'xMidYMid meet', role: 'img', 'aria-label': 'Kaart van ' + gebied.naam });
+    houder.appendChild(svg);
+    el('rect', { x: -5000, y: -5000, width: 12000, height: 12000, fill: 'var(--zee)' }, svg);
+    this.lBasis = el('g', {}, svg);
+    this.lPoly = el('g', {}, svg);
+    // meren en rivieren liggen óver de gekleurde landen en provincies, anders verdwijnen ze eronder
+    this.lBoven = el('g', { class: 'boven' }, svg);
+    const BOVEN = { water: 1, meer: 1, rivier: 1 };
+    for (const b of gebied.basis) el('path', { d: b.d, class: 'k-' + b.k + ' ks' }, BOVEN[b.k] ? this.lBoven : this.lBasis);
+    this.lGebied = el('g', {}, svg); this.lLijn = el('g', {}, svg); this.lPunt = el('g', {}, svg); this.lLbl = el('g', {}, svg); this.lExtra = el('g', {}, svg);
+    this.nodes = {}; this.ids = [];
+    this.vb = gebied.vb.slice(); this.thuis = gebied.vb.slice();
+    if (!this.opt.klein) {
+      const z = document.createElement('div'); z.className = 'zoom';
+      z.innerHTML = '<button type="button" aria-label="Inzoomen">+</button><button type="button" aria-label="Uitzoomen">−</button><button type="button" aria-label="Hele kaart" style="font-size:16px">⤢</button>';
+      houder.appendChild(z);
+      const [bi, bu, bt] = z.querySelectorAll('button');
+      bi.onclick = () => this.zoomRond(0.7); bu.onclick = () => this.zoomRond(1 / 0.7); bt.onclick = () => this.zet(this.thuis);
+      this.bediening();
+    }
+    new ResizeObserver(() => this.schaal()).observe(houder);
+  }
+  // welke plekken staan er op de kaart; ctx = plekken die alleen als achtergrond meedoen
+  toon(ids, ctx) {
+    for (const l of [this.lPoly, this.lGebied, this.lLijn, this.lPunt, this.lLbl]) l.innerHTML = '';
+    this.nodes = {}; this.ids = ids.slice(); const I = this.g.items;
+    const teken = (id, neutraal) => {
+      const it = I[id]; if (!it) return; let n;
+      if (it.v === 'poly') n = el('path', { d: ringPad(it.g), class: 'it-poly c-' + it.c + (id.startsWith('oceaan:') ? ' c-zee' : '') }, it.c === 'land' ? this.lPoly : this.lGebied);
+      else if (it.v === 'lijn') n = el('path', { d: lijnPad(it.g), class: 'it-lijn c-' + it.c }, this.lLijn);
+      else n = el('circle', { cx: it.p[0], cy: it.p[1], r: 4, class: 'it-punt c-' + it.c }, this.lPunt);
+      if (neutraal) n.classList.add('neutraal');
+      n.dataset.id = id; this.nodes[id] = n;
+    };
+    for (const id of (ctx || [])) if (ids.indexOf(id) < 0) teken(id, true);
+    for (const id of ids) teken(id, false);
+    this.schaal();
+  }
+  kleur(fn) { for (const id of this.ids) { const n = this.nodes[id]; if (!n) continue; n.classList.remove('s-0', 's-1', 's-2', 's-3', 'neutraal'); const k = fn(id); if (k === 'neutraal') n.classList.add('neutraal'); else n.classList.add('s-' + k); } }
+  doel(id) { for (const k in this.nodes) this.nodes[k].classList.toggle('doel', k === id); if (id && this.nodes[id] && this.nodes[id].parentNode) this.nodes[id].parentNode.appendChild(this.nodes[id]); }
+  flits(id, goed) { const n = this.nodes[id]; if (!n) return; const c = goed ? 'flitsgoed' : 'flitsfout'; n.classList.add(c); setTimeout(() => n.classList.remove(c), 1300); }
+  puls(id) { this.lExtra.innerHTML = ''; if (!id) return; const it = this.g.items[id]; const p = it.v === 'punt' ? it.p : it.lp; this._puls = el('circle', { cx: p[0], cy: p[1], r: 10, class: 'puls' }, this.lExtra); this.schaal(); }
+  tikStip(p) { el('circle', { cx: p[0], cy: p[1], r: 3 * this.u(), class: 'tikstip' }, this.lExtra); }
+  wisExtra() { this.lExtra.innerHTML = ''; this._puls = null; }
+  labels(lijst) { // [{id, tekst, nr}]
+    this.lLbl.innerHTML = ''; this._lbl = lijst || [];
+    for (const l of this._lbl) { const it = this.g.items[l.id]; if (!it) continue; const p = it.v === 'punt' ? it.p : it.lp; const t = el('text', { x: p[0], y: p[1], class: 'lbl' + (l.nr ? ' nr' : ''), 'text-anchor': it.v === 'punt' ? 'start' : 'middle', 'dominant-baseline': 'central' }, this.lLbl); t.textContent = l.tekst; t.dataset.punt = it.v === 'punt' ? 1 : 0; }
+    this.schaal();
+  }
+  // ---- beeld ----
+  u() { const r = this.svg.getBoundingClientRect(); if (!r.width) return this.vb[2] / 800; return Math.max(this.vb[2] / r.width, this.vb[3] / r.height); }
+  schaal() {
+    const u = this.u(); const pr = (this.opt.klein ? 2.2 : 5.5) * u;
+    for (const id of Object.keys(this.nodes)) { const n = this.nodes[id]; if (n.tagName === 'circle') n.setAttribute('r', pr); else if (n.classList.contains('it-lijn')) n.style.strokeWidth = this.opt.klein ? 2 : 5; }
+    for (const t of this.lLbl.children) { t.style.fontSize = (13 * u) + 'px'; t.style.strokeWidth = (3.5 * u) + 'px'; if (t.dataset.punt === '1') t.setAttribute('dx', 8 * u); }
+    if (this._puls) this._puls.setAttribute('r', 16 * u);
+  }
+  zet(vb, thuis) { if (thuis) this.thuis = vb.slice(); this.vb = vb.slice(); this.svg.setAttribute('viewBox', this.vb.map(v => +v.toFixed(2)).join(' ')); this.schaal(); }
+  zoomRond(f, cx, cy) {
+    const [x, y, w, h] = this.vb; if (cx == null) { cx = x + w / 2; cy = y + h / 2; }
+    const max = this.g.vb[2] * 1.6, min = this.g.vb[2] / 40; let nw = Math.max(min, Math.min(max, w * f)); const k = nw / w;
+    this.zet([cx - (cx - x) * k, cy - (cy - y) * k, w * k, h * k]);
+  }
+  punt(e) { const pt = this.svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const m = this.svg.getScreenCTM(); if (!m) return null; const q = pt.matrixTransform(m.inverse()); return [q.x, q.y]; }
+  bediening() {
+    const ptrs = new Map(); let start = null, pinch = null, verschoven = false;
+    const svg = this.svg;
+    svg.addEventListener('pointerdown', e => { svg.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]); verschoven = false; if (ptrs.size === 1) start = { x: e.clientX, y: e.clientY, vb: this.vb.slice() }; if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), vb: this.vb.slice(), m: this.punt({ clientX: (a[0] + b[0]) / 2, clientY: (a[1] + b[1]) / 2 }) }; } });
+    svg.addEventListener('pointermove', e => {
+      if (!ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+      if (ptrs.size === 2 && pinch) { const [a, b] = [...ptrs.values()]; const d = Math.hypot(a[0] - b[0], a[1] - b[1]); this.vb = pinch.vb.slice(); this.zoomRond(pinch.d / d, pinch.m[0], pinch.m[1]); verschoven = true; return; }
+      if (ptrs.size === 1 && start) { const dx = e.clientX - start.x, dy = e.clientY - start.y; if (!verschoven && Math.hypot(dx, dy) < 8) return; verschoven = true; const u = this.u(); this.zet([start.vb[0] - dx * u, start.vb[1] - dy * u, start.vb[2], start.vb[3]]); }
+    });
+    const eind = e => { const was = ptrs.has(e.pointerId); ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null; if (ptrs.size === 0) { if (was && !verschoven && e.type === 'pointerup' && this.opTik) { const p = this.punt(e); if (p) this.opTik(p, e); } start = null; } };
+    svg.addEventListener('pointerup', eind); svg.addEventListener('pointercancel', eind);
+    svg.addEventListener('wheel', e => { e.preventDefault(); const p = this.punt(e); this.zoomRond(e.deltaY > 0 ? 1.15 : 1 / 1.15, p[0], p[1]); }, { passive: false });
+  }
+  // welke plek is aangetikt (uit de lijst ids)
+  raak(p, ids) {
+    const u = this.u(), I = this.g.items; let best = null, bs = 1e9;
+    for (const id of ids) {
+      const it = I[id]; if (!it) continue; const d = afstand(it, p[0], p[1]);
+      const tol = (it.v === 'punt' ? 20 : it.v === 'lijn' ? 16 : 7) * u; if (d > tol) continue;
+      let s;
+      if (it.v === 'punt') s = -1e6 + d; else if (it.v === 'lijn') s = -5e5 + d; else s = d > 0 ? 1e5 + d : Math.log(1 + oppervlak(it));
+      if (s < bs) { bs = s; best = id; }
+    }
+    return best;
+  }
+}

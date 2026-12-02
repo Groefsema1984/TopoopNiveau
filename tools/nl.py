@@ -1,0 +1,180 @@
+"""Bouwt data/nl.js: de kaart van Nederland met alle lagen en plekken."""
+import json, os, re
+from shapely.geometry import shape, Polygon, LineString, Point, box
+from shapely.ops import unary_union
+import geo
+from plaatsen_nl import PROVINCIES, HOOFDSTEDEN, PLAATSEN, GROTE_PLAATSEN, slug
+
+HIER = os.path.dirname(__file__)
+TT = json.load(open(os.path.join(HIER, 'topotour-geo.json')))
+TTI = json.load(open(os.path.join(HIER, 'topotour-items.json')))
+P = geo.proj_nl
+VB = [-20, -20, 830, 960]
+
+
+def ontleed(d):
+    """Relatief SVG-pad (M x,y l dx,dy ...) uit Topo-Tour -> lijst subpaden met absolute punten."""
+    subs = []; cur = None
+    for m in re.finditer(r'([Mlz])(?:(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?))?', d):
+        if m.group(1) == 'M':
+            cur = [(float(m.group(2)), float(m.group(3)))]; subs.append(cur)
+        elif m.group(1) == 'l':
+            x, y = cur[-1]; cur.append((x + float(m.group(2)), y + float(m.group(3))))
+    return subs
+
+
+def pl(ll):
+    return [P(lo, la) for lo, la in ll]
+
+
+items = {}
+
+
+def poly_item(id_, naam, cat, geom, tol=0.6, **kw):
+    it = {'n': naam, 'c': cat, 'v': 'poly', 'g': geo.ringen(geom, tol, 0.5), 'lp': geo.labelpunt(geom)}
+    it.update({k: v for k, v in kw.items() if v})
+    items[id_] = it; return geom
+
+
+def lijn_item(id_, naam, cat, geom, **kw):
+    it = {'n': naam, 'c': cat, 'v': 'lijn', 'g': geo.lijnen(geom, 0.4), 'lp': geo.labelpunt(geom)}
+    it.update({k: v for k, v in kw.items() if v})
+    items[id_] = it; return geom
+
+
+def punt_item(id_, naam, cat, lat, lon, **kw):
+    x, y = P(lon, lat)
+    it = {'n': naam, 'c': cat, 'v': 'punt', 'p': [geo.r1(x), geo.r1(y)], 'lp': [geo.r1(x), geo.r1(y)]}
+    it.update({k: v for k, v in kw.items() if v})
+    items[id_] = it; return Point(x, y)
+
+
+# ---------- basiskaart ----------
+basis = []
+kader = box(1.5, 50.4, 8.0, 54.0)
+buur = []
+for f in geo.laad('ne_10m_admin_0_countries'):
+    if f['properties']['ADM0_A3'] in ('BEL', 'DEU', 'FRA', 'LUX'):
+        g = shape(f['geometry']).intersection(kader)
+        if not g.is_empty:
+            buur.append(geo.projecteer(g, P))
+basis.append({'k': 'buur', 'd': geo.pad_van_ringen(geo.ringen(unary_union(buur), 0.6))})
+
+prov_geom = {}
+for f in geo.laad('ne_10m_admin_1_states_provinces'):
+    p = f['properties']
+    if p['admin'] == 'Netherlands' and p['name'] in PROVINCIES:
+        prov_geom[p['name']] = geo.projecteer(shape(f['geometry']), P)
+land = unary_union(list(prov_geom.values()))
+basis.append({'k': 'land', 'd': geo.pad_van_ringen(geo.ringen(land, 0.5, 1))})
+# meren uit Topo-Tour (IJsselmeer, Markermeer, Friese meren, Lauwersmeer)
+meren = [Polygon(ontleed(m['d'])[0]) for m in TT['meer']]
+flevo = Polygon(pl([[5.43, 52.535], [5.52, 52.58], [5.62, 52.60], [5.74, 52.60], [5.80, 52.57], [5.86, 52.53], [5.82, 52.47], [5.75, 52.42], [5.67, 52.38], [5.60, 52.35], [5.55, 52.33], [5.45, 52.30], [5.35, 52.29], [5.25, 52.30], [5.17, 52.33], [5.10, 52.36], [5.09, 52.41], [5.14, 52.44], [5.25, 52.47], [5.36, 52.50]]))
+water = unary_union(meren).difference(flevo.buffer(0))
+basis.append({'k': 'water', 'd': geo.pad_van_ringen(geo.ringen(water, 0.3))})
+grens = unary_union([g.boundary for g in prov_geom.values()])
+basis.append({'k': 'grens', 'd': geo.pad_van_lijnen(geo.lijnen(grens, 0.5))})
+riv = []
+for k, d in TT['riv'].items():
+    for dd in (d if isinstance(d, list) else [d]):
+        for s in ontleed(dd):
+            riv.append(s)
+basis.append({'k': 'rivier', 'd': ''.join('M' + 'L'.join('%.1f,%.1f' % xy for xy in s) for s in riv)})
+
+# ---------- laag 1: provincies ----------
+for naam in PROVINCIES:
+    poly_item('prov:' + slug(naam), naam, 'land', prov_geom[naam], tip=PROVINCIES[naam])
+
+# ---------- laag 2: hoofdsteden ----------
+for naam, (lat, lon, prov) in HOOFDSTEDEN.items():
+    punt_item('plaats:nl:' + slug(naam), naam, 'hoofdstad', lat, lon,
+              tip=('De hoofdstad van Nederland.' if naam == 'Amsterdam' else 'Hoofdstad van ' + prov + '.') +
+              (' Hier zitten de regering en het parlement.' if naam == 'Den Haag' else ''))
+
+# ---------- laag 3: de Cito-set uit Topo-Tour ----------
+CAT = {1: 'gebied', 2: 'gebied', 3: 'zee', 4: 'water', 5: 'water', 6: 'gebied'}
+NOORDZEE = Polygon(pl([[2.2, 51.35], [3.35, 51.38], [3.55, 51.62], [4.0, 51.98], [4.5, 52.45], [4.7, 52.95], [5.0, 53.25], [5.6, 53.5], [6.4, 53.55], [7.3, 53.72], [7.6, 54.2], [2.2, 54.2]]))
+cito = {}
+for it in TTI:
+    g = it['g']; naam = it['naam']; cat = CAT[it['b']]
+    if it['id'] in ('o', 'p'):
+        cat = 'zee'
+    if it['id'] == 'c':
+        cat = 'gebied'
+    id_ = 'nl:' + slug(naam)
+    alt = it.get('alt')
+    kw = dict(tip=it.get('tip'), alt=alt, lw=it.get('lw'))
+    if g['t'] == 'ring':
+        geom = Polygon(ontleed(TT['nl'][g['i']]['d'])[0])
+        poly_item(id_, naam, cat, geom, **kw)
+    elif g['t'] in ('poly', 'zpoly'):
+        poly_item(id_, naam, cat, Polygon(pl(g['ll'])).buffer(0), **kw)
+    elif g['t'] == 'meer':
+        geom = Polygon(pl(g['ll'])).buffer(0).intersection(water)
+        poly_item(id_, naam, cat, geom, **kw)
+    elif g['t'] == 'noordzee':
+        poly_item(id_, naam, cat, NOORDZEE.difference(land.buffer(2)), tol=1.5, **kw)
+    elif g['t'] == 'line':
+        if g.get('riv'):
+            segs = ontleed(TT['riv'][g['riv']])
+            if g.get('extra') == 'lekgat':
+                segs.append([(318, 566), (293, 556)])
+            from shapely.geometry import MultiLineString
+            geom = MultiLineString([LineString(s) for s in segs])
+        else:
+            geom = LineString(pl(g['ll']))
+        lijn_item(id_, naam, cat, geom, **kw)
+    items[id_]['blok'] = it['b']
+    cito.setdefault(it['b'], []).append(id_)
+
+# ---------- laag 3 en 4: plaatsen ----------
+alle_plaatsen = {}
+for prov, lijst in PLAATSEN.items():
+    for naam, lat, lon in lijst:
+        id_ = 'plaats:nl:' + slug(naam)
+        if id_ not in items:
+            punt_item(id_, naam, 'plaats', lat, lon, tip='Ligt in ' + prov + '.')
+        alle_plaatsen.setdefault(prov, []).append(id_)
+for naam in GROTE_PLAATSEN:
+    assert 'plaats:nl:' + slug(naam) in items, naam
+
+
+def geoms(ids):
+    out = []
+    for i in ids:
+        it = items[i]
+        if it['v'] == 'punt':
+            out.append(Point(*it['p']))
+        else:
+            for r in it['g']:
+                pts = list(zip(r[0::2], r[1::2]))
+                out.append(Polygon(pts) if it['v'] == 'poly' and len(pts) > 2 else LineString(pts))
+    return out
+
+
+def set_(id_, naam, ids, kader=None, uitleg=''):
+    return {'id': id_, 'naam': naam, 'items': ids, 'vb': kader or geo.kader(geoms(ids), 0.1, 120), 'uitleg': uitleg}
+
+
+heel = [geo.r1(v) for v in VB]
+prov_ids = ['prov:' + slug(n) for n in PROVINCIES]
+hfd_ids = ['plaats:nl:' + slug(n) for n in HOOFDSTEDEN]
+lagen = [
+    {'nr': 1, 'naam': 'Provincies', 'sets': [set_('nl-1', 'De 12 provincies', prov_ids, heel, 'Waar ligt welke provincie?')]},
+    {'nr': 2, 'naam': 'Hoofdsteden', 'sets': [set_('nl-2', 'Provinciehoofdsteden', hfd_ids, heel, 'De hoofdstad van elke provincie, en Amsterdam als hoofdstad van Nederland.')]},
+    {'nr': 3, 'naam': 'Grote plaatsen en de Cito-topo', 'sets': [
+        set_('nl-3a', 'Grote plaatsen', ['plaats:nl:' + slug(n) for n in GROTE_PLAATSEN], heel, 'De grootste steden van Nederland.'),
+        set_('nl-3b', 'Waddeneilanden', cito[1], None, 'Van west naar oost: Texel, Vlieland, Terschelling, Ameland, Schiermonnikoog.'),
+        set_('nl-3c', 'Streken', cito[2] + cito[6], heel, 'Gebieden met een eigen naam.'),
+        set_('nl-3d', 'Zeeën, meren en zeearmen', cito[3], heel, 'Zee, meer, zeearm en de Afsluitdijk.'),
+        set_('nl-3e', 'Rivieren en kanalen', cito[4] + cito[5], heel, 'Rijn, Maas en hun takken, en de grote kanalen.'),
+    ]},
+    {'nr': 4, 'naam': 'Plaatsen per provincie', 'sets': [
+        set_('nl-4-' + slug(p), p, alle_plaatsen[p], None, 'De bekende plaatsen in ' + p + '.') for p in PLAATSEN]},
+]
+
+uit = {'id': 'nl', 'naam': 'Nederland', 'vb': heel, 'basis': basis, 'lagen': lagen, 'items': items}
+os.makedirs(os.path.join(HIER, '..', 'data'), exist_ok=True)
+js = 'TOPO_DATA(' + json.dumps(uit, ensure_ascii=False, separators=(',', ':')) + ');\n'
+open(os.path.join(HIER, '..', 'data', 'nl.js'), 'w', encoding='utf-8').write(js)
+print('nl.js', len(js), 'tekens,', len(items), 'plekken')

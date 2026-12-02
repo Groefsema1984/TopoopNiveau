@@ -1,0 +1,11 @@
+{
+  "name": "topo-op-niveau",
+  "private": true,
+  "description": "Topo op Niveau: topografie oefenen op een echte kaart",
+  "scripts": {
+    "bouw": "python3 src/build.py",
+    "kaarten": "sh tools/haal_bron.sh && cd tools && python3 nl.py && python3 eu.py && python3 wereld.py",
+    "test": "node tests/data.test.js && node tests/motor.test.js",
+    "rook": "node tests/rook.test.js"
+  }
+}

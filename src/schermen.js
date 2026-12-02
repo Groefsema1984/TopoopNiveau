@@ -1,0 +1,119 @@
+/* ===== Schermen ===== */
+let SCHERM = 'home', R = null, KAART = null;
+function ster(vul) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l2.9 6.6 7.2.7-5.4 4.8 1.6 7.1L12 17.3 5.7 21l1.6-7.1L1.9 9.1l7.2-.7z" fill="' + (vul ? 'var(--goud)' : 'none') + '" stroke="' + (vul ? '#a8800f' : '#c8c4ba') + '" stroke-width="1.6" stroke-linejoin="round"/></svg>'; }
+function go(s, a, b) { SCHERM = s; try { speechSynthesis.cancel(); } catch (e) { } if (R && R.klok) clearInterval(R.klok); window.scrollTo(0, 0); document.body.dataset.scherm = s; profiel(); band(''); ({ welkom: schWelkom, home: schHome, gebied: schGebied, set: schSet, ouder: schOuder })[s](a, b); }
+function profiel() {
+  const p = $('#profiel'); if (!p) return;
+  p.innerHTML = S.naam ? '<span class="chip" title="Topo-sterren">' + ster(1) + ' ' + S.sterren + '</span><button class="chip knopje" id="stemknop" aria-pressed="' + S.stem + '">' + (S.stem ? '🔊' : '🔇') + '</button><button class="chip knopje" id="ouderknop">Ouders</button>' : '';
+  const st = $('#stemknop'); if (st) st.onclick = () => { S.stem = !S.stem; bewaar(); profiel(); };
+  const ok = $('#ouderknop'); if (ok) ok.onclick = () => go('ouder');
+}
+const app = () => $('#app');
+function band(eyb, titel, tekst) { const b = $('#bandhero'); if (!b) return; b.innerHTML = titel ? '<div class="eyb">' + eyb + '</div><h1>' + titel + '</h1>' + (tekst ? '<p>' + tekst + '</p>' : '') : ''; }
+
+function schWelkom() {
+  band('Groep 4 tot en met de brugklas', 'Topografie op een echte kaart', 'Nederland, Europa en de wereld. De kaart kleurt groen als je het kent.');
+  app().innerHTML = '<div class="wrap"><div class="welkom kaart"><span class="eyebrow">Welkom</span><h1>Topo op Niveau</h1><p class="zacht">Leer Nederland, Europa en de wereld kennen. Je oefent op een echte kaart, en de kaart kleurt groen als je het kent. Hoe heet jij?</p><input class="invoer" id="nm" maxlength="20" autocomplete="off" spellcheck="false" style="text-align:center"><button class="knop groot" id="ok">Start</button></div></div>';
+  const ok = () => { const v = $('#nm').value.trim(); if (!v) { $('#nm').focus(); return; } S.naam = v.slice(0, 20); bewaar(); zeg('Welkom, ' + S.naam + '!'); go('home'); };
+  $('#ok').onclick = ok; $('#nm').addEventListener('keydown', e => { if (e.key === 'Enter') ok(); }); $('#nm').focus();
+}
+
+// ---------- dashboard ----------
+function miniKaart(houder, g) {
+  const k = new Kaart(houder, g, { klein: true });
+  const ids = idsVanGebied(g).filter(id => g.items[id].v === 'poly' && g.items[id].c === 'land');
+  const rest = idsVanGebied(g).filter(id => ids.indexOf(id) < 0 && stap(id) > 0);
+  k.toon(ids.concat(rest)); k.kleur(id => stap(id) > 0 ? stap(id) : (g.items[id].c === 'land' ? 'neutraal' : 0));
+  return k;
+}
+function schHome() {
+  if (!S.naam) { go('welkom'); return; }
+  const d = vandaag(), gedaan = Math.min(3, S.dag[d] || 0);
+  const ov = S.overhoringen.filter(o => !o.klaar);
+  let h = '<div class="wrap"><div class="dash"><div>';
+  for (const o of ov) {
+    const n = o.datum ? Math.round((new Date(o.datum + 'T12:00') - new Date(d + 'T12:00')) / DAG) : null;
+    h += '<div class="kaart overhoring" style="margin-bottom:18px"><div class="rij"><div><span class="eyebrow">Overhoring van school</span><h2 style="font-size:24px;margin-top:4px">' + esc(o.naam) + '</h2><p class="zacht klein" style="margin:4px 0 0">' + o.items.length + ' plekken · ' + pctGekend(o.items) + '% gekend</p></div><span class="sp"></span>' +
+      (n != null && n >= 0 ? '<div class="aftel"><span class="n">' + n + '</span><span class="klein">' + (n === 0 ? 'vandaag is<br>de toets' : n === 1 ? 'dag tot<br>de toets' : 'dagen tot<br>de toets') + '</span></div>' : '') +
+      '<button class="knop" data-ov="' + o.id + '">Oefenen</button></div><div style="margin-top:12px">' + balk(o.items) + '</div></div>';
+  }
+  band('Nederland · Europa · Wereld', 'Hallo ' + esc(S.naam) + '!', 'Kies een kaart. Hoe meer je oefent, hoe meer de kaart vol kleurt.');
+  h += '<div class="sectie">Jouw kaarten</div><div class="werelden">';
+  for (const G of GEBIEDEN) { const g = DATA[G.id]; if (!g) continue; const ids = idsVanGebied(g); h += '<button class="wereld" data-g="' + G.id + '"><span class="mini" id="mini-' + G.id + '"></span><span class="tx"><h3>' + G.naam + '</h3><span class="zacht klein">' + G.sub + '</span><span class="pctrij"><b>' + pctGevuld(ids) + '%</b><span class="zacht">van de kaart gevuld</span></span>' + balk(ids) + '</span></button>'; }
+  h += '</div><div class="legenda" style="margin-top:12px"><span><i style="background:var(--s0)"></i>nog niet geoefend</span><span><i style="background:var(--s1)"></i>bezig</span><span><i style="background:var(--s2)"></i>gekend</span><span><i style="background:var(--s3)"></i>beheerst</span></div>';
+  h += '</div><aside style="display:flex;flex-direction:column;gap:18px"><div class="kaart"><span class="eyebrow">Dagmissie</span><p style="margin:6px 0 10px">Speel vandaag drie rondes. Dat is goed voor 30 extra punten.</p><div class="stip">' + [0, 1, 2].map(i => '<i class="' + (i < gedaan ? 'aan' : '') + '"></i>').join('') + '</div></div>' +
+    '<div class="kaart"><span class="eyebrow">Topo-sterren</span><div class="sterren" style="margin:8px 0">' + Array.from({ length: 10 }, (_, i) => ster(i < S.sterren % 10 || (S.sterren && S.sterren % 10 === 0 && i < 10))).join('') + '</div><p class="klein zacht" style="margin:0">' + S.meter + ' van de ' + PER_STER + ' punten tot je volgende ster. Je hebt er ' + S.sterren + '.</p></div>' +
+    '<div class="kaart"><span class="eyebrow">Wat ken je al?</span><div class="cats" style="margin-top:10px">' + CATS.map(([c, n]) => { const ids = [].concat(...GEBIEDEN.filter(G => DATA[G.id]).map(G => idsVanGebied(DATA[G.id], c))); return ids.length ? '<div class="cat"><b>' + n + '</b>' + balk(ids) + '<span>' + pctGekend(ids) + '%</span></div>' : ''; }).join('') + '</div></div></aside></div></div>';
+  app().innerHTML = h;
+  for (const G of GEBIEDEN) if (DATA[G.id]) miniKaart($('#mini-' + G.id), DATA[G.id]);
+  document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { piep('tik'); go('gebied', b.dataset.g); });
+  document.querySelectorAll('[data-ov]').forEach(b => b.onclick = () => { piep('tik'); go('set', 'ov', b.dataset.ov); });
+}
+
+// ---------- gebied ----------
+const GEBIEDCAT = {};
+function schGebied(gid) {
+  const g = DATA[gid]; if (S.dicht[gid]) { go('home'); return; }
+  const aan = aanbevolen(g); const ids = idsVanGebied(g);
+  let h = '<div class="wrap"><div class="rij" style="margin-bottom:14px"><button class="terug" data-terug>← Terug</button><h1 style="font-size:32px">' + g.naam + '</h1><span class="sp"></span><span class="chip">' + pctGevuld(ids) + '% gevuld</span></div><div class="gebied"><div><div class="chips" id="gcats" style="margin-bottom:10px"></div><div id="gkaart"></div><div class="legenda" style="margin-top:10px"><span><i style="background:var(--s0)"></i>nog niet geoefend</span><span><i style="background:var(--s1)"></i>bezig</span><span><i style="background:var(--s2)"></i>gekend</span><span><i style="background:var(--s3)"></i>beheerst</span></div>' +
+    '<div class="kaart" style="margin-top:16px"><span class="eyebrow">Per categorie</span><div class="cats" style="margin-top:10px">' + CATS.map(([c, n]) => { const ci = idsVanGebied(g, c); return ci.length ? '<div class="cat"><b>' + n + '</b>' + balk(ci) + '<span>' + pctGekend(ci) + '%</span></div>' : ''; }).join('') + '</div></div></div><div class="lagen">';
+  for (const l of g.lagen) {
+    const sets = l.sets.filter(s => !setDicht(g, s)); if (!sets.length) continue;
+    h += '<div class="kaart laag"><h3><span class="nr">' + l.nr + '</span>' + esc(l.naam) + (aan && aan.laag === l.nr ? '<span class="tip">Aanbevolen</span>' : '') + '</h3><div class="sets">' +
+      sets.map(s => '<button class="set" data-set="' + s.id + '"><b>' + esc(s.naam) + '</b><small>' + s.items.length + ' plekken · ' + pctGekend(s.items) + '% gekend</small>' + balk(s.items) + (S.stempel[s.id] ? '<span class="stempel">TOETS GEHAALD</span>' : '') + '</button>').join('') + '</div></div>';
+  }
+  h += '</div></div></div>';
+  app().innerHTML = h;
+  KAART = new Kaart($('#gkaart'), g);
+  const open_ = ids.filter(id => !g.lagen.some(l => l.sets.some(s => setDicht(g, s) && s.items.indexOf(id) >= 0)));
+  // de kaart toont één categorie tegelijk, zodat hij per categorie volloopt en niet alles over elkaar ligt
+  const cats = CATS.filter(([c]) => open_.some(id => g.items[id].c === c));
+  GEBIEDCAT[gid] = cats.some(([c]) => c === GEBIEDCAT[gid]) ? GEBIEDCAT[gid] : cats[0][0];
+  const kies = $('#gcats'); kies.innerHTML = cats.map(([c, n]) => '<button class="chip knopje' + (c === GEBIEDCAT[gid] ? ' aan' : '') + '" data-cat="' + c + '">' + esc(n) + '</button>').join('');
+  let zicht = [];
+  const teken = () => {
+    zicht = open_.filter(id => g.items[id].c === GEBIEDCAT[gid]);
+    KAART.toon(zicht, GEBIEDCAT[gid] === 'land' ? [] : context(g)); KAART.kleur(id => stap(id));
+    kies.querySelectorAll('[data-cat]').forEach(b => b.classList.toggle('aan', b.dataset.cat === GEBIEDCAT[gid]));
+  };
+  kies.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { GEBIEDCAT[gid] = b.dataset.cat; teken(); });
+  teken();
+  KAART.opTik = p => { const id = KAART.raak(p, zicht); if (id) { const it = g.items[id]; toast(it.n + ' · ' + ['nog niet geoefend', 'bezig', 'gekend', 'beheerst'][stap(id)]); zeg(it.n); } };
+  document.querySelector('[data-terug]').onclick = () => go('home');
+  document.querySelectorAll('[data-set]').forEach(b => b.onclick = () => { piep('tik'); go('set', gid, b.dataset.set); });
+}
+
+// ---------- set: spel kiezen ----------
+const SPELLEN = [
+  ['oef', 'Slim oefenen', 'De app kiest wat jij nu moet oefenen'],
+  ['ont', 'Ontdekken', 'Tik op de kaart en leer de namen'],
+  ['aan', 'Aanwijzen', 'Wijs de plek aan'],
+  ['ben', 'Benoemen', 'Kies de goede naam'],
+  ['schr', 'Schrijven', 'Typ de naam'],
+  ['puz', 'Kaartpuzzel', 'Sleep de namen op de kaart'],
+  ['race', 'Snelheidsrace', '60 seconden, zo veel mogelijk'],
+];
+function haalSet(gid, sid) {
+  if (gid === 'ov') { const o = S.overhoringen.find(x => x.id === sid); const g = DATA[o.gebied]; const its = o.items.map(i => g.items[i]).filter(Boolean); return { g, set: { id: 'ov-' + o.id, naam: o.naam, items: o.items.filter(i => g.items[i]), vb: kaderVan(its), uitleg: 'Overhoring van school', ov: o } }; }
+  return { g: DATA[gid], set: DATA[gid].sets[sid] };
+}
+function context(g) {
+  // de landen (of provincies) van het gebied doen mee als achtergrond, zodat je weet waar je bent
+  if (!g._ctx) g._ctx = Object.keys(g.items).filter(id => g.items[id].c === 'land' && g.items[id].v === 'poly' && !id.startsWith('regio:'));
+  return g._ctx;
+}
+function schSet(gid, sid) {
+  const { g, set } = haalSet(gid, sid); const pk = pctGekend(set.items);
+  const best = k => S.best[set.id + ':' + k];
+  let h = '<div class="wrap"><div class="rij" style="margin-bottom:14px"><button class="terug" data-terug>← Terug</button><div><span class="eyebrow">' + esc(set.ov ? 'Overhoring van school' : g.naam + ' · laag ' + set.laag) + '</span><h1 style="font-size:30px">' + esc(set.naam) + '</h1></div></div>' +
+    '<div class="veld"><div id="skaart"></div><div class="paneel"><div class="kaart"><p style="margin:0 0 10px">' + esc(set.uitleg || '') + '</p><div class="pctrij"><b>' + pk + '%</b><span class="zacht">gekend van ' + set.items.length + ' plekken</span></div>' + balk(set.items) + '</div>' +
+    '<div class="spellen">' + SPELLEN.map(([k, n, u]) => '<button class="spel' + (k === 'oef' ? ' hoofd' : '') + '" data-spel="' + k + '"><b>' + n + '</b><span>' + u + '</span>' + (best(k) != null ? '<span>' + (k === 'race' ? 'record ' + best(k) : 'beste ' + best(k) + '%') + '</span>' : '') + '</button>').join('') + '</div>' +
+    '<div class="kaart"><span class="eyebrow">Afsluitende toets</span><p class="klein" style="margin:6px 0 10px">' + (S.stempel[set.id] ? 'Je hebt deze toets gehaald. Je mag hem altijd opnieuw doen.' : pk >= 80 || set.ov ? 'Net als de echte overhoring: nummers op de kaart, jij typt de namen. Bij 80% goed krijg je een stempel.' : 'Ken je 80% van de plekken? Dan raden we de toets aan. Nu ken je ' + pk + '%.') + '</p><button class="knop' + (pk >= 80 || set.ov ? '' : ' zacht') + '" id="toetsknop">Start de toets</button></div></div></div></div>';
+  app().innerHTML = h;
+  KAART = new Kaart($('#skaart'), g); KAART.zet(set.vb, true);
+  KAART.toon(set.items, context(g, set)); KAART.kleur(id => stap(id));
+  KAART.opTik = p => { const id = KAART.raak(p, set.items); if (id) { toast(g.items[id].n); zeg(g.items[id].n); } };
+  document.querySelector('[data-terug]').onclick = () => set.ov ? go('home') : go('gebied', g.id);
+  document.querySelectorAll('[data-spel]').forEach(b => b.onclick = () => { piep('tik'); startSpel(g, set, b.dataset.spel); });
+  $('#toetsknop').onclick = () => startToets(g, set);
+}

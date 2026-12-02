@@ -1,0 +1,93 @@
+/* ===== Motor: gebieden laden, voortgang, beheersing en slim herhalen ===== */
+const GEBIEDEN = [
+  { id: 'nl', naam: 'Nederland', bestand: 'data/nl.js', sub: 'Provincies, plaatsen, wateren en streken' },
+  { id: 'eu', naam: 'Europa', bestand: 'data/eu.js', sub: 'Landen, hoofdsteden, zeeën en gebergtes' },
+  { id: 'wereld', naam: 'De wereld', bestand: 'data/wereld.js', sub: 'Werelddelen, landen en hoofdsteden' },
+];
+const CATS = [
+  ['deel', 'Werelddelen en oceanen'], ['land', 'Landen, provincies en staten'], ['hoofdstad', 'Hoofdsteden'], ['plaats', 'Grote plaatsen'],
+  ['water', 'Rivieren en waterwegen'], ['zee', 'Zeeën en meren'], ['gebied', 'Gebergtes en gebieden'],
+];
+const CATNAAM = Object.fromEntries(CATS);
+const DATA = {};
+let _wacht = {};
+function TOPO_DATA(d) {
+  for (const id in d.items) d.items[id].id = id;
+  d.sets = {}; for (const l of d.lagen) for (const s of l.sets) { s.laag = l.nr; s.gebied = d.id; d.sets[s.id] = s; }
+  DATA[d.id] = d; if (_wacht[d.id]) { _wacht[d.id](d); delete _wacht[d.id]; }
+}
+function laadGebied(id) {
+  if (DATA[id]) return Promise.resolve(DATA[id]);
+  const g = GEBIEDEN.find(x => x.id === id);
+  return new Promise((ok, fout) => { _wacht[id] = ok; const s = document.createElement('script'); s.src = g.bestand + '?v=' + BOUW; s.onerror = () => fout(new Error('laden mislukt')); document.head.appendChild(s); });
+}
+
+// ---------- toestand ----------
+const SLEUTEL = 'topoopniveau-v1', DAG = 864e5;
+function nieuweToestand() { return { v: 1, naam: '', pt: 0, meter: 0, sterren: 0, w: {}, best: {}, rec: {}, toetsen: [], stempel: {}, dag: {}, tijd: {}, missie: {}, dicht: {}, overhoringen: [], pin: '', stem: true }; }
+let S = nieuweToestand();
+function laadToestand() { try { const r = localStorage.getItem(SLEUTEL); if (r) { const o = JSON.parse(r); if (o && o.v) S = Object.assign(nieuweToestand(), o); } } catch (e) { } }
+function bewaar() { try { localStorage.setItem(SLEUTEL, JSON.stringify(S)); } catch (e) { } }
+function vandaag(t) { const d = t ? new Date(t) : new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+
+// ---------- beheersing per plek ----------
+// 0 nieuw · 1 bezig · 2 gekend (2x achter elkaar goed) · 3 beheerst (na een paar dagen nog goed, of goed in de toets)
+const HERHAAL = [2, 5, 12, 30];
+function wst(id) { return S.w[id] || (S.w[id] = { g: 0, f: 0, r: 0 }); }
+function stap(id) { const x = S.w[id]; if (!x || (!x.g && !x.f)) return 0; if (x.b) return 3; if (x.r >= 2) return 2; return 1; }
+function noteer(id, goed) {
+  const x = wst(id), nu = Date.now(); x.t = nu;
+  if (!goed) { x.f++; x.r = 0; x.b = false; x.k = 0; x.h = 0; x.due = 0; return; }
+  x.g++; x.r++;
+  if (x.r >= 2 && !x.k) { x.k = nu; x.h = 0; x.due = nu + HERHAAL[0] * DAG; }
+  else if (x.k && x.due && nu >= x.due) { x.h = (x.h || 0) + 1; x.b = true; x.due = nu + HERHAAL[Math.min(x.h, HERHAAL.length - 1)] * DAG; }
+}
+function toetsGoed(id) { const x = wst(id); x.g++; x.r = Math.max(x.r, 2); x.b = true; x.k = x.k || Date.now(); x.h = Math.max(x.h || 0, 1); x.due = Date.now() + HERHAAL[1] * DAG; }
+function isDue(id) { const x = S.w[id]; return !!(x && x.k && x.due && Date.now() >= x.due); }
+function telling(ids) { const t = [0, 0, 0, 0]; const gezien = new Set(); for (const id of ids) { if (gezien.has(id)) continue; gezien.add(id); t[stap(id)]++; } t.n = gezien.size; return t; }
+function pctGekend(ids) { const t = telling(ids); return t.n ? Math.round(100 * (t[2] + t[3]) / t.n) : 0; }
+function pctGevuld(ids) { const t = telling(ids); return t.n ? Math.round(100 * (t[3] + t[2] * 0.75 + t[1] * 0.25) / t.n) : 0; }
+function balk(ids) { const t = telling(ids), n = t.n || 1; return '<div class="balk"><i class="s3" style="width:' + (100 * t[3] / n) + '%"></i><i class="s2" style="width:' + (100 * t[2] / n) + '%"></i><i class="s1" style="width:' + (100 * t[1] / n) + '%"></i></div>'; }
+function idsVanGebied(g, cat) { const s = new Set(); for (const l of g.lagen) for (const st of l.sets) for (const id of st.items) if (!cat || g.items[id].c === cat) s.add(id); return [...s]; }
+function setDicht(g, set) { return !!(S.dicht[g.id] || S.dicht[set.id]); }
+function aanbevolen(g) { for (const l of g.lagen) for (const s of l.sets) if (!setDicht(g, s) && pctGekend(s.items) < 80) return s; return null; }
+
+// ---------- punten, sterren, dagmissie ----------
+const PER_STER = 100;
+let STERWACHT = 0;
+function punten(n) { if (n <= 0) return; S.pt += n; S.meter += n; while (S.meter >= PER_STER) { S.meter -= PER_STER; S.sterren++; STERWACHT++; } bewaar(); }
+function rondeKlaar() { const d = vandaag(); S.dag[d] = (S.dag[d] || 0) + 1; if (S.dag[d] >= 3 && !S.missie[d]) { S.missie[d] = true; punten(30); setTimeout(() => toast('Dagmissie volbracht: +30 punten!'), 300); } bewaar(); }
+
+// ---------- adaptief kiezen ----------
+function gewicht(id) { const s = stap(id); if (s === 0) return 3; if (s === 1) return S.w[id].r === 0 && S.w[id].f ? 7 : 5; if (s === 2) return isDue(id) ? 5 : 1.2; return isDue(id) ? 4 : 0.4; }
+function kiesRonde(ids, n) {
+  // maximaal 4 nieuwe plekken tegelijk; daarna komen ze pas als de vorige gekend zijn
+  const bezig = ids.filter(id => stap(id) === 1).length;
+  const nieuw = ids.filter(id => stap(id) === 0); const ruimte = Math.max(1, 4 - bezig);
+  const toegestaan = new Set(ids.filter(id => stap(id) !== 0).concat(schud(nieuw).slice(0, ruimte)));
+  const pool = ids.filter(id => toegestaan.has(id));
+  const uit = []; let vorige = null;
+  for (let i = 0; i < n; i++) {
+    let tot = 0; const w = pool.map(id => { let g = gewicht(id); if (id === vorige) g = 0; if (uit.filter(x => x === id).length >= 3) g = 0; tot += g; return g; });
+    if (!tot) break; let r = Math.random() * tot, k = 0; while (r > w[k] && k < pool.length - 1) { r -= w[k]; k++; }
+    uit.push(pool[k]); vorige = pool[k];
+  }
+  return uit;
+}
+// vraagvorm past bij hoe goed het kind de plek al kent
+function vorm(id) { const x = S.w[id]; const s = stap(id); if (s === 0) return 'ben'; if (s === 1) return x.r >= 1 ? 'aan' : (x.f > x.g ? 'ben' : 'aan'); return Math.random() < 0.6 ? 'schr' : 'aan'; }
+
+// ---------- hulpjes ----------
+function schud(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+function norm(s) { return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ĳ/g, 'ij').replace(/y/g, 'ij').replace(/[\s\-–'’.]/g, ''); }
+function lev(a, b) { const m = []; for (let i = 0; i <= a.length; i++) { m[i] = [i]; for (let j = 1; j <= b.length; j++) m[i][j] = i ? Math.min(m[i - 1][j] + 1, m[i][j - 1] + 1, m[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)) : j; } return m[a.length][b.length]; }
+function keur(inv, it) { const x = norm(inv); if (!x) return 'leeg'; const opties = [it.n].concat(it.alt || []).map(norm); if (opties.indexOf(x) >= 0) return 'goed'; const max = x.length >= 12 ? 2 : x.length >= 5 ? 1 : 0; return opties.some(o => lev(x, o) <= max) ? 'bijna' : 'fout'; }
+function metLw(it, hoofd) { const s = (it.lw ? it.lw + ' ' : '') + it.n; return hoofd ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+let STEM = null, AC = null;
+function kiesStem() { try { const v = speechSynthesis.getVoices(); STEM = v.find(x => /^nl[-_]NL/i.test(x.lang)) || v.find(x => /^nl/i.test(x.lang)) || null; } catch (e) { } }
+try { speechSynthesis.onvoiceschanged = kiesStem; kiesStem(); } catch (e) { }
+function zeg(t) { if (!S.stem) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'nl-NL'; if (STEM) u.voice = STEM; u.rate = .92; speechSynthesis.speak(u); } catch (e) { } }
+function piep(s) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const t = AC.currentTime, n = s === 'goed' ? [660, 990] : s === 'ster' ? [523, 659, 784, 1047] : s === 'tik' ? [880] : [300, 220]; n.forEach((f, i) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = s === 'fout' ? 'triangle' : 'sine'; o.frequency.value = f; g.gain.setValueAtTime(.0001, t + i * .08); g.gain.exponentialRampToValueAtTime(.14, t + i * .08 + .02); g.gain.exponentialRampToValueAtTime(.0001, t + i * .08 + .2); o.connect(g); g.connect(AC.destination); o.start(t + i * .08); o.stop(t + i * .08 + .22); }); } catch (e) { } }
+function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2400); }
+const $ = s => document.querySelector(s);
