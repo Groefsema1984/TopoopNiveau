@@ -72,11 +72,29 @@ async function gezinKoppel(code) {
   try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { }
   return j;
 }
+// iPad/iPhone in de browser: de app op het beginscherm heeft een eigen geheugen, los van Safari.
+// Daarom eerst op het beginscherm zetten en dan in die app koppelen, anders moet het twee keer.
+function gezinEerstBeginscherm() {
+  try {
+    const ua = navigator.userAgent || '', ios = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    const app = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+    return ios && !app;
+  } catch (e) { return false; }
+}
+function gezinBeginschermUitleg() {
+  const deel = '<svg viewBox="0 0 24 24" width="22" height="22" aria-label="deel-icoon" style="vertical-align:-5px"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5" fill="none" stroke="#0a84ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 11H6v9h12v-9h-2" fill="none" stroke="#0a84ff" stroke-width="2" stroke-linejoin="round"/></svg>';
+  return '<div class="kaart" id="gzIos" style="border:2px solid var(--knop);text-align:left;margin:12px 0"><h3 style="margin-top:0">📲 Eerst op het beginscherm zetten</h3>' +
+    '<p>Op de iPad heeft de app op het beginscherm een eigen geheugen, los van deze browser. Koppel daarom in de app zelf, dan hoeft het maar één keer:</p><ol>' +
+    '<li>Tik op het deel-icoon ' + deel + ' en kies <b>Zet op beginscherm</b>, daarna <b>Voeg toe</b>.</li>' +
+    '<li>Open Topo op Niveau vanaf het beginscherm en tik op <b>Inloggen leerling</b>.</li>' +
+    '<li>Typ daar de koppelcode' + (GEZIN_KOPPEL ? ': <b style="font-size:1.3em;letter-spacing:2px">' + esc(GEZIN_KOPPEL) + '</b>' : ' uit het ouderportaal') + '. De code werkt 15 minuten.</li></ol></div>';
+}
 function schGezinKoppel() {
+  const ios = gezinEerstBeginscherm();
   band('Ouderaccount', 'Koppel dit apparaat', 'Met de koppelcode uit het ouderportaal bewaar je je voortgang veilig, ook op andere apparaten.');
-  app().innerHTML = '<div class="wrap"><div class="welkom kaart"><span class="eyebrow">Koppelen</span><h2>Typ de koppelcode</h2><p class="zacht">Je ouder maakt de code in het ouderportaal. Hij is 15 minuten geldig.</p>' +
+  app().innerHTML = '<div class="wrap"><div class="welkom kaart"><span class="eyebrow">Koppelen</span><h2>Typ de koppelcode</h2>' + (ios ? gezinBeginschermUitleg() + '<p class="zacht">Liever gewoon hier in de browser oefenen? Dat kan ook: koppel dan hieronder.</p>' : '<p class="zacht">Je ouder maakt de code in het ouderportaal. Hij is 15 minuten geldig.</p>') +
     '<input class="invoer" id="gzCode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-EFGH" maxlength="12" value="' + esc(GEZIN_KOPPEL) + '">' +
-    '<div class="rij" style="margin-top:12px"><button class="knop" id="gzStart">Koppelen</button><button class="terug" id="gzTerug">← Terug</button></div><div id="gzMelding"></div>' +
+    '<div class="rij" style="margin-top:12px"><button class="knop' + (ios ? ' zacht' : '') + '" id="gzStart">' + (ios ? 'Toch hier in de browser koppelen' : 'Koppelen') + '</button><button class="terug" id="gzTerug">← Terug</button></div><div id="gzMelding"></div>' +
     '<p class="klein zacht" style="margin-top:8px">Bent u de ouder? Log in op het <a href="' + GEZIN.portaal + '">ouderportaal</a> om een koppelcode te maken. Nog geen account? <a href="' + GEZIN.portaal + '?aanmelden=1">Aanmelden</a>.</p></div></div>';
   const doe = async () => {
     const b = $('#gzStart'); b.disabled = true; $('#gzMelding').innerHTML = '';
