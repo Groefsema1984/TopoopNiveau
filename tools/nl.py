@@ -91,7 +91,7 @@ for naam, (lat, lon, prov) in HOOFDSTEDEN.items():
               tip=('De hoofdstad van Nederland.' if naam == 'Amsterdam' else 'Hoofdstad van ' + prov + '.') +
               (' Hier zitten de regering en het parlement.' if naam == 'Den Haag' else ''))
 
-# ---------- laag 3: de Cito-set uit Topo-Tour ----------
+# ---------- laag 3: basistopo groep 8 (bron: Topo-Tour) ----------
 CAT = {1: 'gebied', 2: 'gebied', 3: 'zee', 4: 'water', 5: 'water', 6: 'gebied'}
 NOORDZEE = Polygon(pl([[2.2, 51.35], [3.35, 51.38], [3.55, 51.62], [4.0, 51.98], [4.5, 52.45], [4.7, 52.95], [5.0, 53.25], [5.6, 53.5], [6.4, 53.55], [7.3, 53.72], [7.6, 54.2], [2.2, 54.2]]))
 cito = {}
@@ -162,7 +162,7 @@ hfd_ids = ['plaats:nl:' + slug(n) for n in HOOFDSTEDEN]
 lagen = [
     {'nr': 1, 'naam': 'Provincies', 'sets': [set_('nl-1', 'De 12 provincies', prov_ids, heel, 'Waar ligt welke provincie?')]},
     {'nr': 2, 'naam': 'Hoofdsteden', 'sets': [set_('nl-2', 'Provinciehoofdsteden', hfd_ids, heel, 'De hoofdstad van elke provincie, en Amsterdam als hoofdstad van Nederland.')]},
-    {'nr': 3, 'naam': 'Grote plaatsen en de Cito-topo', 'sets': [
+    {'nr': 3, 'naam': 'Basistopo groep 8', 'sets': [
         set_('nl-3a', 'Grote plaatsen', ['plaats:nl:' + slug(n) for n in GROTE_PLAATSEN], heel, 'De grootste steden van Nederland.'),
         set_('nl-3b', 'Waddeneilanden', cito[1], None, 'Van west naar oost: Texel, Vlieland, Terschelling, Ameland, Schiermonnikoog.'),
         set_('nl-3c', 'Streken', cito[2] + cito[6], heel, 'Gebieden met een eigen naam.'),
