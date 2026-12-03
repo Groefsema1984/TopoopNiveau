@@ -1,0 +1,31 @@
+# Goedgekeurde taalcheck-meldingen: nagekeken, geen fout (bijv. eigennaam, vakterm of bewust foute zin in een oefening).
+# Elke regel: regel | gemarkeerd woord | tekst
+MORFOLOGIK_RULE_NL_NL | %gekend | %gekend van
+MORFOLOGIK_RULE_NL_NL | %van | %van de kaart gevuld
+MORFOLOGIK_RULE_NL_NL | Aaiún | El Aaiún
+MORFOLOGIK_RULE_NL_NL | Ababa | Addis Ababa
+MORFOLOGIK_RULE_NL_NL | Azovse | Azovse Zee
+MORFOLOGIK_RULE_NL_NL | Balearische | Balearische Eilanden
+MORFOLOGIK_RULE_NL_NL | Basistopo | Basistopo groep 8
+MORFOLOGIK_RULE_NL_NL | Berenmeer | Grote Berenmeer
+MORFOLOGIK_RULE_NL_NL | Egeische | Egeische Zee
+MORFOLOGIK_RULE_NL_NL | Massif | Massif Central
+MORFOLOGIK_RULE_NL_NL | Novaja | Novaja Zemlja
+MORFOLOGIK_RULE_NL_NL | Ontwikkelaarsmodus | Ontwikkelaarsmodus aan op dit apparaat.
+MORFOLOGIK_RULE_NL_NL | Príncipe | São Tomé en Príncipe
+MORFOLOGIK_RULE_NL_NL | Tyrrheense | Tyrrheense Zee
+MORFOLOGIK_RULE_NL_NL | Verde | Cabo Verde
+MORFOLOGIK_RULE_NL_NL | Zemlja | Novaja Zemlja
+MORFOLOGIK_RULE_NL_NL | d'Ivoire | Côte d'Ivoire
+MORFOLOGIK_RULE_NL_NL | geoefendbeziggekendbeheerst | nog niet geoefendbeziggekendbeheerst
+MORFOLOGIK_RULE_NL_NL | kaartpuzzel | Ook ontdekken, benoemen, een kaartpuzzel en een snelheidsrace van een minuut.
+MORFOLOGIK_RULE_NL_NL | schiere | TV-TAS: de S van Schiermonnikoog, het laatste eiland in het rijtje, het verst naar het oosten. De naam komt van monniken in grijze (schiere) pijen.
+MORFOLOGIK_RULE_NL_NL | topo-ster | Nieuwe topo-ster!
+NL_MULTITOKEN_SPELLING_THREE | Santiago de Compostela | Santiago de Compostela
+NL_SIMPLE_REPLACE_IS_GEKEND_ | is gekend. | Twee keer achter elkaar goed is gekend. Daarna komt de plek terug na een paar dagen, een week en een maand, tot hij echt beheerst is.
+NL_SIMPLE_REPLACE_PHNOM_PENH | Phnom Penh | Phnom Penh
+SINT_X | Sint Maarten | Een land binnen het Koninkrijk der Nederlanden, net als Aruba en Sint Maarten. Geen lid van de Verenigde Naties.
+SINT_X | Sint Maarten | Een land binnen het Koninkrijk der Nederlanden, net als Curaçao en Sint Maarten. Geen lid van de Verenigde Naties.
+SINT_X | Sint Maarten | Sint Maarten
+SINT_X | Sint Petersburg | Sint Petersburg
+VLAKBIJ | dichtbij | Begin dichtbij: Nederland en de landen eromheen.
