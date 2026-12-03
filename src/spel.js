@@ -273,5 +273,5 @@ function start() {
   $('#logo').onclick = () => { if (gezinDicht() || !S.naam) { go('voorpagina'); return; } if (R && R.klok) clearInterval(R.klok); R = null; go('home'); };
   app().innerHTML = '<div class="wrap"><p class="zacht">Kaarten laden…</p></div>';
   const gz = gezinStart();
-  Promise.all(GEBIEDEN.map(G => laadGebied(G.id).catch(() => null))).then(() => go(gz || (gezinDicht() ? 'voorpagina' : S.naam ? 'home' : 'welkom')));
+  Promise.all(GEBIEDEN.map(G => laadGebied(G.id).catch(() => null))).then(() => go(gz || (location.hash === '#installeren' ? 'installeren' : gezinDicht() ? 'voorpagina' : S.naam ? 'home' : 'welkom')));
 }

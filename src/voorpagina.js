@@ -10,7 +10,7 @@ const VP = {
   kop: 'Topografie oefenen op een echte kaart',
   intro: 'Topo op Niveau is een online oefenprogramma voor topografie, van groep 4 tot en met de brugklas. Uw kind oefent op een echte kaart van Nederland, Europa en de wereld, en u zet de overhoring van school met een paar klikken klaar.',
   usp: ['Op een echte kaart', 'Slim herhalen', 'De topo van school'],
-  film: { src: 'media/uitleg-topo.mp4', poster: 'media/uitleg-topo-poster.jpg', tekst: 'Zo werkt Topo op Niveau, in drie minuten (zonder geluid, met uitleg in beeld).' },
+  film: { src: 'media/uitleg-topo.mp4', poster: 'media/uitleg-topo-poster-v2.jpg', tekst: 'Zo werkt Topo op Niveau, in drie minuten (zonder geluid, met uitleg in beeld).' },
   onderdelen: [
     ['Nederland', 'Provincies, provinciehoofdsteden, grote plaatsen, plaatsen per provincie, wateren, zeeën, eilanden en gebieden.'],
     ['Europa', 'Landen en hoofdsteden per regio, grote steden, zeeën, rivieren, gebergtes, eilanden, de Duitse deelstaten en de Belgische provincies.'],
@@ -70,7 +70,7 @@ function schVoorpagina() {
     '<div class="rij vprij"><a class="knop oranje" href="' + b + 'account.html?aanmelden=1">Aanmelden</a><a class="knop zacht" href="' + b + 'prijzen.html">Prijzen</a><a class="knop zacht" href="' + b + 'account.html">Ouderportaal</a></div></div></div></section>' +
     '<section class="vpblok"><div class="vpin"><span class="eyebrow">Ook Op Niveau</span><h2>Combineer met een andere app</h2>' +
     '<div class="vpzussen">' + VP_VAKKEN.filter(v => v[0] !== VP.vak).map(([k, n, g, x, u]) => '<a class="kaart vpzuskaart" data-vak="' + k + '" href="' + u + '"><span class="eyebrow">' + esc(g) + '</span><h3>' + esc(n) + '</h3><p>' + esc(x) + '</p><b>Meer over ' + esc(n.replace(' op Niveau', '')) + ' →</b></a>').join('') + '</div>' +
-    '<div class="kaart vpstart"><div><h3>Heeft uw kind al een koppelcode?</h3><p class="zacht">Dan logt het hier in en gaat het verder waar het gebleven was.</p></div><button class="knop oranje" id="vpInloggen" type="button">Inloggen leerling</button></div>' +
+    '<div class="kaart vpstart"><div><h3>Heeft uw kind al een koppelcode?</h3><p class="zacht">Dan logt het hier in en gaat het verder waar het gebleven was.</p></div><button class="knop oranje" id="vpInloggen" type="button">Inloggen leerling</button></div>' + installLink() +
     '</div></section></main>';
   $('#vpInloggen').onclick = () => go('gezinKoppel');
   $('#vpFilmknop').onclick = () => vpNaar('filmpje');
