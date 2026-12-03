@@ -16,9 +16,9 @@ function gezinToegang() { if (!S.gezin) return true; const t = S.toegang; return
 // dicht: zonder koppeling (en zonder master-code) alleen de voorpagina en het koppelscherm
 const gezinDicht = () => gezinAan() && !S.gezin && !(typeof gsMaster === 'function' && gsMaster());
 function gezinBlok(naam) {
-  if (gezinDicht()) return ['voorpagina', 'gezinKoppel'].includes(naam) ? naam : 'voorpagina';
+  if (gezinDicht()) return ['voorpagina', 'gezinKoppel', 'installeren'].includes(naam) ? naam : 'voorpagina';
   if (naam === 'voorpagina' && S.naam) return 'home';
-  return S.gezin && !gezinToegang() && !['gezinGesloten', 'gezinKoppel', 'welkom'].includes(naam) ? 'gezinGesloten' : naam;
+  return S.gezin && !gezinToegang() && !['gezinGesloten', 'gezinKoppel', 'welkom', 'installeren'].includes(naam) ? 'gezinGesloten' : naam;
 }
 
 // ---------- outbox met antwoorden (blijft bewaard tot de server ze heeft) ----------
