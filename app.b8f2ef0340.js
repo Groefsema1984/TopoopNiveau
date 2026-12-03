@@ -1,4 +1,4 @@
-const BOUW = 'b2c171ad1f';
+const BOUW = 'b8f2ef0340';
 /* ===== Motor: gebieden laden, voortgang, beheersing en slim herhalen ===== */
 const GEBIEDEN = [
   { id: 'nl', naam: 'Nederland', bestand: 'data/nl.js', sub: 'Provincies, plaatsen, wateren en streken' },
