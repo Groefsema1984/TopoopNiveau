@@ -1,4 +1,4 @@
-const BOUW = '6c942f849f';
+const BOUW = 'b2c171ad1f';
 /* ===== Motor: gebieden laden, voortgang, beheersing en slim herhalen ===== */
 const GEBIEDEN = [
   { id: 'nl', naam: 'Nederland', bestand: 'data/nl.js', sub: 'Provincies, plaatsen, wateren en streken' },
@@ -25,7 +25,7 @@ function laadGebied(id) {
 
 // ---------- toestand ----------
 const SLEUTEL = 'topoopniveau-v1', DAG = 864e5;
-function nieuweToestand() { return { v: 1, naam: '', pt: 0, meter: 0, sterren: 0, w: {}, best: {}, rec: {}, toetsen: [], stempel: {}, dag: {}, tijd: {}, missie: {}, dicht: {}, overhoringen: [], pin: '', stem: true }; }
+function nieuweToestand() { return { v: 1, naam: '', pt: 0, meter: 0, sterren: 0, w: {}, best: {}, rec: {}, toetsen: [], stempel: {}, dag: {}, tijd: {}, missie: {}, dicht: {}, overhoringen: [], pin: '', stem: true, start: {} }; }
 let S = nieuweToestand();
 function laadToestand() { try { const r = localStorage.getItem(SLEUTEL); if (r) { const o = JSON.parse(r); if (o && o.v) S = Object.assign(nieuweToestand(), o); } } catch (e) { } }
 function bewaar() { S.upd = Date.now(); gezinVuil(); try { localStorage.setItem(SLEUTEL, JSON.stringify(S)); } catch (e) { } }
@@ -52,7 +52,12 @@ function pctGevuld(ids) { const t = telling(ids); return t.n ? Math.round(100 * 
 function balk(ids) { const t = telling(ids), n = t.n || 1; return '<div class="balk"><i class="s3" style="width:' + (100 * t[3] / n) + '%"></i><i class="s2" style="width:' + (100 * t[2] / n) + '%"></i><i class="s1" style="width:' + (100 * t[1] / n) + '%"></i></div>'; }
 function idsVanGebied(g, cat) { const s = new Set(); for (const l of g.lagen) for (const st of l.sets) for (const id of st.items) if (!cat || g.items[id].c === cat) s.add(id); return [...s]; }
 function setDicht(g, set) { return !!(S.dicht[g.id] || S.dicht[set.id]); }
-function aanbevolen(g) { for (const l of g.lagen) for (const s of l.sets) if (!setDicht(g, s) && pctGekend(s.items) < 80) return s; return null; }
+// na de starttoets: lagen die het kind al kent overslaan bij "Aanbevolen"
+function aanbevolen(g) { const st = S.start && S.start[g.id]; for (const l of g.lagen) { if (st && l.nr < st.laag) continue; for (const s of l.sets) if (!setDicht(g, s) && pctGekend(s.items) < 80) return s; } for (const l of g.lagen) for (const s of l.sets) if (!setDicht(g, s) && pctGekend(s.items) < 80) return s; return null; }
+// Richtlijn: in welke groep oefenen de meeste scholen dit onderdeel (zie DEKKING.md). Elke school volgt haar eigen methode.
+const GROEP_RICHTLIJN = [[/^nl-1/, 'groep 4-5'], [/^nl-2/, 'groep 5'], [/^nl-3/, 'groep 6-8'], [/^nl-4/, 'groep 7-8'], [/^eu-[12]/, 'groep 7'], [/^eu-[34]/, 'groep 7-8'], [/^eu-5/, 'brugklas'],
+  [/^w-1/, 'groep 6'], [/^w-[23]-(bekend|steden)$/, 'groep 8'], [/^w-4/, 'groep 8'], [/^w-[235]/, 'brugklas']];
+const groepVan = sid => (GROEP_RICHTLIJN.find(([r]) => r.test(sid)) || [0, ''])[1];
 
 // ---------- punten, sterren, dagmissie ----------
 const PER_STER = 100;
@@ -298,10 +303,12 @@ function schGebied(gid) {
   for (const l of g.lagen) {
     const sets = l.sets.filter(s => !setDicht(g, s)); if (!sets.length) continue;
     h += '<div class="kaart laag"><h3><span class="nr">' + l.nr + '</span>' + esc(l.naam) + (aan && aan.laag === l.nr ? '<span class="tip">Aanbevolen</span>' : '') + '</h3><div class="sets">' +
-      sets.map(s => '<button class="set" data-set="' + s.id + '"><b>' + esc(s.naam) + '</b><small>' + s.items.length + ' plekken · ' + pctGekend(s.items) + '% gekend</small>' + balk(s.items) + (S.stempel[s.id] ? '<span class="stempel">TOETS GEHAALD</span>' : '') + '</button>').join('') + '</div></div>';
+      sets.map(s => '<button class="set" data-set="' + s.id + '"><b>' + esc(s.naam) + '</b><small>' + s.items.length + ' plekken · ' + pctGekend(s.items) + '% gekend' + (groepVan(s.id) ? ' · meestal in ' + groepVan(s.id) : '') + '</small>' + balk(s.items) + (S.stempel[s.id] ? '<span class="stempel">TOETS GEHAALD</span>' : '') + '</button>').join('') + '</div></div>';
   }
+  h += '<div class="kaart laag"><h3>Wat ken je al?</h3><p class="klein zacht" style="margin:4px 0 10px">' + (S.start && S.start[g.id] ? 'Je deed de starttoets op ' + esc(S.start[g.id].datum.split('-').reverse().join('-')) + '. Je mag hem opnieuw doen.' : 'Doe de starttoets: ' + Math.min(3 * g.lagen.length, 15) + ' korte vragen. Dan weet je waar je kunt beginnen.') + '</p><button class="knop zacht" id="starttoets">Starttoets</button></div>';
   h += '</div></div></div>';
   app().innerHTML = h;
+  $('#starttoets').onclick = () => { piep('tik'); startInstap(g); };
   KAART = new Kaart($('#gkaart'), g);
   const open_ = ids.filter(id => !g.lagen.some(l => l.sets.some(s => setDicht(g, s) && s.items.indexOf(id) >= 0)));
   // de kaart toont één categorie tegelijk, zodat hij per categorie volloopt en niet alles over elkaar ligt
@@ -366,7 +373,7 @@ function spelScherm(g, set, titel) {
 }
 function terugNaarSet(g, set) { if (set.ov) go('set', 'ov', set.ov.id); else go('set', g.id, set.id); }
 function vgBalk() { const v = $('#vg'); if (!v || !R.qs) return; v.innerHTML = R.qs.map((_, i) => '<i class="' + (i < R.res.length ? (R.res[i] ? 'ok' : 'x') : i === R.i ? 'nu' : '') + '"></i>').join(''); }
-function kleurNu() { KAART.kleur(id => R.m === 'toets' ? 'neutraal' : stap(id)); }
+function kleurNu() { KAART.kleur(id => R.m === 'toets' || R.m === 'start' ? 'neutraal' : stap(id)); }
 
 function startSpel(g, set, m) {
   const ids = set.items.slice();
@@ -382,7 +389,7 @@ function startSpel(g, set, m) {
 }
 function volgende() {
   if (R.i >= R.qs.length) return rondeEinde();
-  const id = R.qs[R.i]; R.id = id; R.vorm = R.m === 'oef' ? vorm(id) : R.m; R.poging = 0;
+  const id = R.qs[R.i]; R.id = id; R.vorm = R.m === 'oef' ? vorm(id) : R.m === 'start' ? 'ben' : R.m; R.poging = 0; R.opts = null;
   vgBalk(); kleurNu(); KAART.doel(null); KAART.wisExtra(); KAART.labels([]);
   ({ aan: vraagAanwijzen, ben: vraagBenoemen, schr: vraagSchrijven })[R.vorm](id);
 }
@@ -394,6 +401,7 @@ function antwoord(goed, uitleg) {
   m.innerHTML = (goed ? '<b>Goed!</b> ' : '<b>Bijna.</b> ') + (uitleg || '') + (it.tip ? '<br><span class="klein">' + esc(it.tip) + '</span>' : '');
   pv.appendChild(m);
   const b = document.createElement('button'); b.className = 'knop'; b.textContent = R.i + 1 >= R.qs.length ? 'Klaar' : 'Volgende'; b.onclick = () => { R.i++; volgende(); }; pv.appendChild(b); b.focus();
+  if (typeof meldKnop === 'function') meldKnop(pv, b);
   if (goed) zeg(metLw(it, true) + '.'); else zeg('Dit is ' + metLw(it) + '.');
   kleurNu(); KAART.doel(R.id); KAART.labels([{ id: R.id, tekst: it.n }]);
 }
@@ -417,7 +425,7 @@ function opties(id) {
 }
 function vraagBenoemen(id) {
   const it = R.g.items[id]; KAART.doel(id); KAART.puls(id); KAART.opTik = null;
-  const op = opties(id);
+  const op = opties(id); R.opts = op;
   $('#pv').innerHTML = '<div class="kaart"><div class="vraag">Hoe heet de oranje plek?</div><p class="zacht klein" style="margin:8px 0 12px">' + esc(CATNAAM[it.c] || '') + '</p><div class="opties">' + op.map(o => '<button class="optie" data-o="' + esc(o) + '">' + esc(R.g.items[o].n) + '</button>').join('') + '</div></div>';
   document.querySelectorAll('[data-o]').forEach(b => b.onclick = () => {
     if (R.klaar) return; R.klaar = true; const goed = b.dataset.o === id;
@@ -438,6 +446,7 @@ function vraagSchrijven(id) {
   $('#ok').onclick = () => ok(false); $('#weet').onclick = () => ok(true); inv.addEventListener('keydown', e => { if (e.key === 'Enter') ok(false); });
 }
 function rondeEinde() {
+  if (R.m === 'start') return instapEinde();
   const goed = R.res.filter(Boolean).length, pct = Math.round(100 * goed / Math.max(1, R.res.length));
   const k = R.set.id + ':' + R.m; S.best[k] = Math.max(S.best[k] || 0, pct); rondeKlaar(); bewaar();
   KAART.doel(null); KAART.wisExtra(); KAART.labels([]); kleurNu();
@@ -447,6 +456,34 @@ function rondeEinde() {
     '<div class="rij" style="margin-top:14px"><button class="knop" id="nog">Nog een ronde</button><button class="knop zacht" id="kies">Ander spel</button></div></div>';
   $('#nog').onclick = () => startSpel(R.g, R.set, R.m); $('#kies').onclick = () => terugNaarSet(R.g, R.set);
   zeg(pct >= 80 ? 'Super gedaan!' : 'Goed geoefend!'); sterFeest();
+}
+// ---------- starttoets: wat ken je al? ----------
+// Per laag van het gebied drie plekken (benoemen, meerkeuze). De eerste laag met minder dan 2 van de 3 goed wordt
+// het startpunt; "Aanbevolen" slaat de lagen daarvoor over. Goede antwoorden tellen mee als geoefend.
+function startInstap(g) {
+  const qs = [], laagVan = {};
+  for (const l of g.lagen) {
+    const ids = [...new Set([].concat(...l.sets.filter(s => !setDicht(g, s)).map(s => s.items)))].filter(id => !(id in laagVan));
+    for (const id of schud(ids).slice(0, 3)) { qs.push(id); laagVan[id] = l.nr; }
+  }
+  const set = { id: 'start-' + g.id, naam: 'Starttoets ' + g.naam, items: qs.slice(), vb: g.vb };
+  R = { g, set, m: 'start', i: 0, res: [], pt: 0, fout: [], start: Date.now(), qs, laagVan };
+  spelScherm(g, set, 'Starttoets: wat ken je al?'); kleurNu(); volgende();
+}
+function instapEinde() {
+  const g = R.g, per = {};
+  R.qs.forEach((id, i) => { const l = R.laagVan[id]; per[l] = per[l] || [0, 0]; per[l][1]++; if (R.res[i]) per[l][0]++; });
+  const lagen = g.lagen.filter(l => per[l.nr]);
+  const zwak = lagen.find(l => per[l.nr][0] < Math.min(2, per[l.nr][1]));
+  const laag = zwak ? zwak.nr : (lagen.length ? lagen[lagen.length - 1].nr : 1);
+  S.start = S.start || {}; S.start[g.id] = { laag, datum: vandaag() }; rondeKlaar(); bewaar();
+  KAART.doel(null); KAART.wisExtra(); KAART.labels([]); KAART.kleur(id => stap(id));
+  const naam = (g.lagen.find(l => l.nr === laag) || {}).naam || '';
+  $('#pv').innerHTML = '<div class="kaart"><span class="eyebrow">Starttoets klaar</span><h2 style="font-size:28px;margin:6px 0">Begin bij: ' + esc(naam) + '</h2>' +
+    '<div class="cats" style="margin:10px 0">' + lagen.map(l => '<div class="cat"><b>' + esc(l.naam) + '</b><span>' + per[l.nr][0] + ' van ' + per[l.nr][1] + ' goed</span></div>').join('') + '</div>' +
+    '<p class="klein zacht">' + (zwak ? 'Wat je al kent, hoef je niet opnieuw te leren. Bij "Aanbevolen" zie je waar je kunt beginnen.' : 'Je kent van elk onderdeel al veel. Oefen verder bij het laatste onderdeel.') + '</p>' +
+    '<div class="rij" style="margin-top:14px"><button class="knop" id="kies">Naar de kaart</button></div></div>';
+  $('#kies').onclick = () => go('gebied', g.id); zeg('Begin bij ' + naam + '.');
 }
 function sterFeest(klaar) {
   if (!STERWACHT) { klaar && klaar(); return; } STERWACHT--; piep('ster');
@@ -604,6 +641,36 @@ function start() {
   Promise.all(GEBIEDEN.map(G => laadGebied(G.id).catch(() => null))).then(() => go(gz || (gezinDicht() ? 'voorpagina' : S.naam ? 'home' : 'welkom')));
 }
 
+/* ===== Twijfelvragen: "Klopt deze vraag niet?" (zie KWALITEIT.md, punt 5) =====
+   Onder elke uitkomst in een oefenronde staat een knop. Een melding gaat als event mee met de gewone opslag in de
+   ouderomgeving (alleen als de app gekoppeld is) en komt in het maandrapport. Geen vrije tekst, geen persoonsgegevens:
+   alleen welke plek, welke vraag en de reden. */
+const MELD_REDENEN = [['antwoord', 'De plek op de kaart klopt niet'], ['taal', 'De naam is verkeerd geschreven'], ['meer', 'Een ander antwoord is ook goed'], ['onduidelijk', 'De vraag is onduidelijk']];
+const MELD_VRAAG = { aan: 'Wijs {n} aan.', ben: 'Welke plek is oranje? ({n})', schr: 'Schrijf de naam van de oranje plek. ({n})' };
+function meldCode(g, id) { const t = (g.id + '|' + id).toLowerCase(); let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return 'vq:' + (h >>> 0).toString(36); }
+const meldKan = () => !!(S && S.gezin);
+function meldKnop(pv, voor) {
+  if (!meldKan() || !R || !R.id) return;
+  const v = document.createElement('div'); v.id = 'meldVak'; v.style.marginTop = '10px';
+  v.innerHTML = '<button type="button" class="knop zacht klein" id="meldOpen">Klopt deze vraag niet?</button>';
+  pv.insertBefore(v, voor || null); $('#meldOpen').onclick = meldOpen;
+}
+function meldOpen() {
+  const v = $('#meldVak'); if (!v) return;
+  v.innerHTML = '<div class="kaart" style="padding:14px"><b>Wat klopt er niet?</b>' +
+    MELD_REDENEN.map(([k, t], i) => '<label style="display:block;margin-top:8px"><input type="radio" name="meldReden" value="' + k + '"' + (i ? '' : ' checked') + '> ' + t + '</label>').join('') +
+    '<div class="rij" style="margin-top:12px;gap:8px"><button type="button" class="knop klein" id="meldStuur">Versturen</button><button type="button" class="knop zacht klein" id="meldTerug">Annuleren</button></div></div>';
+  $('#meldStuur').onclick = meldStuur; $('#meldTerug').onclick = () => { v.innerHTML = '<button type="button" class="knop zacht klein" id="meldOpen">Klopt deze vraag niet?</button>'; $('#meldOpen').onclick = meldOpen; };
+}
+function meldStuur() {
+  const v = $('#meldVak'); if (!v || !R) return; const r = document.querySelector('input[name="meldReden"]:checked');
+  const it = R.g.items[R.id], plek = R.g.id + '/' + R.id;
+  gezinEvent({ t: 'melding', vc: meldCode(R.g, R.id), sj: plek + '|' + R.vorm, ld: plek, vorm: R.vorm, niv: R.set.id || '', reden: r ? r.value : 'antwoord',
+    vraag: (MELD_VRAAG[R.vorm] || '{n}').replace('{n}', it.n).slice(0, 400), opties: (R.opts || []).map(x => R.g.items[x].n).join(' | ').slice(0, 400), juist: it.n });
+  bewaar();
+  v.innerHTML = '<p class="klein zacht" style="margin:0">Dank je! We kijken deze vraag na.</p>';
+}
+
 // ===== Master-ontwikkelaarsinlog van Op Niveau (in alle apps precies hetzelfde bestand) =====
 // Eén persoonlijke code die in elke app alles opent: alle niveaus en levels, alles bekijken, het docentscherm.
 // - In de app staat alleen een PBKDF2-hash van de code (SHA-256, 310.000 rondes, eigen zout). De code zelf staat nergens.
@@ -709,11 +776,29 @@ async function gezinKoppel(code) {
   try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { }
   return j;
 }
+// iPad/iPhone in de browser: de app op het beginscherm heeft een eigen geheugen, los van Safari.
+// Daarom eerst op het beginscherm zetten en dan in die app koppelen, anders moet het twee keer.
+function gezinEerstBeginscherm() {
+  try {
+    const ua = navigator.userAgent || '', ios = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    const app = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+    return ios && !app;
+  } catch (e) { return false; }
+}
+function gezinBeginschermUitleg() {
+  const deel = '<svg viewBox="0 0 24 24" width="22" height="22" aria-label="deel-icoon" style="vertical-align:-5px"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5" fill="none" stroke="#0a84ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 11H6v9h12v-9h-2" fill="none" stroke="#0a84ff" stroke-width="2" stroke-linejoin="round"/></svg>';
+  return '<div class="kaart" id="gzIos" style="border:2px solid var(--knop);text-align:left;margin:12px 0"><h3 style="margin-top:0">📲 Eerst op het beginscherm zetten</h3>' +
+    '<p>Op de iPad heeft de app op het beginscherm een eigen geheugen, los van deze browser. Koppel daarom in de app zelf, dan hoeft het maar één keer:</p><ol>' +
+    '<li>Tik op het deel-icoon ' + deel + ' en kies <b>Zet op beginscherm</b>, daarna <b>Voeg toe</b>.</li>' +
+    '<li>Open Topo op Niveau vanaf het beginscherm en tik op <b>Inloggen leerling</b>.</li>' +
+    '<li>Typ daar de koppelcode' + (GEZIN_KOPPEL ? ': <b style="font-size:1.3em;letter-spacing:2px">' + esc(GEZIN_KOPPEL) + '</b>' : ' uit het ouderportaal') + '. De code werkt 15 minuten.</li></ol></div>';
+}
 function schGezinKoppel() {
+  const ios = gezinEerstBeginscherm();
   band('Ouderaccount', 'Koppel dit apparaat', 'Met de koppelcode uit het ouderportaal bewaar je je voortgang veilig, ook op andere apparaten.');
-  app().innerHTML = '<div class="wrap"><div class="welkom kaart"><span class="eyebrow">Koppelen</span><h2>Typ de koppelcode</h2><p class="zacht">Je ouder maakt de code in het ouderportaal. Hij is 15 minuten geldig.</p>' +
+  app().innerHTML = '<div class="wrap"><div class="welkom kaart"><span class="eyebrow">Koppelen</span><h2>Typ de koppelcode</h2>' + (ios ? gezinBeginschermUitleg() + '<p class="zacht">Liever gewoon hier in de browser oefenen? Dat kan ook: koppel dan hieronder.</p>' : '<p class="zacht">Je ouder maakt de code in het ouderportaal. Hij is 15 minuten geldig.</p>') +
     '<input class="invoer" id="gzCode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-EFGH" maxlength="12" value="' + esc(GEZIN_KOPPEL) + '">' +
-    '<div class="rij" style="margin-top:12px"><button class="knop" id="gzStart">Koppelen</button><button class="terug" id="gzTerug">← Terug</button></div><div id="gzMelding"></div>' +
+    '<div class="rij" style="margin-top:12px"><button class="knop' + (ios ? ' zacht' : '') + '" id="gzStart">' + (ios ? 'Toch hier in de browser koppelen' : 'Koppelen') + '</button><button class="terug" id="gzTerug">← Terug</button></div><div id="gzMelding"></div>' +
     '<p class="klein zacht" style="margin-top:8px">Bent u de ouder? Log in op het <a href="' + GEZIN.portaal + '">ouderportaal</a> om een koppelcode te maken. Nog geen account? <a href="' + GEZIN.portaal + '?aanmelden=1">Aanmelden</a>.</p></div></div>';
   const doe = async () => {
     const b = $('#gzStart'); b.disabled = true; $('#gzMelding').innerHTML = '';

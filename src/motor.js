@@ -24,7 +24,7 @@ function laadGebied(id) {
 
 // ---------- toestand ----------
 const SLEUTEL = 'topoopniveau-v1', DAG = 864e5;
-function nieuweToestand() { return { v: 1, naam: '', pt: 0, meter: 0, sterren: 0, w: {}, best: {}, rec: {}, toetsen: [], stempel: {}, dag: {}, tijd: {}, missie: {}, dicht: {}, overhoringen: [], pin: '', stem: true }; }
+function nieuweToestand() { return { v: 1, naam: '', pt: 0, meter: 0, sterren: 0, w: {}, best: {}, rec: {}, toetsen: [], stempel: {}, dag: {}, tijd: {}, missie: {}, dicht: {}, overhoringen: [], pin: '', stem: true, start: {} }; }
 let S = nieuweToestand();
 function laadToestand() { try { const r = localStorage.getItem(SLEUTEL); if (r) { const o = JSON.parse(r); if (o && o.v) S = Object.assign(nieuweToestand(), o); } } catch (e) { } }
 function bewaar() { S.upd = Date.now(); gezinVuil(); try { localStorage.setItem(SLEUTEL, JSON.stringify(S)); } catch (e) { } }
@@ -51,7 +51,12 @@ function pctGevuld(ids) { const t = telling(ids); return t.n ? Math.round(100 * 
 function balk(ids) { const t = telling(ids), n = t.n || 1; return '<div class="balk"><i class="s3" style="width:' + (100 * t[3] / n) + '%"></i><i class="s2" style="width:' + (100 * t[2] / n) + '%"></i><i class="s1" style="width:' + (100 * t[1] / n) + '%"></i></div>'; }
 function idsVanGebied(g, cat) { const s = new Set(); for (const l of g.lagen) for (const st of l.sets) for (const id of st.items) if (!cat || g.items[id].c === cat) s.add(id); return [...s]; }
 function setDicht(g, set) { return !!(S.dicht[g.id] || S.dicht[set.id]); }
-function aanbevolen(g) { for (const l of g.lagen) for (const s of l.sets) if (!setDicht(g, s) && pctGekend(s.items) < 80) return s; return null; }
+// na de starttoets: lagen die het kind al kent overslaan bij "Aanbevolen"
+function aanbevolen(g) { const st = S.start && S.start[g.id]; for (const l of g.lagen) { if (st && l.nr < st.laag) continue; for (const s of l.sets) if (!setDicht(g, s) && pctGekend(s.items) < 80) return s; } for (const l of g.lagen) for (const s of l.sets) if (!setDicht(g, s) && pctGekend(s.items) < 80) return s; return null; }
+// Richtlijn: in welke groep oefenen de meeste scholen dit onderdeel (zie DEKKING.md). Elke school volgt haar eigen methode.
+const GROEP_RICHTLIJN = [[/^nl-1/, 'groep 4-5'], [/^nl-2/, 'groep 5'], [/^nl-3/, 'groep 6-8'], [/^nl-4/, 'groep 7-8'], [/^eu-[12]/, 'groep 7'], [/^eu-[34]/, 'groep 7-8'], [/^eu-5/, 'brugklas'],
+  [/^w-1/, 'groep 6'], [/^w-[23]-(bekend|steden)$/, 'groep 8'], [/^w-4/, 'groep 8'], [/^w-[235]/, 'brugklas']];
+const groepVan = sid => (GROEP_RICHTLIJN.find(([r]) => r.test(sid)) || [0, ''])[1];
 
 // ---------- punten, sterren, dagmissie ----------
 const PER_STER = 100;

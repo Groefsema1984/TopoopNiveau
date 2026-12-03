@@ -47,6 +47,27 @@ const POORT = 8799, root = path.join(__dirname, '..');
         for (let k = 0; k < 5 && await p.$('#fv'); k++) { await p.click('#fv'); await p.waitForTimeout(100); } // sterrenfeest wegklikken
         await p.screenshot({ path: path.join(process.env.TOPO_SCHERM || '/tmp', 'rook-' + breed + '-' + set + '.png') });
       }
+      // starttoets: per laag drie benoemvragen; alles goed = beginnen bij de laatste laag; groep-richtlijn bij elk onderdeel
+      await p.click('#logo'); await p.click('[data-g=nl]'); await p.waitForTimeout(300);
+      assert.ok(await p.evaluate(() => /meestal in groep 4-5/.test(document.querySelector('[data-set=nl-1]').textContent)), 'groep-richtlijn bij de provincies');
+      await p.click('#starttoets'); await p.waitForTimeout(300);
+      assert.equal(await p.evaluate(() => R.qs.length), 12, 'starttoets Nederland: 4 lagen x 3 vragen');
+      for (let k = 0; k < 12; k++) { await p.evaluate(() => document.querySelector('[data-o="' + CSS.escape(R.id) + '"]').click()); await p.waitForTimeout(20); await p.evaluate(() => [...document.querySelectorAll('#pv .knop')].pop().click()); await p.waitForTimeout(20); }
+      assert.equal(await p.evaluate(() => S.start.nl.laag), 4, 'alles goed: beginnen bij laag 4');
+      assert.ok(await p.evaluate(() => /Begin bij/.test(document.querySelector('#pv').textContent)));
+      await p.evaluate(() => { S.start = {}; bewaar(); }); await p.click('#kies'); await p.waitForTimeout(200);
+      // "Klopt deze vraag niet?": alleen met koppeling; de melding gaat zonder persoonsgegevens naar de outbox
+      assert.ok(!await p.$('#meldOpen'), 'meldknop zonder koppeling hoort er niet te zijn');
+      await p.click('#logo'); await p.click('[data-g=nl]'); await p.click('[data-set=nl-1]'); await p.click('[data-spel=ben]'); await p.waitForTimeout(300);
+      await p.evaluate(() => { S.gezin = { test: 1 }; localStorage.removeItem('topoopniveau-outbox'); });
+      await p.evaluate(() => document.querySelector('[data-o]').click()); await p.waitForTimeout(100);
+      await p.click('#meldOpen'); await p.click('input[value=taal]'); await p.click('#meldStuur'); await p.waitForTimeout(100);
+      const meld = await p.evaluate(() => JSON.parse(localStorage.getItem('topoopniveau-outbox') || '[]').filter(e => e.t === 'melding'));
+      assert.equal(meld.length, 1, 'melding in de outbox'); assert.equal(meld[0].reden, 'taal'); assert.match(meld[0].vc, /^vq:[0-9a-z]{1,13}$/);
+      assert.ok(meld[0].juist && meld[0].sj.startsWith('nl/') && !('naam' in meld[0]), 'melding zonder naam van het kind');
+      assert.ok(await p.evaluate(() => [...document.querySelectorAll('#pv .knop')].pop().textContent).then(t => /Volgende|Klaar/.test(t)), 'Volgende blijft de laatste knop');
+      await p.evaluate(() => { delete S.gezin; bewaar(); });
+      await p.click('#stop'); await p.waitForTimeout(200);
       const gekend = await p.evaluate(() => Object.keys(S.w).length);
       assert.ok(gekend > 10, 'voortgang wordt niet bijgehouden');
       await p.click('#logo'); await p.click('[data-g=eu]'); await p.click('[data-set=eu-1-buren]'); await p.click('#toetsknop'); await p.waitForTimeout(300);
