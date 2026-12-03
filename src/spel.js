@@ -8,7 +8,7 @@ function spelScherm(g, set, titel) {
 }
 function terugNaarSet(g, set) { if (set.ov) go('set', 'ov', set.ov.id); else go('set', g.id, set.id); }
 function vgBalk() { const v = $('#vg'); if (!v || !R.qs) return; v.innerHTML = R.qs.map((_, i) => '<i class="' + (i < R.res.length ? (R.res[i] ? 'ok' : 'x') : i === R.i ? 'nu' : '') + '"></i>').join(''); }
-function kleurNu() { KAART.kleur(id => R.m === 'toets' ? 'neutraal' : stap(id)); }
+function kleurNu() { KAART.kleur(id => R.m === 'toets' || R.m === 'start' ? 'neutraal' : stap(id)); }
 
 function startSpel(g, set, m) {
   const ids = set.items.slice();
@@ -24,7 +24,7 @@ function startSpel(g, set, m) {
 }
 function volgende() {
   if (R.i >= R.qs.length) return rondeEinde();
-  const id = R.qs[R.i]; R.id = id; R.vorm = R.m === 'oef' ? vorm(id) : R.m; R.poging = 0;
+  const id = R.qs[R.i]; R.id = id; R.vorm = R.m === 'oef' ? vorm(id) : R.m === 'start' ? 'ben' : R.m; R.poging = 0; R.opts = null;
   vgBalk(); kleurNu(); KAART.doel(null); KAART.wisExtra(); KAART.labels([]);
   ({ aan: vraagAanwijzen, ben: vraagBenoemen, schr: vraagSchrijven })[R.vorm](id);
 }
@@ -36,6 +36,7 @@ function antwoord(goed, uitleg) {
   m.innerHTML = (goed ? '<b>Goed!</b> ' : '<b>Bijna.</b> ') + (uitleg || '') + (it.tip ? '<br><span class="klein">' + esc(it.tip) + '</span>' : '');
   pv.appendChild(m);
   const b = document.createElement('button'); b.className = 'knop'; b.textContent = R.i + 1 >= R.qs.length ? 'Klaar' : 'Volgende'; b.onclick = () => { R.i++; volgende(); }; pv.appendChild(b); b.focus();
+  if (typeof meldKnop === 'function') meldKnop(pv, b);
   if (goed) zeg(metLw(it, true) + '.'); else zeg('Dit is ' + metLw(it) + '.');
   kleurNu(); KAART.doel(R.id); KAART.labels([{ id: R.id, tekst: it.n }]);
 }
@@ -59,7 +60,7 @@ function opties(id) {
 }
 function vraagBenoemen(id) {
   const it = R.g.items[id]; KAART.doel(id); KAART.puls(id); KAART.opTik = null;
-  const op = opties(id);
+  const op = opties(id); R.opts = op;
   $('#pv').innerHTML = '<div class="kaart"><div class="vraag">Hoe heet de oranje plek?</div><p class="zacht klein" style="margin:8px 0 12px">' + esc(CATNAAM[it.c] || '') + '</p><div class="opties">' + op.map(o => '<button class="optie" data-o="' + esc(o) + '">' + esc(R.g.items[o].n) + '</button>').join('') + '</div></div>';
   document.querySelectorAll('[data-o]').forEach(b => b.onclick = () => {
     if (R.klaar) return; R.klaar = true; const goed = b.dataset.o === id;
@@ -80,6 +81,7 @@ function vraagSchrijven(id) {
   $('#ok').onclick = () => ok(false); $('#weet').onclick = () => ok(true); inv.addEventListener('keydown', e => { if (e.key === 'Enter') ok(false); });
 }
 function rondeEinde() {
+  if (R.m === 'start') return instapEinde();
   const goed = R.res.filter(Boolean).length, pct = Math.round(100 * goed / Math.max(1, R.res.length));
   const k = R.set.id + ':' + R.m; S.best[k] = Math.max(S.best[k] || 0, pct); rondeKlaar(); bewaar();
   KAART.doel(null); KAART.wisExtra(); KAART.labels([]); kleurNu();
@@ -89,6 +91,34 @@ function rondeEinde() {
     '<div class="rij" style="margin-top:14px"><button class="knop" id="nog">Nog een ronde</button><button class="knop zacht" id="kies">Ander spel</button></div></div>';
   $('#nog').onclick = () => startSpel(R.g, R.set, R.m); $('#kies').onclick = () => terugNaarSet(R.g, R.set);
   zeg(pct >= 80 ? 'Super gedaan!' : 'Goed geoefend!'); sterFeest();
+}
+// ---------- starttoets: wat ken je al? ----------
+// Per laag van het gebied drie plekken (benoemen, meerkeuze). De eerste laag met minder dan 2 van de 3 goed wordt
+// het startpunt; "Aanbevolen" slaat de lagen daarvoor over. Goede antwoorden tellen mee als geoefend.
+function startInstap(g) {
+  const qs = [], laagVan = {};
+  for (const l of g.lagen) {
+    const ids = [...new Set([].concat(...l.sets.filter(s => !setDicht(g, s)).map(s => s.items)))].filter(id => !(id in laagVan));
+    for (const id of schud(ids).slice(0, 3)) { qs.push(id); laagVan[id] = l.nr; }
+  }
+  const set = { id: 'start-' + g.id, naam: 'Starttoets ' + g.naam, items: qs.slice(), vb: g.vb };
+  R = { g, set, m: 'start', i: 0, res: [], pt: 0, fout: [], start: Date.now(), qs, laagVan };
+  spelScherm(g, set, 'Starttoets: wat ken je al?'); kleurNu(); volgende();
+}
+function instapEinde() {
+  const g = R.g, per = {};
+  R.qs.forEach((id, i) => { const l = R.laagVan[id]; per[l] = per[l] || [0, 0]; per[l][1]++; if (R.res[i]) per[l][0]++; });
+  const lagen = g.lagen.filter(l => per[l.nr]);
+  const zwak = lagen.find(l => per[l.nr][0] < Math.min(2, per[l.nr][1]));
+  const laag = zwak ? zwak.nr : (lagen.length ? lagen[lagen.length - 1].nr : 1);
+  S.start = S.start || {}; S.start[g.id] = { laag, datum: vandaag() }; rondeKlaar(); bewaar();
+  KAART.doel(null); KAART.wisExtra(); KAART.labels([]); KAART.kleur(id => stap(id));
+  const naam = (g.lagen.find(l => l.nr === laag) || {}).naam || '';
+  $('#pv').innerHTML = '<div class="kaart"><span class="eyebrow">Starttoets klaar</span><h2 style="font-size:28px;margin:6px 0">Begin bij: ' + esc(naam) + '</h2>' +
+    '<div class="cats" style="margin:10px 0">' + lagen.map(l => '<div class="cat"><b>' + esc(l.naam) + '</b><span>' + per[l.nr][0] + ' van ' + per[l.nr][1] + ' goed</span></div>').join('') + '</div>' +
+    '<p class="klein zacht">' + (zwak ? 'Wat je al kent, hoef je niet opnieuw te leren. Bij "Aanbevolen" zie je waar je kunt beginnen.' : 'Je kent van elk onderdeel al veel. Oefen verder bij het laatste onderdeel.') + '</p>' +
+    '<div class="rij" style="margin-top:14px"><button class="knop" id="kies">Naar de kaart</button></div></div>';
+  $('#kies').onclick = () => go('gebied', g.id); zeg('Begin bij ' + naam + '.');
 }
 function sterFeest(klaar) {
   if (!STERWACHT) { klaar && klaar(); return; } STERWACHT--; piep('ster');
