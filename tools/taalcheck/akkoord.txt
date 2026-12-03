@@ -1,5 +1,6 @@
 # Goedgekeurde taalcheck-meldingen: nagekeken, geen fout (bijv. eigennaam, vakterm of bewust foute zin in een oefening).
 # Elke regel: regel | gemarkeerd woord | tekst
+HET_FIETS | het deel-icoon | Tik op het deel-icoon
 MORFOLOGIK_RULE_NL_NL | %gekend | %gekend van
 MORFOLOGIK_RULE_NL_NL | %van | %van de kaart gevuld
 MORFOLOGIK_RULE_NL_NL | Aaiún | El Aaiún
