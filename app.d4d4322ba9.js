@@ -1,4 +1,4 @@
-const BOUW = '9416108ada';
+const BOUW = 'd4d4322ba9';
 /* Socialemediaknoppen Op Niveau: in de voettekst van elke site en app, in deze vaste volgorde.
    DIT IS DE ENIGE PLEK MET DE PROFIELLINKS. Dit bestand is in elke Op Niveau-repo precies hetzelfde:
    pas je een link aan, kopieer het bestand dan naar alle repo's (zie de README van op-niveau.nl).
@@ -69,7 +69,7 @@ function vandaag(t) { const d = t ? new Date(t) : new Date(); return d.getFullYe
 
 // ---------- beheersing per plek ----------
 // 0 nieuw · 1 bezig · 2 gekend (2x achter elkaar goed) · 3 beheerst (na een paar dagen nog goed, of goed in de toets)
-const HERHAAL = [2, 5, 12, 30];
+const HERHAAL = [2, 7, 14, 30, 60]; // 2 dagen, 1 week, 2 weken, 1 maand, 2 maanden (zelfde als Rekenen en Taal)
 function wst(id) { return S.w[id] || (S.w[id] = { g: 0, f: 0, r: 0 }); }
 function stap(id) { const x = S.w[id]; if (!x || (!x.g && !x.f)) return 0; if (x.b) return 3; if (x.r >= 2) return 2; return 1; }
 function noteer(id, goed) {
@@ -978,15 +978,15 @@ function gezinStart() {
 /* ===== Voorpagina Topo op Niveau =====
    Vaste opbouw van elke vakpagina (zelfde in Rekenen, Taal en Topo; keuze Sander 2-12, "format A"):
    kop zoals op-niveau.nl · hero · filmpje · wat oefent uw kind · zo werkt het (4 vaste kaarten) · zo ziet het eruit (6)
-   · voor wie en welke niveaus · aan de slag (alles via op-niveau.nl) · ook Op Niveau (de andere twee vakken) · voettekst.
+   · voor wie en welke niveaus · aan de slag (alles via op-niveau.nl) · ook Op Niveau (de andere vakken) · voettekst.
    Aanmelden, prijzen, ouderportaal, scholen, contact en privacy staan op op-niveau.nl. */
 const VP = {
   app: 'Topo op Niveau', vak: 'topo',
   basis: 'https://op-niveau.nl/',
   doelgroep: 'groep 4 tot en met de brugklas',
   kop: 'Topografie oefenen op een echte kaart',
-  intro: 'Topo op Niveau is een online oefenprogramma voor topografie, van groep 4 tot en met de brugklas. Uw kind oefent op een echte kaart van Nederland, Europa en de wereld, en u zet de overhoring van school met een paar klikken klaar.',
-  usp: ['Op een echte kaart', 'Slim herhalen', 'De topo van school'],
+  intro: 'Topo op Niveau groeit met uw kind mee, van groep 4 tot en met de brugklas. Uw kind oefent op een echte kaart van Nederland, Europa en de wereld, van grof naar fijn. Door slim herhalen blijven de plekken hangen, ook na de toets. En u zet de overhoring van school met een paar klikken klaar.',
+  usp: ['Op een echte kaart', 'Blijvend onthouden', 'De topo van school'],
   film: { src: 'media/uitleg-topo.mp4', poster: 'media/uitleg-topo-poster-v2.jpg', tekst: 'Zo werkt Topo op Niveau, in drie minuten (zonder geluid, met uitleg in beeld).' },
   onderdelen: [
     ['Nederland', 'Provincies, provinciehoofdsteden, grote plaatsen, plaatsen per provincie, wateren, zeeën, eilanden en gebieden.'],
@@ -996,8 +996,8 @@ const VP = {
   werkt: [
     'De app kiest zelf de vragen. Een nieuwe plek begint makkelijk met kiezen, daarna aanwijzen op de kaart en tot slot de naam typen.',
     'Mis? Dan wordt de goede plek oranje op de kaart, met een geheugensteuntje erbij. Kleine spelfoutjes rekenen we goed, met de juiste schrijfwijze.',
-    'Twee keer achter elkaar goed is gekend. Daarna komt de plek terug na een paar dagen, een week en een maand, tot hij echt beheerst is.',
-    'Een toets zoals op school: nummers op de kaart, uw kind typt de namen. In de ouderhoek zet u de plekken van de overhoring van school klaar.'
+    'Weet uw kind een plek twee keer achter elkaar, dan kent het die plek. Daarna komt de plek terug na 2 dagen, 1 week, 2 weken, 1 maand en 2 maanden. Zo kent uw kind de kaart ook na de toets nog.',
+    'Per kaart ziet uw kind hoeveel plekken het al kent. Een toets zoals op school: nummers op de kaart, uw kind typt de namen. In de ouderhoek zet u de overhoring van school klaar.'
   ],
   schermen: [
     ['home', 'Kaarten die vollopen', 'Per kaart en per onderdeel ziet uw kind hoe ver het is. Bovenaan staat de overhoring van school, met de dagen tot de toets.'],
@@ -1010,18 +1010,19 @@ const VP = {
   niveaus: 'Van grof naar fijn: eerst provincies, landen en werelddelen, daarna hoofdsteden en grote plaatsen, en tot slot plaatsen per provincie, rivieren, zeeën en gebergtes. Alles staat open. In de ouderhoek kunt u onderdelen dichtzetten die uw kind nog niet hoeft te leren.',
   ladder: ['Groep 4', 'Groep 5', 'Groep 6', 'Groep 7', 'Groep 8', 'Brugklas']
 };
-// De drie vakken, in dezelfde volgorde en met dezelfde tekst als op op-niveau.nl
+// De vier vakken, in dezelfde volgorde en met dezelfde tekst als op op-niveau.nl
 const VP_VAKKEN = [
   ['rekenen', 'Rekenen op Niveau', 'Groep 3 tot en met 6 vwo', 'Getallen, verhoudingen, meten en meetkunde, verbanden.', 'https://rekenenopniveau.nl/'],
   ['taal', 'Taal op Niveau', 'Groep 3 tot en met 6 vwo', 'Lezen, woordenschat, spelling en grammatica, met voorleesknop.', 'https://taal-op-niveau.nl/'],
-  ['topo', 'Topo op Niveau', 'Groep 4 tot en met de brugklas', 'Nederland, Europa en de wereld op een echte kaart.', 'https://topoopniveau.nl/']
+  ['topo', 'Topo op Niveau', 'Groep 4 tot en met de brugklas', 'Nederland, Europa en de wereld op een echte kaart.', 'https://topoopniveau.nl/'],
+  ['typen', 'Typen op Niveau', 'Groep 5 tot volwassen', 'Blind typen met tien vingers, tot het typdiploma.', 'https://typenopniveau.nl/']
 ];
 // Vier vaste kaarten "Zo werkt het" (koppen en iconen zijn in elk vak gelijk)
 const VP_WERKT = [
-  ['Op het eigen niveau', '<path d="M4 18h4v-4h4v-4h4V6h4"/><path d="M16 6h4v4"/>'],
-  ['Uitleg bij elke fout', '<path d="M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z"/><path d="M9.5 19h5M10.5 21.5h3"/>'],
-  ['Slim herhalen', '<path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/>'],
-  ['Toetsen', '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="m9.5 14 2 2 4-4.5"/>']
+  ['Groeit met uw kind mee', '<path d="M4 18h4v-4h4v-4h4V6h4"/><path d="M16 6h4v4"/>'],
+  ['Leren van fouten', '<path d="M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z"/><path d="M9.5 19h5M10.5 21.5h3"/>'],
+  ['Blijvend onthouden', '<path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/>'],
+  ['Zelf zien dat je groeit', '<path d="M4 20h16"/><path d="M7 16v-3M12 16V9M17 16V5"/>']
 ];
 const vpIcoon = d => '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
 function vpNaar(id) { const d = $('#' + id); if (d) d.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
