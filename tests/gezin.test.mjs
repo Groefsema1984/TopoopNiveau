@@ -124,7 +124,12 @@ try {
   // ontkoppeld door de ouder
   await q('update public.apparaten set ingetrokken = now()');
   await page.evaluate(() => { bewaar(); return sync(); });
-  ok(await page.evaluate(() => syncStatus) === 'fout' && (await page.evaluate(() => syncFout)).includes('ontkoppeld'), 'ingetrokken apparaat kan niet meer opslaan');
+  ok(await page.evaluate(() => S.toegang && S.toegang.status === 'ontkoppeld' && SCHERM === 'gezinGesloten'), 'ingetrokken apparaat: oefenen stopt meteen');
+  ok((await page.textContent('#app')).includes('niet meer gekoppeld'), 'kind ziet dat het apparaat niet meer gekoppeld is');
+  // een nieuwe koppellink werkt daarna weer
+  await q("insert into prive.koppelcodes(hash, kind_id, app, verloopt) values ($1, $2, 'topo', now() + interval '1 day')", [await sha256('STUVWXYZ'), kind]);
+  await page.click('#gzNieuw'); await page.fill('#gzCode', 'STUV-WXYZ'); await page.click('#gzStart'); await page.waitForTimeout(800);
+  ok(await page.evaluate(() => gezinToegang() && SCHERM === 'home'), 'nieuwe code: weer gekoppeld en oefenen kan weer');
 } finally { await browser.close(); api.close(); web.kill(); }
 console.log(`\nOuderomgeving in Topo op Niveau: ${goed} goed, ${fouten} fout.`);
 process.exit(fouten ? 1 : 0);
