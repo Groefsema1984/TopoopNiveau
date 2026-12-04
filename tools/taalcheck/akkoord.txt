@@ -21,6 +21,7 @@ MORFOLOGIK_RULE_NL_NL | d'Ivoire | Côte d'Ivoire
 MORFOLOGIK_RULE_NL_NL | geoefendbeziggekendbeheerst | nog niet geoefendbeziggekendbeheerst
 MORFOLOGIK_RULE_NL_NL | kaartpuzzel | Ook ontdekken, benoemen, een kaartpuzzel en een snelheidsrace van een minuut.
 MORFOLOGIK_RULE_NL_NL | schiere | TV-TAS: de S van Schiermonnikoog, het laatste eiland in het rijtje, het verst naar het oosten. De naam komt van monniken in grijze (schiere) pijen.
+MORFOLOGIK_RULE_NL_NL | topo-overhoring | Topo oefenen op een echte kaart: provincies, Europa en de wereld, groep 4 tot en met de brugklas. Zet de topo-overhoring van school klaar. 7 dagen gratis.
 MORFOLOGIK_RULE_NL_NL | topo-ster | Nieuwe topo-ster!
 NL_MULTITOKEN_SPELLING_THREE | Santiago de Compostela | Santiago de Compostela
 NL_SIMPLE_REPLACE_IS_GEKEND_ | is gekend. | Twee keer achter elkaar goed is gekend. Daarna komt de plek terug na een paar dagen, een week en een maand, tot hij echt beheerst is.

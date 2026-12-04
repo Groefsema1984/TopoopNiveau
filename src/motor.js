@@ -32,7 +32,7 @@ function vandaag(t) { const d = t ? new Date(t) : new Date(); return d.getFullYe
 
 // ---------- beheersing per plek ----------
 // 0 nieuw · 1 bezig · 2 gekend (2x achter elkaar goed) · 3 beheerst (na een paar dagen nog goed, of goed in de toets)
-const HERHAAL = [2, 5, 12, 30];
+const HERHAAL = [2, 7, 14, 30, 60]; // 2 dagen, 1 week, 2 weken, 1 maand, 2 maanden (zelfde als Rekenen en Taal)
 function wst(id) { return S.w[id] || (S.w[id] = { g: 0, f: 0, r: 0 }); }
 function stap(id) { const x = S.w[id]; if (!x || (!x.g && !x.f)) return 0; if (x.b) return 3; if (x.r >= 2) return 2; return 1; }
 function noteer(id, goed) {

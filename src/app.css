@@ -282,7 +282,7 @@ body[data-scherm=voorpagina] .bandhero h1{font-size:clamp(30px,4.4vw,48px);max-w
 .vprij{gap:10px;flex-wrap:wrap}
 .vpzussen{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin-top:18px}
 .vpzuskaart{text-decoration:none;color:var(--ink);display:flex;flex-direction:column;gap:4px;border-top:4px solid var(--lijn)}
-.vpzuskaart[data-vak="rekenen"]{border-top-color:#C8651A}.vpzuskaart[data-vak="taal"]{border-top-color:#127F76}.vpzuskaart[data-vak="topo"]{border-top-color:#9A6B00}
+.vpzuskaart[data-vak="rekenen"]{border-top-color:#C8651A}.vpzuskaart[data-vak="taal"]{border-top-color:#127F76}.vpzuskaart[data-vak="topo"]{border-top-color:#9A6B00}.vpzuskaart[data-vak="typen"]{border-top-color:#B23A6E}
 .vpzuskaart h3{margin:2px 0;font-size:19px}.vpzuskaart p{margin:0 0 6px;color:var(--zacht)}.vpzuskaart b{color:var(--acc)}
 .vpstart{display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:18px}
 .vpstart h3{margin:0 0 4px;font-size:19px}.vpstart p{margin:0}
