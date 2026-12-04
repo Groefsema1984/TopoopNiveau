@@ -1,16 +1,14 @@
 /* ===== Schermen ===== */
 let SCHERM = 'home', R = null, KAART = null;
 function ster(vul) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l2.9 6.6 7.2.7-5.4 4.8 1.6 7.1L12 17.3 5.7 21l1.6-7.1L1.9 9.1l7.2-.7z" fill="' + (vul ? 'var(--goud)' : 'none') + '" stroke="' + (vul ? '#a8800f' : '#c8c4ba') + '" stroke-width="1.6" stroke-linejoin="round"/></svg>'; }
-function go(s, a, b) { s = gezinBlok(s); SCHERM = s; try { speechSynthesis.cancel(); } catch (e) { } if (R && R.klok) clearInterval(R.klok); window.scrollTo(0, 0); document.body.dataset.scherm = s; profiel(); band(''); ({ voorpagina: schVoorpagina, welkom: schWelkom, home: schHome, gebied: schGebied, set: schSet, ouder: schOuder, gezinKoppel: schGezinKoppel, gezinGesloten: schGezinGesloten, installeren: schInstalleren })[s](a, b); }
+function go(s, a, b) { s = gezinBlok(s); SCHERM = s; try { speechSynthesis.cancel(); } catch (e) { } if (R && R.klok) clearInterval(R.klok); window.scrollTo(0, 0); document.body.dataset.scherm = s; profiel(); band(''); ({ voorpagina: schVoorpagina, welkom: schWelkom, home: schHome, gebied: schGebied, set: schSet, ouder: schOuder, niveaus: schNiveaus, account: schAccount, docent: schDocent, gezinKoppel: schGezinKoppel, gezinGesloten: schGezinGesloten, installeren: schInstalleren })[s](a, b); }
 function profiel() {
   const p = $('#profiel'); if (!p) return;
   const m = $('#menu');
   if (m) m.innerHTML = SCHERM === 'voorpagina' ? '<a href="' + VP.basis + '#apps">De apps</a><a href="#zo-werkt-het" id="menuZo">Zo werkt het</a><a href="' + VP.basis + 'prijzen.html">Prijzen</a><a href="' + VP.basis + '#scholen">Voor scholen</a>' : '';
   const mz = $('#menuZo'); if (mz) mz.onclick = e => { e.preventDefault(); const d = $('#zo-werkt-het'); if (d) d.scrollIntoView({ behavior: 'smooth' }); };
-  if (SCHERM === 'voorpagina' || SCHERM === 'gezinKoppel') { p.innerHTML = SCHERM === 'voorpagina' ? '<a class="kopnavlink" href="' + VP.basis + 'account.html">Inloggen</a><a class="knop oranje kopaanmeld" href="' + VP.basis + 'account.html?aanmelden=1">Aanmelden</a>' : ''; const k = $('#kopInloggen'); if (k) k.onclick = e => { e.preventDefault(); go('gezinKoppel'); }; return; }
-  p.innerHTML = S.naam ? '<span class="chip" title="Topo-sterren">' + ster(1) + ' ' + S.sterren + '</span><button class="chip knopje" id="stemknop" aria-pressed="' + S.stem + '">' + (S.stem ? '🔊' : '🔇') + '</button><button class="chip knopje" id="ouderknop">Ouders</button>' : '';
-  const st = $('#stemknop'); if (st) st.onclick = () => { S.stem = !S.stem; bewaar(); profiel(); };
-  const ok = $('#ouderknop'); if (ok) ok.onclick = () => go('ouder');
+  if (SCHERM === 'voorpagina' || SCHERM === 'gezinKoppel') { kopBalk(); p.innerHTML = SCHERM === 'voorpagina' ? '<a class="kopnavlink" href="' + VP.basis + 'account.html">Inloggen</a><a class="knop oranje kopaanmeld" href="' + VP.basis + 'account.html?aanmelden=1">Aanmelden</a>' : ''; const k = $('#kopInloggen'); if (k) k.onclick = e => { e.preventDefault(); go('gezinKoppel'); }; return; }
+  p.innerHTML = ''; kopBalk();
 }
 const app = () => $('#app');
 function band(eyb, titel, tekst, extra) { const b = $('#bandhero'); if (!b) return; b.innerHTML = titel ? '<div class="eyb">' + eyb + '</div><h1>' + titel + '</h1>' + (tekst ? '<p>' + tekst + '</p>' : '') + (extra || '') : ''; }
@@ -32,6 +30,7 @@ function miniKaart(houder, g) {
 }
 function schHome() {
   if (!S.naam) { go('welkom'); return; }
+  badgesBijwerken();
   const d = vandaag(), gedaan = Math.min(3, S.dag[d] || 0);
   const ov = S.overhoringen.filter(o => !o.klaar);
   let h = '<div class="wrap"><div class="dash"><div>';
@@ -43,11 +42,11 @@ function schHome() {
   }
   band('Nederland · Europa · Wereld', 'Hallo ' + esc(S.naam) + '!', 'Kies een kaart. Hoe meer je oefent, hoe meer de kaart vol kleurt.');
   h += '<div class="sectie">Jouw kaarten</div><div class="werelden">';
-  for (const G of GEBIEDEN) { const g = DATA[G.id]; if (!g) continue; const ids = idsVanGebied(g); h += '<button class="wereld" data-g="' + G.id + '"><span class="mini" id="mini-' + G.id + '"></span><span class="tx"><h3>' + G.naam + '</h3><span class="zacht klein">' + G.sub + '</span><span class="pctrij"><b>' + pctGevuld(ids) + '%</b><span class="zacht">van de kaart gevuld</span></span>' + balk(ids) + '</span></button>'; }
+  for (const G of GEBIEDEN) { const g = DATA[G.id]; if (!g) continue; const ids = idsVanGebied(g); h += '<button class="wereld" data-g="' + G.id + '"><span class="mini" id="mini-' + G.id + '"></span><span class="tx"><h3>' + G.naam + '</h3><span class="zacht klein">' + G.sub + '</span><span class="kaartstand">' + kaartDonut(ids, 76) + '<span><b>' + pctGevuld(ids) + '%</b> van de kaart gevuld<small>' + pctGekend(ids) + '% van de plekken gekend</small></span></span></span></button>'; }
   h += '</div><div class="legenda" style="margin-top:12px"><span><i style="background:var(--s0)"></i>nog niet geoefend</span><span><i style="background:var(--s1)"></i>bezig</span><span><i style="background:var(--s2)"></i>gekend</span><span><i style="background:var(--s3)"></i>beheerst</span></div>';
-  h += '</div><aside style="display:flex;flex-direction:column;gap:18px"><div class="kaart"><span class="eyebrow">Dagmissie</span><p style="margin:6px 0 10px">Speel vandaag drie rondes. Dat is goed voor 30 extra punten.</p><div class="stip">' + [0, 1, 2].map(i => '<i class="' + (i < gedaan ? 'aan' : '') + '"></i>').join('') + '</div></div>' +
-    '<div class="kaart"><span class="eyebrow">Topo-sterren</span><div class="sterren" style="margin:8px 0">' + Array.from({ length: 10 }, (_, i) => ster(i < S.sterren % 10 || (S.sterren && S.sterren % 10 === 0 && i < 10))).join('') + '</div><p class="klein zacht" style="margin:0">' + S.meter + ' van de ' + PER_STER + ' punten tot je volgende ster. Je hebt er ' + S.sterren + '.</p></div>' +
-    '<div class="kaart"><span class="eyebrow">Wat ken je al?</span><div class="cats" style="margin-top:10px">' + CATS.map(([c, n]) => { const ids = [].concat(...GEBIEDEN.filter(G => DATA[G.id]).map(G => idsVanGebied(DATA[G.id], c))); return ids.length ? '<div class="cat"><b>' + n + '</b>' + balk(ids) + '<span>' + pctGekend(ids) + '%</span></div>' : ''; }).join('') + '</div></div></aside></div></div>';
+  h += '</div><aside style="display:flex;flex-direction:column;gap:18px"><div class="kaart"><h3 class="kaartkop">Dagmissie</h3><p style="margin:0 0 10px">Speel vandaag drie rondes. Dat is goed voor 30 extra punten.</p><div class="stip">' + [0, 1, 2].map(i => '<i class="' + (i < gedaan ? 'aan' : '') + '"></i>').join('') + '</div></div>' +
+    badgesKaart() +
+    '<div class="kaart"><h3 class="kaartkop">Wat ken je al?</h3><div class="cats">' + CATS.map(([c, n]) => { const ids = [].concat(...GEBIEDEN.filter(G => DATA[G.id]).map(G => idsVanGebied(DATA[G.id], c))); return ids.length ? '<div class="cat"><b>' + n + '</b>' + balk(ids) + '<span>' + pctGekend(ids) + '%</span></div>' : ''; }).join('') + '</div></div></aside></div></div>';
   app().innerHTML = h;
   for (const G of GEBIEDEN) if (DATA[G.id]) miniKaart($('#mini-' + G.id), DATA[G.id]);
   document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { piep('tik'); go('gebied', b.dataset.g); });

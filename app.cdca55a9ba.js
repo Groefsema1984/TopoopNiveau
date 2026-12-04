@@ -1,4 +1,4 @@
-const BOUW = '9f48a892a4';
+const BOUW = 'cdca55a9ba';
 /* Socialemediaknoppen Op Niveau: in de voettekst van elke site en app, in deze vaste volgorde.
    DIT IS DE ENIGE PLEK MET DE PROFIELLINKS. Dit bestand is in elke Op Niveau-repo precies hetzelfde:
    pas je een link aan, kopieer het bestand dan naar alle repo's (zie de README van op-niveau.nl).
@@ -276,16 +276,14 @@ class Kaart {
 /* ===== Schermen ===== */
 let SCHERM = 'home', R = null, KAART = null;
 function ster(vul) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l2.9 6.6 7.2.7-5.4 4.8 1.6 7.1L12 17.3 5.7 21l1.6-7.1L1.9 9.1l7.2-.7z" fill="' + (vul ? 'var(--goud)' : 'none') + '" stroke="' + (vul ? '#a8800f' : '#c8c4ba') + '" stroke-width="1.6" stroke-linejoin="round"/></svg>'; }
-function go(s, a, b) { s = gezinBlok(s); SCHERM = s; try { speechSynthesis.cancel(); } catch (e) { } if (R && R.klok) clearInterval(R.klok); window.scrollTo(0, 0); document.body.dataset.scherm = s; profiel(); band(''); ({ voorpagina: schVoorpagina, welkom: schWelkom, home: schHome, gebied: schGebied, set: schSet, ouder: schOuder, gezinKoppel: schGezinKoppel, gezinGesloten: schGezinGesloten, installeren: schInstalleren })[s](a, b); }
+function go(s, a, b) { s = gezinBlok(s); SCHERM = s; try { speechSynthesis.cancel(); } catch (e) { } if (R && R.klok) clearInterval(R.klok); window.scrollTo(0, 0); document.body.dataset.scherm = s; profiel(); band(''); ({ voorpagina: schVoorpagina, welkom: schWelkom, home: schHome, gebied: schGebied, set: schSet, ouder: schOuder, niveaus: schNiveaus, account: schAccount, docent: schDocent, gezinKoppel: schGezinKoppel, gezinGesloten: schGezinGesloten, installeren: schInstalleren })[s](a, b); }
 function profiel() {
   const p = $('#profiel'); if (!p) return;
   const m = $('#menu');
   if (m) m.innerHTML = SCHERM === 'voorpagina' ? '<a href="' + VP.basis + '#apps">De apps</a><a href="#zo-werkt-het" id="menuZo">Zo werkt het</a><a href="' + VP.basis + 'prijzen.html">Prijzen</a><a href="' + VP.basis + '#scholen">Voor scholen</a>' : '';
   const mz = $('#menuZo'); if (mz) mz.onclick = e => { e.preventDefault(); const d = $('#zo-werkt-het'); if (d) d.scrollIntoView({ behavior: 'smooth' }); };
-  if (SCHERM === 'voorpagina' || SCHERM === 'gezinKoppel') { p.innerHTML = SCHERM === 'voorpagina' ? '<a class="kopnavlink" href="' + VP.basis + 'account.html">Inloggen</a><a class="knop oranje kopaanmeld" href="' + VP.basis + 'account.html?aanmelden=1">Aanmelden</a>' : ''; const k = $('#kopInloggen'); if (k) k.onclick = e => { e.preventDefault(); go('gezinKoppel'); }; return; }
-  p.innerHTML = S.naam ? '<span class="chip" title="Topo-sterren">' + ster(1) + ' ' + S.sterren + '</span><button class="chip knopje" id="stemknop" aria-pressed="' + S.stem + '">' + (S.stem ? '🔊' : '🔇') + '</button><button class="chip knopje" id="ouderknop">Ouders</button>' : '';
-  const st = $('#stemknop'); if (st) st.onclick = () => { S.stem = !S.stem; bewaar(); profiel(); };
-  const ok = $('#ouderknop'); if (ok) ok.onclick = () => go('ouder');
+  if (SCHERM === 'voorpagina' || SCHERM === 'gezinKoppel') { kopBalk(); p.innerHTML = SCHERM === 'voorpagina' ? '<a class="kopnavlink" href="' + VP.basis + 'account.html">Inloggen</a><a class="knop oranje kopaanmeld" href="' + VP.basis + 'account.html?aanmelden=1">Aanmelden</a>' : ''; const k = $('#kopInloggen'); if (k) k.onclick = e => { e.preventDefault(); go('gezinKoppel'); }; return; }
+  p.innerHTML = ''; kopBalk();
 }
 const app = () => $('#app');
 function band(eyb, titel, tekst, extra) { const b = $('#bandhero'); if (!b) return; b.innerHTML = titel ? '<div class="eyb">' + eyb + '</div><h1>' + titel + '</h1>' + (tekst ? '<p>' + tekst + '</p>' : '') + (extra || '') : ''; }
@@ -307,6 +305,7 @@ function miniKaart(houder, g) {
 }
 function schHome() {
   if (!S.naam) { go('welkom'); return; }
+  badgesBijwerken();
   const d = vandaag(), gedaan = Math.min(3, S.dag[d] || 0);
   const ov = S.overhoringen.filter(o => !o.klaar);
   let h = '<div class="wrap"><div class="dash"><div>';
@@ -318,11 +317,11 @@ function schHome() {
   }
   band('Nederland · Europa · Wereld', 'Hallo ' + esc(S.naam) + '!', 'Kies een kaart. Hoe meer je oefent, hoe meer de kaart vol kleurt.');
   h += '<div class="sectie">Jouw kaarten</div><div class="werelden">';
-  for (const G of GEBIEDEN) { const g = DATA[G.id]; if (!g) continue; const ids = idsVanGebied(g); h += '<button class="wereld" data-g="' + G.id + '"><span class="mini" id="mini-' + G.id + '"></span><span class="tx"><h3>' + G.naam + '</h3><span class="zacht klein">' + G.sub + '</span><span class="pctrij"><b>' + pctGevuld(ids) + '%</b><span class="zacht">van de kaart gevuld</span></span>' + balk(ids) + '</span></button>'; }
+  for (const G of GEBIEDEN) { const g = DATA[G.id]; if (!g) continue; const ids = idsVanGebied(g); h += '<button class="wereld" data-g="' + G.id + '"><span class="mini" id="mini-' + G.id + '"></span><span class="tx"><h3>' + G.naam + '</h3><span class="zacht klein">' + G.sub + '</span><span class="kaartstand">' + kaartDonut(ids, 76) + '<span><b>' + pctGevuld(ids) + '%</b> van de kaart gevuld<small>' + pctGekend(ids) + '% van de plekken gekend</small></span></span></span></button>'; }
   h += '</div><div class="legenda" style="margin-top:12px"><span><i style="background:var(--s0)"></i>nog niet geoefend</span><span><i style="background:var(--s1)"></i>bezig</span><span><i style="background:var(--s2)"></i>gekend</span><span><i style="background:var(--s3)"></i>beheerst</span></div>';
-  h += '</div><aside style="display:flex;flex-direction:column;gap:18px"><div class="kaart"><span class="eyebrow">Dagmissie</span><p style="margin:6px 0 10px">Speel vandaag drie rondes. Dat is goed voor 30 extra punten.</p><div class="stip">' + [0, 1, 2].map(i => '<i class="' + (i < gedaan ? 'aan' : '') + '"></i>').join('') + '</div></div>' +
-    '<div class="kaart"><span class="eyebrow">Topo-sterren</span><div class="sterren" style="margin:8px 0">' + Array.from({ length: 10 }, (_, i) => ster(i < S.sterren % 10 || (S.sterren && S.sterren % 10 === 0 && i < 10))).join('') + '</div><p class="klein zacht" style="margin:0">' + S.meter + ' van de ' + PER_STER + ' punten tot je volgende ster. Je hebt er ' + S.sterren + '.</p></div>' +
-    '<div class="kaart"><span class="eyebrow">Wat ken je al?</span><div class="cats" style="margin-top:10px">' + CATS.map(([c, n]) => { const ids = [].concat(...GEBIEDEN.filter(G => DATA[G.id]).map(G => idsVanGebied(DATA[G.id], c))); return ids.length ? '<div class="cat"><b>' + n + '</b>' + balk(ids) + '<span>' + pctGekend(ids) + '%</span></div>' : ''; }).join('') + '</div></div></aside></div></div>';
+  h += '</div><aside style="display:flex;flex-direction:column;gap:18px"><div class="kaart"><h3 class="kaartkop">Dagmissie</h3><p style="margin:0 0 10px">Speel vandaag drie rondes. Dat is goed voor 30 extra punten.</p><div class="stip">' + [0, 1, 2].map(i => '<i class="' + (i < gedaan ? 'aan' : '') + '"></i>').join('') + '</div></div>' +
+    badgesKaart() +
+    '<div class="kaart"><h3 class="kaartkop">Wat ken je al?</h3><div class="cats">' + CATS.map(([c, n]) => { const ids = [].concat(...GEBIEDEN.filter(G => DATA[G.id]).map(G => idsVanGebied(DATA[G.id], c))); return ids.length ? '<div class="cat"><b>' + n + '</b>' + balk(ids) + '<span>' + pctGekend(ids) + '%</span></div>' : ''; }).join('') + '</div></div></aside></div></div>';
   app().innerHTML = h;
   for (const G of GEBIEDEN) if (DATA[G.id]) miniKaart($('#mini-' + G.id), DATA[G.id]);
   document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { piep('tik'); go('gebied', b.dataset.g); });
@@ -397,6 +396,119 @@ function schSet(gid, sid) {
   document.querySelector('[data-terug]').onclick = () => set.ov ? go('home') : go('gebied', g.id);
   document.querySelectorAll('[data-spel]').forEach(b => b.onclick = () => { piep('tik'); startSpel(g, set, b.dataset.spel); });
   $('#toetsknop').onclick = () => startToets(g, set);
+}
+
+/* ===== Bovenbalk, cirkeldiagram en badges: zelfde opbouw als Rekenen en Taal op Niveau (4-12-2026) =====
+   Menu: Dashboard, Niveaus, Ouders, Account en rechts Docent. Rechtsboven de bijnaam en het aantal sterren.
+   Geen persoonsgegevens: het kind is alleen een bijnaam (S.naam). */
+const KOP = {
+  vak: 'Nederland · Europa · Wereld',
+  menu: [['home', 'Dashboard'], ['niveaus', 'Niveaus'], ['ouder', 'Ouders'], ['account', 'Account']],
+  bij: { gebied: 'niveaus', set: 'niveaus' },   // onder welk menu-item een scherm valt
+  zonder: ['voorpagina', 'welkom', 'gezinKoppel', 'gezinGesloten'],
+};
+const voornaam = () => String(S.naam || '').trim().split(/\s+/)[0] || '';
+function kopBalk() {
+  const m = $('#appmenu'), v = $('#kopvak'), p = $('#profiel');
+  const binnen = !!S.naam && !KOP.zonder.includes(SCHERM) && !gezinDicht();
+  if (v) v.textContent = binnen ? KOP.vak : '';
+  if (m) {
+    const aan = KOP.bij[SCHERM] || SCHERM;
+    m.innerHTML = binnen ? KOP.menu.map(([k, t]) => '<button data-kop="' + k + '"' + (aan === k ? ' class="aan" aria-current="page"' : '') + '>' + t + '</button>').join('') +
+      '<button data-kop="docent" class="rechtsaf' + (aan === 'docent' ? ' aan" aria-current="page' : '') + '">Docent</button>' : '';
+    m.querySelectorAll('[data-kop]').forEach(b => b.onclick = () => { if (b.dataset.kop !== 'ouder') OUDER_OPEN = false; if (R && R.klok) clearInterval(R.klok); R = null; go(b.dataset.kop); });
+  }
+  if (p && S.naam && !KOP.zonder.includes(SCHERM)) {
+    const n = S.sterren || 0;
+    p.innerHTML = '<button class="chip knopje" id="stemknop" aria-pressed="' + S.stem + '" title="Geluid aan of uit">' + (S.stem ? '🔊' : '🔇') + '</button>' +
+      '<button class="profiel" id="profielknop" title="Jouw account"><span class="avatar">' + esc((voornaam()[0] || '?').toUpperCase()) + '</span><span>' + esc(voornaam()) + ' · ' + ster(1) + n + (n === 1 ? ' ster' : ' sterren') + '</span></button>';
+    $('#stemknop').onclick = () => { S.stem = !S.stem; bewaar(); kopBalk(); };
+    $('#profielknop').onclick = () => go('account');
+  }
+}
+
+// ---------- cirkeldiagram: hoeveel van de kaart is gevuld (zelfde vorm als in Rekenen en Taal) ----------
+function boog(cx, cy, r, a0, a1) { // a in graden, 0 = boven, met de klok mee
+  const p = a => [cx + r * Math.sin(a * Math.PI / 180), cy - r * Math.cos(a * Math.PI / 180)];
+  const [x0, y0] = p(a0), [x1, y1] = p(a1); return 'M' + x0.toFixed(1) + ' ' + y0.toFixed(1) + ' A' + r + ' ' + r + ' 0 ' + (a1 - a0 > 180 ? 1 : 0) + ' 1 ' + x1.toFixed(1) + ' ' + y1.toFixed(1);
+}
+// ring in de kleuren van de kaart: beheerst, gekend, bezig; in het midden het percentage
+function kaartDonut(ids, maat) {
+  const t = telling(ids), n = t.n || 1, W = maat || 96, c = W / 2, sw = Math.round(W * 0.12), r = c - sw / 2 - 2, pct = pctGevuld(ids);
+  let o = '<circle cx="' + c + '" cy="' + c + '" r="' + r + '" fill="none" stroke="var(--ring)" stroke-width="' + sw + '"/>', a = 0;
+  for (const [k, kl] of [[3, 'var(--s3)'], [2, 'var(--s2)'], [1, 'var(--s1)']]) {
+    const d = 360 * t[k] / n; if (d <= 0) continue;
+    o += d >= 359.9 ? '<circle cx="' + c + '" cy="' + c + '" r="' + r + '" fill="none" stroke="' + kl + '" stroke-width="' + sw + '"/>' : '<path d="' + boog(c, c, r, a, a + d) + '" fill="none" stroke="' + kl + '" stroke-width="' + sw + '"/>';
+    a += d;
+  }
+  return '<svg class="donut" width="' + W + '" height="' + W + '" viewBox="0 0 ' + W + ' ' + W + '" role="img" aria-label="' + pct + '% van de kaart gevuld">' + o +
+    '<text x="' + c + '" y="' + (c + W * 0.075) + '" text-anchor="middle" class="donutgetal" style="font-size:' + Math.round(W * 0.21) + 'px">' + pct + '%</text></svg>';
+}
+
+// ---------- badges (zelfde tegels als in Rekenen en Taal); de sterren blijven de punten ----------
+const setGekend = (g, sid) => { const d = DATA[g], s = d && d.sets[sid]; return !!s && pctGekend(s.items) === 100; };
+const BADGES = [
+  { id: 'start', e: '🚀', naam: 'Gestart', uit: 'Je eerste ronde gespeeld', test: () => Object.keys(S.dag).length > 0 },
+  { id: 'ster1', e: '⭐', naam: 'Eerste ster', uit: 'Je eerste ster verdiend', test: () => S.sterren >= 1 },
+  { id: 'ster10', e: '🌟', naam: 'Tien sterren', uit: 'Tien sterren verdiend', test: () => S.sterren >= 10 },
+  { id: 'missie5', e: '🔥', naam: 'Volhouder', uit: 'Vijf keer de dagmissie gehaald', test: () => Object.keys(S.missie).length >= 5 },
+  { id: 'prov', e: '🗺️', naam: 'Provincies', uit: 'Alle provincies van Nederland gekend', test: () => setGekend('nl', 'nl-1') },
+  { id: 'delen', e: '🌍', naam: 'Werelddelen', uit: 'Alle werelddelen en oceanen gekend', test: () => setGekend('wereld', 'w-1-delen') },
+  { id: 'eu50', e: '🧭', naam: 'Europa-reiziger', uit: 'De kaart van Europa voor de helft gevuld', test: () => !!DATA.eu && pctGevuld(idsVanGebied(DATA.eu)) >= 50 },
+  { id: 'stempel', e: '🎓', naam: 'Eerste stempel', uit: 'Een afsluitende toets gehaald', test: () => Object.keys(S.stempel).length >= 1 },
+  { id: 'tien', e: '🏆', naam: 'Een tien', uit: 'Een 10 gehaald voor een toets', test: () => S.toetsen.some(t => t.cijfer >= 10) },
+];
+function badgesBijwerken() {
+  if (!Array.isArray(S.badges)) S.badges = [];
+  const nieuw = BADGES.filter(b => !S.badges.includes(b.id) && b.test());
+  if (!nieuw.length) return;
+  S.badges = S.badges.concat(nieuw.map(b => b.id)); bewaar();
+  nieuw.forEach((b, i) => setTimeout(() => toast(b.e + ' Badge: ' + b.naam), 600 + i * 2600));
+}
+function badgesKaart() {
+  const heb = Array.isArray(S.badges) ? S.badges : [];
+  return '<div class="kaart"><h3 class="kaartkop">Badges</h3><div class="badges">' + BADGES.map(b => '<span class="' + (heb.includes(b.id) ? '' : 'nee') + '" title="' + esc(b.naam + ': ' + b.uit) + '" role="img" aria-label="' + esc(b.naam + (heb.includes(b.id) ? ', gehaald' : ', nog niet gehaald')) + '">' + b.e + '</span>').join('') + '</div>' +
+    '<p class="klein zacht" style="margin:14px 0 0">' + ster(1).replace('<svg', '<svg style="width:16px;height:16px;vertical-align:-2px"') + ' <b>' + S.sterren + '</b> ' + (S.sterren === 1 ? 'ster' : 'sterren') + '. Nog ' + (PER_STER - S.meter) + ' punten tot je volgende ster.</p></div>';
+}
+
+// ---------- Niveaus: per kaart de lagen, van grof naar fijn ----------
+function schNiveaus() {
+  band('Nederland · Europa · Wereld', 'Niveaus', 'Elke kaart heeft lagen, van grof naar fijn. Begin bij laag 1 en werk zo verder.');
+  let h = '<div class="wrap"><div class="niveaugrid">';
+  for (const G of GEBIEDEN) {
+    const g = DATA[G.id]; if (!g || S.dicht[g.id]) continue; const ids = idsVanGebied(g), aan = aanbevolen(g);
+    h += '<div class="kaart niveaukaart"><div class="nkkop">' + kaartDonut(ids, 84) + '<div><h2>' + G.naam + '</h2><p class="klein zacht" style="margin:2px 0 0">' + G.sub + '</p></div></div><div class="nklagen">';
+    for (const l of g.lagen) {
+      const sets = l.sets.filter(s => !setDicht(g, s)); if (!sets.length) continue;
+      const li = [...new Set([].concat(...sets.map(s => s.items)))], pk = pctGekend(li), gr = groepVan(sets[0].id);
+      h += '<button class="nklaag" data-g="' + g.id + '"><span class="nr' + (pk >= 80 ? ' af' : aan && aan.laag === l.nr ? ' nu' : '') + '">' + (pk >= 80 ? '✓' : l.nr) + '</span><span class="nktx"><b>' + esc(l.naam) + '</b><small>' + li.length + ' plekken · ' + pk + '% gekend' + (gr ? ' · meestal in ' + gr : '') + '</small>' + balk(li) + '</span></button>';
+    }
+    h += '</div></div>';
+  }
+  h += '</div><div class="legenda" style="margin-top:14px"><span><i style="background:var(--s0)"></i>nog niet geoefend</span><span><i style="background:var(--s1)"></i>bezig</span><span><i style="background:var(--s2)"></i>gekend</span><span><i style="background:var(--s3)"></i>beheerst</span></div></div>';
+  app().innerHTML = h;
+  document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { piep('tik'); go('gebied', b.dataset.g); });
+}
+
+// ---------- Account: bijnaam, stand en koppeling (geen persoonsgegevens) ----------
+function schAccount() {
+  band('Jouw account', 'Hallo ' + esc(voornaam()) + '!', 'Hier zie je hoe ver je bent en hoe je app bewaard wordt.');
+  const alle = [].concat(...GEBIEDEN.filter(G => DATA[G.id]).map(G => idsVanGebied(DATA[G.id])));
+  const t = telling(alle), min = Math.round(Object.values(S.tijd).reduce((a, b) => a + b, 0) / 60);
+  let h = '<div class="wrap smal"><div class="kaart accountkaart"><div class="rij"><span class="avatar groot">' + esc((voornaam()[0] || '?').toUpperCase()) + '</span><div><h2>' + esc(S.naam) + '</h2>' +
+    (S.gezin && S.gezin.klas ? '<p class="klein zacht" style="margin:2px 0 0">' + esc(S.gezin.klas) + '</p>' : '') + '</div></div>' +
+    '<div class="acijfers"><div><b>' + S.sterren + '</b><small>sterren</small></div><div><b>' + (t[2] + t[3]) + '</b><small>plekken gekend</small></div><div><b>' + Object.keys(S.stempel).length + '</b><small>toetsen gehaald</small></div><div><b>' + min + '</b><small>minuten</small></div></div></div>';
+  h += gezinOuderKaart().replace('<span class="eyebrow">Ouderaccount</span>', '<h3 class="kaartkop">Ouderaccount</h3>');
+  if (!gezinAan() || !S.gezin) h += '<div class="kaart" style="margin-top:16px"><h3 class="kaartkop">Bewaard op dit apparaat</h3><p class="klein" style="margin:0">Je voortgang staat alleen op dit apparaat.</p></div>';
+  h += '<div class="kaart" style="margin-top:16px"><h3 class="kaartkop">Als app gebruiken</h3><p class="klein" style="margin:0 0 10px">Zet Topo op Niveau op je beginscherm. Dan open je hem net als een gewone app.</p><button class="knop klein zacht" id="naarInst">Zo werkt het</button></div></div>';
+  app().innerHTML = h; gezinOuderKnoppen();
+  $('#naarInst').onclick = () => go('installeren');
+}
+
+// ---------- Docent: nog geen schoolversie van Topo ----------
+function schDocent() {
+  band('Voor leerkrachten', 'Docent', 'Topo op Niveau op school.');
+  app().innerHTML = '<div class="wrap smal"><div class="kaart"><h3 class="kaartkop">Nog geen docentenomgeving</h3><p style="margin:0 0 12px">Topo op Niveau heeft nog geen docentenomgeving met klassen en inlogcodes. Die komt er later, net als bij Rekenen op Niveau.</p><p class="klein zacht" style="margin:0 0 14px">Wilt u Topo op Niveau op school gebruiken of meedoen met een proef? Op op-niveau.nl leest u meer over Op Niveau voor scholen.</p><a class="knop klein" href="https://op-niveau.nl/#scholen" target="_blank" rel="noopener">Op Niveau voor scholen</a></div></div>';
 }
 
 // © 2026 Op Niveau · De app installeren: op de iPad (Safari: Zet op beginscherm), Chromebook, Android en computer.
