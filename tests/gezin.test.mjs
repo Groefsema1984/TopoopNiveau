@@ -20,7 +20,7 @@ const APP_POORT = 8797, API_POORT = 8798;
 
 const { q, db } = await maakDb();
 const ouder = (await q("insert into auth.users(email) values ('ouder@voorbeeld.nl') returning id"))[0].id;
-const kind = (await q("insert into public.kinderen(ouder_id, naam, groep) values ($1, 'Mila', 'groep 6') returning id", [ouder]))[0].id;
+const kind = (await q("insert into public.kinderen(ouder_id, bijnaam, groep) values ($1, 'Mila', 'groep 6') returning id", [ouder]))[0].id;
 await q("insert into public.abonnementen(ouder_id, pakket, extra, plan, status, proef_eind, betaald_tot) values ($1, 'taal', array['topo'], 'maand', 'proef', now() + interval '7 days', now() + interval '7 days')", [ouder]);
 await q("insert into prive.koppelcodes(hash, kind_id, app, verloopt) values ($1, $2, 'topo', now() + interval '15 minutes')", [await sha256('ABCDEFGH'), kind]);
 
@@ -42,7 +42,7 @@ try {
   await page.close();
 
   // met ouderomgeving
-  const ctx = await browser.newContext();
+  const ctx = await browser.newContext({ bypassCSP: true });
   await ctx.addInitScript(p => { window.GEZIN_URL = 'http://127.0.0.1:' + p; }, API_POORT);
   page = await ctx.newPage();
   page.on('pageerror', e => { fouten++; console.log('✗ fout in de pagina: ' + e.message); });
@@ -50,9 +50,29 @@ try {
   ok(await page.evaluate(() => document.body.dataset.scherm) === 'voorpagina', 'zonder koppeling: voorpagina');
   await page.evaluate(() => go('gebied', 'nl'));
   ok(await page.evaluate(() => document.body.dataset.scherm) === 'voorpagina', 'zonder koppeling: oefenen zit dicht');
-  await page.goto('http://127.0.0.1:' + APP_POORT + '/?koppel=ABCD-EFGH'); await page.waitForSelector('#gzCode');
-  ok(await page.inputValue('#gzCode') === 'ABCD-EFGH', 'code uit de link ingevuld');
-  await page.fill('#gzCode', 'ABCD-EFGX'); await page.click('#gzStart'); await page.waitForSelector('#gzMelding .melding');
+  // iPad in Safari: de link koppelt nog niet, maar zegt "Zet op beginscherm"; de app op het beginscherm koppelt zichzelf
+  await q("insert into prive.koppelcodes(hash, kind_id, app, verloopt) values ($1, $2, 'topo', now() + interval '7 days')", [await sha256('QRSTUVWX'), kind]);
+  const ios = await browser.newContext({ userAgent: 'Mozilla/5.0 (iPad; CPU OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1', hasTouch: true, bypassCSP: true });
+  await ios.addInitScript(p => { window.GEZIN_URL = 'http://127.0.0.1:' + p; }, API_POORT);
+  let ip = await ios.newPage();
+  await ip.goto('http://127.0.0.1:' + APP_POORT + '/?koppel=QRST-UVWX'); await ip.waitForSelector('#gzIos'); await ip.waitForTimeout(400);
+  ok((await ip.textContent('#gzIos')).includes('vanzelf') && !(await ip.$('link[rel="manifest"]')), 'iPad in Safari: uitleg beginscherm, geen manifest');
+  ok((await q('select gebruikt from prive.koppelcodes where hash = $1', [await sha256('QRSTUVWX')]))[0].gebruikt === null, 'iPad in Safari: code nog niet verbruikt');
+  await ip.close();
+  await ios.addInitScript(() => { Object.defineProperty(navigator, 'standalone', { get: () => true }); });
+  ip = await ios.newPage();
+  await ip.goto('http://127.0.0.1:' + APP_POORT + '/?koppel=QRST-UVWX');
+  await ip.waitForFunction(() => document.body.dataset.scherm === 'home');
+  ok(await ip.evaluate(() => !!(S.gezin && S.naam === 'Mila')), 'beginscherm-app: vanzelf gekoppeld, zonder typen');
+  await ip.goto('http://127.0.0.1:' + APP_POORT + '/?koppel=QRST-UVWX');
+  await ip.waitForFunction(() => document.body.dataset.scherm === 'home');
+  ok(await ip.evaluate(() => !!S.gezin), 'beginscherm-app later weer geopend: blijft gekoppeld');
+  await ios.close();
+  await q('delete from public.apparaten where kind_id = $1', [kind]);
+
+  // laptop: een verkeerde link geeft een nette melding; een goede link koppelt meteen
+  await page.goto('http://127.0.0.1:' + APP_POORT + '/?koppel=ABCD-EFGX'); await page.waitForSelector('#gzMelding .melding');
+  ok(await page.inputValue('#gzCode') === 'ABCD-EFGX', 'code uit de link ingevuld');
   ok((await page.textContent('#gzMelding')).includes('klopt niet'), 'verkeerde code: nette melding');
   await page.fill('#gzCode', 'abcd efgh'); await page.click('#gzStart');
   await page.waitForFunction(() => document.body.dataset.scherm === 'home');
@@ -70,9 +90,9 @@ try {
 
   // tweede apparaat krijgt de voortgang
   await q("insert into prive.koppelcodes(hash, kind_id, app, verloopt) values ($1, $2, 'topo', now() + interval '15 minutes')", [await sha256('JKLMNPQR'), kind]);
-  const ctx2 = await browser.newContext(); await ctx2.addInitScript(p => { window.GEZIN_URL = 'http://127.0.0.1:' + p; }, API_POORT);
+  const ctx2 = await browser.newContext({ bypassCSP: true }); await ctx2.addInitScript(p => { window.GEZIN_URL = 'http://127.0.0.1:' + p; }, API_POORT);
   const p2 = await ctx2.newPage();
-  await p2.goto('http://127.0.0.1:' + APP_POORT + '/?koppel=JKLM-NPQR'); await p2.waitForSelector('#gzCode'); await p2.click('#gzStart');
+  await p2.goto('http://127.0.0.1:' + APP_POORT + '/?koppel=JKLM-NPQR'); 
   await p2.waitForFunction(() => document.body.dataset.scherm === 'home');
   ok(await p2.evaluate(() => stap('prov:drenthe') === 2 && S.pt === 40 && !S.pin), 'tweede apparaat: zelfde voortgang (zonder pincode)');
   await p2.evaluate(() => { noteer('prov:groningen', true); bewaar(); return sync(); });
