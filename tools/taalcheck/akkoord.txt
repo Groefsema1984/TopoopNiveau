@@ -25,6 +25,7 @@ MORFOLOGIK_RULE_NL_NL | topo-overhoring | Topo oefenen op een echte kaart: provi
 MORFOLOGIK_RULE_NL_NL | topo-ster | Nieuwe topo-ster!
 NL_MULTITOKEN_SPELLING_THREE | Santiago de Compostela | Santiago de Compostela
 NL_SIMPLE_REPLACE_IS_GEKEND_ | is gekend. | Twee keer achter elkaar goed is gekend. Daarna komt de plek terug na een paar dagen, een week en een maand, tot hij echt beheerst is.
+NL_SIMPLE_REPLACE_NL_EEN | nl een | Let op bij de iPad en iPhone: eerst op het beginscherm zetten, dan pas koppelen. De app op je beginscherm heeft een eigen geheugen, los van Safari. Koppel daaro
 NL_SIMPLE_REPLACE_PHNOM_PENH | Phnom Penh | Phnom Penh
 SINT_X | Sint Maarten | Een land binnen het Koninkrijk der Nederlanden, net als Aruba en Sint Maarten. Geen lid van de Verenigde Naties.
 SINT_X | Sint Maarten | Een land binnen het Koninkrijk der Nederlanden, net als Curaçao en Sint Maarten. Geen lid van de Verenigde Naties.
