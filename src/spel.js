@@ -1,5 +1,13 @@
 /* ===== Spelvormen, toets en ouderhoek ===== */
 const RONDE = 12;
+// iPad/iPhone: een invulveld dat al focus heeft (via inv.focus()) maar zonder schermtoetsenbord, opent bij een tik
+// soms het toetsenbord niet meer. Dan halen we de focus eraf en zetten hem in dezelfde tik terug: dat opent het toetsenbord wel.
+function toetsenbordBijTik(e) {
+  const t = e.target; if (!t || t.tagName !== 'INPUT' || t.disabled || t.readOnly || t.type === 'checkbox' || t.type === 'radio') return;
+  const vv = window.visualViewport; if (document.activeElement === t && vv && vv.height < window.innerHeight * 0.85) return; // toetsenbord staat al open
+  const pos = t.value.length; if (document.activeElement === t) t.blur(); t.focus(); try { t.setSelectionRange(pos, pos); } catch (x) { }
+}
+if (typeof document !== 'undefined') document.addEventListener('touchend', toetsenbordBijTik, { passive: true });
 function spelScherm(g, set, titel) {
   SCHERM = 'spel'; document.body.dataset.scherm = 'spel';
   app().innerHTML = '<div class="wrap"><div class="rij" style="margin-bottom:12px"><button class="terug" id="stop">← Stoppen</button><div><span class="eyebrow">' + esc(set.naam) + '</span><h1 style="font-size:26px">' + titel + '</h1></div><span class="sp"></span><div class="voortgang" id="vg"></div></div><div class="veld"><div id="spkaart"></div><div class="paneel" id="pv"></div></div></div>';
@@ -71,7 +79,7 @@ function vraagBenoemen(id) {
 }
 function vraagSchrijven(id) {
   const it = R.g.items[id]; KAART.doel(id); KAART.puls(id); KAART.opTik = null;
-  $('#pv').innerHTML = '<div class="kaart"><div class="vraag">Typ de naam van de oranje plek.</div><p class="zacht klein" style="margin:8px 0 12px">' + esc(CATNAAM[it.c] || '') + '. Kleine spelfoutjes rekenen we goed.</p><input class="invoer" id="inv" autocomplete="off" autocapitalize="words" spellcheck="false"><div class="rij" style="margin-top:10px"><button class="knop" id="ok">Controleer</button><button class="knop zacht" id="weet">Weet ik niet</button></div></div>';
+  $('#pv').innerHTML = '<div class="kaart"><div class="vraag">Typ de naam van de oranje plek.</div><p class="zacht klein" style="margin:8px 0 12px">' + esc(CATNAAM[it.c] || '') + '. Kleine spelfoutjes rekenen we goed.</p><input class="invoer" id="inv" type="text" inputmode="text" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false"><div class="rij" style="margin-top:10px"><button class="knop" id="ok">Controleer</button><button class="knop zacht" id="weet">Weet ik niet</button></div></div>';
   const inv = $('#inv'); inv.focus(); R.klaar = false;
   const ok = (opgeven) => {
     if (R.klaar) return; const k = opgeven ? 'fout' : keur(inv.value, it, R.g); if (k === 'leeg') { inv.focus(); return; }
@@ -204,7 +212,7 @@ function startToets(g, set) {
 function toetsVraag() {
   if (R.i >= R.qs.length) return toetsEinde();
   const id = R.qs[R.i]; vgBalk(); KAART.doel(id); KAART.puls(id);
-  $('#pv').innerHTML = '<div class="kaart"><div class="vraag">Nummer <b>' + (R.i + 1) + '</b></div><p class="zacht klein" style="margin:8px 0 12px">' + esc(CATNAAM[R.g.items[id].c] || '') + '</p><input class="invoer" id="inv" autocomplete="off" autocapitalize="words" spellcheck="false"><div class="rij" style="margin-top:10px"><button class="knop" id="ok">' + (R.i + 1 < R.qs.length ? 'Volgende' : 'Inleveren') + '</button>' + (R.i ? '<button class="knop zacht" id="vorig">Vorige</button>' : '') + '</div></div>';
+  $('#pv').innerHTML = '<div class="kaart"><div class="vraag">Nummer <b>' + (R.i + 1) + '</b></div><p class="zacht klein" style="margin:8px 0 12px">' + esc(CATNAAM[R.g.items[id].c] || '') + '</p><input class="invoer" id="inv" type="text" inputmode="text" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false"><div class="rij" style="margin-top:10px"><button class="knop" id="ok">' + (R.i + 1 < R.qs.length ? 'Volgende' : 'Inleveren') + '</button>' + (R.i ? '<button class="knop zacht" id="vorig">Vorige</button>' : '') + '</div></div>';
   const inv = $('#inv'); inv.value = R.ant[id] || ''; inv.focus();
   const ok = () => { R.ant[id] = inv.value; R.res[R.i] = true; R.i++; toetsVraag(); };
   $('#ok').onclick = ok; inv.addEventListener('keydown', e => { if (e.key === 'Enter') ok(); });
