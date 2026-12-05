@@ -36,14 +36,16 @@ function volgende() {
   vgBalk(); kleurNu(); KAART.doel(null); KAART.wisExtra(); KAART.labels([]);
   ({ aan: vraagAanwijzen, ben: vraagBenoemen, schr: vraagSchrijven })[R.vorm](id);
 }
-function antwoord(goed, uitleg) {
+function antwoord(goed, uitleg, spel) {
   const it = R.g.items[R.id];
   if (R.poging === 0) { R.res.push(goed); noteer(R.id, goed); if (goed) { const p = R.vorm === 'schr' ? 15 : 10; R.pt += p; punten(p); } else R.fout.push(R.id); bewaar(); }
   piep(goed ? 'goed' : 'fout'); vgBalk();
   const pv = $('#pv'); const m = document.createElement('div'); m.className = 'melding ' + (goed ? 'goed' : 'fout');
   m.innerHTML = (goed ? '<b>Goed!</b> ' : '<b>Bijna.</b> ') + (uitleg || '') + (it.tip ? '<br><span class="klein">' + esc(it.tip) + '</span>' : '');
   pv.appendChild(m);
-  const b = document.createElement('button'); b.className = 'knop'; b.textContent = R.i + 1 >= R.qs.length ? 'Klaar' : 'Volgende'; b.onclick = () => { R.i++; volgende(); }; pv.appendChild(b); b.focus();
+  const b = document.createElement('button'); b.className = 'knop'; b.textContent = R.i + 1 >= R.qs.length ? 'Klaar' : 'Volgende'; b.onclick = () => { R.i++; volgende(); };
+  if (spel) { const v = document.createElement('div'); pv.appendChild(v); b.hidden = true; spelOefening(v, spel, () => { b.hidden = false; b.focus(); }); }
+  pv.appendChild(b); if (!spel) b.focus();
   if (typeof meldKnop === 'function') meldKnop(pv, b);
   if (goed) zeg(metLw(it, true) + '.'); else zeg('Dit is ' + metLw(it) + '.');
   kleurNu(); KAART.doel(R.id); KAART.labels([{ id: R.id, tekst: it.n }]);
@@ -79,12 +81,13 @@ function vraagBenoemen(id) {
 }
 function vraagSchrijven(id) {
   const it = R.g.items[id]; KAART.doel(id); KAART.puls(id); KAART.opTik = null;
-  $('#pv').innerHTML = '<div class="kaart"><div class="vraag">Typ de naam van de oranje plek.</div><p class="zacht klein" style="margin:8px 0 12px">' + esc(CATNAAM[it.c] || '') + '. Kleine spelfoutjes rekenen we goed.</p><input class="invoer" id="inv" type="text" inputmode="text" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false"><div class="rij" style="margin-top:10px"><button class="knop" id="ok">Controleer</button><button class="knop zacht" id="weet">Weet ik niet</button></div></div>';
+  $('#pv').innerHTML = '<div class="kaart"><div class="vraag">Typ de naam van de oranje plek.</div><p class="zacht klein" style="margin:8px 0 12px">' + esc(CATNAAM[it.c] || '') + '. Zien we welke plek je bedoelt? Dan telt het goed, ook met een spelfout.</p><input class="invoer" id="inv" type="text" inputmode="text" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false"><div class="rij" style="margin-top:10px"><button class="knop" id="ok">Controleer</button><button class="knop zacht" id="weet">Weet ik niet</button></div></div>';
   const inv = $('#inv'); inv.focus(); R.klaar = false;
   const ok = (opgeven) => {
     if (R.klaar) return; const k = opgeven ? 'fout' : keur(inv.value, it, R.g); if (k === 'leeg') { inv.focus(); return; }
     R.klaar = true; inv.disabled = true; const goed = k === 'goed' || k === 'bijna'; inv.classList.add(goed ? 'goed' : 'fout');
-    antwoord(goed, goed ? (k === 'bijna' ? 'Let op de spelling: <b>' + esc(it.n) + '</b>.' : '') : 'Het is <b>' + esc(it.n) + '</b>.');
+    if (k === 'bijna') { const naam = besteNaam(inv.value, it); return antwoord(true, 'Je weet de plek. Let op de spelling: jij schreef ' + jijTip(inv.value, naam) + ', het is <b>' + spelTip(inv.value, naam) + '</b>.', naam); }
+    antwoord(goed, goed ? '' : 'Het is <b>' + esc(it.n) + '</b>.');
   };
   $('#ok').onclick = () => ok(false); $('#weet').onclick = () => ok(true); inv.addEventListener('keydown', e => { if (e.key === 'Enter') ok(false); });
 }
@@ -219,20 +222,62 @@ function toetsVraag() {
   if ($('#vorig')) $('#vorig').onclick = () => { R.ant[id] = inv.value; R.i--; toetsVraag(); };
 }
 function toetsEinde() {
-  KAART.doel(null); KAART.wisExtra(); let goed = 0; const fout = [];
-  for (const id of R.qs) { const k = keur(R.ant[id] || '', R.g.items[id], R.g); if (k === 'goed' || k === 'bijna') { goed++; toetsGoed(id); } else { noteer(id, false); fout.push(id); } }
+  KAART.doel(null); KAART.wisExtra(); let goed = 0; const fout = [], spel = [];
+  for (const id of R.qs) { const k = keur(R.ant[id] || '', R.g.items[id], R.g); if (k === 'goed' || k === 'bijna') { goed++; toetsGoed(id); if (k === 'bijna') spel.push(id); } else { noteer(id, false); fout.push(id); } }
   const n = R.qs.length, cijfer = Math.round((1 + 9 * goed / n) * 10) / 10, pct = Math.round(100 * goed / n), gehaald = pct >= 80;
   S.toetsen.push({ set: R.set.id, naam: R.set.naam, datum: vandaag(), goed, van: n, cijfer }); if (gehaald) S.stempel[R.set.id] = true; punten(goed * 5); rondeKlaar(); bewaar();
+  R.uit = { goed, n, cijfer, gehaald, fout, spel, geoefend: false };
+  R.res = R.qs.map(id => fout.indexOf(id) < 0);
+  toetsUitslag(true);
+}
+function toetsUitslag(eerste) {
+  const { goed, n, cijfer, gehaald, fout, spel, geoefend } = R.uit;
+  KAART.doel(null); KAART.wisExtra(); vgBalk();
   KAART.kleur(id => (R.qs.indexOf(id) < 0 ? 'neutraal' : fout.indexOf(id) < 0 ? 3 : 'neutraal'));
   KAART.labels(R.qs.map(id => ({ id, tekst: R.g.items[id].n })));
-  for (const id of fout) KAART.flits(id, false);
-  R.res = R.qs.map(id => fout.indexOf(id) < 0); vgBalk();
+  if (eerste) for (const id of fout) KAART.flits(id, false);
+  const jij = i => R.ant[i] ? ' <span class="zacht">(jij: ' + esc(R.ant[i]) + ')</span>' : '';
   $('#pv').innerHTML = '<div class="kaart"><span class="eyebrow">Toets klaar</span><div class="rij" style="margin:6px 0"><span style="font:800 52px var(--kop);color:var(--knop)">' + cijfer.toFixed(1).replace('.', ',') + '</span><div><h2>' + goed + ' van de ' + n + ' goed</h2><p class="zacht klein" style="margin:0">' + (gehaald ? 'Gehaald! Je krijgt een stempel.' : 'Bij 80% goed heb je hem gehaald.') + '</p></div></div>' +
-    (fout.length ? '<p class="klein" style="margin:10px 0 6px">Deze waren fout:</p><div class="lijst">' + fout.map(i => '<span>' + esc(R.g.items[i].n) + (R.ant[i] ? ' <span class="zacht">(jij: ' + esc(R.ant[i]) + ')</span>' : '') + '</span>').join('') + '</div>' : '<div class="melding goed" style="margin-top:10px">Alles goed. Jij bent klaar voor de toets!</div>') +
-    '<div class="rij" style="margin-top:14px">' + (fout.length ? '<button class="knop" id="fo">Oefen je fouten</button>' : '') + '<button class="knop zacht" id="kies">Terug</button></div></div>';
-  zeg('Je hebt ' + goed + ' van de ' + n + ' goed. Een ' + String(cijfer).replace('.', ' komma ') + '.');
+    (spel.length ? '<p class="klein" style="margin:10px 0 6px">Goed, want je weet de plek. Maar let op de spelling:</p><div class="lijst">' + spel.map(i => { const nm = besteNaam(R.ant[i], R.g.items[i]); return '<span class="ok">' + spelTip(R.ant[i], nm) + ' <span class="zacht">(jij: ' + jijTip(R.ant[i], nm) + ')</span></span>'; }).join('') + '</div>' : '') +
+    (fout.length ? '<p class="klein" style="margin:10px 0 6px">Deze waren fout:</p><div class="lijst">' + fout.map(i => '<span>' + esc(R.g.items[i].n) + jij(i) + '</span>').join('') + '</div>' : !spel.length ? '<div class="melding goed" style="margin-top:10px">Alles goed. Jij bent klaar voor de toets!</div>' : '') +
+    '<div class="rij" style="margin-top:14px">' + (spel.length && !geoefend ? '<button class="knop" id="sp">Oefen de spelling</button>' : '') + (fout.length ? '<button class="knop' + (spel.length && !geoefend ? ' zacht' : '') + '" id="fo">Oefen je fouten</button>' : '') + '<button class="knop zacht" id="kies">Terug</button></div></div>';
+  if (eerste) zeg('Je hebt ' + goed + ' van de ' + n + ' goed. Een ' + String(cijfer).replace('.', ' komma ') + '.' + (spel.length ? ' Let nog even op de spelling.' : ''));
+  if ($('#sp')) $('#sp').onclick = () => spelRonde(0);
   if ($('#fo')) $('#fo').onclick = () => { const set = Object.assign({}, R.set, { items: fout, vb: R.set.vb }); startSpel(R.g, set, 'oef'); };
-  $('#kies').onclick = () => terugNaarSet(R.g, R.set); sterFeest();
+  $('#kies').onclick = () => terugNaarSet(R.g, R.set); if (eerste) sterFeest();
+}
+// na de toets: elk woord met een spelfout één keer goed overtypen, letter voor letter
+function spelRonde(i) {
+  const spel = R.uit.spel; if (i >= spel.length) { R.uit.geoefend = true; toast('Spelling geoefend!'); return toetsUitslag(false); }
+  const id = spel[i], it = R.g.items[id], naam = besteNaam(R.ant[id], it);
+  KAART.doel(id); KAART.puls(id); KAART.labels([]);
+  $('#pv').innerHTML = '<div class="kaart"><span class="eyebrow">Spelling ' + (i + 1) + ' van ' + spel.length + '</span><div class="vraag" style="margin-top:6px">Jij schreef: <b>' + jijTip(R.ant[id], naam) + '</b></div><p style="margin:8px 0 0">Zo schrijf je het: <b>' + spelTip(R.ant[id], naam) + '</b></p><div id="sv"></div><button class="knop" id="vd" hidden>' + (i + 1 < spel.length ? 'Volgende' : 'Klaar') + '</button></div>';
+  spelOefening($('#sv'), naam, () => { const b = $('#vd'); b.hidden = false; b.focus(); });
+  $('#vd').onclick = () => spelRonde(i + 1);
+}
+// Spellingsoefening: één vakje per letter. Het kind typt de letters; alleen de goede letter komt in het vakje.
+// Eén verborgen invulveld vangt het typen op (werkt ook met het schermtoetsenbord van de iPad).
+function spelOefening(doos, naam, klaar) {
+  const tekens = Array.from(naam); const letter = c => /\p{L}/u.test(c); const basis = c => norm(c) || c.toLowerCase();
+  let pos = 0; const volgendeLetter = () => { while (pos < tekens.length && !letter(tekens[pos])) pos++; };
+  doos.innerHTML = '<div class="spelvak"><p class="klein" style="margin:12px 0 6px"><b>Schrijf het goed:</b> typ de ' + tekens.filter(letter).length + ' letters in de vakjes.</p>' +
+    '<div class="vakjes" id="vakjes">' + tekens.map((c, i) => letter(c) ? '<span class="vakje" data-i="' + i + '"></span>' : '<span class="vast">' + (c === ' ' ? '&nbsp;' : esc(c)) + '</span>').join('') +
+    '<input id="spelin" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Typ de letters van ' + esc(naam) + '"></div></div>';
+  const inp = doos.querySelector('#spelin'), vak = i => doos.querySelector('.vakje[data-i="' + i + '"]');
+  const teken = () => { doos.querySelectorAll('.vakje').forEach(v => v.classList.toggle('nu', +v.dataset.i === pos)); };
+  volgendeLetter(); teken();
+  inp.addEventListener('input', () => {
+    const typ = Array.from(inp.value); inp.value = '';
+    for (const c of typ) {
+      if (pos >= tekens.length) break; if (!letter(c)) continue;
+      const v = vak(pos);
+      if (basis(c) === basis(tekens[pos])) { v.textContent = tekens[pos]; v.classList.add('goed'); pos++; volgendeLetter(); }
+      else { v.classList.remove('mis'); void v.offsetWidth; v.classList.add('mis'); piep('fout'); break; }
+    }
+    teken();
+    if (pos >= tekens.length) { inp.disabled = true; doos.querySelector('.spelvak').classList.add('klaar'); piep('goed'); zeg(naam + '.'); klaar(); }
+  });
+  inp.focus();
 }
 
 // ---------- ouderhoek (tijdelijk op dit apparaat; later in het ouderportaal) ----------

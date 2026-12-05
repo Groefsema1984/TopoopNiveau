@@ -1,7 +1,7 @@
 // Test de oefenmotor: beheersing, herhalen, adaptief kiezen en het nakijken van getypte namen.
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
 const code = fs.readFileSync(path.join(__dirname, '..', 'src', 'motor.js'), 'utf8') +
-  '\n;globalThis.T = { get S() { return S; }, stap, noteer, toetsGoed, isDue, pctGekend, pctGevuld, kiesRonde, keur, norm, vorm, DAG };';
+  '\n;globalThis.T = { get S() { return S; }, stap, noteer, toetsGoed, isDue, pctGekend, pctGevuld, kiesRonde, keur, norm, besteNaam, spelTip, jijTip, vorm, DAG };';
 const opslag = {};
 const ctx = { BOUW: 'test', gezinEvent() { }, gezinVuil() { }, sync() { }, console, Math, Date, JSON, Object, Set, String, Array, Promise, setTimeout: () => 0,
   localStorage: { getItem: k => opslag[k] || null, setItem: (k, v) => { opslag[k] = v; } },
@@ -52,4 +52,23 @@ for (const [g, naam, typ] of [['nl', "'s-Hertogenbosch", 'Den Bosch'], ['nl', 'B
   ['eu', 'Belarus', 'Wit-Rusland'], ['wereld', 'Groenland (eiland)', 'Groenland'], ['eu', 'Weichsel', 'Wisla'], ['wereld', 'Verenigde Staten', 'VS'], ['wereld', 'Sucre', 'La Paz']]) {
   const x = zoek(g, naam); ok(x, 'plek bestaat: ' + naam); ok(T.keur(typ, x, DATA[g]) === 'goed', typ + ' is goed voor ' + naam);
 }
+// spelfouten: plek herkend = goed gerekend ('bijna'), met spellingstip
+for (const [g, naam, typ] of [['eu', 'Denemarken', 'denem-marken'], ['eu', 'Denemarken', 'Deenemarke'], ['eu', 'Nederland', 'Nederlant'], ['eu', 'Zwitserland', 'Switserlant'],
+  ['eu', 'Oostenrijk', 'Oostenreik'], ['eu', 'Griekenland', 'Griekeland'], ['eu', 'Frankrijk', 'Frankreik'], ['eu', 'Tsjechië', 'Tjechie'], ['eu', 'Portugal', 'Portigal'],
+  ['nl', 'Groningen', 'groningon'], ['nl', 'Friesland', 'vriesland'], ['eu', 'Hongarije', 'Hongarie'], ['eu', 'Noorwegen', 'Noorwege'], ['eu', 'Verenigd Koninkrijk', 'Verenigd koningkrijk'], ['eu', 'Luxemburg', 'Luxxemburg'], ['eu', 'Ierland', 'Ierlant']]) {
+  const x = zoek(g, naam); ok(x, 'plek bestaat: ' + naam); ok(T.keur(typ, x, DATA[g]) === 'bijna', typ + ' telt goed (spelfout) voor ' + naam);
+}
+// niet te ruim: echt andere plekken of onzin blijven fout
+for (const [g, naam, typ] of [['eu', 'Zweden', 'Noorwegen'], ['eu', 'Oostenrijk', 'Australie'], ['eu', 'Duitsland', 'Nederland'], ['eu', 'Ierland', 'IJsland'], ['eu', 'Letland', 'Litouwen'],
+  ['eu', 'Slowakije', 'Slovenie'], ['eu', 'Slovenië', 'Slowakije'], ['eu', 'Denemarken', 'Den'], ['nl', 'Utrecht', 'Drenthe'], ['eu', 'Italië', 'Spanje']]) {
+  const x = zoek(g, naam); ok(x, 'plek bestaat: ' + naam); ok(T.keur(typ, x, DATA[g]) === 'fout', typ + ' is fout voor ' + naam);
+}
+// in een gebied mag de naam van elke plek nooit als spelfout van een andere plek tellen
+for (const g of ['nl', 'eu', 'wereld']) { const its = Object.values(DATA[g].items); let fout = 0;
+  for (const a of its) for (const b of its) if (a !== b && a.n !== b.n && T.norm(a.n.replace(/\s*\(.*\)/, '')) !== T.norm(b.n.replace(/\s*\(.*\)/, '')) && T.keur(b.n, a, DATA[g]) !== 'fout' && [a.n].concat(a.alt || []).indexOf(b.n) < 0 && (b.alt || []).indexOf(a.n) < 0) { fout++; if (fout < 5) console.log('  let op:', g, b.n, '->', a.n); }
+  ok(fout === 0, 'geen enkele plek telt als spelfout van een andere plek in ' + g); }
+ok(T.besteNaam('Kief', zoek('eu', 'Kyiv')) === 'Kiev', 'tip gebruikt de schrijfwijze die het kind bedoelde');
+ok(T.spelTip('denemmarken', 'Denemarken') === 'Denemarken', 'een letter te veel: niets te kleuren');
+ok(T.jijTip('Verrenigd', 'Verenigd') === 'Ver<mark class="spelteveel">r</mark>enigd', 'de letter te veel wordt doorgestreept');
+ok(T.spelTip('Nederlant', 'Nederland') === 'Nederlan<mark class="spelfout">d</mark>', 'de vergeten letter krijgt een kleur');
 console.log(n + ' controles geslaagd');
