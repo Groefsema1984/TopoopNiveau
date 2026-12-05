@@ -89,15 +89,44 @@ function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<':
 function norm(s) { return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ĳ/g, 'ij').replace(/y/g, 'ij').replace(/[\s\-–'’.]/g, ''); }
 function lev(a, b) { const m = []; for (let i = 0; i <= a.length; i++) { m[i] = [i]; for (let j = 1; j <= b.length; j++) m[i][j] = i ? Math.min(m[i - 1][j] + 1, m[i][j - 1] + 1, m[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)) : j; } return m[a.length][b.length]; }
 // Typen nakijken. Hoofdletters, accenten, spaties en streepjes tellen niet; een deel tussen haakjes mag weg ("Ierland" bij "Ierland (eiland)").
-// Een kleine tikfout is 'bijna' (telt goed), maar niet als je precies de naam van een andere plek typt (Gambia/Zambia).
+// Spelfouten tellen goed ('bijna') als we zeker weten welke plek het kind bedoelt: het antwoord lijkt (op klank) genoeg op de naam
+// en lijkt niet net zo veel of meer op een andere plek uit hetzelfde gebied (Gambia/Zambia, Iran/Irak). Het kind krijgt dan een spellingstip.
 function zonderHaakjes(s) { return String(s).replace(/\s*\([^)]*\)\s*/g, ' ').trim(); }
+// klankvorm: veelvoorkomende spelfouten vallen weg (dubbele letters, ei/ij, au/ou, c/k, z/s, v/f, ch/g, d/t aan het eind)
+function klank(s) {
+  return norm(s).replace(/ph/g, 'f').replace(/th/g, 't').replace(/ck/g, 'k').replace(/ch/g, 'g').replace(/c(?=[eiij])/g, 's').replace(/c/g, 'k').replace(/q/g, 'k').replace(/x/g, 'ks')
+    .replace(/z/g, 's').replace(/v/g, 'f').replace(/ei/g, 'ij').replace(/au/g, 'ou').replace(/dt\b/g, 't').replace(/d$/, 't').replace(/(.)\1+/g, '$1');
+}
+function naamAfstand(x, naam) { return Math.min(lev(x, norm(naam)), lev(x, norm(zonderHaakjes(naam))), lev(klank(x), klank(naam)), lev(klank(x), klank(zonderHaakjes(naam)))); }
+function spelRuimte(naam) { const L = klank(zonderHaakjes(naam)).length; return L >= 4 ? Math.max(1, Math.floor(L / 4)) : L >= 3 && norm(naam).length >= 4 ? 1 : 0; }
 function keur(inv, it, g) {
   const x = norm(zonderHaakjes(inv)); if (!x) return 'leeg';
   const namen = [it.n].concat(it.alt || []); const opties = namen.map(norm).concat(namen.map(n => norm(zonderHaakjes(n))));
   if (opties.indexOf(x) >= 0) return 'goed';
   if (g && g.items) for (const k in g.items) { const o = g.items[k]; if (o !== it && o.n !== it.n && norm(zonderHaakjes(o.n)) === x) return 'fout'; }
-  const max = x.length >= 12 ? 2 : x.length >= 5 ? 1 : 0; return opties.some(o => lev(x, o) <= max) ? 'bijna' : 'fout';
+  let best = Infinity; for (const n of namen) { const d = naamAfstand(x, n); if (d <= spelRuimte(n) && d < best) best = d; }
+  if (best === Infinity) return 'fout';
+  // lijkt het net zo veel op een andere plek? Dan weten we niet welke het kind bedoelt. (Zelfde naam maar ander soort plek, zoals Luxemburg en Luxemburg (België), telt niet mee.)
+  if (g && g.items) for (const k in g.items) { const o = g.items[k]; if (o === it || o.n === it.n || namen.indexOf(o.n) >= 0 || opties.indexOf(norm(zonderHaakjes(o.n))) >= 0) continue; for (const n of [o.n].concat(o.alt || [])) if (namen.indexOf(n) < 0 && naamAfstand(x, n) <= best) return 'fout'; }
+  return 'bijna';
 }
+// de schrijfwijze die het meest lijkt op wat het kind typte (bij Kief: Kiev, niet Kyiv)
+function besteNaam(inv, it) { const x = norm(zonderHaakjes(inv)); let b = it.n, bd = Infinity; for (const n of [it.n].concat(it.alt || [])) { const d = naamAfstand(x, n); if (d < bd) { bd = d; b = n; } } return zonderHaakjes(b); }
+// spellingstip: de letters die het kind anders schreef, krijgen een kleur
+function spelTip(inv, naam, kl) {
+  const a = Array.from(naam), b = Array.from(String(inv)); const k = c => norm(c) || c.toLowerCase();
+  const L = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));
+  for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) L[i][j] = k(a[i]) === k(b[j]) && /\p{L}/u.test(a[i]) ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  let i = 0, j = 0, h = '';
+  while (i < a.length) {
+    if (j < b.length && k(a[i]) === k(b[j]) && /\p{L}/u.test(a[i]) && L[i][j] === L[i + 1][j + 1] + 1) { h += esc(a[i]); i++; j++; }
+    else if (j < b.length && L[i][j + 1] >= L[i + 1][j]) j++;
+    else { h += /\p{L}/u.test(a[i]) ? '<mark class="' + (kl || 'spelfout') + '">' + esc(a[i]) + '</mark>' : esc(a[i]); i++; }
+  }
+  return h;
+}
+// wat het kind typte, met de letters die te veel of anders waren doorgestreept
+function jijTip(inv, naam) { return spelTip(naam, String(inv).trim(), 'spelteveel'); }
 function metLw(it, hoofd) { const s = (it.lw ? it.lw + ' ' : '') + it.n; return hoofd ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
 let STEM = null, AC = null;
 function kiesStem() { try { const v = speechSynthesis.getVoices(); STEM = v.find(x => /^nl[-_]NL/i.test(x.lang)) || v.find(x => /^nl/i.test(x.lang)) || null; } catch (e) { } }
