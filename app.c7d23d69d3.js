@@ -1,4 +1,4 @@
-const BOUW = '69bc5502ea';
+const BOUW = 'c7d23d69d3';
 // ===== Op Niveau-app (App Store en Google Play) · © 2026 Op Niveau =====
 // De winkel-app zet "OpNiveauApp" in de user-agent. Dan: geen uitleg over het beginscherm, geen betaalknoppen (inStoreApp),
 // een knop terug naar alle vakken, en na het koppelen terug naar op-niveau.nl (zo koppelt één link alle vakken achter elkaar).
@@ -241,7 +241,7 @@ function pctGevuld(ids) { const t = telling(ids); return t.n ? Math.round(100 * 
 function balk(ids) { const t = telling(ids), n = t.n || 1; return '<div class="balk"><i class="s3" style="width:' + (100 * t[3] / n) + '%"></i><i class="s2" style="width:' + (100 * t[2] / n) + '%"></i><i class="s1" style="width:' + (100 * t[1] / n) + '%"></i></div>'; }
 function idsVanGebied(g, cat) { const s = new Set(); for (const l of g.lagen) for (const st of l.sets) for (const id of st.items) if (!cat || g.items[id].c === cat) s.add(id); return [...s]; }
 function setDicht(g, set) { return !!(S.dicht[g.id] || S.dicht[set.id]); }
-// na de starttoets: lagen die het kind al kent overslaan bij "Aanbevolen"
+// na de instaptoets: lagen die het kind al kent overslaan bij "Aanbevolen"
 function aanbevolen(g) { const st = S.start && S.start[g.id]; for (const l of g.lagen) { if (st && l.nr < st.laag) continue; for (const s of l.sets) if (!setDicht(g, s) && pctGekend(s.items) < 80) return s; } for (const l of g.lagen) for (const s of l.sets) if (!setDicht(g, s) && pctGekend(s.items) < 80) return s; return null; }
 // Richtlijn: in welke groep oefenen de meeste scholen dit onderdeel (zie DEKKING.md). Elke school volgt haar eigen methode.
 const GROEP_RICHTLIJN = [[/^nl-1/, 'groep 4-5'], [/^nl-2/, 'groep 5'], [/^nl-3/, 'groep 6-8'], [/^nl-4/, 'groep 7-8'], [/^eu-[12]/, 'groep 7'], [/^eu-[34]/, 'groep 7-8'], [/^eu-5/, 'brugklas'],
@@ -522,7 +522,7 @@ function schGebied(gid) {
     h += '<div class="kaart laag"><h3><span class="nr">' + l.nr + '</span>' + esc(l.naam) + (aan && aan.laag === l.nr ? '<span class="tip">Aanbevolen</span>' : '') + '</h3><div class="sets">' +
       sets.map(s => '<button class="set" data-set="' + s.id + '"><b>' + esc(s.naam) + '</b><small>' + s.items.length + ' plekken · ' + pctGekend(s.items) + '% gekend' + (groepVan(s.id) ? ' · meestal in ' + groepVan(s.id) : '') + '</small>' + balk(s.items) + (S.stempel[s.id] ? '<span class="stempel">TOETS GEHAALD</span>' : '') + '</button>').join('') + '</div></div>';
   }
-  h += '<div class="kaart laag"><h3>Wat ken je al?</h3><p class="klein zacht" style="margin:4px 0 10px">' + (S.start && S.start[g.id] ? 'Je deed de starttoets op ' + esc(S.start[g.id].datum.split('-').reverse().join('-')) + '. Je mag hem opnieuw doen.' : 'Doe de starttoets: ' + Math.min(3 * g.lagen.length, 15) + ' korte vragen. Dan weet je waar je kunt beginnen.') + '</p><button class="knop zacht" id="starttoets">Starttoets</button></div>';
+  h += '<div class="kaart laag"><h3>Wat ken je al?</h3><p class="klein zacht" style="margin:4px 0 10px">' + (S.start && S.start[g.id] ? 'Je deed de instaptoets op ' + esc(S.start[g.id].datum.split('-').reverse().join('-')) + '. Je mag hem opnieuw doen.' : 'Doe de instaptoets: ' + Math.min(3 * g.lagen.length, 15) + ' korte vragen. Dan weet je waar je kunt beginnen.') + '</p><button class="knop zacht" id="starttoets">Instaptoets</button></div>';
   h += '</div></div></div>';
   app().innerHTML = h;
   $('#starttoets').onclick = () => { piep('tik'); startInstap(g); };
@@ -882,7 +882,7 @@ function rondeEinde() {
   $('#nog').onclick = () => startSpel(R.g, R.set, R.m); $('#kies').onclick = () => terugNaarSet(R.g, R.set);
   zeg(pct >= 80 ? 'Super gedaan!' : 'Goed geoefend!'); sterFeest();
 }
-// ---------- starttoets: wat ken je al? ----------
+// ---------- instaptoets: wat ken je al? ----------
 // Per laag van het gebied drie plekken (benoemen, meerkeuze). De eerste laag met minder dan 2 van de 3 goed wordt
 // het startpunt; "Aanbevolen" slaat de lagen daarvoor over. Goede antwoorden tellen mee als geoefend.
 function startInstap(g) {
@@ -891,9 +891,9 @@ function startInstap(g) {
     const ids = [...new Set([].concat(...l.sets.filter(s => !setDicht(g, s)).map(s => s.items)))].filter(id => !(id in laagVan));
     for (const id of schud(ids).slice(0, 3)) { qs.push(id); laagVan[id] = l.nr; }
   }
-  const set = { id: 'start-' + g.id, naam: 'Starttoets ' + g.naam, items: qs.slice(), vb: g.vb };
+  const set = { id: 'start-' + g.id, naam: 'Instaptoets ' + g.naam, items: qs.slice(), vb: g.vb };
   R = { g, set, m: 'start', i: 0, res: [], pt: 0, fout: [], start: Date.now(), qs, laagVan };
-  spelScherm(g, set, 'Starttoets: wat ken je al?'); kleurNu(); volgende();
+  spelScherm(g, set, 'Instaptoets: wat ken je al?'); kleurNu(); volgende();
 }
 function instapEinde() {
   const g = R.g, per = {};
@@ -905,7 +905,7 @@ function instapEinde() {
   if (typeof opnKnop === 'function') opnKnop('spel');   // gratis instaptoets in de app: uitslag bewaren (opnapp.js)
   KAART.doel(null); KAART.wisExtra(); KAART.labels([]); KAART.kleur(id => stap(id));
   const naam = (g.lagen.find(l => l.nr === laag) || {}).naam || '';
-  $('#pv').innerHTML = '<div class="kaart"><span class="eyebrow">Starttoets klaar</span><h2 style="font-size:28px;margin:6px 0">Begin bij: ' + esc(naam) + '</h2>' +
+  $('#pv').innerHTML = '<div class="kaart"><span class="eyebrow">Instaptoets klaar</span><h2 style="font-size:28px;margin:6px 0">Begin bij: ' + esc(naam) + '</h2>' +
     '<div class="cats" style="margin:10px 0">' + lagen.map(l => '<div class="cat"><b>' + esc(l.naam) + '</b><span>' + per[l.nr][0] + ' van ' + per[l.nr][1] + ' goed</span></div>').join('') + '</div>' +
     '<p class="klein zacht">' + (zwak ? 'Wat je al kent, hoef je niet opnieuw te leren. Bij "Aanbevolen" zie je waar je kunt beginnen.' : 'Je kent van elk onderdeel al veel. Oefen verder bij het laatste onderdeel.') + '</p>' +
     '<div class="rij" style="margin-top:14px"><button class="knop" id="kies">Naar de kaart</button></div></div>';
@@ -1527,7 +1527,7 @@ const OPN_VAK = {
   slim() {
     for (const G of GEBIEDEN) { const g = DATA[G.id]; if (!g || S.dicht[G.id]) continue; const s = aanbevolen(g); if (s) { startSpel(g, s, 'oef'); return; } }
   },
-  // Gratis instaptoets in de app (zie opnapp.js): een anonieme toestand op dit apparaat ('Gast'), de starttoets van Nederland,
+  // Gratis instaptoets in de app (zie opnapp.js): een anonieme toestand op dit apparaat ('Gast'), de instaptoets van Nederland,
   // daarna dicht. Uitslag: het niveau (1 t/m 12) van de laag waar het kind kan beginnen.
   test: {
     wat: 'instaptoets', uitslagScherm: 'spel',

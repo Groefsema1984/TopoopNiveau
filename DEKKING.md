@@ -84,7 +84,7 @@ Topografie hoort bij het leergebied Oriëntatie op jezelf en de wereld (aardrijk
 
 ## Didactiek
 
-- **Starttoets** per gebied: drie plekken per laag (benoemen). De eerste laag met minder dan 2 van de 3 goed is het startpunt; "Aanbevolen" slaat de lagen daarvoor over.
+- **Instaptoets** per gebied: drie plekken per laag (benoemen). De eerste laag met minder dan 2 van de 3 goed is het startpunt; "Aanbevolen" slaat de lagen daarvoor over.
 - **Slim oefenen**: hooguit 4 nieuwe plekken tegelijk; vraagvorm groeit mee (eerst benoemen uit 4 namen, dan aanwijzen, dan zelf schrijven). Gekende plekken komen terug na 2, 5, 12 en 30 dagen.
 - **Toets** per onderdeel: nummers op de kaart, het kind typt de namen; bij 80% goed een stempel.
 - **Klopt deze vraag niet?** onder elke uitkomst (met koppeling): komt in het maandrapport (KWALITEIT.md, punt 5).
