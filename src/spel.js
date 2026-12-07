@@ -123,6 +123,7 @@ function instapEinde() {
   const zwak = lagen.find(l => per[l.nr][0] < Math.min(2, per[l.nr][1]));
   const laag = zwak ? zwak.nr : (lagen.length ? lagen[lagen.length - 1].nr : 1);
   S.start = S.start || {}; S.start[g.id] = { laag, datum: vandaag() }; rondeKlaar(); bewaar();
+  if (typeof opnKnop === 'function') opnKnop('spel');   // gratis niveautest in de app: uitslag bewaren (opnapp.js)
   KAART.doel(null); KAART.wisExtra(); KAART.labels([]); KAART.kleur(id => stap(id));
   const naam = (g.lagen.find(l => l.nr === laag) || {}).naam || '';
   $('#pv').innerHTML = '<div class="kaart"><span class="eyebrow">Starttoets klaar</span><h2 style="font-size:28px;margin:6px 0">Begin bij: ' + esc(naam) + '</h2>' +

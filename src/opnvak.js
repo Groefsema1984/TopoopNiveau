@@ -5,7 +5,7 @@
 // groep 8 = niveau 6, brugklas = niveau 7. Het niveau is het laagste niveau met onderdelen die nog niet voor 80% gekend zijn;
 // p = hoeveel van dat niveau al gekend is.
 const OPN_VAK = {
-  id: 'topo',
+  id: 'topo', naam: 'Topo',
   niveauVan(sid) { const g = groepVan(sid); if (!g) return 0; if (/brugklas/.test(g)) return 7; const m = /groep (\d+)/.exec(g); return m ? Math.max(1, +m[1] - 2) : 0; },
   voortgang() {
     if (typeof S === 'undefined' || !S || !S.naam) return null;
@@ -29,5 +29,20 @@ const OPN_VAK = {
   herhaal() { const x = this.dueSets()[0]; if (x) startSpel(x.g, Object.assign({}, x.s, { items: x.due }), 'oef'); else this.slim(); },
   slim() {
     for (const G of GEBIEDEN) { const g = DATA[G.id]; if (!g || S.dicht[G.id]) continue; const s = aanbevolen(g); if (s) { startSpel(g, s, 'oef'); return; } }
+  },
+  // Gratis niveautest in de app (zie opnapp.js): een anonieme toestand op dit apparaat ('Gast'), de starttoets van Nederland,
+  // daarna dicht. Uitslag: het niveau (1 t/m 12) van de laag waar het kind kan beginnen.
+  test: {
+    wat: 'niveautest', uitslagScherm: 'spel',
+    heeftAccount() { return !!(S.gezin || (typeof gsMaster === 'function' && gsMaster())); },
+    isTest() { return !!S.opnTest; },
+    start() { S = Object.assign(nieuweToestand(), { naam: 'Gast', opnTest: true }); bewaar(); startInstap(DATA.nl); },
+    klaar() { return !!(S.opnTest && S.start && S.start.nl); },
+    mag(scherm) { return scherm === 'spel'; },
+    uitslag() {
+      const g = DATA.nl, laag = g.lagen.find(l => l.nr === S.start.nl.laag) || g.lagen[0];
+      const ns = laag.sets.map(x => OPN_VAK.niveauVan(x.id)).filter(Boolean), n = ns.length ? Math.min(...ns) : 1;
+      return { n, delen: [['Nederland, begin bij', laag.naam]] };
+    }
   }
 };
