@@ -1,4 +1,4 @@
-const BOUW = '4221bf0318';
+const BOUW = '757ce474a2';
 // ===== Op Niveau-app (App Store en Google Play) · © 2026 Op Niveau =====
 // De winkel-app zet "OpNiveauApp" in de user-agent. Dan: geen uitleg over het beginscherm, geen betaalknoppen (inStoreApp),
 // een knop terug naar alle vakken, en na het koppelen terug naar op-niveau.nl (zo koppelt één link alle vakken achter elkaar).
@@ -1258,7 +1258,7 @@ const VP = {
   basis: 'https://op-niveau.nl/',
   doelgroep: 'groep 4 tot en met de brugklas',
   kop: 'Topografie oefenen op een echte kaart',
-  intro: 'Topo op Niveau groeit met uw kind mee, van groep 4 tot en met de brugklas. Uw kind oefent op een echte kaart van Nederland, Europa en de wereld, van grof naar fijn. Door slim herhalen blijven de plekken hangen, ook na de toets. En u zet de overhoring van school met een paar klikken klaar.',
+  intro: 'Topo op Niveau groeit met uw kind mee, van groep 4 tot en met de brugklas. Uw kind oefent op een echte kaart van Nederland, Europa en de wereld, van grof naar fijn. Door slim herhalen onthoudt uw kind de plekken, ook na de toets. En u zet de overhoring van school met een paar klikken klaar.',
   usp: ['Op een echte kaart', 'Blijvend onthouden', 'De topo van school'],
   film: { src: 'media/uitleg-topo.mp4', poster: 'media/uitleg-topo-poster-v2.jpg', tekst: 'Zo werkt Topo op Niveau, in drie minuten (zonder geluid, met uitleg in beeld).' },
   onderdelen: [

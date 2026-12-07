@@ -8,7 +8,7 @@ const VP = {
   basis: 'https://op-niveau.nl/',
   doelgroep: 'groep 4 tot en met de brugklas',
   kop: 'Topografie oefenen op een echte kaart',
-  intro: 'Topo op Niveau groeit met uw kind mee, van groep 4 tot en met de brugklas. Uw kind oefent op een echte kaart van Nederland, Europa en de wereld, van grof naar fijn. Door slim herhalen blijven de plekken hangen, ook na de toets. En u zet de overhoring van school met een paar klikken klaar.',
+  intro: 'Topo op Niveau groeit met uw kind mee, van groep 4 tot en met de brugklas. Uw kind oefent op een echte kaart van Nederland, Europa en de wereld, van grof naar fijn. Door slim herhalen onthoudt uw kind de plekken, ook na de toets. En u zet de overhoring van school met een paar klikken klaar.',
   usp: ['Op een echte kaart', 'Blijvend onthouden', 'De topo van school'],
   film: { src: 'media/uitleg-topo.mp4', poster: 'media/uitleg-topo-poster-v2.jpg', tekst: 'Zo werkt Topo op Niveau, in drie minuten (zonder geluid, met uitleg in beeld).' },
   onderdelen: [
