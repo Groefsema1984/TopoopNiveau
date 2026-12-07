@@ -58,6 +58,9 @@ body[data-scherm=spel] .onder{display:none}
 .rij .sp{flex:1}
 .knop{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:10px;padding:12px 22px;font-weight:700;background:var(--knop);color:#fff;font-size:16px;min-height:48px;text-decoration:none}
 .knop.oranje{background:var(--oranje);color:#1B1206}
+.knop.turkoois{background:#22B8A7;border:1.5px solid #22B8A7;color:#0C1D48;text-decoration:none}
+.knop.paars{background:#7B55D6;border:1.5px solid #7B55D6;color:#fff}
+.knop.turkoois:hover,.knop.paars:hover{filter:brightness(1.08)}
 .knop:hover{filter:brightness(1.06)}
 .knop:active{transform:translateY(1px)}
 .knop.zacht{background:var(--kaart);color:var(--ink);border:1px solid color-mix(in srgb,var(--ink) 22%,var(--lijn))}

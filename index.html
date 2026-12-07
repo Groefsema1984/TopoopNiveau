@@ -88,6 +88,9 @@ body[data-scherm=spel] .onder{display:none}
 .rij .sp{flex:1}
 .knop{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:10px;padding:12px 22px;font-weight:700;background:var(--knop);color:#fff;font-size:16px;min-height:48px;text-decoration:none}
 .knop.oranje{background:var(--oranje);color:#1B1206}
+.knop.turkoois{background:#22B8A7;border:1.5px solid #22B8A7;color:#0C1D48;text-decoration:none}
+.knop.paars{background:#7B55D6;border:1.5px solid #7B55D6;color:#fff}
+.knop.turkoois:hover,.knop.paars:hover{filter:brightness(1.08)}
 .knop:hover{filter:brightness(1.06)}
 .knop:active{transform:translateY(1px)}
 .knop.zacht{background:var(--kaart);color:var(--ink);border:1px solid color-mix(in srgb,var(--ink) 22%,var(--lijn))}
@@ -449,7 +452,7 @@ mark.spelteveel{background:none;color:var(--fout);text-decoration:line-through;t
 </header>
 <div id="app"></div>
 <footer class="onder"><svg class="draad" aria-hidden="true"><use href="#draad"/></svg><div class="in"><span class="wm"><img src="huisstijl/logo/woordmerk-algemeen-licht.svg" alt="Op Niveau"></span><span>© 2026 Op Niveau</span><nav class="voetlinks" aria-label="Voettekst"><a href="https://op-niveau.nl/prijzen.html">Prijzen</a><a href="https://op-niveau.nl/contact.html">Contact</a><a href="https://op-niveau.nl/privacy.html">Privacy</a><a href="https://op-niveau.nl/voorwaarden.html">Voorwaarden</a></nav><span data-sociaal></span></div></footer>
-<script src="app.626334aeb3.js"></script>
+<script src="app.113abbef36.js"></script>
 <script>
 start();
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)) window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
