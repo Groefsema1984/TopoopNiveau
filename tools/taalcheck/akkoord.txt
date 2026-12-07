@@ -8,20 +8,30 @@ MORFOLOGIK_RULE_NL_NL | Ababa | Addis Ababa
 MORFOLOGIK_RULE_NL_NL | Azovse | Azovse Zee
 MORFOLOGIK_RULE_NL_NL | Balearische | Balearische Eilanden
 MORFOLOGIK_RULE_NL_NL | Basistopo | Basistopo groep 8
+MORFOLOGIK_RULE_NL_NL | Basistopo | Wat is basistopo voor groep 8? Dat is de topografie die een kind aan het eind van de basisschool zou moeten kennen. Voor Nederland zijn dat onder andere de prov
 MORFOLOGIK_RULE_NL_NL | Berenmeer | Grote Berenmeer
 MORFOLOGIK_RULE_NL_NL | Egeische | Egeische Zee
 MORFOLOGIK_RULE_NL_NL | Massif | Massif Central
 MORFOLOGIK_RULE_NL_NL | Novaja | Novaja Zemlja
 MORFOLOGIK_RULE_NL_NL | Ontwikkelaarsmodus | Ontwikkelaarsmodus aan op dit apparaat.
 MORFOLOGIK_RULE_NL_NL | Príncipe | São Tomé en Príncipe
+MORFOLOGIK_RULE_NL_NL | Topo-overhoring | Topo op Niveau › Topo-overhoring oefenen
+MORFOLOGIK_RULE_NL_NL | Topo-overhoring | Topo-overhoring oefenenZet de topo-overhoring van school klaar
+MORFOLOGIK_RULE_NL_NL | Topo-overhoring | Topo-overhoring van school oefenen: zo zet u hem klaar · Topo op Niveau
+MORFOLOGIK_RULE_NL_NL | Topotoets | Topotoets op school? Oefen precies wat er op het werkblad staat
+MORFOLOGIK_RULE_NL_NL | Topotoets | Topotoets · groep 4 tot en met de brugklas
 MORFOLOGIK_RULE_NL_NL | Tyrrheense | Tyrrheense Zee
 MORFOLOGIK_RULE_NL_NL | Verde | Cabo Verde
 MORFOLOGIK_RULE_NL_NL | Zemlja | Novaja Zemlja
+MORFOLOGIK_RULE_NL_NL | Zuidoost- | Eerst Nederland en de buren, daarna West-, Noord-, Midden-, Zuid-, Zuidoost- en Oost-Europa. Tot slot alle landen door elkaar.
 MORFOLOGIK_RULE_NL_NL | d'Ivoire | Côte d'Ivoire
 MORFOLOGIK_RULE_NL_NL | geoefendbeziggekendbeheerst | nog niet geoefendbeziggekendbeheerst
 MORFOLOGIK_RULE_NL_NL | kaartpuzzel | Ook ontdekken, benoemen, een kaartpuzzel en een snelheidsrace van een minuut.
+MORFOLOGIK_RULE_NL_NL | kaartpuzzel | Zijn er ook spelletjes? Ja. Naast het gewone oefenen zijn er zeven spelvormen, zoals een kaartpuzzel en een snelheidsrace van een minuut.
 MORFOLOGIK_RULE_NL_NL | schiere | TV-TAS: de S van Schiermonnikoog, het laatste eiland in het rijtje, het verst naar het oosten. De naam komt van monniken in grijze (schiere) pijen.
+MORFOLOGIK_RULE_NL_NL | topo-overhoring | Oefen precies de topo-overhoring van school: vink aan wat op het werkblad staat, voeg plekken toe en kies de toetsdatum. Uw kind oefent op een echte kaart. Prob
 MORFOLOGIK_RULE_NL_NL | topo-overhoring | Topo oefenen op een echte kaart: provincies, Europa en de wereld, groep 4 tot en met de brugklas. Zet de topo-overhoring van school klaar. 7 dagen gratis.
+MORFOLOGIK_RULE_NL_NL | topo-overhoring | Topo-overhoring oefenenZet de topo-overhoring van school klaar
 MORFOLOGIK_RULE_NL_NL | topo-ster | Nieuwe topo-ster!
 NL_MULTITOKEN_SPELLING_THREE | Santiago de Compostela | Santiago de Compostela
 NL_SIMPLE_REPLACE_IS_GEKEND_ | is gekend. | Twee keer achter elkaar goed is gekend. Daarna komt de plek terug na een paar dagen, een week en een maand, tot hij echt beheerst is.
