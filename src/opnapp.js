@@ -14,8 +14,8 @@ function opnNaKoppelen() { if (!OPN_TERUG) return false; try { sessionStorage.re
 // knop "Alle vakken" (alleen in de winkel-app, alleen op het beginscherm van het vak)
 function opnKnop(scherm) {
   if (!OPN_APP || typeof document === 'undefined' || !document.body) return;
-  // de voorpagina van een vak (met prijzen en aanmelden) hoort niet in de winkel-app: terug naar alle vakken
-  if (scherm === 'voorpagina') { location.replace(OPN_START); return; }
+  // de voorpagina en het koopscherm van een vak (met prijzen en aanmelden) horen niet in de winkel-app: terug naar alle vakken
+  if (scherm === 'voorpagina' || scherm === 'kopen') { location.replace(OPN_START); return; }
   let a = document.getElementById('opnAlle');
   if (!a) {
     a = document.createElement('a'); a.id = 'opnAlle'; a.href = OPN_START; a.textContent = '← Alle vakken';
