@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://topoopniveau.nl/</loc><lastmod>2026-12-02</lastmod><priority>1.0</priority></url>
+  <url><loc>https://topoopniveau.nl/provincies-en-hoofdsteden-oefenen/</loc><lastmod>2026-12-07</lastmod><priority>0.8</priority></url>
+  <url><loc>https://topoopniveau.nl/topografie-nederland-oefenen/</loc><lastmod>2026-12-07</lastmod><priority>0.8</priority></url>
+  <url><loc>https://topoopniveau.nl/topografie-europa-oefenen/</loc><lastmod>2026-12-07</lastmod><priority>0.8</priority></url>
+  <url><loc>https://topoopniveau.nl/topografie-wereld-oefenen/</loc><lastmod>2026-12-07</lastmod><priority>0.8</priority></url>
+  <url><loc>https://topoopniveau.nl/topo-toets-oefenen/</loc><lastmod>2026-12-07</lastmod><priority>0.8</priority></url>
 </urlset>
