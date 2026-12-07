@@ -100,8 +100,9 @@ function schAccount() {
     '<div class="acijfers"><div><b>' + S.sterren + '</b><small>sterren</small></div><div><b>' + (t[2] + t[3]) + '</b><small>plekken gekend</small></div><div><b>' + Object.keys(S.stempel).length + '</b><small>toetsen gehaald</small></div><div><b>' + min + '</b><small>minuten</small></div></div></div>';
   h += gezinOuderKaart().replace('<span class="eyebrow">Ouderaccount</span>', '<h3 class="kaartkop">Ouderaccount</h3>');
   if (!gezinAan() || !S.gezin) h += '<div class="kaart" style="margin-top:16px"><h3 class="kaartkop">Bewaard op dit apparaat</h3><p class="klein" style="margin:0">Je voortgang staat alleen op dit apparaat.</p></div>';
+  h += steunKaartHtml();
   h += '<div class="kaart" style="margin-top:16px"><h3 class="kaartkop">Als app gebruiken</h3><p class="klein" style="margin:0 0 10px">Zet Topo op Niveau op je beginscherm. Dan open je hem net als een gewone app.</p><button class="knop klein zacht" id="naarInst">Zo werkt het</button></div></div>';
-  app().innerHTML = h; gezinOuderKnoppen();
+  app().innerHTML = h; gezinOuderKnoppen(); steunKaartKnoppen();
   $('#naarInst').onclick = () => go('installeren');
 }
 

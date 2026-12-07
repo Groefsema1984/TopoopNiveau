@@ -1,4 +1,4 @@
-const BOUW = '88c36eab50';
+const BOUW = '7b2a90dd1f';
 // ===== Op Niveau-app (App Store en Google Play) · © 2026 Op Niveau =====
 // De winkel-app zet "OpNiveauApp" in de user-agent. Dan: geen uitleg over het beginscherm, geen betaalknoppen (inStoreApp),
 // een knop terug naar alle vakken, en na het koppelen terug naar op-niveau.nl (zo koppelt één link alle vakken achter elkaar).
@@ -681,8 +681,9 @@ function schAccount() {
     '<div class="acijfers"><div><b>' + S.sterren + '</b><small>sterren</small></div><div><b>' + (t[2] + t[3]) + '</b><small>plekken gekend</small></div><div><b>' + Object.keys(S.stempel).length + '</b><small>toetsen gehaald</small></div><div><b>' + min + '</b><small>minuten</small></div></div></div>';
   h += gezinOuderKaart().replace('<span class="eyebrow">Ouderaccount</span>', '<h3 class="kaartkop">Ouderaccount</h3>');
   if (!gezinAan() || !S.gezin) h += '<div class="kaart" style="margin-top:16px"><h3 class="kaartkop">Bewaard op dit apparaat</h3><p class="klein" style="margin:0">Je voortgang staat alleen op dit apparaat.</p></div>';
+  h += steunKaartHtml();
   h += '<div class="kaart" style="margin-top:16px"><h3 class="kaartkop">Als app gebruiken</h3><p class="klein" style="margin:0 0 10px">Zet Topo op Niveau op je beginscherm. Dan open je hem net als een gewone app.</p><button class="knop klein zacht" id="naarInst">Zo werkt het</button></div></div>';
-  app().innerHTML = h; gezinOuderKnoppen();
+  app().innerHTML = h; gezinOuderKnoppen(); steunKaartKnoppen();
   $('#naarInst').onclick = () => go('installeren');
 }
 
@@ -799,14 +800,15 @@ function startSpel(g, set, m) {
   spelScherm(g, set, titel); kleurNu();
   if (m === 'ont') return ontdekken();
   if (m === 'puz') return puzzel();
-  if (m === 'race') { R.qs = []; R.eind = Date.now() + 60000; R.goed = 0; return volgendeRace(); }
+  if (m === 'race') { R.qs = []; R.eind = Date.now() + (leesSteun() ? 90000 : 60000); R.goed = 0; return volgendeRace(); }
   R.qs = m === 'oef' ? kiesRonde(ids, Math.min(RONDE, Math.max(6, ids.length * 2))) : schud(ids).slice(0, Math.min(RONDE, ids.length));
   if (m !== 'oef' && R.qs.length < RONDE && ids.length > 3) R.qs = R.qs.concat(schud(ids).slice(0, RONDE - R.qs.length));
   volgende();
 }
 function volgende() {
   if (R.i >= R.qs.length) return rondeEinde();
-  const id = R.qs[R.i]; R.id = id; R.vorm = R.m === 'oef' ? vorm(id) : R.m === 'start' ? 'ben' : R.m; R.poging = 0; R.opts = null;
+  const id = R.qs[R.i]; R.id = id; R.vorm = R.m === 'oef' ? vorm(id) : R.m === 'start' ? 'ben' : R.m;
+  if (R.m === 'oef' && R.vorm === 'schr' && leesSteun() && Math.random() < 0.5) R.vorm = 'aan';   // dyslexiemodus: minder typen R.poging = 0; R.opts = null;
   vgBalk(); kleurNu(); KAART.doel(null); KAART.wisExtra(); KAART.labels([]);
   ({ aan: vraagAanwijzen, ben: vraagBenoemen, schr: vraagSchrijven })[R.vorm](id);
 }
@@ -846,6 +848,7 @@ function vraagBenoemen(id) {
   const it = R.g.items[id]; KAART.doel(id); KAART.puls(id); KAART.opTik = null;
   const op = opties(id); R.opts = op;
   $('#pv').innerHTML = '<div class="kaart"><div class="vraag">Hoe heet de oranje plek?</div><p class="zacht klein" style="margin:8px 0 12px">' + esc(CATNAAM[it.c] || '') + '</p><div class="opties">' + op.map(o => '<button class="optie" data-o="' + esc(o) + '">' + esc(R.g.items[o].n) + '</button>').join('') + '</div></div>';
+  if (leesSteun()) zeg('Hoe heet de oranje plek? ' + [...document.querySelectorAll('[data-o]')].map(b => b.textContent.trim()).join(', of ') + '?');
   document.querySelectorAll('[data-o]').forEach(b => b.onclick = () => {
     if (R.klaar) return; R.klaar = true; const goed = b.dataset.o === id;
     b.classList.add(goed ? 'goed' : 'fout'); if (!goed) document.querySelector('[data-o="' + CSS.escape(id) + '"]').classList.add('goed');
@@ -856,6 +859,7 @@ function vraagBenoemen(id) {
 function vraagSchrijven(id) {
   const it = R.g.items[id]; KAART.doel(id); KAART.puls(id); KAART.opTik = null;
   $('#pv').innerHTML = '<div class="kaart"><div class="vraag">Typ de naam van de oranje plek.</div><p class="zacht klein" style="margin:8px 0 12px">' + esc(CATNAAM[it.c] || '') + '. Zien we welke plek je bedoelt? Dan telt het goed, ook met een spelfout.</p><input class="invoer" id="inv" type="text" inputmode="text" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false"><div class="rij" style="margin-top:10px"><button class="knop" id="ok">Controleer</button><button class="knop zacht" id="weet">Weet ik niet</button></div></div>';
+  if (leesSteun()) zeg('Typ de naam van de oranje plek.');
   const inv = $('#inv'); inv.focus(); R.klaar = false;
   const ok = (opgeven) => {
     if (R.klaar) return; const k = opgeven ? 'fout' : keur(inv.value, it, R.g); if (k === 'leeg') { inv.focus(); return; }
@@ -1097,7 +1101,7 @@ function pinScherm() {
 // ---------- start ----------
 setInterval(() => { if (document.visibilityState === 'visible' && SCHERM === 'spel') { const d = vandaag(); S.tijd[d] = (S.tijd[d] || 0) + 15; bewaar(); } }, 15000);
 function start() {
-  laadToestand();
+  laadToestand(); hulpstandToepassen();
   $('#logo').onclick = () => { if (gezinDicht() || !S.naam) { go('voorpagina'); return; } if (R && R.klok) clearInterval(R.klok); R = null; go('home'); };
   app().innerHTML = '<div class="wrap"><p class="zacht">Kaarten laden…</p></div>';
   const gz = gezinStart();
@@ -1269,6 +1273,7 @@ async function gezinKoppel(code) {
   S.gezin = { id: j.id, code: j.code, naam: j.naam, klas: j.klas };
   S.naam = j.naam || S.naam;
   if (j.staat) gezinNeemOver(j.staat);
+  if (j.steun) steunVanServer(j.steun);
   gezinStand(j.toegang); S.upd = Date.now(); bewaar(); _vuil = true;
   gezinKoekjeWeg(); try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { }
   return j;
@@ -1327,6 +1332,7 @@ function sync() {
     try {
       const j = await gezinPost({ actie: 'sync2', id: S.gezin.id, code: S.gezin.code, staat: teVersturen(), events: ev });
       const was = gezinStand(j.toegang);
+      if (j.steun) steunVanServer(j.steun);
       if (j.toegang && j.toegang.ok) {
         const klaar = new Set(j.verwerkt || []); zetOutbox(outbox().filter(e => !klaar.has(e.eid)));
         if (j.staat) gezinNeemOver(j.staat);
@@ -1364,6 +1370,38 @@ function gezinStart() {
   if (S.gezin) sync().then(() => { if (!gezinToegang() && SCHERM !== 'gezinGesloten') go('gezinGesloten'); });
   return null;
 }
+
+/* ===== Dyslexiemodus (extra leessteun) =====
+   Neutrale schakelaar S.leessteun. De ouder zet hem aan in het portaal op op-niveau.nl (komt mee bij koppelen en
+   opslaan), of het kind zet hem aan bij Account. We bewaren alleen aan of uit: geen reden, geen verklaring.
+   Alleen hulpmiddelen uit de landelijke richtlijnen voor scholen (Rijksoverheid, Protocol ERWD): voorlezen, meer
+   ruimte in de tekst, extra tijd, spelling niet meetellen buiten spelling, minder typen. Geen speciaal lettertype. */
+const leesSteun = () => !!(typeof S !== 'undefined' && S && S.leessteun);
+const HULP_PUNTEN = [
+  'De vraag en de namen van de plekken worden voorgelezen.',
+  'Meer ruimte tussen letters, woorden en regels.',
+  'Bij de snelheidsrace 50% meer tijd.',
+  'Een spelfout telt niet mee: zien we welke plek je bedoelt, dan is het goed.',
+  'Minder typen: vaker aanwijzen of kiezen in plaats van de naam typen.',
+];
+function hulpstandToepassen() { if (typeof document !== 'undefined' && document.body) document.body.classList.toggle('leessteun', leesSteun()); }
+function zetLeessteun(aan) { S.leessteun = !!aan; if (aan) S.stem = true; bewaar(); hulpstandToepassen(); toast('Dyslexiemodus staat ' + (aan ? 'aan.' : 'uit.')); if (typeof kopBalk === 'function') try { kopBalk(); } catch (e) { } }
+// Stand uit het ouderportaal: alleen overnemen als de ouder iets veranderde.
+function steunVanServer(st) {
+  if (!S || !st || typeof st !== 'object' || typeof st.lezen !== 'boolean') return;
+  const was = S.steunSrv || {};
+  if (st.lezen !== was.lezen) { S.leessteun = st.lezen; if (st.lezen) S.stem = true; }
+  S.steunSrv = { lezen: !!st.lezen, rekenen: !!st.rekenen };
+  try { localStorage.setItem(SLEUTEL, JSON.stringify(S)); } catch (e) { }
+  hulpstandToepassen();
+}
+function steunKaartHtml() {
+  return '<div class="kaart steunkaart" style="margin-top:16px"><h3 class="kaartkop">Extra steun</h3>' +
+    '<label class="steunvink"><input type="checkbox" id="leessteunVink"' + (leesSteun() ? ' checked' : '') + '> <b>Dyslexiemodus</b> <span class="zacht">(extra leessteun)</span></label>' +
+    '<ul class="klein">' + HULP_PUNTEN.map(p => '<li>' + esc(p) + '</li>').join('') + '</ul>' +
+    '<p class="klein zacht" style="margin:8px 0 0">Deze hulpmiddelen komen uit de landelijke richtlijnen voor scholen. Je hebt geen verklaring nodig. We bewaren alleen of het aan is.' + (S.gezin ? ' Je ouder kan het ook aanzetten op op-niveau.nl.' : '') + '</p></div>';
+}
+function steunKaartKnoppen() { const v = $('#leessteunVink'); if (v) v.onchange = () => zetLeessteun(v.checked); }
 
 /* ===== Voorpagina Topo op Niveau =====
    Vaste opbouw van elke vakpagina (zelfde in Rekenen, Taal en Topo; keuze Sander 2-12, "format A"):

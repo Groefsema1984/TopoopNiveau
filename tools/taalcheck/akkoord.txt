@@ -10,6 +10,8 @@ MORFOLOGIK_RULE_NL_NL | Balearische | Balearische Eilanden
 MORFOLOGIK_RULE_NL_NL | Basistopo | Basistopo groep 8
 MORFOLOGIK_RULE_NL_NL | Basistopo | Wat is basistopo voor groep 8? Dat is de topografie die een kind aan het eind van de basisschool zou moeten kennen. Voor Nederland zijn dat onder andere de prov
 MORFOLOGIK_RULE_NL_NL | Berenmeer | Grote Berenmeer
+MORFOLOGIK_RULE_NL_NL | Dyslexiemodus | > Dyslexiemodus (extra leessteun)
+MORFOLOGIK_RULE_NL_NL | Dyslexiemodus | Dyslexiemodus staat
 MORFOLOGIK_RULE_NL_NL | Egeische | Egeische Zee
 MORFOLOGIK_RULE_NL_NL | Massif | Massif Central
 MORFOLOGIK_RULE_NL_NL | Novaja | Novaja Zemlja
