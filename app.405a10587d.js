@@ -1,4 +1,4 @@
-const BOUW = 'e944c352ab';
+const BOUW = '405a10587d';
 // ===== Op Niveau-app (App Store en Google Play) · © 2026 Op Niveau =====
 // De winkel-app zet "OpNiveauApp" in de user-agent. Dan: geen uitleg over het beginscherm, geen betaalknoppen (inStoreApp),
 // een knop terug naar alle vakken, en na het koppelen terug naar op-niveau.nl (zo koppelt één link alle vakken achter elkaar).
@@ -32,7 +32,7 @@ let OPN_KOPPELEN = OPN_APP && (() => { try { return /[?&]koppelen=1/.test(locati
 const opnSlimDeel = () => { try { return sessionStorage.getItem('opn-slim-deel') || ''; } catch (e) { return ''; } };
 const opnSlimVolgend = () => { try { return sessionStorage.getItem('opn-slim-volgend') || ''; } catch (e) { return ''; } };
 const opnSlimTot = () => { try { return +sessionStorage.getItem('opn-slim-tot') || 0; } catch (e) { return 0; } };
-// Gratis niveautest (?test=1, vanaf het startscherm bij een vak dat nog niet open is): zonder account één keer per vak
+// Gratis instaptoets (?test=1, vanaf het startscherm bij een vak dat nog niet open is): zonder account één keer per vak
 // per apparaat de instaptoets (Typen: de proefles). Daarna gaat het vak dicht: uitslag en "vraag je ouder om te koppelen".
 // Er gaat niets naar de server; de uitslag (alleen getallen) staat in localStorage 'opn-test-<vak>'. Zie OPN_VAK.test.
 let OPN_TEST = OPN_SCHIL && (() => { try {
@@ -41,7 +41,7 @@ let OPN_TEST = OPN_SCHIL && (() => { try {
 } catch (e) { return false; } })();
 const opnTestSleutel = () => 'opn-test-' + (typeof OPN_VAK !== 'undefined' ? OPN_VAK.id : '');
 function opnTestUitslag() { try { return JSON.parse(localStorage.getItem(opnTestSleutel()) || 'null'); } catch (e) { return null; } }
-// true: dit scherm is overgenomen door de niveautest (beginnen of het dichte vak)
+// true: dit scherm is overgenomen door de instaptoets (beginnen of het dichte vak)
 function opnTestStap(scherm) {
   const T = typeof OPN_VAK !== 'undefined' && OPN_VAK.test;
   if (!T || typeof document === 'undefined' || !document.body) return false;
@@ -64,7 +64,7 @@ function opnTestStap(scherm) {
   return false;
 }
 function opnTestDicht() {
-  const u = opnTestUitslag() || {}, naam = OPN_VAK.naam || '', wat = OPN_VAK.test.wat || 'niveautest', el = document.getElementById('app') || document.body;
+  const u = opnTestUitslag() || {}, naam = OPN_VAK.naam || '', wat = OPN_VAK.test.wat || 'instaptoets', el = document.getElementById('app') || document.body;
   const esc2 = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const delen = (u.delen || []).map(([d, n]) => '<li style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:6px 0;border-bottom:1px solid rgba(12,29,72,.1)"><span>' + esc2(d) + '</span><b>' + (typeof n === 'number' ? 'niveau ' + n : esc2(n || '–')) + '</b></li>').join('');
   el.innerHTML = '<div style="max-width:560px;margin:28px auto 90px;padding:0 16px"><div style="background:#fff;border:1px solid rgba(12,29,72,.12);border-radius:18px;padding:24px 20px;text-align:center;box-shadow:0 6px 24px rgba(12,29,72,.08);color:#0C1D48">' +
@@ -901,7 +901,7 @@ function instapEinde() {
   const zwak = lagen.find(l => per[l.nr][0] < Math.min(2, per[l.nr][1]));
   const laag = zwak ? zwak.nr : (lagen.length ? lagen[lagen.length - 1].nr : 1);
   S.start = S.start || {}; S.start[g.id] = { laag, datum: vandaag() }; rondeKlaar(); bewaar();
-  if (typeof opnKnop === 'function') opnKnop('spel');   // gratis niveautest in de app: uitslag bewaren (opnapp.js)
+  if (typeof opnKnop === 'function') opnKnop('spel');   // gratis instaptoets in de app: uitslag bewaren (opnapp.js)
   KAART.doel(null); KAART.wisExtra(); KAART.labels([]); KAART.kleur(id => stap(id));
   const naam = (g.lagen.find(l => l.nr === laag) || {}).naam || '';
   $('#pv').innerHTML = '<div class="kaart"><span class="eyebrow">Starttoets klaar</span><h2 style="font-size:28px;margin:6px 0">Begin bij: ' + esc(naam) + '</h2>' +
@@ -1217,7 +1217,7 @@ const gezinAan = () => !!GEZIN.url;
 const gezinUrl = () => GEZIN.url.replace(/\/$/, '') + '/functions/v1/app?app=' + GEZIN.app;
 function gezinToegang() { if (!S.gezin) return true; const t = S.toegang; return !t || (t.ok !== false && (!t.tot || Date.now() < t.tot)); }
 // dicht: zonder koppeling (en zonder master-code) alleen de voorpagina en het koppelscherm
-const gezinDicht = () => gezinAan() && !S.gezin && !S.opnTest && !(typeof gsMaster === 'function' && gsMaster());   // opnTest: gratis niveautest in de app (opnapp.js)
+const gezinDicht = () => gezinAan() && !S.gezin && !S.opnTest && !(typeof gsMaster === 'function' && gsMaster());   // opnTest: gratis instaptoets in de app (opnapp.js)
 function gezinBlok(naam) {
   if (gezinDicht()) return ['voorpagina', 'gezinKoppel', 'installeren'].includes(naam) ? naam : 'voorpagina';
   if (naam === 'voorpagina' && S.naam) return 'home';
@@ -1526,10 +1526,10 @@ const OPN_VAK = {
   slim() {
     for (const G of GEBIEDEN) { const g = DATA[G.id]; if (!g || S.dicht[G.id]) continue; const s = aanbevolen(g); if (s) { startSpel(g, s, 'oef'); return; } }
   },
-  // Gratis niveautest in de app (zie opnapp.js): een anonieme toestand op dit apparaat ('Gast'), de starttoets van Nederland,
+  // Gratis instaptoets in de app (zie opnapp.js): een anonieme toestand op dit apparaat ('Gast'), de starttoets van Nederland,
   // daarna dicht. Uitslag: het niveau (1 t/m 12) van de laag waar het kind kan beginnen.
   test: {
-    wat: 'niveautest', uitslagScherm: 'spel',
+    wat: 'instaptoets', uitslagScherm: 'spel',
     heeftAccount() { return !!(S.gezin || (typeof gsMaster === 'function' && gsMaster())); },
     isTest() { return !!S.opnTest; },
     start() { S = Object.assign(nieuweToestand(), { naam: 'Gast', opnTest: true }); bewaar(); startInstap(DATA.nl); },
