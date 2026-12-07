@@ -46,7 +46,7 @@ const gezinAan = () => !!GEZIN.url;
 const gezinUrl = () => GEZIN.url.replace(/\/$/, '') + '/functions/v1/app?app=' + GEZIN.app;
 function gezinToegang() { if (!S.gezin) return true; const t = S.toegang; return !t || (t.ok !== false && (!t.tot || Date.now() < t.tot)); }
 // dicht: zonder koppeling (en zonder master-code) alleen de voorpagina en het koppelscherm
-const gezinDicht = () => gezinAan() && !S.gezin && !(typeof gsMaster === 'function' && gsMaster());
+const gezinDicht = () => gezinAan() && !S.gezin && !S.opnTest && !(typeof gsMaster === 'function' && gsMaster());   // opnTest: gratis instaptoets in de app (opnapp.js)
 function gezinBlok(naam) {
   if (gezinDicht()) return ['voorpagina', 'gezinKoppel', 'installeren'].includes(naam) ? naam : 'voorpagina';
   if (naam === 'voorpagina' && S.naam) return 'home';
