@@ -1,4 +1,4 @@
-const BOUW = '757ce474a2';
+const BOUW = '626334aeb3';
 // ===== Op Niveau-app (App Store en Google Play) · © 2026 Op Niveau =====
 // De winkel-app zet "OpNiveauApp" in de user-agent. Dan: geen uitleg over het beginscherm, geen betaalknoppen (inStoreApp),
 // een knop terug naar alle vakken, en na het koppelen terug naar op-niveau.nl (zo koppelt één link alle vakken achter elkaar).
@@ -1303,7 +1303,7 @@ function vpNaar(id) { const d = $('#' + id); if (d) d.scrollIntoView({ behavior:
 function schVoorpagina() {
   const b = VP.basis;
   band(esc(VP.app) + ' · ' + esc(VP.doelgroep), esc(VP.kop), esc(VP.intro),
-    '<div class="rij vpknoppen"><a class="knop groot oranje" href="' + b + 'account.html?aanmelden=1">Probeer 7 dagen gratis</a><button class="knop groot rand" id="vpFilmknop" type="button">▶ Bekijk het filmpje</button></div>' +
+    '<div class="rij vpknoppen"><a class="knop groot oranje" href="' + b + 'account.html?aanmelden=1">Probeer 7 dagen gratis</a><a class="knop groot rand" href="https://op-niveau.nl/demo/?vak=topo">Probeer een paar vragen</a><button class="knop groot rand" id="vpFilmknop" type="button">▶ Bekijk het filmpje</button></div>' +
     '<ul class="vpusp">' + VP.usp.map(u => '<li>' + esc(u) + '</li>').join('') + '</ul>');
   app().innerHTML = '<main class="vp">' +
     '<section class="vpblok" id="filmpje"><div class="vpin vpfilmblok"><span class="eyebrow">Het filmpje</span><h2>Zo werkt ' + esc(VP.app) + '</h2>' +
