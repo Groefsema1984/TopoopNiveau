@@ -2,7 +2,7 @@
 import os, glob, hashlib, re, base64
 d = os.path.dirname(os.path.abspath(__file__)); root = os.path.join(d, '..')
 r = lambda f: open(os.path.join(d, f), encoding='utf-8').read()
-delen = ['opnapp.js', 'sociaal.js', 'motor.js', 'kaart.js', 'schermen.js', 'kopbalk.js', 'installeren.js', 'spel.js', 'kwaliteit.js', 'master.js', 'gezin.js', 'voorpagina.js', 'opnvak.js']
+delen = ['opnapp.js', 'sociaal.js', 'motor.js', 'kaart.js', 'schermen.js', 'kopbalk.js', 'installeren.js', 'spel.js', 'kwaliteit.js', 'master.js', 'gezin.js', 'hulpstand.js', 'voorpagina.js', 'opnvak.js']
 js = "const BOUW = '/*BOUW*/';\n" + '\n'.join(r(f) for f in delen)
 shell = r('shell.html').replace('/*CSS*/', r('app.css'))
 data = ''.join(open(f, encoding='utf-8').read()[:200] + str(os.path.getsize(f)) for f in sorted(glob.glob(os.path.join(root, 'data', '*.js'))))
