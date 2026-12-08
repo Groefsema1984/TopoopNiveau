@@ -62,12 +62,36 @@ function vraagAanwijzen(id) {
   };
   R.klaar = false;
 }
+// soort binnen een categorie, zodat de foute antwoorden van dezelfde soort zijn (rivier bij rivier, eiland bij eiland)
+const SOORT_EILAND = /eiland|^(Texel|Vlieland|Terschelling|Ameland|Schiermonnikoog|Groot-Brittannië|Sicilië|Sardinië|Corsica|Kreta|Mallorca|Balearen|Faeröer|Hebriden|Gotland|Lofoten|Azoren|Madeira|Cycladen|Rhodos|Nova Zembla|Seeland|Madagaskar|Borneo|Nieuw-Guinea|Sumatra|Java|Tasmanië|Antillen|Vuurland)$/;
+const SOORT_SCHIER = /chiereiland|^(Balkan|Jutland|Krim|Kola|Peloponnesos|Anatolië|Kamtsjatka|Indochina|Yucatán|Alaska \(gebied\)|Hoorn van Afrika)$/;
+const SOORT_BERG = /[Gg]ebergte|Alpen|bergen|Hoogland|Massief|^(Pyreneeën|Karpaten|Apennijnen|Oeral|Kaukasus|Ardennen|Vogezen|Jura|Harz|Tatra|Pindus|Himalaya|Andes|Rocky Mountains|Appalachen|Tiensjan|Hindoekoesj)$/;
+const SOORT_WOESTIJN = /woestijn|^(Sahara|Gobi|Kalahari|Namib|Atacama)$/;
+function soortVan(it) {
+  const n = it.n;
+  if (it.c === 'gebied') return it.v === 'lijn' ? 'dijk' : SOORT_SCHIER.test(n) ? 'schiereiland' : SOORT_EILAND.test(n) ? 'eiland' : SOORT_BERG.test(n) ? 'gebergte' : SOORT_WOESTIJN.test(n) ? 'woestijn' : 'streek';
+  if (it.c === 'zee') return /Oceaan|IJszee/.test(n) ? 'oceaan' : /meer|Meer|Meren|^(Vänern|Vättern|Loch Ness)$/.test(n) ? 'meer' : /^(Straat |Bosporus)/.test(n) ? 'zeestraat' : 'zee';
+  if (it.c === 'deel') return /Oceaan|IJszee/.test(n) ? 'oceaan' : 'werelddeel';
+  if (it.c === 'water') return /kanaal|Waterweg/i.test(n) ? 'kanaal' : 'rivier';
+  return it.c;
+}
+function plekVan(it) { return it.v === 'punt' ? it.p : it.lp; }
 function opties(id) {
-  // geen afleiders die ook goed zouden zijn: niet dezelfde naam, en geen gebied dat de oranje plek overlapt (Balearen bij Mallorca)
-  const it = R.g.items[id]; const mag = x => x !== id && R.g.items[x].n !== it.n && (it.ov || []).indexOf(x) < 0;
-  let pool = R.set.items.filter(mag);
-  if (pool.length < 3) pool = pool.concat(Object.keys(R.g.items).filter(x => mag(x) && R.g.items[x].c === it.c && pool.indexOf(x) < 0));
-  return schud([id].concat(schud(pool).slice(0, 3)));
+  // alle foute antwoorden zijn van dezelfde soort als de oranje plek (rivier bij rivier, provincie bij provincie),
+  // en het liefst in de buurt, zodat je echt moet weten welke het is.
+  // Geen afleiders die ook goed zouden zijn: niet dezelfde naam, en geen gebied dat de oranje plek overlapt (Balearen bij Mallorca).
+  const I = R.g.items, it = I[id], soort = soortVan(it), [x0, y0] = plekVan(it);
+  const mag = x => x !== id && I[x].n !== it.n && (it.ov || []).indexOf(x) < 0 && (I[id].ov || []).indexOf(x) < 0 && (I[x].ov || []).indexOf(id) < 0;
+  const alle = Object.keys(I);
+  const afst = x => { const p = plekVan(I[x]); return (p[0] - x0) ** 2 + (p[1] - y0) ** 2; };
+  const dichtbij = (lijst, n) => lijst.sort((a, b) => afst(a) - afst(b)).slice(0, n);
+  // 1. zelfde soort uit deze set, aangevuld met dezelfde soort uit het hele gebied
+  let pool = R.set.items.filter(x => mag(x) && soortVan(I[x]) === soort);
+  if (pool.length < 6) pool = pool.concat(dichtbij(alle.filter(x => mag(x) && soortVan(I[x]) === soort && pool.indexOf(x) < 0), 6 - pool.length));
+  let kies = schud(dichtbij(pool, 6)).slice(0, 3);
+  // 2. pas als er echt te weinig van die soort zijn: dezelfde categorie
+  if (kies.length < 3) kies = kies.concat(dichtbij(alle.filter(x => mag(x) && I[x].c === it.c && kies.indexOf(x) < 0), 3 - kies.length));
+  return schud([id].concat(kies));
 }
 function vraagBenoemen(id) {
   const it = R.g.items[id]; KAART.doel(id); KAART.puls(id); KAART.opTik = null;
