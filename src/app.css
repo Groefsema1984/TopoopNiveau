@@ -147,7 +147,8 @@ svg .ks{vector-effect:non-scaling-stroke}
 .it-punt.neutraal{fill:#4a4d52}
 .it-lijn.neutraal{stroke:var(--rivier)}
 .doel{fill:var(--oranje)!important;stroke:#8a4a0a!important;fill-opacity:.9!important}
-.it-lijn.doel{stroke:var(--oranje)!important}
+.it-lijn.doel{stroke:var(--oranje)!important;fill:none!important;stroke-width:7px!important}
+.it-lijn.flitsgoed,.it-lijn.flitsfout{fill:none!important}
 .it-punt.doel{stroke:#fff!important}
 .flitsgoed{fill:var(--goed)!important;stroke:var(--goed)!important}
 .flitsfout{fill:var(--fout)!important;stroke:var(--fout)!important}
