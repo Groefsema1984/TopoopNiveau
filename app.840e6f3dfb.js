@@ -1,4 +1,4 @@
-const BOUW = 'cb13fc6c52';
+const BOUW = '840e6f3dfb';
 // ===== Op Niveau-app (App Store en Google Play) · © 2026 Op Niveau =====
 // De winkel-app zet "OpNiveauApp" in de user-agent. Dan: geen uitleg over het beginscherm, geen betaalknoppen (inStoreApp),
 // een knop terug naar alle vakken, en na het koppelen terug naar op-niveau.nl (zo koppelt één link alle vakken achter elkaar).
@@ -905,13 +905,15 @@ function startSpel(g, set, m) {
 function volgende() {
   if (R.i >= R.qs.length) return rondeEinde();
   const id = R.qs[R.i]; R.id = id; R.vorm = R.m === 'oef' ? vorm(id) : R.m === 'start' ? 'ben' : R.m;
-  if (R.m === 'oef' && R.vorm === 'schr' && leesSteun() && Math.random() < 0.5) R.vorm = 'aan';   // dyslexiemodus: minder typen R.poging = 0; R.opts = null;
+  if (R.m === 'oef' && R.vorm === 'schr' && leesSteun() && Math.random() < 0.5) R.vorm = 'aan';   // dyslexiemodus: minder typen
+  R.poging = 0; R.opts = null;
   vgBalk(); kleurNu(); KAART.doel(null); KAART.wisExtra(); KAART.labels([]);
   ({ aan: vraagAanwijzen, ben: vraagBenoemen, schr: vraagSchrijven })[R.vorm](id);
 }
 function antwoord(goed, uitleg, spel) {
   const it = R.g.items[R.id];
   if (R.poging === 0) { R.res.push(goed); noteer(R.id, goed); if (goed) { const p = R.vorm === 'schr' ? 15 : 10; R.pt += p; punten(p); } else R.fout.push(R.id); bewaar(); }
+  if (R.m === 'start') { vgBalk(); piep('tik'); setTimeout(() => { if (R && R.m === 'start') { R.i++; volgende(); } }, 250); return; }
   piep(goed ? 'goed' : 'fout'); vgBalk();
   const pv = $('#pv'); const m = document.createElement('div'); m.className = 'melding ' + (goed ? 'goed' : 'fout');
   m.innerHTML = (goed ? '<b>Goed!</b> ' : '<b>Bijna.</b> ') + (uitleg || '') + (it.tip ? '<br><span class="klein">' + esc(it.tip) + '</span>' : '');
@@ -972,6 +974,7 @@ function vraagBenoemen(id) {
   if (leesSteun()) zeg('Hoe heet de oranje plek? ' + [...document.querySelectorAll('[data-o]')].map(b => b.textContent.trim()).join(', of ') + '?');
   document.querySelectorAll('[data-o]').forEach(b => b.onclick = () => {
     if (R.klaar) return; R.klaar = true; const goed = b.dataset.o === id;
+    if (R.m === 'start') { R.gegeven = R.gegeven || {}; R.gegeven[R.i] = R.g.items[b.dataset.o].n; b.classList.add('gekozen'); return antwoord(goed, ''); }
     b.classList.add(goed ? 'goed' : 'fout'); if (!goed) document.querySelector('[data-o="' + CSS.escape(id) + '"]').classList.add('goed');
     antwoord(goed, goed ? '' : 'Het is ' + esc(metLw(it)) + '.');
   });
@@ -1028,8 +1031,29 @@ function instapEinde() {
   $('#pv').innerHTML = '<div class="kaart"><span class="eyebrow">Instaptoets klaar</span><h2 style="font-size:28px;margin:6px 0">Begin bij: ' + esc(naam) + '</h2>' +
     '<div class="cats" style="margin:10px 0">' + lagen.map(l => '<div class="cat"><b>' + esc(l.naam) + '</b><span>' + per[l.nr][0] + ' van ' + per[l.nr][1] + ' goed</span></div>').join('') + '</div>' +
     '<p class="klein zacht">' + (zwak ? 'Wat je al kent, hoef je niet opnieuw te leren. Bij "Aanbevolen" zie je waar je kunt beginnen.' : 'Je kent van elk onderdeel al veel. Oefen verder bij het laatste onderdeel.') + '</p>' +
+    foutenLijst() +
     '<div class="rij" style="margin-top:14px"><button class="knop" id="kies">Naar de kaart</button></div></div>';
+  koppelFoutenLijst();
   $('#kies').onclick = () => go('gebied', g.id); zeg('Begin bij ' + naam + '.');
+}
+// Leer van je fouten: na de instaptoets elke foute plek openklikken (zo werkt het in alle vakken van Op Niveau).
+// Open je er een, dan licht die plek op de kaart op met de naam erbij.
+function foutenLijst() {
+  const fout = R.qs.map((id, i) => ({ id, i })).filter(x => !R.res[x.i]);
+  if (!fout.length) return '';
+  return '<div class="foutenlijst"><h3>Leer van je fouten</h3><p class="klein zacht">Tik op een vraag. Je ziet dan je antwoord, het goede antwoord en waar de plek op de kaart ligt.</p>' +
+    fout.map((x, n) => { const it = R.g.items[x.id];
+      return '<details class="fout-open" data-id="' + esc(x.id) + '"><summary><span class="foutnr">' + (n + 1) + '</span>Hoe heet deze plek? <span class="zacht">(' + esc(CATNAAM[it.c] || '') + ')</span></summary>' +
+        '<p>Jouw antwoord: <b class="fout-jij">' + esc((R.gegeven || {})[x.i] || '–') + '</b></p><p>Goed antwoord: <b class="fout-goed">' + esc(metLw(it, true)) + '</b></p>' +
+        (it.tip ? '<p class="klein">' + esc(it.tip) + '</p>' : '') + '<p class="klein zacht">De plek is nu oranje op de kaart.</p></details>'; }).join('') + '</div>';
+}
+function koppelFoutenLijst() {
+  document.querySelectorAll('details.fout-open').forEach(d => d.addEventListener('toggle', () => {
+    if (!d.open) return;
+    document.querySelectorAll('details.fout-open').forEach(x => { if (x !== d) x.open = false; });
+    const id = d.dataset.id, it = R.g.items[id]; if (!it) return;
+    KAART.doel(id); KAART.puls(id); KAART.labels([{ id, tekst: it.n }]);
+  }));
 }
 function sterFeest(klaar) {
   if (!STERWACHT) { klaar && klaar(); return; } STERWACHT--; piep('ster');

@@ -419,3 +419,16 @@ body.leessteun .vraag{font-size:1.08em}
 .steunkaart .steunvink input{width:22px;height:22px}
 .steunkaart ul{margin:6px 0 0 30px;padding:0}
 .vpslimey{color:#C8651A}
+
+/* Leer van je fouten (na de instaptoets): foute plekken openklikken */
+.optie.gekozen{border-color:var(--navy2);background:#E9EDF8}
+.foutenlijst{text-align:left;margin:16px 0 4px}
+.foutenlijst h3{margin:0 0 4px}
+details.fout-open{background:var(--kaart);border:1px solid var(--lijn);border-left:5px solid var(--fout);border-radius:var(--r);padding:10px 12px;margin-top:8px}
+details.fout-open>summary{display:flex;gap:8px;align-items:center;cursor:pointer;font-weight:700;list-style:none}
+details.fout-open>summary::-webkit-details-marker{display:none}
+details.fout-open>summary::after{content:"▾";margin-left:auto;opacity:.6}
+details.fout-open[open]>summary::after{content:"▴"}
+details.fout-open .foutnr{flex:none;display:inline-grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;background:var(--fout);color:#fff;font-size:.85rem}
+details.fout-open p{margin:8px 0 0}
+.fout-jij{color:var(--fout)}.fout-goed{color:var(--goed)}
