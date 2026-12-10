@@ -146,7 +146,7 @@ function vraagSchrijven(id) {
 function rondeEinde() {
   if (R.m === 'start') return instapEinde();
   const goed = R.res.filter(Boolean).length, pct = Math.round(100 * goed / Math.max(1, R.res.length));
-  const k = R.set.id + ':' + R.m; S.best[k] = Math.max(S.best[k] || 0, pct); rondeKlaar(); bewaar();
+  const k = R.set.id + ':' + R.m; S.best[k] = Math.max(S.best[k] || 0, pct); if (R.set.herh && R.set.ov) { S.ovher = S.ovher || {}; S.ovher[R.set.ov.id + ':' + R.set.herh] = vandaag(); } rondeKlaar(); bewaar();
   KAART.doel(null); KAART.wisExtra(); KAART.labels([]); kleurNu();
   const fout = [...new Set(R.fout)];
   $('#pv').innerHTML = '<div class="kaart"><span class="eyebrow">Ronde klaar</span><h2 style="font-size:32px;margin:6px 0">' + pct + '% goed</h2><p>+' + R.pt + ' punten. Je kent nu ' + pctGekend(R.set.items) + '% van ' + esc(R.set.naam) + '.</p>' + balk(R.set.items) +
