@@ -41,7 +41,7 @@ function volgende() {
 function antwoord(goed, uitleg, spel) {
   const it = R.g.items[R.id];
   if (R.poging === 0) { R.res.push(goed); noteer(R.id, goed); if (goed) { const p = R.vorm === 'schr' ? 15 : 10; R.pt += p; punten(p); } else R.fout.push(R.id); bewaar(); }
-  if (R.m === 'start') { vgBalk(); piep('tik'); setTimeout(() => { if (R && R.m === 'start') { R.i++; volgende(); } }, 250); return; }
+  if (R.m === 'start') { vgBalk(); piep('tik'); setTimeout(() => { if (R && R.m === 'start') { R.i++; instapStopVroeg(); volgende(); } }, 250); return; }
   piep(goed ? 'goed' : 'fout'); vgBalk();
   const pv = $('#pv'); const m = document.createElement('div'); m.className = 'melding ' + (goed ? 'goed' : 'fout');
   m.innerHTML = (goed ? '<b>Goed!</b> ' : '<b>Bijna.</b> ') + (uitleg || '') + (it.tip ? '<br><span class="klein">' + esc(it.tip) + '</span>' : '');
@@ -55,8 +55,8 @@ function antwoord(goed, uitleg, spel) {
 }
 function vraagAanwijzen(id) {
   const it = R.g.items[id];
-  $('#pv').innerHTML = '<div class="kaart"><div class="vraag">Wijs <b>' + esc(metLw(it)) + '</b> aan.</div><p class="zacht klein" style="margin:8px 0 0">' + esc(CATNAAM[it.c] || '') + '. Tik op de kaart. Je kunt in- en uitzoomen.</p></div>';
-  zeg('Wijs ' + metLw(it) + ' aan.');
+  $('#pv').innerHTML = '<div class="kaart"><div class="vraag">Wijs <b>' + esc(vraagNaam(it, R.g)) + '</b> aan.</div><p class="zacht klein" style="margin:8px 0 0">' + esc(soortNaam(it)) + '. Tik op de kaart. Je kunt in- en uitzoomen.</p></div>';
+  zeg('Wijs ' + vraagNaam(it, R.g) + ' aan.');
   KAART.opTik = p => {
     if (R.klaar) return; const raak = KAART.raak(p, R.set.items, id); KAART.tikStip(p);
     if (raak === id) { R.klaar = true; KAART.flits(id, true); antwoord(true, 'Dat is ' + esc(metLw(it)) + '.'); }
@@ -76,6 +76,25 @@ function soortVan(it) {
   if (it.c === 'deel') return /Oceaan|IJszee/.test(n) ? 'oceaan' : 'werelddeel';
   if (it.c === 'water') return /kanaal|Waterweg/i.test(n) ? 'kanaal' : 'rivier';
   return it.c;
+}
+// Wat voor plek is het, in kindertaal: "provincie", "stad", "rivier". Staat onder elke vraag.
+function soortWoord(it) {
+  const id = it.id || '';
+  if (/^prov:/.test(id)) return 'provincie';
+  if (/^regio:de:/.test(id)) return 'deelstaat';
+  if (/^regio:be:/.test(id)) return 'provincie';
+  if (/^regio:us:/.test(id)) return 'staat';
+  if (it.c === 'land') return 'land';
+  if (it.c === 'hoofdstad') return 'hoofdstad';
+  if (it.c === 'plaats') return 'stad';
+  if (it.c === 'zee' && /schelde$/i.test(it.n)) return 'zeearm';
+  return { werelddeel: 'werelddeel', oceaan: 'oceaan', rivier: 'rivier', kanaal: 'kanaal', zee: 'zee', meer: 'meer', zeestraat: 'zeestraat', eiland: 'eiland', schiereiland: 'schiereiland', gebergte: 'gebergte', woestijn: 'woestijn', dijk: 'dijk', streek: 'gebied' }[soortVan(it)] || '';
+}
+function soortNaam(it) { const w = soortWoord(it); return w ? w.charAt(0).toUpperCase() + w.slice(1) : (CATNAAM[it.c] || ''); }
+// Twee plekken met dezelfde naam (de provincie en de stad Groningen, de staat en de stad Washington): zeg welke je bedoelt.
+function vraagNaam(it, g) {
+  const dubbel = Object.keys(g.items).some(x => x !== it.id && g.items[x].n === it.n);
+  return dubbel && soortWoord(it) ? 'de ' + soortWoord(it) + ' ' + it.n : metLw(it);
 }
 function plekVan(it) { return it.v === 'punt' ? it.p : it.lp; }
 function opties(id) {
@@ -98,7 +117,7 @@ function opties(id) {
 function vraagBenoemen(id) {
   const it = R.g.items[id]; KAART.doel(id); KAART.puls(id); KAART.opTik = null;
   const op = opties(id); R.opts = op;
-  $('#pv').innerHTML = '<div class="kaart"><div class="vraag">Hoe heet de oranje plek?</div><p class="zacht klein" style="margin:8px 0 12px">' + esc(CATNAAM[it.c] || '') + '</p><div class="opties">' + op.map(o => '<button class="optie" data-o="' + esc(o) + '">' + esc(R.g.items[o].n) + '</button>').join('') + '</div></div>';
+  $('#pv').innerHTML = '<div class="kaart"><div class="vraag">Hoe heet de oranje plek?</div><p class="zacht klein" style="margin:8px 0 12px">' + esc(soortNaam(it)) + '</p><div class="opties">' + op.map(o => '<button class="optie" data-o="' + esc(o) + '">' + esc(R.g.items[o].n) + '</button>').join('') + '</div></div>';
   if (leesSteun()) zeg('Hoe heet de oranje plek? ' + [...document.querySelectorAll('[data-o]')].map(b => b.textContent.trim()).join(', of ') + '?');
   document.querySelectorAll('[data-o]').forEach(b => b.onclick = () => {
     if (R.klaar) return; R.klaar = true; const goed = b.dataset.o === id;
@@ -110,7 +129,7 @@ function vraagBenoemen(id) {
 }
 function vraagSchrijven(id) {
   const it = R.g.items[id]; KAART.doel(id); KAART.puls(id); KAART.opTik = null;
-  $('#pv').innerHTML = '<div class="kaart"><div class="vraag">Typ de naam van de oranje plek.</div><p class="zacht klein" style="margin:8px 0 12px">' + esc(CATNAAM[it.c] || '') + '. Zien we welke plek je bedoelt? Dan telt het goed, ook met een spelfout.</p><input class="invoer" id="inv" type="text" inputmode="text" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false"><div class="rij" style="margin-top:10px"><button class="knop" id="ok">Controleer</button><button class="knop zacht" id="weet">Weet ik niet</button></div></div>';
+  $('#pv').innerHTML = '<div class="kaart"><div class="vraag">Typ de naam van de oranje plek.</div><p class="zacht klein" style="margin:8px 0 12px">' + esc(soortNaam(it)) + '. Zien we welke plek je bedoelt? Dan telt het goed, ook met een spelfout.</p><input class="invoer" id="inv" type="text" inputmode="text" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false"><div class="rij" style="margin-top:10px"><button class="knop" id="ok">Controleer</button><button class="knop zacht" id="weet">Weet ik niet</button></div></div>';
   if (leesSteun()) zeg('Typ de naam van de oranje plek.');
   const inv = $('#inv'); inv.focus(); R.klaar = false;
   const ok = (opgeven) => {
@@ -146,6 +165,12 @@ function startInstap(g) {
   R = { g, set, m: 'start', i: 0, res: [], pt: 0, fout: [], start: Date.now(), qs, laagVan };
   spelScherm(g, set, 'Instaptoets: wat ken je al?'); kleurNu(); volgende();
 }
+// Stappen terug: is een laag af en had je daar minder dan 2 goed, dan stopt de toets. Moeilijkere lagen hoef je dan niet te doen.
+function instapStopVroeg() {
+  const l = R.laagVan[R.qs[R.i - 1]]; if (R.i >= R.qs.length || R.laagVan[R.qs[R.i]] === l) return;
+  let goed = 0, n = 0; R.qs.slice(0, R.i).forEach((id, i) => { if (R.laagVan[id] === l) { n++; if (R.res[i]) goed++; } });
+  if (goed < Math.min(2, n)) { R.qs = R.qs.slice(0, R.i); R.set.items = R.qs.slice(); }
+}
 function instapEinde() {
   const g = R.g, per = {};
   R.qs.forEach((id, i) => { const l = R.laagVan[id]; per[l] = per[l] || [0, 0]; per[l][1]++; if (R.res[i]) per[l][0]++; });
@@ -158,7 +183,7 @@ function instapEinde() {
   const naam = (g.lagen.find(l => l.nr === laag) || {}).naam || '';
   $('#pv').innerHTML = '<div class="kaart"><span class="eyebrow">Instaptoets klaar</span><h2 style="font-size:28px;margin:6px 0">Begin bij: ' + esc(naam) + '</h2>' +
     '<div class="cats" style="margin:10px 0">' + lagen.map(l => '<div class="cat"><b>' + esc(l.naam) + '</b><span>' + per[l.nr][0] + ' van ' + per[l.nr][1] + ' goed</span></div>').join('') + '</div>' +
-    '<p class="klein zacht">' + (zwak ? 'Wat je al kent, hoef je niet opnieuw te leren. Bij "Aanbevolen" zie je waar je kunt beginnen.' : 'Je kent van elk onderdeel al veel. Oefen verder bij het laatste onderdeel.') + '</p>' +
+    '<p class="klein zacht">' + (zwak && zwak === lagen[0] ? 'Je begint bij het begin. Zo leer je de kaart stap voor stap.' : zwak ? 'Wat je al kent, hoef je niet opnieuw te leren. Bij "Aanbevolen" zie je waar je kunt beginnen.' : 'Je kent van elk onderdeel al veel. Oefen verder bij het laatste onderdeel.') + '</p>' +
     foutenLijst() +
     '<div class="rij" style="margin-top:14px"><button class="knop" id="kies">Naar de kaart</button></div></div>';
   koppelFoutenLijst();
@@ -171,7 +196,7 @@ function foutenLijst() {
   if (!fout.length) return '';
   return '<div class="foutenlijst"><h3>Leer van je fouten</h3><p class="klein zacht">Tik op een vraag. Je ziet dan je antwoord, het goede antwoord en waar de plek op de kaart ligt.</p>' +
     fout.map((x, n) => { const it = R.g.items[x.id];
-      return '<details class="fout-open" data-id="' + esc(x.id) + '"><summary><span class="foutnr">' + (n + 1) + '</span>Hoe heet deze plek? <span class="zacht">(' + esc(CATNAAM[it.c] || '') + ')</span></summary>' +
+      return '<details class="fout-open" data-id="' + esc(x.id) + '"><summary><span class="foutnr">' + (n + 1) + '</span>Hoe heet deze plek? <span class="zacht">(' + esc(soortNaam(it)) + ')</span></summary>' +
         '<p>Jouw antwoord: <b class="fout-jij">' + esc((R.gegeven || {})[x.i] || '–') + '</b></p><p>Goed antwoord: <b class="fout-goed">' + esc(metLw(it, true)) + '</b></p>' +
         (it.tip ? '<p class="klein">' + esc(it.tip) + '</p>' : '') + '<p class="klein zacht">De plek is nu oranje op de kaart.</p></details>'; }).join('') + '</div>';
 }
@@ -199,7 +224,7 @@ function ontdekken() {
   KAART.opTik = p => {
     const id = KAART.raak(p, set.items); if (!id) return; const it = g.items[id]; piep('tik'); zeg(metLw(it, true));
     KAART.doel(id); KAART.labels([{ id, tekst: it.n }]);
-    const inf = $('#info'); inf.hidden = false; inf.innerHTML = '<span class="eyebrow">' + esc(CATNAAM[it.c] || '') + '</span><h2 style="margin:4px 0 6px">' + esc(metLw(it, true)) + '</h2><p class="klein" style="margin:0">' + esc(it.tip || '') + '</p>';
+    const inf = $('#info'); inf.hidden = false; inf.innerHTML = '<span class="eyebrow">' + esc(soortNaam(it)) + '</span><h2 style="margin:4px 0 6px">' + esc(metLw(it, true)) + '</h2><p class="klein" style="margin:0">' + esc(it.tip || '') + '</p>';
     if (!gezien.has(id)) { gezien.add(id); punten(1); lijst(); if (gezien.size === set.items.length) { toast('Alles ontdekt! Probeer nu Slim oefenen.'); rondeKlaar(); } }
   };
 }
@@ -267,7 +292,7 @@ function startToets(g, set) {
 function toetsVraag() {
   if (R.i >= R.qs.length) return toetsEinde();
   const id = R.qs[R.i]; vgBalk(); KAART.doel(id); KAART.puls(id);
-  $('#pv').innerHTML = '<div class="kaart"><div class="vraag">Nummer <b>' + (R.i + 1) + '</b></div><p class="zacht klein" style="margin:8px 0 12px">' + esc(CATNAAM[R.g.items[id].c] || '') + '</p><input class="invoer" id="inv" type="text" inputmode="text" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false"><div class="rij" style="margin-top:10px"><button class="knop" id="ok">' + (R.i + 1 < R.qs.length ? 'Volgende' : 'Inleveren') + '</button>' + (R.i ? '<button class="knop zacht" id="vorig">Vorige</button>' : '') + '</div></div>';
+  $('#pv').innerHTML = '<div class="kaart"><div class="vraag">Nummer <b>' + (R.i + 1) + '</b></div><p class="zacht klein" style="margin:8px 0 12px">' + esc(soortNaam(R.g.items[id])) + '</p><input class="invoer" id="inv" type="text" inputmode="text" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false"><div class="rij" style="margin-top:10px"><button class="knop" id="ok">' + (R.i + 1 < R.qs.length ? 'Volgende' : 'Inleveren') + '</button>' + (R.i ? '<button class="knop zacht" id="vorig">Vorige</button>' : '') + '</div></div>';
   const inv = $('#inv'); inv.value = R.ant[id] || ''; inv.focus();
   const ok = () => { R.ant[id] = inv.value; R.res[R.i] = true; R.i++; toetsVraag(); };
   $('#ok').onclick = ok; inv.addEventListener('keydown', e => { if (e.key === 'Enter') ok(); });

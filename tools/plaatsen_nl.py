@@ -18,7 +18,7 @@ PROVINCIES = {
     'Utrecht': 'De kleine provincie in het midden van het land.',
     'Noord-Holland': 'In het westen, boven Zuid-Holland, met Amsterdam.',
     'Zuid-Holland': 'In het westen, met Rotterdam en Den Haag.',
-    'Zeeland': 'In het zuidwesten, eilanden en zeearmen.',
+    'Zeeland': 'In het zuidwesten, met eilanden en zeearmen.',
     'Noord-Brabant': 'In het zuiden, tegen België.',
     'Limburg': 'De lange smalle provincie in het zuidoosten.',
 }
