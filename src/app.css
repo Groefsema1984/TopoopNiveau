@@ -131,6 +131,7 @@ body[data-scherm=spel] .onder{display:none}
 .k-buur{fill:var(--buur);stroke:var(--grensl);stroke-width:.8}
 .k-land{fill:var(--land);stroke:#9d9886;stroke-width:1}
 .k-water{fill:var(--water);stroke:#7fb4c9;stroke-width:.6}
+.k-kader{fill:none;stroke:var(--grensl);stroke-width:1.4}
 .k-grens{fill:none;stroke:#b3ad9c;stroke-width:.9;stroke-dasharray:3 2}
 .k-rivier{fill:none;stroke:var(--rivier);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.8}
 .k-meer{fill:var(--water);stroke:#7fb4c9;stroke-width:.5}

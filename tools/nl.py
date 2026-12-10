@@ -177,6 +177,55 @@ def set_(id_, naam, ids, kader=None, uitleg=''):
 
 wad = unary_union([g for g in geoms(cito[1]) if g.geom_type == 'Polygon'])
 poly_item('eerste:waddeneilanden', 'Waddeneilanden', 'gebied', wad, tip='Vijf eilanden in een rij, boven in het noorden van Nederland.', lw='de')
+
+# ---------- het Koninkrijk der Nederlanden (Caribisch deel) ----------
+# De eilanden liggen ver weg, dus net als in de atlas in twee kaartjes. Die staan ver onder Nederland,
+# zodat ze op de gewone kaart nooit in beeld komen; de set zoomt er zelf naar toe.
+import math
+from shapely.geometry import MultiPolygon
+
+
+def inzet(lon0, lon1, lat0, lat1, schaal, x0, y0):
+    c = math.cos(math.radians((lat0 + lat1) / 2)) * 111
+    f = lambda lon, lat: (x0 + (lon - lon0) * c * schaal, y0 + (lat1 - lat) * 111 * schaal)
+    return f, box(lon0, lat0, lon1, lat1), Polygon([f(lon0, lat0), f(lon1, lat0), f(lon1, lat1), f(lon0, lat1)])
+
+
+ABC = inzet(-70.4, -67.9, 11.4, 12.7, 3.0, 0, 2400)
+SSS = inzet(-63.35, -62.85, 17.35, 18.15, 5.5, 860, 2400)
+kon_geo = {}
+kon_buur = []
+for f in geo.laad('ne_10m_admin_0_countries'):
+    a = f['properties']['ADM0_A3']; g = shape(f['geometry'])
+    for (proj, bb, _) in (ABC, SSS):
+        d = g.intersection(bb)
+        if d.is_empty:
+            continue
+        d = geo.projecteer(d, proj)
+        if a in ('ABW', 'CUW', 'SXM'):
+            kon_geo[a] = d
+        elif a == 'NLD':
+            for q in (d.geoms if hasattr(d, 'geoms') else [d]):
+                kon_geo.setdefault('NLD', []).append(q)
+        else:
+            kon_buur.append(d)
+bes = {}
+for q in kon_geo.pop('NLD'):
+    c = q.centroid
+    naam = 'Bonaire' if c.x < 860 else ('Saba' if c.y < 2400 + (18.15 - 17.56) * 111 * 5.5 else 'Sint Eustatius')
+    bes.setdefault(naam, []).append(q)
+basis.append({'k': 'buur', 'd': geo.pad_van_ringen(geo.ringen(unary_union(kon_buur), 0.6))})
+basis.append({'k': 'kader', 'd': geo.pad_van_ringen([[geo.r1(v) for xy in list(r[2].exterior.coords)[:-1] for v in xy] for r in (ABC, SSS)])})
+KON_LAND = 'Een eiland in de Caraïbische Zee. Het is een eigen land binnen het Koninkrijk der Nederlanden'
+KON_GEM = 'Een eiland in de Caraïbische Zee. Het hoort bij Nederland: het is een bijzondere gemeente'
+poly_item('kon:aruba', 'Aruba', 'land', kon_geo['ABW'], tol=0.3, tip=KON_LAND + ', net als Curaçao en Sint Maarten.')
+poly_item('kon:curacao', 'Curaçao', 'land', kon_geo['CUW'], tol=0.3, tip=KON_LAND + ', net als Aruba en Sint Maarten. Hoofdstad: Willemstad.', alt=['Curacao'])
+poly_item('kon:sint-maarten', 'Sint Maarten', 'land', kon_geo['SXM'], tol=0.3, tip=KON_LAND + '. Het eiland is half Nederlands, half Frans.')
+poly_item('kon:bonaire', 'Bonaire', 'land', MultiPolygon(bes['Bonaire']), tol=0.3, tip=KON_GEM + ', net als Sint Eustatius en Saba.', bg=1)
+poly_item('kon:sint-eustatius', 'Sint Eustatius', 'land', MultiPolygon(bes['Sint Eustatius']), tol=0.3, tip=KON_GEM + ', net als Bonaire en Saba. Ook wel Statia genoemd.', alt=['Statia'], bg=1)
+poly_item('kon:saba', 'Saba', 'land', MultiPolygon(bes['Saba']), tol=0.3, tip=KON_GEM + ', net als Bonaire en Sint Eustatius. Het kleinste eiland.', bg=1)
+kon_ids = ['kon:aruba', 'kon:curacao', 'kon:sint-maarten', 'kon:bonaire', 'kon:sint-eustatius', 'kon:saba']
+kon_kader = geo.kader([ABC[2], SSS[2]], 0.03, 120)
 heel = [geo.r1(v) for v in VB]
 prov_ids = ['prov:' + slug(n) for n in PROVINCIES]
 hfd_ids = ['plaats:nl:' + slug(n) for n in HOOFDSTEDEN]
@@ -195,6 +244,8 @@ lagen = [
         set_('nl-3c', 'Streken', cito[2] + cito[6], heel, 'Gebieden met een eigen naam.'),
         set_('nl-3d', 'Zeeën, meren en zeearmen', cito[3], heel, 'Zee, meer, zeearm en de Afsluitdijk.'),
         set_('nl-3e', 'Rivieren en kanalen', cito[4] + cito[5], heel, 'Rijn, Maas en hun takken, en de grote kanalen.'),
+        set_('nl-3f', 'Het Koninkrijk der Nederlanden', kon_ids, kon_kader,
+             'Vier landen: Nederland, Aruba, Curaçao en Sint Maarten. Bonaire, Sint Eustatius en Saba horen bij Nederland.'),
     ]},
     {'nr': 4, 'naam': 'Plaatsen per provincie', 'sets': [
         set_('nl-4-' + slug(p), p, alle_plaatsen[p], None, 'De bekende plaatsen in ' + p + '.') for p in PLAATSEN]},
