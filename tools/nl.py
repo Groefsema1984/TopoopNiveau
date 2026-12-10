@@ -4,6 +4,7 @@ from shapely.geometry import shape, Polygon, LineString, Point, box
 from shapely.ops import unary_union
 import geo
 from plaatsen_nl import PROVINCIES, HOOFDSTEDEN, PLAATSEN, GROTE_PLAATSEN, slug
+from feiten_nl import FEIT
 
 HIER = os.path.dirname(__file__)
 TT = json.load(open(os.path.join(HIER, 'topotour-geo.json')))
@@ -131,12 +132,26 @@ for it in TTI:
 
 # ---------- laag 3 en 4: plaatsen ----------
 alle_plaatsen = {}
+
+
+def plaatstip(prov, feit):
+    # "Ligt in Utrecht, aan de Vecht." in plaats van twee keer "Ligt"
+    if not feit:
+        return 'Ligt in ' + prov + '.'
+    return 'Ligt in ' + prov + ', ' + feit[5:] if feit.startswith('Ligt ') else 'Ligt in ' + prov + '. ' + feit
+
+
 for prov, lijst in PLAATSEN.items():
     for naam, lat, lon in lijst:
         id_ = 'plaats:nl:' + slug(naam)
         if id_ not in items:
-            punt_item(id_, naam, 'plaats', lat, lon, tip='Ligt in ' + prov + '.')
+            punt_item(id_, naam, 'plaats', lat, lon, tip=plaatstip(prov, FEIT.get(naam)))
         alle_plaatsen.setdefault(prov, []).append(id_)
+for naam in HOOFDSTEDEN:   # de hoofdsteden hebben al een tip: het feit komt erachter
+    if naam in FEIT:
+        items['plaats:nl:' + slug(naam)]['tip'] += ' ' + FEIT[naam]
+ontbreekt = [n for l in PLAATSEN.values() for n, _, _ in l if n not in FEIT and n not in HOOFDSTEDEN]
+assert not ontbreekt, 'geen feitzin voor: ' + ', '.join(ontbreekt)
 for naam in GROTE_PLAATSEN:
     assert 'plaats:nl:' + slug(naam) in items, naam
 
@@ -220,7 +235,7 @@ KON_LAND = 'Een eiland in de Caraïbische Zee. Het is een eigen land binnen het 
 KON_GEM = 'Een eiland in de Caraïbische Zee. Het hoort bij Nederland: het is een bijzondere gemeente'
 poly_item('kon:aruba', 'Aruba', 'land', kon_geo['ABW'], tol=0.3, tip=KON_LAND + ', net als Curaçao en Sint Maarten.')
 poly_item('kon:curacao', 'Curaçao', 'land', kon_geo['CUW'], tol=0.3, tip=KON_LAND + ', net als Aruba en Sint Maarten. Hoofdstad: Willemstad.', alt=['Curacao'])
-poly_item('kon:sint-maarten', 'Sint Maarten', 'land', kon_geo['SXM'], tol=0.3, tip=KON_LAND + '. Het eiland is half Nederlands, half Frans.')
+poly_item('kon:sint-maarten', 'Sint Maarten', 'land', kon_geo['SXM'], tol=0.3, tip=KON_LAND + '. De andere helft van het eiland is Frans.')
 poly_item('kon:bonaire', 'Bonaire', 'land', MultiPolygon(bes['Bonaire']), tol=0.3, tip=KON_GEM + ', net als Sint Eustatius en Saba.', bg=1)
 poly_item('kon:sint-eustatius', 'Sint Eustatius', 'land', MultiPolygon(bes['Sint Eustatius']), tol=0.3, tip=KON_GEM + ', net als Bonaire en Saba. Ook wel Statia genoemd.', alt=['Statia'], bg=1)
 poly_item('kon:saba', 'Saba', 'land', MultiPolygon(bes['Saba']), tol=0.3, tip=KON_GEM + ', net als Bonaire en Sint Eustatius. Het kleinste eiland.', bg=1)

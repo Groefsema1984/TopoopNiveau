@@ -15,6 +15,7 @@ Topografie hoort bij het leergebied Oriëntatie op jezelf en de wereld (aardrijk
 | Nederland | Basistopo groep 8: Streken | 10 | groep 6-8 |
 | Nederland | Basistopo groep 8: Zeeën, meren en zeearmen | 7 | groep 6-8 |
 | Nederland | Basistopo groep 8: Rivieren en kanalen | 9 | groep 6-8 |
+| Nederland | Het Koninkrijk der Nederlanden: Aruba, Curaçao, Sint Maarten, Bonaire, Sint Eustatius, Saba (twee kaartjes) | 6 | groep 6-8 |
 | Nederland | Plaatsen per provincie: Noord-Holland | 24 | groep 7-8 |
 | Nederland | Plaatsen per provincie: Zuid-Holland | 23 | groep 7-8 |
 | Nederland | Plaatsen per provincie: Utrecht | 19 | groep 7-8 |
