@@ -68,7 +68,10 @@ function gzMerge(a, b, k) {
   if (a === undefined || a === null) return b; if (b === undefined || b === null) return a;
   if (Array.isArray(a) && Array.isArray(b)) {
     const ab = a.concat(b);
-    if (ab.length && ab.every(x => x && typeof x === 'object' && (x.id || x.eid))) { const s = new Set(), u = []; ab.reverse().forEach(x => { const key = x.id || x.eid; if (!s.has(key)) { s.add(key); u.unshift(x); } }); return u; }
+    if (ab.length && ab.every(x => x && typeof x === 'object' && (x.id || x.eid))) {
+      // per id één versie: de nieuwste (b) wint, behalve als de andere een latere wijzigtijd u heeft (overhoringen uit het ouderportaal)
+      const s = new Map(), u = []; ab.reverse().forEach(x => { const key = x.id || x.eid; if (!s.has(key)) { s.set(key, u.length); u.push(x); } else if ((x.u || 0) > (u[s.get(key)].u || 0)) u[s.get(key)] = x; }); return u.reverse();
+    }
     return b;
   }
   if (typeof a === 'object' && typeof b === 'object') { const o = {}; for (const x of Object.keys(a).concat(Object.keys(b))) if (!(x in o)) o[x] = gzMerge(a[x], b[x], x); return o; }
@@ -164,7 +167,7 @@ function sync() {
       if (j.steun) steunVanServer(j.steun);
       if (j.toegang && j.toegang.ok) {
         const klaar = new Set(j.verwerkt || []); zetOutbox(outbox().filter(e => !klaar.has(e.eid)));
-        if (j.staat) gezinNeemOver(j.staat);
+        if (j.staat) { gezinNeemOver(j.staat); if (SCHERM === 'home') go('home'); }   // bijv. een overhoring die de ouder in het portaal klaarzette
         _vuil = false;
       }
       syncStatus = 'ok'; syncFout = '';

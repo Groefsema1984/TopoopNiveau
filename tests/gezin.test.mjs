@@ -11,7 +11,7 @@ const hier = path.dirname(new URL(import.meta.url).pathname), root = path.join(h
 const PLATFORM = process.env.PLATFORM || ['../RekenenopNiveau/platform', '../rekenenopniveau/platform'].map(p => path.join(root, p)).find(p => fs.existsSync(p));
 if (!PLATFORM || !fs.existsSync(PLATFORM)) { console.log('RekenenopNiveau/platform niet gevonden: test overgeslagen'); process.exit(0); }
 const { maakDb } = await import(path.join(PLATFORM, 'tests/testdb.mjs'));
-const { appHandler } = await import(path.join(PLATFORM, 'supabase/functions/_shared/handlers.js'));
+const { appHandler, ouderHandler } = await import(path.join(PLATFORM, 'supabase/functions/_shared/handlers.js'));
 const { sha256 } = await import(path.join(PLATFORM, 'supabase/functions/_shared/regels.js'));
 
 let fouten = 0, goed = 0;
@@ -100,7 +100,24 @@ try {
   ok(await page.evaluate(() => stap('prov:groningen') === 1 && stap('prov:drenthe') === 2 && S.pin === '1234'), 'eerste apparaat haalt de nieuwe voortgang op');
   await ctx2.close();
 
+  // de ouder zet in het portaal op op-niveau.nl een overhoring van school klaar
+  const ouderF = ouderHandler({ db, nu: () => new Date(), wie: async () => ({ id: ouder }), cfg: { origins: [] } });
+  const portaal = async body => (await ouderF(new Request('http://x/functions/v1/ouder', { method: 'POST', headers: { authorization: 'Bearer t', 'content-type': 'application/json' }, body: JSON.stringify(body) }))).json();
+  let pr = await portaal({ actie: 'overhoring', kind, overhoring: { naam: 'Topo blok 3', datum: '2030-01-20', gebied: 'nl', items: ['prov:groningen', 'prov:friesland', 'plaats:nl:assen'] } });
+  ok(pr.ok && pr.overhoringen.length === 1, 'portaal: overhoring klaargezet');
+  await page.evaluate(() => { noteer('prov:zeeland', true); bewaar(); });   // het kind oefent intussen verder
+  await page.evaluate(() => sync()); await page.waitForTimeout(300);
+  ok(await page.evaluate(() => SCHERM === 'home' && document.querySelector('.overhoring') && document.querySelector('.overhoring').textContent.includes('Topo blok 3') && document.querySelector('.overhoring').textContent.includes('3 plekken')), 'app: overhoring uit het portaal staat bovenaan het startscherm');
+  ok(await page.evaluate(() => stap('prov:zeeland') >= 1), 'app: wat het kind intussen oefende, blijft bewaard');
+  await page.click('[data-ov]'); ok(await page.evaluate(() => SCHERM === 'set' && document.body.textContent.includes('Overhoring van school')), 'app: overhoring openen en oefenen');
+  pr = await portaal({ actie: 'overhoring', kind, wis: pr.overhoringen[0].id });
+  await page.evaluate(() => { bewaar(); go('home'); return sync(); }); await page.waitForTimeout(300);
+  ok(await page.evaluate(() => !document.querySelector('.overhoring')), 'portaal haalt de overhoring weg: ook weg in de app');
+  await page.evaluate(() => { bewaar(); return sync(); });
+  ok(await page.evaluate(() => !document.querySelector('.overhoring') && S.overhoringen.every(o => o.weg)), 'weggehaald blijft weg na nog een keer opslaan');
+
   // abonnement stopt
+  const nVoor = (await q('select count(*)::int n from public.leer_events where kind_id = $1', [kind]))[0].n;
   await q("update public.abonnementen set status = 'opgezegd', betaald_tot = now() - interval '1 hour' where ouder_id = $1", [ouder]);
   await page.evaluate(() => { noteer('prov:utrecht', true); bewaar(); return sync(); });
   await page.waitForFunction(() => document.body.dataset.scherm === 'gezinGesloten');
@@ -115,7 +132,7 @@ try {
   await q("update public.abonnementen set status = 'actief', betaald_tot = now() + interval '1 month' where ouder_id = $1", [ouder]);
   await page.click('#gzOpnieuw'); await page.waitForFunction(() => document.body.dataset.scherm === 'home');
   ok(true, 'abonnement weer actief: verder oefenen');
-  ok((await q('select count(*)::int n from public.leer_events where kind_id = $1', [kind]))[0].n === 5, 'bewaard antwoord alsnog verstuurd');
+  ok((await q('select count(*)::int n from public.leer_events where kind_id = $1', [kind]))[0].n === nVoor + 1, 'bewaard antwoord alsnog verstuurd');
 
   // ouderhoek toont de koppeling
   await page.click('[data-kop=ouder]'); for (const k of '1234') await page.click('[data-p="' + k + '"]');
