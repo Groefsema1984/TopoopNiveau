@@ -27,3 +27,17 @@ open(os.path.join(root, 'index.html'), 'w', encoding='utf-8').write(out)
 sw = r('sw.js').replace('/*BOUW*/', bouw).replace('/*APP*/', naam)
 open(os.path.join(root, 'sw.js'), 'w', encoding='utf-8').write(sw)
 print('index.html', len(out), naam, len(js))
+
+# Lijst met alle plekken (zonder kaartvormen) voor het ouderportaal op op-niveau.nl: daar kiest de ouder de plekken
+# voor een overhoring van school. GitHub Pages stuurt dit bestand met CORS (*), dus op-niveau.nl kan het ophalen.
+import json
+gebieden = [('nl', 'Nederland'), ('eu', 'Europa'), ('wereld', 'De wereld')]
+lijst = {'v': 1, 'gebieden': []}
+for gid, gnaam in gebieden:
+    t = open(os.path.join(root, 'data', gid + '.js'), encoding='utf-8').read()
+    g = json.loads(t[t.index('(') + 1:t.rindex(')')])
+    lijst['gebieden'].append({'id': gid, 'naam': gnaam,
+        'lagen': [{'nr': l['nr'], 'naam': l.get('naam', ''), 'sets': [{'id': s['id'], 'naam': s['naam'], 'items': s['items']} for s in l['sets']]} for l in g['lagen']],
+        'items': {i: [v['n'], v.get('c', '')] for i, v in g['items'].items()}})
+open(os.path.join(root, 'data', 'lijst.json'), 'w', encoding='utf-8').write(json.dumps(lijst, ensure_ascii=False, separators=(',', ':')))
+print('data/lijst.json', os.path.getsize(os.path.join(root, 'data', 'lijst.json')))
