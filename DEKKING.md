@@ -6,6 +6,8 @@ Topografie hoort bij het leergebied Oriëntatie op jezelf en de wereld (aardrijk
 
 | Gebied | Onderdeel | Plekken | Richtlijn |
 |---|---|---|---|
+| Nederland | Mijn eerste kaart: Nederland en de buren (Noordzee, België, Duitsland, Waddeneilanden, Amsterdam, Den Haag) | 6 | groep 4 |
+| Nederland | Mijn eerste kaart: Noord, oost, zuid en west | 4 | groep 4 |
 | Nederland | Provincies: De 12 provincies | 12 | groep 4-5 |
 | Nederland | Hoofdsteden: Provinciehoofdsteden | 13 | groep 5 |
 | Nederland | Basistopo groep 8: Grote plaatsen | 30 | groep 6-8 |

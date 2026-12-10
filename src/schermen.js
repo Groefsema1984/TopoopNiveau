@@ -104,7 +104,7 @@ function haalSet(gid, sid) {
 }
 function context(g) {
   // de landen (of provincies) van het gebied doen mee als achtergrond, zodat je weet waar je bent
-  if (!g._ctx) g._ctx = Object.keys(g.items).filter(id => g.items[id].c === 'land' && g.items[id].v === 'poly' && !id.startsWith('regio:'));
+  if (!g._ctx) g._ctx = Object.keys(g.items).filter(id => g.items[id].c === 'land' && g.items[id].v === 'poly' && !id.startsWith('regio:') && !id.startsWith('eerste:'));
   return g._ctx;
 }
 function schSet(gid, sid) {

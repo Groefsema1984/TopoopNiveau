@@ -71,6 +71,7 @@ const SOORT_BERG = /[Gg]ebergte|Alpen|bergen|Hoogland|Massief|^(Pyreneeën|Karpa
 const SOORT_WOESTIJN = /woestijn|^(Sahara|Gobi|Kalahari|Namib|Atacama)$/;
 function soortVan(it) {
   const n = it.n;
+  if (/^eerste:/.test(it.id || '')) return it.c === 'land' ? 'buurland' : /eilanden$/.test(n) ? 'eilandgroep' : 'richting';   // Mijn eerste kaart (groep 4)
   if (it.c === 'gebied') return it.v === 'lijn' ? 'dijk' : SOORT_SCHIER.test(n) ? 'schiereiland' : SOORT_EILAND.test(n) ? 'eiland' : SOORT_BERG.test(n) ? 'gebergte' : SOORT_WOESTIJN.test(n) ? 'woestijn' : 'streek';
   if (it.c === 'zee') return /Oceaan|IJszee/.test(n) ? 'oceaan' : /meer|Meer|Meren|^(Vänern|Vättern|Loch Ness)$/.test(n) ? 'meer' : /^(Straat |Bosporus)/.test(n) ? 'zeestraat' : 'zee';
   if (it.c === 'deel') return /Oceaan|IJszee/.test(n) ? 'oceaan' : 'werelddeel';
@@ -88,6 +89,8 @@ function soortWoord(it) {
   if (it.c === 'hoofdstad') return 'hoofdstad';
   if (it.c === 'plaats') return 'stad';
   if (it.c === 'zee' && /schelde$/i.test(it.n)) return 'zeearm';
+  if (/^eerste:(noorden|oosten|zuiden|westen)$/.test(id)) return 'windrichting';
+  if (/eilanden$/.test(it.n)) return 'eilanden';
   return { werelddeel: 'werelddeel', oceaan: 'oceaan', rivier: 'rivier', kanaal: 'kanaal', zee: 'zee', meer: 'meer', zeestraat: 'zeestraat', eiland: 'eiland', schiereiland: 'schiereiland', gebergte: 'gebergte', woestijn: 'woestijn', dijk: 'dijk', streek: 'gebied' }[soortVan(it)] || '';
 }
 function soortNaam(it) { const w = soortWoord(it); return w ? w.charAt(0).toUpperCase() + w.slice(1) : (CATNAAM[it.c] || ''); }
@@ -110,8 +113,8 @@ function opties(id) {
   let pool = R.set.items.filter(x => mag(x) && soortVan(I[x]) === soort);
   if (pool.length < 6) pool = pool.concat(dichtbij(alle.filter(x => mag(x) && soortVan(I[x]) === soort && pool.indexOf(x) < 0), 6 - pool.length));
   let kies = schud(dichtbij(pool, 6)).slice(0, 3);
-  // 2. pas als er echt te weinig van die soort zijn: dezelfde categorie
-  if (kies.length < 3) kies = kies.concat(dichtbij(alle.filter(x => mag(x) && I[x].c === it.c && kies.indexOf(x) < 0), 3 - kies.length));
+  // 2. pas als er echt te weinig van die soort zijn: dezelfde categorie (niet bij de buurlanden: dan liever drie knoppen dan een provincie)
+  if (kies.length < 3 && soort !== 'buurland') kies = kies.concat(dichtbij(alle.filter(x => mag(x) && I[x].c === it.c && kies.indexOf(x) < 0), 3 - kies.length));
   return schud([id].concat(kies));
 }
 function vraagBenoemen(id) {

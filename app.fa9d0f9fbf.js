@@ -1,4 +1,4 @@
-const BOUW = 'f4bf6d201e';
+const BOUW = 'fa9d0f9fbf';
 // ===== Op Niveau-app (App Store en Google Play) · © 2026 Op Niveau =====
 // De winkel-app zet "OpNiveauApp" in de user-agent. Dan: geen uitleg over het beginscherm, geen betaalknoppen (inStoreApp),
 // een knop terug naar alle vakken, en na het koppelen terug naar op-niveau.nl (zo koppelt één link alle vakken achter elkaar).
@@ -363,7 +363,7 @@ function setDicht(g, set) { return !!(S.dicht[g.id] || S.dicht[set.id]); }
 // na de instaptoets: lagen die het kind al kent overslaan bij "Aanbevolen"
 function aanbevolen(g) { const st = S.start && S.start[g.id]; for (const l of g.lagen) { if (st && l.nr < st.laag) continue; for (const s of l.sets) if (!setDicht(g, s) && pctGekend(s.items) < 80) return s; } for (const l of g.lagen) for (const s of l.sets) if (!setDicht(g, s) && pctGekend(s.items) < 80) return s; return null; }
 // Richtlijn: in welke groep oefenen de meeste scholen dit onderdeel (zie DEKKING.md). Elke school volgt haar eigen methode.
-const GROEP_RICHTLIJN = [[/^nl-1/, 'groep 4-5'], [/^nl-2/, 'groep 5'], [/^nl-3/, 'groep 6-8'], [/^nl-4/, 'groep 7-8'], [/^eu-[12]/, 'groep 7'], [/^eu-[34]/, 'groep 7-8'], [/^eu-5/, 'brugklas'],
+const GROEP_RICHTLIJN = [[/^nl-0/, 'groep 4'], [/^nl-1/, 'groep 4-5'], [/^nl-2/, 'groep 5'], [/^nl-3/, 'groep 6-8'], [/^nl-4/, 'groep 7-8'], [/^eu-[12]/, 'groep 7'], [/^eu-[34]/, 'groep 7-8'], [/^eu-5/, 'brugklas'],
   [/^w-1/, 'groep 6'], [/^w-[23]-(bekend|steden)$/, 'groep 8'], [/^w-4/, 'groep 8'], [/^w-[235]/, 'brugklas']];
 const groepVan = sid => (GROEP_RICHTLIJN.find(([r]) => r.test(sid)) || [0, ''])[1];
 
@@ -684,7 +684,7 @@ function haalSet(gid, sid) {
 }
 function context(g) {
   // de landen (of provincies) van het gebied doen mee als achtergrond, zodat je weet waar je bent
-  if (!g._ctx) g._ctx = Object.keys(g.items).filter(id => g.items[id].c === 'land' && g.items[id].v === 'poly' && !id.startsWith('regio:'));
+  if (!g._ctx) g._ctx = Object.keys(g.items).filter(id => g.items[id].c === 'land' && g.items[id].v === 'poly' && !id.startsWith('regio:') && !id.startsWith('eerste:'));
   return g._ctx;
 }
 function schSet(gid, sid) {
@@ -976,6 +976,7 @@ const SOORT_BERG = /[Gg]ebergte|Alpen|bergen|Hoogland|Massief|^(Pyreneeën|Karpa
 const SOORT_WOESTIJN = /woestijn|^(Sahara|Gobi|Kalahari|Namib|Atacama)$/;
 function soortVan(it) {
   const n = it.n;
+  if (/^eerste:/.test(it.id || '')) return it.c === 'land' ? 'buurland' : /eilanden$/.test(n) ? 'eilandgroep' : 'richting';   // Mijn eerste kaart (groep 4)
   if (it.c === 'gebied') return it.v === 'lijn' ? 'dijk' : SOORT_SCHIER.test(n) ? 'schiereiland' : SOORT_EILAND.test(n) ? 'eiland' : SOORT_BERG.test(n) ? 'gebergte' : SOORT_WOESTIJN.test(n) ? 'woestijn' : 'streek';
   if (it.c === 'zee') return /Oceaan|IJszee/.test(n) ? 'oceaan' : /meer|Meer|Meren|^(Vänern|Vättern|Loch Ness)$/.test(n) ? 'meer' : /^(Straat |Bosporus)/.test(n) ? 'zeestraat' : 'zee';
   if (it.c === 'deel') return /Oceaan|IJszee/.test(n) ? 'oceaan' : 'werelddeel';
@@ -993,6 +994,8 @@ function soortWoord(it) {
   if (it.c === 'hoofdstad') return 'hoofdstad';
   if (it.c === 'plaats') return 'stad';
   if (it.c === 'zee' && /schelde$/i.test(it.n)) return 'zeearm';
+  if (/^eerste:(noorden|oosten|zuiden|westen)$/.test(id)) return 'windrichting';
+  if (/eilanden$/.test(it.n)) return 'eilanden';
   return { werelddeel: 'werelddeel', oceaan: 'oceaan', rivier: 'rivier', kanaal: 'kanaal', zee: 'zee', meer: 'meer', zeestraat: 'zeestraat', eiland: 'eiland', schiereiland: 'schiereiland', gebergte: 'gebergte', woestijn: 'woestijn', dijk: 'dijk', streek: 'gebied' }[soortVan(it)] || '';
 }
 function soortNaam(it) { const w = soortWoord(it); return w ? w.charAt(0).toUpperCase() + w.slice(1) : (CATNAAM[it.c] || ''); }
@@ -1015,8 +1018,8 @@ function opties(id) {
   let pool = R.set.items.filter(x => mag(x) && soortVan(I[x]) === soort);
   if (pool.length < 6) pool = pool.concat(dichtbij(alle.filter(x => mag(x) && soortVan(I[x]) === soort && pool.indexOf(x) < 0), 6 - pool.length));
   let kies = schud(dichtbij(pool, 6)).slice(0, 3);
-  // 2. pas als er echt te weinig van die soort zijn: dezelfde categorie
-  if (kies.length < 3) kies = kies.concat(dichtbij(alle.filter(x => mag(x) && I[x].c === it.c && kies.indexOf(x) < 0), 3 - kies.length));
+  // 2. pas als er echt te weinig van die soort zijn: dezelfde categorie (niet bij de buurlanden: dan liever drie knoppen dan een provincie)
+  if (kies.length < 3 && soort !== 'buurland') kies = kies.concat(dichtbij(alle.filter(x => mag(x) && I[x].c === it.c && kies.indexOf(x) < 0), 3 - kies.length));
   return schud([id].concat(kies));
 }
 function vraagBenoemen(id) {
