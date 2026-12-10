@@ -7,6 +7,6 @@ self.addEventListener('fetch', e => {
   const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.origin !== location.origin || u.pathname.includes('/media/')) return;
   // losse pagina's, zoals de zoekpagina's, gewoon van het netwerk: alleen de app zelf hoort als index.html in de cache
   if (e.request.mode === 'navigate' && !/^\/(index\.html)?$/.test(u.pathname)) return;
-  if (e.request.mode === 'navigate') { e.respondWith(fetch(e.request).then(r => { const k = r.clone(); caches.open(CACHE).then(c => c.put('index.html', k)); return r; }).catch(() => caches.match('index.html'))); return; }
-  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(r => r || fetch(e.request).then(n => { const k = n.clone(); caches.open(CACHE).then(c => c.put(e.request, k)); return n; })));
+  if (e.request.mode === 'navigate') { e.respondWith(fetch(e.request).then(r => { if (r.ok) { const k = r.clone(); caches.open(CACHE).then(c => c.put('index.html', k)); } return r; }).catch(() => caches.match('index.html'))); return; }
+  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(r => r || fetch(e.request).then(n => { if (n.ok) { const k = n.clone(); caches.open(CACHE).then(c => c.put(e.request, k)); } return n; })));
 });
