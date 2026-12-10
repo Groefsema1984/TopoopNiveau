@@ -53,11 +53,13 @@ def punt_item(id_, naam, cat, lat, lon, **kw):
 basis = []
 kader = box(1.5, 50.4, 8.0, 54.0)
 buur = []
+buurland = {}
 for f in geo.laad('ne_10m_admin_0_countries'):
     if f['properties']['ADM0_A3'] in ('BEL', 'DEU', 'FRA', 'LUX'):
         g = shape(f['geometry']).intersection(kader)
         if not g.is_empty:
             buur.append(geo.projecteer(g, P))
+            buurland[f['properties']['ADM0_A3']] = buur[-1]
 basis.append({'k': 'buur', 'd': geo.pad_van_ringen(geo.ringen(unary_union(buur), 0.6))})
 
 prov_geom = {}
@@ -139,6 +141,23 @@ for naam in GROTE_PLAATSEN:
     assert 'plaats:nl:' + slug(naam) in items, naam
 
 
+# ---------- laag 0: mijn eerste kaart (groep 4) ----------
+# Nederland en de buren, en noord, oost, zuid en west op de kaart. Ids beginnen met 'eerste:', zodat de app ze
+# niet als achtergrond gebruikt en de foute antwoorden uit dezelfde kleine groep komen.
+poly_item('eerste:belgie', 'België', 'land', buurland['BEL'], tol=1.0, tip='Het land onder Nederland, in het zuiden.')
+poly_item('eerste:duitsland', 'Duitsland', 'land', buurland['DEU'], tol=1.0, tip='Het grote land naast Nederland, in het oosten.')
+# Frankrijk zit in geen onderdeel: het is alleen een fout antwoord bij de buurlanden (anders kies je uit twee)
+poly_item('eerste:frankrijk', 'Frankrijk', 'land', buurland['FRA'], tol=1.0, tip='Het grote land onder België.')
+RICHTING = {
+    'noorden': (['Groningen', 'Friesland', 'Drenthe'], 'Boven op de kaart is het noorden. Daar liggen Groningen, Friesland en Drenthe.'),
+    'oosten': (['Overijssel', 'Gelderland'], 'Rechts op de kaart is het oosten. Daar liggen Overijssel en Gelderland.'),
+    'zuiden': (['Zeeland', 'Noord-Brabant', 'Limburg'], 'Onder op de kaart is het zuiden. Daar liggen Zeeland, Noord-Brabant en Limburg.'),
+    'westen': (['Noord-Holland', 'Zuid-Holland'], 'Links op de kaart is het westen, bij de zee. Daar liggen Noord-Holland en Zuid-Holland.'),
+}
+for r, (provs, tip) in RICHTING.items():
+    poly_item('eerste:' + r, r, 'gebied', unary_union([prov_geom[p] for p in provs]), tip=tip, lw='het', alt=['het ' + r])
+
+
 def geoms(ids):
     out = []
     for i in ids:
@@ -156,10 +175,18 @@ def set_(id_, naam, ids, kader=None, uitleg=''):
     return {'id': id_, 'naam': naam, 'items': ids, 'vb': kader or geo.kader(geoms(ids), 0.1, 120), 'uitleg': uitleg}
 
 
+wad = unary_union([g for g in geoms(cito[1]) if g.geom_type == 'Polygon'])
+poly_item('eerste:waddeneilanden', 'Waddeneilanden', 'gebied', wad, tip='Vijf eilanden in een rij, boven in het noorden van Nederland.', lw='de')
 heel = [geo.r1(v) for v in VB]
 prov_ids = ['prov:' + slug(n) for n in PROVINCIES]
 hfd_ids = ['plaats:nl:' + slug(n) for n in HOOFDSTEDEN]
 lagen = [
+    {'nr': 0, 'naam': 'Mijn eerste kaart', 'sets': [
+        set_('nl-0a', 'Nederland en de buren', ['nl:noordzee', 'eerste:belgie', 'eerste:duitsland', 'eerste:waddeneilanden', 'plaats:nl:amsterdam', 'plaats:nl:den-haag'], heel,
+             'De zee, de buurlanden, de eilanden en de twee belangrijkste steden.'),
+        set_('nl-0b', 'Noord, oost, zuid en west', ['eerste:noorden', 'eerste:oosten', 'eerste:zuiden', 'eerste:westen'], heel,
+             'Boven is noord, onder is zuid, rechts is oost en links is west.'),
+    ]},
     {'nr': 1, 'naam': 'Provincies', 'sets': [set_('nl-1', 'De 12 provincies', prov_ids, heel, 'Waar ligt welke provincie?')]},
     {'nr': 2, 'naam': 'Hoofdsteden', 'sets': [set_('nl-2', 'Provinciehoofdsteden', hfd_ids, heel, 'De hoofdstad van elke provincie, en Amsterdam als hoofdstad van Nederland.')]},
     {'nr': 3, 'naam': 'Basistopo groep 8', 'sets': [
@@ -175,6 +202,10 @@ lagen = [
 
 import namen
 namen.afwerken(items, lagen)
+# de Waddeneilanden als groep en de losse eilanden zijn nooit elkaars foute antwoord
+items['eerste:waddeneilanden']['ov'] = sorted(set((items['eerste:waddeneilanden'].get('ov') or []) + cito[1]))
+for i in cito[1]:
+    items[i]['ov'] = sorted(set((items[i].get('ov') or []) + ['eerste:waddeneilanden']))
 uit = {'id': 'nl', 'naam': 'Nederland', 'vb': heel, 'basis': basis, 'lagen': lagen, 'items': items}
 os.makedirs(os.path.join(HIER, '..', 'data'), exist_ok=True)
 js = 'TOPO_DATA(' + json.dumps(uit, ensure_ascii=False, separators=(',', ':')) + ');\n'
