@@ -6,7 +6,7 @@ const GEBIEDEN = [
 ];
 const CATS = [
   ['deel', 'Werelddelen en oceanen'], ['land', 'Landen, provincies en staten'], ['hoofdstad', 'Hoofdsteden'], ['plaats', 'Grote plaatsen'],
-  ['water', 'Rivieren en waterwegen'], ['zee', 'Zeeën en meren'], ['gebied', 'Gebergtes en gebieden'],
+  ['water', 'Rivieren en waterwegen'], ['zee', 'Zeeën en meren'], ['gebied', 'Gebergtes en gebieden'], ['landschap', 'Landschappen'],
 ];
 const CATNAAM = Object.fromEntries(CATS);
 const DATA = {};

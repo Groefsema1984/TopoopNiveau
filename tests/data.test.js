@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path'), assert = require('assert');
 let fout = 0; const DATA = {};
 global.TOPO_DATA = d => { DATA[d.id] = d; };
 for (const g of ['nl', 'eu', 'wereld']) require(path.join(__dirname, '..', 'data', g + '.js'));
-const CATS = ['deel', 'land', 'hoofdstad', 'plaats', 'water', 'zee', 'gebied'];
+const CATS = ['deel', 'land', 'hoofdstad', 'plaats', 'water', 'zee', 'gebied', 'landschap'];
 const naamPerId = {};
 for (const [gid, g] of Object.entries(DATA)) {
   const setIds = new Set();

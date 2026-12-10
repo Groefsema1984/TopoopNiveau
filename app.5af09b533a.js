@@ -1,4 +1,4 @@
-const BOUW = '7448f0e1c0';
+const BOUW = '5af09b533a';
 // ===== Op Niveau-app (App Store en Google Play) · © 2026 Op Niveau =====
 // De winkel-app zet "OpNiveauApp" in de user-agent. Dan: geen uitleg over het beginscherm, geen betaalknoppen (inStoreApp),
 // een knop terug naar alle vakken, en na het koppelen terug naar op-niveau.nl (zo koppelt één link alle vakken achter elkaar).
@@ -315,7 +315,7 @@ const GEBIEDEN = [
 ];
 const CATS = [
   ['deel', 'Werelddelen en oceanen'], ['land', 'Landen, provincies en staten'], ['hoofdstad', 'Hoofdsteden'], ['plaats', 'Grote plaatsen'],
-  ['water', 'Rivieren en waterwegen'], ['zee', 'Zeeën en meren'], ['gebied', 'Gebergtes en gebieden'],
+  ['water', 'Rivieren en waterwegen'], ['zee', 'Zeeën en meren'], ['gebied', 'Gebergtes en gebieden'], ['landschap', 'Landschappen'],
 ];
 const CATNAAM = Object.fromEntries(CATS);
 const DATA = {};
@@ -989,6 +989,7 @@ const SOORT_BERG = /[Gg]ebergte|Alpen|bergen|Hoogland|Massief|^(Pyreneeën|Karpa
 const SOORT_WOESTIJN = /woestijn|^(Sahara|Gobi|Kalahari|Namib|Atacama)$/;
 function soortVan(it) {
   const n = it.n;
+  if (/^landschap:/.test(it.id || '')) return 'landschap';   // duinen, zeeklei, veen, rivieren, zand, heuvelland: alleen elkaars foute antwoord
   if (/^kon:/.test(it.id || '')) return 'koninkrijk';   // Aruba, Curaçao, Sint Maarten, Bonaire, Sint Eustatius, Saba
   if (/^eerste:/.test(it.id || '')) return it.c === 'land' ? 'buurland' : /eilanden$/.test(n) ? 'eilandgroep' : 'richting';   // Mijn eerste kaart (groep 4)
   if (it.c === 'gebied') return it.v === 'lijn' ? 'dijk' : SOORT_SCHIER.test(n) ? 'schiereiland' : SOORT_EILAND.test(n) ? 'eiland' : SOORT_BERG.test(n) ? 'gebergte' : SOORT_WOESTIJN.test(n) ? 'woestijn' : 'streek';
@@ -1004,6 +1005,7 @@ function soortWoord(it) {
   if (/^regio:de:/.test(id)) return 'deelstaat';
   if (/^regio:be:/.test(id)) return 'provincie';
   if (/^regio:us:/.test(id)) return 'staat';
+  if (/^landschap:/.test(id)) return 'landschap';
   if (/^kon:/.test(id) && it.bg) return 'bijzondere gemeente';
   if (it.c === 'land') return 'land';
   if (it.c === 'hoofdstad') return 'hoofdstad';

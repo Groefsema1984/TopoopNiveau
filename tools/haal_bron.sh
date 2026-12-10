@@ -6,3 +6,5 @@ for n in ne_10m_admin_0_countries ne_10m_admin_1_states_provinces ne_10m_geograp
          ne_10m_lakes ne_10m_land ne_10m_populated_places ne_10m_rivers_europe ne_10m_rivers_lake_centerlines ne_50m_admin_0_countries ne_50m_land; do
   [ -f "$n.geojson" ] || curl -fsSL -o "$n.geojson" "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/$n.geojson"
 done
+# Landschappen van Nederland: Fysisch Geografische Regio's van RVO via PDOK (publiek domein)
+[ -f fgr.geojson ] || curl -fsSL -o fgr.geojson "https://service.pdok.nl/rvo/fysisch-geografische-regios/wfs/v1_0?service=WFS&version=2.0.0&request=GetFeature&typeNames=fysischgeografischeregios:fysischgeografischeregios&outputFormat=application/json&srsName=EPSG:4326"

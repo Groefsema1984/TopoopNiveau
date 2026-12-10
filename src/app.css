@@ -138,6 +138,7 @@ body[data-scherm=spel] .onder{display:none}
 svg .ks{vector-effect:non-scaling-stroke}
 .it-poly{stroke:#fff;stroke-width:1;fill-opacity:.85;vector-effect:non-scaling-stroke}
 .it-poly.c-gebied{fill-opacity:.55;stroke:#8a6a45;stroke-dasharray:4 3}
+.it-poly.c-landschap{fill-opacity:.95;stroke:#fff;stroke-width:1.2}
 .it-poly.c-zee{fill-opacity:.55;stroke:none}
 .it-lijn{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .it-punt{stroke:#fff;vector-effect:non-scaling-stroke}

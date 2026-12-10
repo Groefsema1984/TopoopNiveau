@@ -241,6 +241,25 @@ poly_item('kon:sint-eustatius', 'Sint Eustatius', 'land', MultiPolygon(bes['Sint
 poly_item('kon:saba', 'Saba', 'land', MultiPolygon(bes['Saba']), tol=0.3, tip=KON_GEM + ', net als Bonaire en Sint Eustatius. Het kleinste eiland.', bg=1)
 kon_ids = ['kon:aruba', 'kon:curacao', 'kon:sint-maarten', 'kon:bonaire', 'kon:sint-eustatius', 'kon:saba']
 kon_kader = geo.kader([ABC[2], SSS[2]], 0.03, 120)
+# ---------- landschappen van Nederland (Fysisch Geografische Regio's, RVO via PDOK, publiek domein) ----------
+LANDSCHAP = [
+    ('Duinen', 'duinen', 'Duinen', 'de', [], 'Zandheuvels langs de zee. Ze beschermen het land achter de duinen tegen het water.'),
+    ('Zeekleigebied', 'zeeklei', 'Zeekleigebied', 'het', ['Kleigebied'], 'Vlak land van klei die de zee heeft achtergelaten. Hier liggen veel polders en akkers.'),
+    ('Laagveengebied', 'laagveen', 'Laagveengebied', 'het', ['Veengebied'], 'Laag en nat land met weilanden, sloten en plassen.'),
+    ('Rivierengebied', 'rivieren', 'Rivierengebied', 'het', [], 'Land langs de grote rivieren, met dijken en uiterwaarden.'),
+    ('Hogere Zandgronden', 'zand', 'Hogere zandgronden', 'de', ['Zandgronden'], 'Hoger en droger land van zand, met bossen en heide.'),
+    ('Heuvelland', 'heuvelland', 'Heuvelland', 'het', [], 'Het hoogste deel van Nederland, in het zuiden van Limburg.'),
+]
+fgr = {}
+for f in geo.laad('fgr'):
+    fgr.setdefault(f['properties']['fgr'], []).append(shape(f['geometry']).buffer(0))
+landschap_ids = []
+for bron, kort, naam, lw, alt, tip in LANDSCHAP:
+    g = geo.projecteer(unary_union(fgr[bron]).buffer(0.004).buffer(-0.004), P)
+    delen = [q for q in (g.geoms if hasattr(g, 'geoms') else [g]) if q.area >= 12]   # snippers weg, zodat de kaart rustig blijft
+    poly_item('landschap:' + kort, naam, 'landschap', unary_union(delen), tol=1.2, tip=tip, lw=lw, alt=alt)
+    landschap_ids.append('landschap:' + kort)
+
 heel = [geo.r1(v) for v in VB]
 prov_ids = ['prov:' + slug(n) for n in PROVINCIES]
 hfd_ids = ['plaats:nl:' + slug(n) for n in HOOFDSTEDEN]
@@ -259,6 +278,7 @@ lagen = [
         set_('nl-3c', 'Streken', cito[2] + cito[6], heel, 'Gebieden met een eigen naam.'),
         set_('nl-3d', 'Zeeën, meren en zeearmen', cito[3], heel, 'Zee, meer, zeearm en de Afsluitdijk.'),
         set_('nl-3e', 'Rivieren en kanalen', cito[4] + cito[5], heel, 'Rijn, Maas en hun takken, en de grote kanalen.'),
+        set_('nl-3g', 'Landschappen van Nederland', landschap_ids, heel, 'Duinen, klei, veen, rivieren, zand en heuvels: zo ziet Nederland eruit.'),
         set_('nl-3f', 'Het Koninkrijk der Nederlanden', kon_ids, kon_kader,
              'Vier landen: Nederland, Aruba, Curaçao en Sint Maarten. Bonaire, Sint Eustatius en Saba horen bij Nederland.'),
     ]},

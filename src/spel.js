@@ -71,6 +71,7 @@ const SOORT_BERG = /[Gg]ebergte|Alpen|bergen|Hoogland|Massief|^(Pyreneeën|Karpa
 const SOORT_WOESTIJN = /woestijn|^(Sahara|Gobi|Kalahari|Namib|Atacama)$/;
 function soortVan(it) {
   const n = it.n;
+  if (/^landschap:/.test(it.id || '')) return 'landschap';   // duinen, zeeklei, veen, rivieren, zand, heuvelland: alleen elkaars foute antwoord
   if (/^kon:/.test(it.id || '')) return 'koninkrijk';   // Aruba, Curaçao, Sint Maarten, Bonaire, Sint Eustatius, Saba
   if (/^eerste:/.test(it.id || '')) return it.c === 'land' ? 'buurland' : /eilanden$/.test(n) ? 'eilandgroep' : 'richting';   // Mijn eerste kaart (groep 4)
   if (it.c === 'gebied') return it.v === 'lijn' ? 'dijk' : SOORT_SCHIER.test(n) ? 'schiereiland' : SOORT_EILAND.test(n) ? 'eiland' : SOORT_BERG.test(n) ? 'gebergte' : SOORT_WOESTIJN.test(n) ? 'woestijn' : 'streek';
@@ -86,6 +87,7 @@ function soortWoord(it) {
   if (/^regio:de:/.test(id)) return 'deelstaat';
   if (/^regio:be:/.test(id)) return 'provincie';
   if (/^regio:us:/.test(id)) return 'staat';
+  if (/^landschap:/.test(id)) return 'landschap';
   if (/^kon:/.test(id) && it.bg) return 'bijzondere gemeente';
   if (it.c === 'land') return 'land';
   if (it.c === 'hoofdstad') return 'hoofdstad';
