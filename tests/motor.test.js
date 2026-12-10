@@ -1,7 +1,7 @@
 // Test de oefenmotor: beheersing, herhalen, adaptief kiezen en het nakijken van getypte namen.
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
 const code = fs.readFileSync(path.join(__dirname, '..', 'src', 'motor.js'), 'utf8') +
-  '\n;globalThis.T = { get S() { return S; }, stap, noteer, toetsGoed, isDue, pctGekend, pctGevuld, kiesRonde, keur, norm, besteNaam, spelTip, jijTip, vorm, DAG };';
+  '\n;globalThis.T = { get S() { return S; }, stap, noteer, toetsGoed, isDue, pctGekend, pctGevuld, kiesRonde, keur, norm, besteNaam, spelTip, jijTip, vorm, DAG, ovHerhaalBeurt, ovAfgerond };';
 const opslag = {};
 const ctx = { BOUW: 'test', gezinEvent() { }, gezinVuil() { }, sync() { }, console, Math, Date, JSON, Object, Set, String, Array, Promise, setTimeout: () => 0,
   localStorage: { getItem: k => opslag[k] || null, setItem: (k, v) => { opslag[k] = v; } },
@@ -71,4 +71,19 @@ ok(T.besteNaam('Kief', zoek('eu', 'Kyiv')) === 'Kiev', 'tip gebruikt de schrijfw
 ok(T.spelTip('denemmarken', 'Denemarken') === 'Denemarken', 'een letter te veel: niets te kleuren');
 ok(T.jijTip('Verrenigd', 'Verenigd') === 'Ver<mark class="spelteveel">r</mark>enigd', 'de letter te veel wordt doorgestreept');
 ok(T.spelTip('Nederlant', 'Nederland') === 'Nederlan<mark class="spelfout">d</mark>', 'de vergeten letter krijgt een kleur');
+
+// overhoring van school: na de toetsdatum nog eens herhalen na 1 week en na 1 maand
+{
+  const o = { id: 'o1', datum: '2026-12-01', items: [] };
+  ok(T.ovHerhaalBeurt(o, '2026-11-30') === null, 'voor de toets geen herhaalbeurt');
+  ok(T.ovHerhaalBeurt(o, '2026-12-05') === null && !T.ovAfgerond(o, '2026-12-05'), 'vlak na de toets nog niets, kaart blijft');
+  ok(T.ovHerhaalBeurt(o, '2026-12-08').k === 'w', 'na een week: herhalen');
+  T.S.ovher = { 'o1:w': '2026-12-08' };
+  ok(T.ovHerhaalBeurt(o, '2026-12-09') === null, 'weekbeurt gedaan: even niets');
+  ok(T.ovHerhaalBeurt(o, '2026-12-31').k === 'm', 'na een maand: nog een keer');
+  ok(T.ovHerhaalBeurt({ id: 'o2', datum: '2026-12-01' }, '2026-12-31').k === 'm', 'weekbeurt gemist: de maandbeurt komt toch');
+  T.S.ovher['o1:m'] = '2026-12-31'; ok(T.ovAfgerond(o, '2027-01-01'), 'beide gedaan: overhoring afgerond');
+  ok(T.ovAfgerond({ id: 'o3', datum: '2026-10-01' }, '2026-12-10'), 'na twee maanden vanzelf afgerond');
+  ok(T.ovHerhaalBeurt({ id: 'o4', datum: '' }, '2026-12-10') === null && !T.ovAfgerond({ id: 'o4', datum: '' }), 'zonder datum blijft alles zoals het was');
+}
 console.log(n + ' controles geslaagd');

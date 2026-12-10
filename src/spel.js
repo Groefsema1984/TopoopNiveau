@@ -71,6 +71,7 @@ const SOORT_BERG = /[Gg]ebergte|Alpen|bergen|Hoogland|Massief|^(Pyreneeën|Karpa
 const SOORT_WOESTIJN = /woestijn|^(Sahara|Gobi|Kalahari|Namib|Atacama)$/;
 function soortVan(it) {
   const n = it.n;
+  if (/^kon:/.test(it.id || '')) return 'koninkrijk';   // Aruba, Curaçao, Sint Maarten, Bonaire, Sint Eustatius, Saba
   if (/^eerste:/.test(it.id || '')) return it.c === 'land' ? 'buurland' : /eilanden$/.test(n) ? 'eilandgroep' : 'richting';   // Mijn eerste kaart (groep 4)
   if (it.c === 'gebied') return it.v === 'lijn' ? 'dijk' : SOORT_SCHIER.test(n) ? 'schiereiland' : SOORT_EILAND.test(n) ? 'eiland' : SOORT_BERG.test(n) ? 'gebergte' : SOORT_WOESTIJN.test(n) ? 'woestijn' : 'streek';
   if (it.c === 'zee') return /Oceaan|IJszee/.test(n) ? 'oceaan' : /meer|Meer|Meren|^(Vänern|Vättern|Loch Ness)$/.test(n) ? 'meer' : /^(Straat |Bosporus)/.test(n) ? 'zeestraat' : 'zee';
@@ -85,6 +86,7 @@ function soortWoord(it) {
   if (/^regio:de:/.test(id)) return 'deelstaat';
   if (/^regio:be:/.test(id)) return 'provincie';
   if (/^regio:us:/.test(id)) return 'staat';
+  if (/^kon:/.test(id) && it.bg) return 'bijzondere gemeente';
   if (it.c === 'land') return 'land';
   if (it.c === 'hoofdstad') return 'hoofdstad';
   if (it.c === 'plaats') return 'stad';
@@ -121,7 +123,10 @@ function vraagBenoemen(id) {
   const it = R.g.items[id]; KAART.doel(id); KAART.puls(id); KAART.opTik = null;
   const op = opties(id); R.opts = op;
   $('#pv').innerHTML = '<div class="kaart"><div class="vraag">Hoe heet de oranje plek?</div><p class="zacht klein" style="margin:8px 0 12px">' + esc(soortNaam(it)) + '</p><div class="opties">' + op.map(o => '<button class="optie" data-o="' + esc(o) + '">' + esc(R.g.items[o].n) + '</button>').join('') + '</div></div>';
-  if (leesSteun()) zeg('Hoe heet de oranje plek? ' + [...document.querySelectorAll('[data-o]')].map(b => b.textContent.trim()).join(', of ') + '?');
+  // dyslexiemodus en Mijn eerste kaart (groep 4, leest nog niet vlot): vraag en antwoorden voorlezen.
+  // Groep 4 tot en met 21-12 met de stem van het apparaat: de Aoede-tekens zijn tot dan voor de kerstquiz.
+  const jong = !!(R.set && R.set.laag === 0 && R.set.gebied === 'nl');
+  if (leesSteun() || jong) zeg('Hoe heet de oranje plek? ' + [...document.querySelectorAll('[data-o]')].map(b => b.textContent.trim()).join(', of ') + '?', !leesSteun() && vandaag() <= '2026-12-21');
   document.querySelectorAll('[data-o]').forEach(b => b.onclick = () => {
     if (R.klaar) return; R.klaar = true; const goed = b.dataset.o === id;
     if (R.m === 'start') { R.gegeven = R.gegeven || {}; R.gegeven[R.i] = R.g.items[b.dataset.o].n; b.classList.add('gekozen'); return antwoord(goed, ''); }
@@ -146,7 +151,7 @@ function vraagSchrijven(id) {
 function rondeEinde() {
   if (R.m === 'start') return instapEinde();
   const goed = R.res.filter(Boolean).length, pct = Math.round(100 * goed / Math.max(1, R.res.length));
-  const k = R.set.id + ':' + R.m; S.best[k] = Math.max(S.best[k] || 0, pct); rondeKlaar(); bewaar();
+  const k = R.set.id + ':' + R.m; S.best[k] = Math.max(S.best[k] || 0, pct); if (R.set.herh && R.set.ov) { S.ovher = S.ovher || {}; S.ovher[R.set.ov.id + ':' + R.set.herh] = vandaag(); } rondeKlaar(); bewaar();
   KAART.doel(null); KAART.wisExtra(); KAART.labels([]); kleurNu();
   const fout = [...new Set(R.fout)];
   $('#pv').innerHTML = '<div class="kaart"><span class="eyebrow">Ronde klaar</span><h2 style="font-size:32px;margin:6px 0">' + pct + '% goed</h2><p>+' + R.pt + ' punten. Je kent nu ' + pctGekend(R.set.items) + '% van ' + esc(R.set.naam) + '.</p>' + balk(R.set.items) +

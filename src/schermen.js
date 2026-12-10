@@ -32,10 +32,17 @@ function schHome() {
   if (!S.naam) { go('welkom'); return; }
   badgesBijwerken();
   const d = vandaag(), gedaan = Math.min(3, S.dag[d] || 0);
-  const ov = S.overhoringen.filter(o => !o.klaar && !o.weg && DATA[o.gebied]);
+  const ov = S.overhoringen.filter(o => !o.klaar && !o.weg && DATA[o.gebied] && !ovAfgerond(o, d));
   let h = '<div class="wrap"><div class="dash"><div>';
   for (const o of ov) {
     const n = o.datum ? Math.round((new Date(o.datum + 'T12:00') - new Date(d + 'T12:00')) / DAG) : null;
+    if (n != null && n < 0) {   // de toets is geweest: de plekken komen na 1 week en na 1 maand nog eens terug
+      const b = ovHerhaalBeurt(o, d), wacht = OV_HERHAAL.find(x => -n < x.van && !(S.ovher || {})[o.id + ':' + x.k]);
+      h += '<div class="kaart overhoring" style="margin-bottom:18px"><div class="rij"><div><span class="eyebrow">' + (b ? 'Nog eens herhalen' : 'Overhoring van school') + '</span><h2 style="font-size:24px;margin-top:4px">' + esc(o.naam) + '</h2><p class="zacht klein" style="margin:4px 0 0">' +
+        (b ? b.tekst + ' Weet je de plekken nog?' : wacht ? 'De toets is geweest. Over ' + (wacht.van + n) + (wacht.van + n === 1 ? ' dag' : ' dagen') + ' herhaal je de plekken, zodat je ze onthoudt.' : o.items.length + ' plekken · ' + pctGekend(o.items) + '% gekend') + '</p></div><span class="sp"></span>' +
+        (b ? '<button class="knop" data-ovh="' + o.id + '">Herhalen</button>' : '<button class="knop zacht" data-ov="' + o.id + '">Oefenen</button>') + '</div><div style="margin-top:12px">' + balk(o.items) + '</div></div>';
+      continue;
+    }
     h += '<div class="kaart overhoring" style="margin-bottom:18px"><div class="rij"><div><span class="eyebrow">Overhoring van school</span><h2 style="font-size:24px;margin-top:4px">' + esc(o.naam) + '</h2><p class="zacht klein" style="margin:4px 0 0">' + o.items.length + ' plekken · ' + pctGekend(o.items) + '% gekend</p></div><span class="sp"></span>' +
       (n != null && n >= 0 ? '<div class="aftel"><span class="n">' + n + '</span><span class="klein">' + (n === 0 ? 'vandaag is<br>de toets' : n === 1 ? 'dag tot<br>de toets' : 'dagen tot<br>de toets') + '</span></div>' : '') +
       '<button class="knop" data-ov="' + o.id + '">Oefenen</button></div><div style="margin-top:12px">' + balk(o.items) + '</div></div>';
@@ -51,6 +58,7 @@ function schHome() {
   for (const G of GEBIEDEN) if (DATA[G.id]) miniKaart($('#mini-' + G.id), DATA[G.id]);
   document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { piep('tik'); go('gebied', b.dataset.g); });
   document.querySelectorAll('[data-ov]').forEach(b => b.onclick = () => { piep('tik'); go('set', 'ov', b.dataset.ov); });
+  document.querySelectorAll('[data-ovh]').forEach(b => b.onclick = () => { piep('tik'); const o = S.overhoringen.find(x => x.id === b.dataset.ovh), beurt = ovHerhaalBeurt(o); const { g, set } = haalSet('ov', o.id); set.herh = beurt && beurt.k; startSpel(g, set, 'oef'); });
 }
 
 // ---------- gebied ----------
