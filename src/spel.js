@@ -32,7 +32,7 @@ function startSpel(g, set, m) {
 }
 function volgende() {
   if (R.i >= R.qs.length) return rondeEinde();
-  const id = R.qs[R.i]; R.id = id; R.vorm = R.m === 'oef' ? vorm(id) : R.m === 'start' ? 'ben' : R.m;
+  const id = R.qs[R.i]; R.id = id; R.vorm = R.m === 'oef' ? vorm(id) : R.m === 'start' ? (R.i % 3 === 2 ? 'aan' : 'ben') : R.m;   // instaptoets: nooit drie keer meerkeuze, elke derde vraag aanwijzen op de kaart
   if (R.m === 'oef' && R.vorm === 'schr' && leesSteun() && Math.random() < 0.5) R.vorm = 'aan';   // dyslexiemodus: minder typen
   R.poging = 0; R.opts = null;
   vgBalk(); kleurNu(); KAART.doel(null); KAART.wisExtra(); KAART.labels([]);
