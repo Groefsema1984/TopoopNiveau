@@ -121,11 +121,11 @@ function schSet(gid, sid) {
   const { g, set } = haalSet(gid, sid); const pk = pctGekend(set.items);
   const best = k => S.best[set.id + ':' + k];
   let h = '<div class="wrap"><div class="rij" style="margin-bottom:14px"><button class="terug" data-terug>← Terug</button><div><span class="eyebrow">' + esc(set.ov ? 'Overhoring van school' : g.naam + ' · laag ' + set.laag) + '</span><h1 style="font-size:30px">' + esc(set.naam) + '</h1></div></div>' +
-    '<div class="veld"><div id="skaart"></div><div class="paneel"><div class="kaart"><p style="margin:0 0 10px">' + esc(set.uitleg || '') + '</p><div class="pctrij"><b>' + pk + '%</b><span class="zacht">gekend van ' + set.items.length + ' plekken</span></div>' + balk(set.items) + '</div>' +
+    '<div class="veld"><div id="skaart"></div><div class="paneel"><div class="kaart"><p style="margin:0 0 10px">' + esc(set.uitleg || '') + '</p><div class="pctrij"><b>' + pk + '%</b><span class="zacht">gekend van ' + set.items.length + ' plekken</span></div>' + balk(set.items) + fbRegel(set) + '</div>' + onthoudKaart(set) +
     '<div class="spellen">' + (set.waarom ? [['waarom', 'Waarom ligt het daar?', 'Wijs de plek aan en ontdek waarom hij daar ligt']] : []).concat(SPELLEN).map(([k, n, u]) => '<button class="spel' + (k === (set.waarom ? 'waarom' : 'oef') ? ' hoofd' : '') + '" data-spel="' + k + '"><b>' + n + '</b><span>' + u + '</span>' + (best(k) != null ? '<span>' + (k === 'race' ? 'record ' + best(k) : 'beste ' + best(k) + '%') + '</span>' : '') + '</button>').join('') + '</div>' +
     '<div class="kaart"><span class="eyebrow">Afsluitende toets</span><p class="klein" style="margin:6px 0 10px">' + (S.stempel[set.id] ? 'Je hebt deze toets gehaald. Je mag hem altijd opnieuw doen.' : pk >= 80 || set.ov ? 'Net als de echte overhoring: nummers op de kaart, jij typt de namen. Bij 80% goed krijg je een stempel.' : 'Ken je 80% van de plekken? Dan raden we de toets aan. Nu ken je ' + pk + '%.') + '</p><button class="knop' + (pk >= 80 || set.ov ? '' : ' zacht') + '" id="toetsknop">Start de toets</button></div>' +
     (inStoreApp() ? '' : '<div class="kaart"><span class="eyebrow">Werkblad</span><p class="klein" style="margin:6px 0 10px">Liever op papier oefenen? Druk een blinde kaart af met nummers en een invullijst.</p><button class="knop zacht" id="werkbladknop">Werkblad afdrukken</button></div>') + '</div></div></div>';
-  app().innerHTML = h;
+  app().innerHTML = h; onthoudKoppel(set);
   KAART = new Kaart($('#skaart'), g); KAART.zet(set.vb, true);
   KAART.toon(set.items, context(g, set)); KAART.kleur(id => stap(id));
   KAART.opTik = p => { const id = KAART.raak(p, set.items); if (id) { toast(g.items[id].n); zeg(g.items[id].n); } };
@@ -133,4 +133,24 @@ function schSet(gid, sid) {
   document.querySelectorAll('[data-spel]').forEach(b => b.onclick = () => { piep('tik'); startSpel(g, set, b.dataset.spel); });
   $('#toetsknop').onclick = () => startToets(g, set);
   if ($('#werkbladknop')) $('#werkbladknop').onclick = () => { R = null; werkblad(g, set, false); };
+}
+
+// ---------- Zo onthoud je ze (ronde 4): korte geheugensteun vooraf, de eerste keer open ----------
+function onthoudKaart(set) {
+  if (!set.onthoud) return '';
+  const eerste = !(S.onthoud && S.onthoud[set.id]);
+  return '<details class="kaart onthoud"' + (eerste ? ' open' : '') + '><summary><span class="eyebrow">Zo onthoud je ze</span></summary><p>' + esc(set.onthoud) + '</p>' +
+    '<button class="knop zacht" id="onthoudlees" type="button">Lees voor</button></details>';
+}
+function onthoudKoppel(set) {
+  if (!set.onthoud) return;
+  const eerste = !(S.onthoud && S.onthoud[set.id]);
+  S.onthoud = S.onthoud || {}; S.onthoud[set.id] = 1; bewaar();
+  const k = $('#onthoudlees'); if (k) k.onclick = () => zeg(set.onthoud);
+  if (eerste && leesSteun()) zeg('Zo onthoud je ze. ' + set.onthoud);
+}
+// ---------- foutenbank: plekken die de noodrem heeft geparkeerd ----------
+function fbRegel(set) {
+  const n = set.items.filter(geparkeerd).length;
+  return n ? '<p class="klein zacht" style="margin:10px 0 0">In je foutenbank: ' + n + (n === 1 ? ' plek. Die komt' : ' plekken. Die komen') + ' over een paar dagen vanzelf terug in Slim oefenen.</p>' : '';
 }

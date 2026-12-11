@@ -24,3 +24,5 @@ jobs:
         run: |
           node tests/data.test.js
           node tests/motor.test.js
+          node tests/lengte.test.js
+          node tools/kerndoelen.js && git diff --exit-code kerndoelen src/kerndoelen-topo.js

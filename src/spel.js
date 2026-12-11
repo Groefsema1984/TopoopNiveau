@@ -70,8 +70,27 @@ function antwoord(goed, uitleg, spel) {
   if (spel) { const v = document.createElement('div'); pv.appendChild(v); b.hidden = true; spelOefening(v, spel, () => { b.hidden = false; b.focus(); }); }
   pv.appendChild(b); if (!spel) b.focus();
   if (typeof meldKnop === 'function') meldKnop(pv, b);
-  if (goed) zeg(metLw(it, true) + '.'); else zeg('Dit is ' + metLw(it) + '.');
+  const fz = leesSteun() && it.tip ? ' ' + it.tip : '';   // dyslexiemodus: ook de feitzin voorlezen (voorleescheck 16)
+  if (goed) zeg(metLw(it, true) + '.' + fz); else zeg('Dit is ' + metLw(it) + '.' + fz);
   kleurNu(); KAART.doel(R.id); KAART.labels([{ id: R.id, tekst: it.n }]);
+  if (!goed && R.poging === 0 && R.m === 'oef' && !R.kop) noodrem(R.id, m);
+}
+// ---------- noodrem (zoals Rekenen): twee keer fout op dezelfde plek in één ronde ----------
+// Niet nog een keer dezelfde vraag: de plek laten zien met de plekken eromheen, parkeren (foutenbank, over 2 dagen terug)
+// en eerst een plek die het kind al goed kent.
+function noodrem(id, melding) {
+  R.ft = R.ft || {}; R.ft[id] = (R.ft[id] || 0) + 1; if (R.ft[id] < 2) return;
+  S.park = S.park || {}; S.park[id] = Date.now() + 2 * DAG; bewaar();
+  const rest = R.qs.slice(R.i + 1).filter(x => x !== id);
+  const bekend = R.set.items.filter(x => x !== id && stap(x) >= 2 && !geparkeerd(x));
+  if (bekend.length) rest.unshift(schud(bekend)[0]);
+  R.qs = R.qs.slice(0, R.i + 1).concat(rest);
+  const I = R.g.items, [x0, y0] = plekVan(I[id]); const afst = x => { const q = plekVan(I[x]); return (q[0] - x0) ** 2 + (q[1] - y0) ** 2; };
+  const buren = R.set.items.filter(x => x !== id && I[x]).sort((a, b) => afst(a) - afst(b)).slice(0, 3);
+  KAART.labels([{ id, tekst: I[id].n }].concat(buren.map(x => ({ id: x, tekst: I[x].n }))));
+  const p = document.createElement('p'); p.className = 'noodrem';
+  p.textContent = 'Deze is nog even lastig, en dat is helemaal normaal. Kijk goed welke plekken eromheen liggen. We parkeren hem: over 2 dagen komt hij terug in je foutenbank. Nu eerst iets wat je al goed kunt.';
+  melding.appendChild(p); vgBalk();
 }
 function vraagAanwijzen(id, opt) {
   const it = R.g.items[id]; opt = opt || {};

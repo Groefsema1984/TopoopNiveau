@@ -5,7 +5,7 @@
   "scripts": {
     "bouw": "python3 src/build.py",
     "kaarten": "sh tools/haal_bron.sh && cd tools && python3 nl.py && python3 eu.py && python3 wereld.py",
-    "test": "node tests/data.test.js && node tests/motor.test.js",
+    "test": "node tests/data.test.js && node tests/motor.test.js && node tests/lengte.test.js && node tools/kerndoelen.js",
     "rook": "node tests/rook.test.js",
     "gezin": "node tests/gezin.test.mjs"
   }

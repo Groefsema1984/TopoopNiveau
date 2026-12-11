@@ -109,6 +109,17 @@ function schAccount() {
 // ---------- Docent: nog geen schoolversie van Topo ----------
 function schDocent() {
   band('Voor leerkrachten', 'Docent', 'Topo op Niveau op school.');
-  app().innerHTML = '<div class="wrap" style="max-width:980px">' + klascodeMaken() + '<div class="kaart" style="margin-top:16px"><h3 class="kaartkop">Docentenomgeving</h3><p style="margin:0 0 12px">Een docentenomgeving met klassen en voortgang komt er later, net als bij Rekenen op Niveau. Met een klascode kunt u nu al de plekken van een overhoring met uw klas delen.</p><p class="klein zacht" style="margin:0 0 14px">Wilt u Topo op Niveau op school gebruiken of meedoen met een proef? Op op-niveau.nl leest u meer over Op Niveau voor scholen.</p><a class="knop klein" href="https://op-niveau.nl/#scholen" target="_blank" rel="noopener">Op Niveau voor scholen</a></div></div>';
+  app().innerHTML = '<div class="wrap" style="max-width:980px">' + klascodeMaken() + '<div class="kaart" style="margin-top:16px"><h3 class="kaartkop">Docentenomgeving</h3><p style="margin:0 0 12px">Een docentenomgeving met klassen en voortgang komt er later, net als bij Rekenen op Niveau. Met een klascode kunt u nu al de plekken van een overhoring met uw klas delen.</p><p class="klein zacht" style="margin:0 0 14px">Wilt u Topo op Niveau op school gebruiken of meedoen met een proef? Op op-niveau.nl leest u meer over Op Niveau voor scholen.</p><a class="knop klein" href="https://op-niveau.nl/#scholen" target="_blank" rel="noopener">Op Niveau voor scholen</a></div>' + kerndoelenKaart() + '</div>';
   klascodeMakenKoppel();
+}
+
+// kerndoelen per set (ronde 4): uit src/kerndoelen-topo.js, zelfde koppeling als kerndoelen/koppeling.json
+function kerndoelenKaart() {
+  if (typeof KD_TOPO === 'undefined') return '';
+  const rij = ([id, [kd, naam, groep]]) => '<tr><td>' + esc(naam) + '</td><td>' + esc(groep) + '</td><td>' + kd.map(c => '<abbr title="' + esc(KD_TOPO.kerndoelen[c]) + '">' + esc(c) + '</abbr>').join(', ') + '</td></tr>';
+  return '<details class="kaart kerndoelen" style="margin-top:16px"><summary><h3 class="kaartkop" style="display:inline">Kerndoelen per onderdeel</h3></summary>' +
+    '<p class="klein" style="margin:8px 0 10px">Elk onderdeel hoort bij de nieuwe kerndoelen mens en maatschappij. Groep 4 tot en met 8: kerndoel 26 (po). Brugklas: kerndoel 25 (onderbouw vo). ' +
+    Object.entries(KD_TOPO.kerndoelen).map(([c, t]) => '<br><b>' + esc(c) + '</b> ' + esc(t)).join('') + '</p>' +
+    '<div class="tabelrol"><table class="kdtabel"><thead><tr><th>Onderdeel</th><th>Groep</th><th>Kerndoel</th></tr></thead><tbody>' + Object.entries(KD_TOPO.sets).map(rij).join('') + '</tbody></table></div>' +
+    '<p class="klein zacht" style="margin:10px 0 0">Bron: <a href="' + esc(KD_TOPO.bron) + '" target="_blank" rel="noopener">Kerndoelen en toelichting mens en maatschappij (SLO, 2025)</a>.</p></details>';
 }

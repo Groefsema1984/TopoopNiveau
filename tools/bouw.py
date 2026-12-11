@@ -247,4 +247,5 @@ class Gebied:
         js = 'TOPO_DATA(' + json.dumps(uit, ensure_ascii=False, separators=(',', ':')) + ');\n'
         pad = os.path.join(HIER, '..', 'data', self.id + '.js')
         open(pad, 'w', encoding='utf-8').write(js)
+        import compact; compact.compact(pad)   # lichter bestand, zelfde punten
         print(self.id + '.js', len(js), 'tekens,', len(self.items), 'plekken')

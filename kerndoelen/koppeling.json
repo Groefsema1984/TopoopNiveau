@@ -1,0 +1,656 @@
+{
+ "versie": "2025",
+ "vak": "mens en maatschappij (aardrijkskunde, topografie)",
+ "bron": "https://www.eerstekamer.nl/nonav/overig/20251121/kerndoelen_en_toelichting_mens_en_2/document",
+ "toelichting": "Per set. Groep 4-8: po-kerndoel 26 (A wereldbeeld, B de aarde als leefomgeving). Brugklas: onderbouw-vo-kerndoel 25 (A, B). Topografie heeft geen referentieniveaus.",
+ "leerdoelen": {
+  "nl-0a": {
+   "kd": [
+    "PO-26A"
+   ],
+   "ref": "",
+   "groep": "groep 4",
+   "naam": "Nederland: Nederland en de buren"
+  },
+  "nl-0b": {
+   "kd": [
+    "PO-26A"
+   ],
+   "ref": "",
+   "groep": "groep 4",
+   "naam": "Nederland: Noord, oost, zuid en west"
+  },
+  "nl-1": {
+   "kd": [
+    "PO-26A"
+   ],
+   "ref": "",
+   "groep": "groep 4-5",
+   "naam": "Nederland: De 12 provincies"
+  },
+  "nl-2": {
+   "kd": [
+    "PO-26A"
+   ],
+   "ref": "",
+   "groep": "groep 5",
+   "naam": "Nederland: Provinciehoofdsteden"
+  },
+  "nl-3a": {
+   "kd": [
+    "PO-26A"
+   ],
+   "ref": "",
+   "groep": "groep 6-8",
+   "naam": "Nederland: Grote plaatsen"
+  },
+  "nl-3b": {
+   "kd": [
+    "PO-26A"
+   ],
+   "ref": "",
+   "groep": "groep 6-8",
+   "naam": "Nederland: Waddeneilanden"
+  },
+  "nl-3c": {
+   "kd": [
+    "PO-26A"
+   ],
+   "ref": "",
+   "groep": "groep 6-8",
+   "naam": "Nederland: Streken"
+  },
+  "nl-3d": {
+   "kd": [
+    "PO-26A"
+   ],
+   "ref": "",
+   "groep": "groep 6-8",
+   "naam": "Nederland: Zeeën, meren en zeearmen"
+  },
+  "nl-3e": {
+   "kd": [
+    "PO-26A"
+   ],
+   "ref": "",
+   "groep": "groep 6-8",
+   "naam": "Nederland: Rivieren en kanalen"
+  },
+  "nl-3g": {
+   "kd": [
+    "PO-26A",
+    "PO-26B"
+   ],
+   "ref": "",
+   "groep": "groep 6-8",
+   "naam": "Nederland: Landschappen van Nederland"
+  },
+  "nl-3h": {
+   "kd": [
+    "PO-26A",
+    "PO-26B"
+   ],
+   "ref": "",
+   "groep": "groep 6-8",
+   "naam": "Nederland: Waarom ligt het daar?"
+  },
+  "nl-3f": {
+   "kd": [
+    "PO-26A"
+   ],
+   "ref": "",
+   "groep": "groep 6-8",
+   "naam": "Nederland: Het Koninkrijk der Nederlanden"
+  },
+  "nl-4-noord-holland": {
+   "kd": [
+    "PO-26A"
+   ],
+   "ref": "",
+   "groep": "groep 7-8",
+   "naam": "Nederland: Noord-Holland"
+  },
+  "nl-4-zuid-holland": {
+   "kd": [
+    "PO-26A"
+   ],
+   "ref": "",
+   "groep": "groep 7-8",
+   "naam": "Nederland: Zuid-Holland"
+  },
+  "nl-4-utrecht": {
+   "kd": [
+    "PO-26A"
+   ],
+   "ref": "",
+   "groep": "groep 7-8",
+   "naam": "Nederland: Utrecht"
+  },
+  "nl-4-zeeland": {
+   "kd": [
+    "PO-26A"
+   ],
+   "ref": "",
+   "groep": "groep 7-8",
+   "naam": "Nederland: Zeeland"
+  },
+  "nl-4-noord-brabant": {
+   "kd": [
+    "PO-26A"
+   ],
+   "ref": "",
+   "groep": "groep 7-8",
+   "naam": "Nederland: Noord-Brabant"
+  },
+  "nl-4-limburg": {
+   "kd": [
+    "PO-26A"
+   ],
+   "ref": "",
+   "groep": "groep 7-8",
+   "naam": "Nederland: Limburg"
+  },
+  "nl-4-gelderland": {
+   "kd": [
+    "PO-26A"
+   ],
+   "ref": "",
+   "groep": "groep 7-8",
+   "naam": "Nederland: Gelderland"
+  },
+  "nl-4-overijssel": {
+   "kd": [
+    "PO-26A"
+   ],
+   "ref": "",
+   "groep": "groep 7-8",
+   "naam": "Nederland: Overijssel"
+  },
+  "nl-4-flevoland": {
+   "kd": [
+    "PO-26A"
+   ],
+   "ref": "",
+   "groep": "groep 7-8",
+   "naam": "Nederland: Flevoland"
+  },
+  "nl-4-drenthe": {
+   "kd": [
+    "PO-26A"
+   ],
+   "ref": "",
+   "groep": "groep 7-8",
+   "naam": "Nederland: Drenthe"
+  },
+  "nl-4-friesland": {
+   "kd": [
+    "PO-26A"
+   ],
+   "ref": "",
+   "groep": "groep 7-8",
+   "naam": "Nederland: Friesland"
+  },
+  "nl-4-groningen": {
+   "kd": [
+    "PO-26A"
+   ],
+   "ref": "",
+   "groep": "groep 7-8",
+   "naam": "Nederland: Groningen"
+  },
+  "eu-1-buren": {
+   "kd": [
+    "PO-26A"
+   ],
+   "ref": "",
+   "groep": "groep 7",
+   "naam": "Europa: Nederland en de buren"
+  },
+  "eu-1-west-europa": {
+   "kd": [
+    "PO-26A"
+   ],
+   "ref": "",
+   "groep": "groep 7",
+   "naam": "Europa: West-Europa"
+  },
+  "eu-1-noord-europa": {
+   "kd": [
+    "PO-26A"
+   ],
+   "ref": "",
+   "groep": "groep 7",
+   "naam": "Europa: Noord-Europa"
+  },
+  "eu-1-midden-europa": {
+   "kd": [
+    "PO-26A"
+   ],
+   "ref": "",
+   "groep": "groep 7",
+   "naam": "Europa: Midden-Europa"
+  },
+  "eu-1-zuid-europa": {
+   "kd": [
+    "PO-26A"
+   ],
+   "ref": "",
+   "groep": "groep 7",
+   "naam": "Europa: Zuid-Europa"
+  },
+  "eu-1-zuidoost-europa": {
+   "kd": [
+    "PO-26A"
+   ],
+   "ref": "",
+   "groep": "groep 7",
+   "naam": "Europa: Zuidoost-Europa"
+  },
+  "eu-1-oost-europa": {
+   "kd": [
+    "PO-26A"
+   ],
+   "ref": "",
+   "groep": "groep 7",
+   "naam": "Europa: Oost-Europa"
+  },
+  "eu-1-alle": {
+   "kd": [
+    "PO-26A"
+   ],
+   "ref": "",
+   "groep": "groep 7",
+   "naam": "Europa: Alle landen van Europa"
+  },
+  "eu-2-buren": {
+   "kd": [
+    "PO-26A"
+   ],
+   "ref": "",
+   "groep": "groep 7",
+   "naam": "Europa: Hoofdsteden dichtbij"
+  },
+  "eu-2-west-europa": {
+   "kd": [
+    "PO-26A"
+   ],
+   "ref": "",
+   "groep": "groep 7",
+   "naam": "Europa: Hoofdsteden West-Europa"
+  },
+  "eu-2-noord-europa": {
+   "kd": [
+    "PO-26A"
+   ],
+   "ref": "",
+   "groep": "groep 7",
+   "naam": "Europa: Hoofdsteden Noord-Europa"
+  },
+  "eu-2-midden-europa": {
+   "kd": [
+    "PO-26A"
+   ],
+   "ref": "",
+   "groep": "groep 7",
+   "naam": "Europa: Hoofdsteden Midden-Europa"
+  },
+  "eu-2-zuid-europa": {
+   "kd": [
+    "PO-26A"
+   ],
+   "ref": "",
+   "groep": "groep 7",
+   "naam": "Europa: Hoofdsteden Zuid-Europa"
+  },
+  "eu-2-zuidoost-europa": {
+   "kd": [
+    "PO-26A"
+   ],
+   "ref": "",
+   "groep": "groep 7",
+   "naam": "Europa: Hoofdsteden Zuidoost-Europa"
+  },
+  "eu-2-oost-europa": {
+   "kd": [
+    "PO-26A"
+   ],
+   "ref": "",
+   "groep": "groep 7",
+   "naam": "Europa: Hoofdsteden Oost-Europa"
+  },
+  "eu-2-alle": {
+   "kd": [
+    "PO-26A"
+   ],
+   "ref": "",
+   "groep": "groep 7",
+   "naam": "Europa: Alle hoofdsteden van Europa"
+  },
+  "eu-3-steden": {
+   "kd": [
+    "PO-26A"
+   ],
+   "ref": "",
+   "groep": "groep 7-8",
+   "naam": "Europa: Grote steden"
+  },
+  "eu-3-zeeen": {
+   "kd": [
+    "PO-26A"
+   ],
+   "ref": "",
+   "groep": "groep 7-8",
+   "naam": "Europa: Zeeën en oceanen"
+  },
+  "eu-3-meren": {
+   "kd": [
+    "PO-26A"
+   ],
+   "ref": "",
+   "groep": "groep 7-8",
+   "naam": "Europa: Meren"
+  },
+  "eu-3-rivieren": {
+   "kd": [
+    "PO-26A"
+   ],
+   "ref": "",
+   "groep": "groep 7-8",
+   "naam": "Europa: Rivieren"
+  },
+  "eu-4-bergen": {
+   "kd": [
+    "PO-26A"
+   ],
+   "ref": "",
+   "groep": "groep 7-8",
+   "naam": "Europa: Gebergtes"
+  },
+  "eu-4-eilanden": {
+   "kd": [
+    "PO-26A"
+   ],
+   "ref": "",
+   "groep": "groep 7-8",
+   "naam": "Europa: Eilanden"
+  },
+  "eu-4-gebieden": {
+   "kd": [
+    "PO-26A"
+   ],
+   "ref": "",
+   "groep": "groep 7-8",
+   "naam": "Europa: Schiereilanden en streken"
+  },
+  "eu-5-de-staten": {
+   "kd": [
+    "VO-25A"
+   ],
+   "ref": "",
+   "groep": "brugklas",
+   "naam": "Europa: Duitsland: deelstaten"
+  },
+  "eu-5-de": {
+   "kd": [
+    "VO-25A"
+   ],
+   "ref": "",
+   "groep": "brugklas",
+   "naam": "Europa: Duitsland: steden"
+  },
+  "eu-5-be-prov": {
+   "kd": [
+    "VO-25A"
+   ],
+   "ref": "",
+   "groep": "brugklas",
+   "naam": "Europa: België: provincies"
+  },
+  "eu-5-be": {
+   "kd": [
+    "VO-25A"
+   ],
+   "ref": "",
+   "groep": "brugklas",
+   "naam": "Europa: België: steden"
+  },
+  "eu-5-fr": {
+   "kd": [
+    "VO-25A"
+   ],
+   "ref": "",
+   "groep": "brugklas",
+   "naam": "Europa: Frankrijk: steden"
+  },
+  "eu-5-gb": {
+   "kd": [
+    "VO-25A"
+   ],
+   "ref": "",
+   "groep": "brugklas",
+   "naam": "Europa: Verenigd Koninkrijk: steden"
+  },
+  "eu-5-es": {
+   "kd": [
+    "VO-25A"
+   ],
+   "ref": "",
+   "groep": "brugklas",
+   "naam": "Europa: Spanje: steden"
+  },
+  "eu-5-it": {
+   "kd": [
+    "VO-25A"
+   ],
+   "ref": "",
+   "groep": "brugklas",
+   "naam": "Europa: Italië: steden"
+  },
+  "w-1-delen": {
+   "kd": [
+    "PO-26A"
+   ],
+   "ref": "",
+   "groep": "groep 6",
+   "naam": "De wereld: De werelddelen"
+  },
+  "w-1-oceanen": {
+   "kd": [
+    "PO-26A"
+   ],
+   "ref": "",
+   "groep": "groep 6",
+   "naam": "De wereld: De oceanen"
+  },
+  "w-2-bekend": {
+   "kd": [
+    "PO-26A"
+   ],
+   "ref": "",
+   "groep": "groep 8",
+   "naam": "De wereld: Bekende landen"
+  },
+  "w-2-europa": {
+   "kd": [
+    "VO-25A"
+   ],
+   "ref": "",
+   "groep": "brugklas",
+   "naam": "De wereld: Landen van Europa"
+  },
+  "w-2-azie": {
+   "kd": [
+    "VO-25A"
+   ],
+   "ref": "",
+   "groep": "brugklas",
+   "naam": "De wereld: Landen van Azië"
+  },
+  "w-2-afrika": {
+   "kd": [
+    "VO-25A"
+   ],
+   "ref": "",
+   "groep": "brugklas",
+   "naam": "De wereld: Landen van Afrika"
+  },
+  "w-2-noord-en-midden-amerika": {
+   "kd": [
+    "VO-25A"
+   ],
+   "ref": "",
+   "groep": "brugklas",
+   "naam": "De wereld: Landen van Noord- en Midden-Amerika"
+  },
+  "w-2-zuid-amerika": {
+   "kd": [
+    "VO-25A"
+   ],
+   "ref": "",
+   "groep": "brugklas",
+   "naam": "De wereld: Landen van Zuid-Amerika"
+  },
+  "w-2-oceanie": {
+   "kd": [
+    "VO-25A"
+   ],
+   "ref": "",
+   "groep": "brugklas",
+   "naam": "De wereld: Landen van Oceanië"
+  },
+  "w-3-bekend": {
+   "kd": [
+    "PO-26A"
+   ],
+   "ref": "",
+   "groep": "groep 8",
+   "naam": "De wereld: Bekende hoofdsteden"
+  },
+  "w-3-steden": {
+   "kd": [
+    "PO-26A"
+   ],
+   "ref": "",
+   "groep": "groep 8",
+   "naam": "De wereld: Wereldsteden"
+  },
+  "w-3-europa": {
+   "kd": [
+    "VO-25A"
+   ],
+   "ref": "",
+   "groep": "brugklas",
+   "naam": "De wereld: Hoofdsteden van Europa"
+  },
+  "w-3-azie": {
+   "kd": [
+    "VO-25A"
+   ],
+   "ref": "",
+   "groep": "brugklas",
+   "naam": "De wereld: Hoofdsteden van Azië"
+  },
+  "w-3-afrika": {
+   "kd": [
+    "VO-25A"
+   ],
+   "ref": "",
+   "groep": "brugklas",
+   "naam": "De wereld: Hoofdsteden van Afrika"
+  },
+  "w-3-noord-en-midden-amerika": {
+   "kd": [
+    "VO-25A"
+   ],
+   "ref": "",
+   "groep": "brugklas",
+   "naam": "De wereld: Hoofdsteden van Noord- en Midden-Amerika"
+  },
+  "w-3-zuid-amerika": {
+   "kd": [
+    "VO-25A"
+   ],
+   "ref": "",
+   "groep": "brugklas",
+   "naam": "De wereld: Hoofdsteden van Zuid-Amerika"
+  },
+  "w-3-oceanie": {
+   "kd": [
+    "VO-25A"
+   ],
+   "ref": "",
+   "groep": "brugklas",
+   "naam": "De wereld: Hoofdsteden van Oceanië"
+  },
+  "w-4-rivieren": {
+   "kd": [
+    "PO-26A"
+   ],
+   "ref": "",
+   "groep": "groep 8",
+   "naam": "De wereld: Rivieren"
+  },
+  "w-4-zeeen": {
+   "kd": [
+    "PO-26A"
+   ],
+   "ref": "",
+   "groep": "groep 8",
+   "naam": "De wereld: Zeeën en golven"
+  },
+  "w-4-meren": {
+   "kd": [
+    "PO-26A"
+   ],
+   "ref": "",
+   "groep": "groep 8",
+   "naam": "De wereld: Meren"
+  },
+  "w-4-bergen": {
+   "kd": [
+    "PO-26A"
+   ],
+   "ref": "",
+   "groep": "groep 8",
+   "naam": "De wereld: Gebergtes"
+  },
+  "w-4-gebieden": {
+   "kd": [
+    "PO-26A"
+   ],
+   "ref": "",
+   "groep": "groep 8",
+   "naam": "De wereld: Woestijnen en landschappen"
+  },
+  "w-4-eilanden": {
+   "kd": [
+    "PO-26A"
+   ],
+   "ref": "",
+   "groep": "groep 8",
+   "naam": "De wereld: Eilanden en schiereilanden"
+  },
+  "w-5-staten": {
+   "kd": [
+    "VO-25A"
+   ],
+   "ref": "",
+   "groep": "brugklas",
+   "naam": "De wereld: De 50 staten"
+  },
+  "w-5-steden": {
+   "kd": [
+    "VO-25A"
+   ],
+   "ref": "",
+   "groep": "brugklas",
+   "naam": "De wereld: Steden in de VS"
+  }
+ },
+ "kerndoelen": {
+  "PO-26A": "Wereldbeeld: plekken, landen, werelddelen en landschappen op de kaart",
+  "PO-26B": "De aarde als leefomgeving: hoe mens en natuur elkaar beïnvloeden",
+  "VO-25A": "Wereldbeeld: ruimtelijke patronen herkennen met kaarten en plaatsnamen",
+  "VO-25B": "De aarde als leefomgeving: water, bodem, klimaat en grondstoffen"
+ }
+}
