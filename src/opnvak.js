@@ -36,7 +36,7 @@ const OPN_VAK = {
     wat: 'instaptoets', uitslagScherm: 'spel',
     heeftAccount() { return !!(S.gezin || (typeof gsMaster === 'function' && gsMaster())); },
     isTest() { return !!S.opnTest; },
-    start() { S = Object.assign(nieuweToestand(), { naam: 'Gast', opnTest: true }); bewaar(); startInstap(DATA.nl); },
+    start() { S = Object.assign(nieuweToestand(), { naam: 'Gast', opnTest: true }); bewaar(); topoGroepKiezen(); },
     klaar() { return !!(S.opnTest && S.start && S.start.nl); },
     mag(scherm) { return scherm === 'spel'; },
     uitslag() {
@@ -55,4 +55,17 @@ function opnDossierVak() {
     const dag = (typeof S !== 'undefined' && S && S.dag) || {};
     return { n: v.n, p: Math.round(v.p || 0), d: (v.d || []).map(x => Math.round(x || 0)), h: v.h || 0, od: Object.values(dag).filter(s => s >= 300).length };
   } catch (e) { return null; }
+}
+
+// Instaptoets in de app: eerst de groep kiezen (zoals in de andere vakken). De toets vraagt dan geen lagen die pas
+// in een hogere groep aan bod komen. Groep 3 begint bij groep 4 (Mijn eerste kaart); middelbare school = alles.
+function topoGroepKiezen() {
+  SCHERM = 'spel'; document.body.dataset.scherm = 'spel'; try { profiel(); band(''); } catch (e) { }
+  const knop = (g, t) => '<button class="knop zacht" type="button" data-groep="' + g + '">' + t + '</button>';
+  app().innerHTML = '<div class="wrap smal"><div class="kaart"><span class="eyebrow">Instaptoets</span><h1 style="font-size:26px;margin:6px 0 12px">In welke groep zit je?</h1>' +
+    '<p class="klein zacht">Dan krijg je alleen vragen die bij jouw groep passen.</p><div class="rij" style="flex-wrap:wrap;gap:10px;margin-top:12px">' +
+    [3, 4, 5, 6, 7, 8].map(g => knop(g, 'Groep ' + g)).join('') + knop(9, 'Middelbare school') + '</div></div></div>';
+  app().querySelectorAll('[data-groep]').forEach(b => b.onclick = () => {
+    const g = +b.dataset.groep; S.groep = g; bewaar(); startInstap(DATA.nl, Math.max(2, g - 2));
+  });
 }
