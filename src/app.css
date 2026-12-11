@@ -477,3 +477,4 @@ details.fout-open p{margin:8px 0 0}
 .kbtip{display:none}body.kb .kbtip{display:inline}
 .kbring{fill:none;stroke:#0c1d48;pointer-events:none}
 .kaartvak svg:focus-visible{outline:3px solid #0c1d48;outline-offset:-3px}
+.zetlijn{stroke:#0c1d48;fill:none;pointer-events:none}

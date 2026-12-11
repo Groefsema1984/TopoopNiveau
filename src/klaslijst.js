@@ -45,7 +45,7 @@ function klascodeMaken() {
   return '<div class="kaart"><span class="eyebrow">Klaslijst delen</span><h3 class="kaartkop" style="margin-top:4px">Maak een klascode voor de overhoring</h3>' +
     '<p class="klein" style="margin:0 0 12px">Kies de plekken die op het werkblad van uw klas staan. U krijgt een code van 6 tekens. Leerlingen typen die code in Topo op Niveau en oefenen dan precies deze plekken. De code is 30 dagen geldig. Er worden geen namen van leerlingen, leerkrachten of scholen bewaard.</p>' +
     '<div class="rij"><select class="invoer" id="klg" style="max-width:220px" aria-label="Gebied">' + G.map(x => '<option value="' + x.id + '">' + x.naam + '</option>').join('') + '</select><select class="invoer" id="kls" style="max-width:360px" aria-label="Onderdeel"></select></div>' +
-    '<div class="rij" style="margin:10px 0"><button class="knop klein zacht" id="klalle">Alles aan</button><button class="knop klein zacht" id="klgeen">Alles uit</button><input class="invoer" id="klzoek" placeholder="Zoek een plek om toe te voegen" style="max-width:320px;font-size:16px"></div><div class="vinkjes" id="klvk"></div>' +
+    '<div class="rij" style="margin:10px 0"><button class="knop klein zacht" id="klalle">Alles aan</button><button class="knop klein zacht" id="klgeen">Alles uit</button><input class="invoer" id="klzoek" placeholder="Zoek een plek om toe te voegen" style="max-width:320px;font-size:16px"></div>' + plakHtml('kl') + '<div class="vinkjes" id="klvk"></div>' +
     '<div class="rij" style="margin-top:12px"><input class="invoer" id="klnaam" placeholder="Naam, bijv. Topo blok 3" maxlength="60" style="max-width:420px;font-size:16px"><label class="klein">Toetsdatum <input type="date" id="kldatum" class="invoer" style="width:auto;font-size:16px;padding:8px"></label><button class="knop" id="klmaak">Maak klascode</button></div>' +
     '<div id="kluit" role="status" style="margin-top:12px"></div></div>';
 }
@@ -58,6 +58,7 @@ function klascodeMakenKoppel() {
   $('#klalle').onclick = () => { DATA[kg.value].sets[ks.value].items.forEach(i => gekozen.add(i)); vulVinkjes(); };
   $('#klgeen').onclick = () => { gekozen = new Set(); vulVinkjes(); };
   $('#klzoek').oninput = function () { const q = norm(this.value); if (q.length < 2) { vulVinkjes(); return; } const g = DATA[kg.value]; vink(Object.keys(g.items).filter(i => norm(g.items[i].n).indexOf(q) >= 0).slice(0, 40)); };
+  plakKoppel('kl', () => DATA[kg.value], () => DATA[kg.value].sets[ks.value].items, () => gekozen, () => { $('#klzoek').value = ''; vink([...gekozen]); });
   $('#klmaak').onclick = async () => {
     if (!gekozen.size) { toast('Kies eerst plekken'); return; }
     if (gekozen.size > KL_MAX) { toast('Kies hooguit ' + KL_MAX + ' plekken'); return; }
@@ -70,5 +71,39 @@ function klascodeMakenKoppel() {
       $('#klkopie').onclick = () => { const l = $('#kllink'); l.select(); try { navigator.clipboard.writeText(l.value); toast('Link gekopieerd'); } catch (e) { document.execCommand('copy'); } };
     } catch (e) { uit.innerHTML = '<p class="klein fouttekst">' + esc(e.message) + '</p>'; }
     b.disabled = false;
+  };
+}
+
+// ---------- lijst van school plakken: de app herkent de plekken, ook met een spelfout ----------
+function herkenLijst(tekst, g, voorkeur) {
+  const regels = String(tekst || '').split(/[\n;,\t•]+/).map(r => r.replace(/^\s*(\d+|[a-z])[.)]\s*/i, '').replace(/\s+/g, ' ').trim()).filter(r => r.length > 1).slice(0, 300);
+  const ids = [], onbekend = [], gekozenUit = [], twijfel = []; const alle = Object.keys(g.items);
+  const neem = (r, kand) => {
+    const inSet = kand.filter(i => (voorkeur || []).indexOf(i) >= 0), k = inSet.length ? inSet : kand;
+    for (const i of k) if (ids.indexOf(i) < 0) ids.push(i);
+    if (k.length > 1) twijfel.push(r + ': ' + k.map(i => soortNaam(g.items[i]).toLowerCase() || g.items[i].n).join(' én '));
+  };
+  for (const r of regels) {
+    const x = norm(zonderHaakjes(r)); if (!x) continue;
+    const precies = alle.filter(i => { const it = g.items[i]; return [it.n].concat(it.alt || []).some(n => norm(n) === x || norm(zonderHaakjes(n)) === x); });
+    if (precies.length) { neem(r, precies); continue; }
+    const bijna = alle.filter(i => keur(r, g.items[i], g) === 'bijna');
+    if (bijna.length && bijna.every(i => g.items[i].n === g.items[bijna[0]].n)) { neem(r, bijna); gekozenUit.push(r + ' → ' + g.items[bijna[0]].n); } else onbekend.push(r);   // Utreht: stad en provincie heten allebei Utrecht
+  }
+  return { ids, onbekend, gekozenUit, twijfel, regels: regels.length };
+}
+function plakHtml(pre) {
+  return '<details class="plak" style="margin:8px 0"><summary class="klein"><b>Lijst van school plakken</b> (de app zoekt de plekken erbij)</summary>' +
+    '<textarea class="invoer" id="' + pre + 'plak" rows="5" style="font-size:15px;margin-top:8px" placeholder="Plak of typ de plekken, elk op een eigen regel of met komma’s ertussen. Bijvoorbeeld: Zwolle, Deventer, IJssel"></textarea>' +
+    '<div class="rij" style="margin-top:8px"><button class="knop klein" id="' + pre + 'herken">Zoek de plekken</button></div><div class="klein" id="' + pre + 'plakuit" role="status" style="margin-top:8px"></div></details>';
+}
+function plakKoppel(pre, g, voorkeur, gekozen, klaar) {
+  const b = $('#' + pre + 'herken'); if (!b) return;
+  b.onclick = () => {
+    const r = herkenLijst($('#' + pre + 'plak').value, g(), voorkeur()); r.ids.forEach(i => gekozen().add(i)); klaar();
+    $('#' + pre + 'plakuit').innerHTML = '<p style="margin:0"><b>' + r.ids.length + ' plekken gevonden</b> en aangevinkt.</p>' +
+      (r.gekozenUit.length ? '<p style="margin:4px 0 0">Verbeterd: ' + r.gekozenUit.map(esc).join(', ') + '.</p>' : '') +
+      (r.twijfel.length ? '<p style="margin:4px 0 0">Dezelfde naam, allebei aangevinkt: ' + r.twijfel.map(esc).join('; ') + '. Haal weg wat niet hoort.</p>' : '') +
+      (r.onbekend.length ? '<p class="fouttekst" style="margin:4px 0 0">Niet gevonden: ' + r.onbekend.map(esc).join(', ') + '. Kies een ander gebied of zoek de plek hieronder.</p>' : '');
   };
 }

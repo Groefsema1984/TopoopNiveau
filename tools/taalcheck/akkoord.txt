@@ -57,6 +57,7 @@ NL_MULTITOKEN_SPELLING_THREE | Santiago de Compostela | Santiago de Compostela
 NL_SIMPLE_REPLACE_IS_GEKEND_ | is gekend. | Twee keer achter elkaar goed is gekend. Daarna komt de plek terug na een paar dagen, een week en een maand, tot hij echt beheerst is.
 NL_SIMPLE_REPLACE_NL_EEN | nl een | Let op bij de iPad en iPhone: eerst op het beginscherm zetten, dan pas koppelen. De app op je beginscherm heeft een eigen geheugen, los van Safari. Koppel daaro
 NL_SIMPLE_REPLACE_PHNOM_PENH | Phnom Penh | Phnom Penh
+OP_DE_KAART | Zet de plek op de kaart | Zet de plek op de kaart
 SINT_X | Sint Eustatius | Een eiland in de Caraïbische Zee. Het hoort bij Nederland: het is een bijzondere gemeente, net als Bonaire en Sint Eustatius. Het kleinste eiland.
 SINT_X | Sint Eustatius | Een eiland in de Caraïbische Zee. Het hoort bij Nederland: het is een bijzondere gemeente, net als Sint Eustatius en Saba.
 SINT_X | Sint Eustatius | Sint Eustatius
