@@ -58,10 +58,12 @@ NL_SIMPLE_REPLACE_IS_GEKEND_ | is gekend. | Twee keer achter elkaar goed is geke
 NL_SIMPLE_REPLACE_NL_EEN | nl een | Let op bij de iPad en iPhone: eerst op het beginscherm zetten, dan pas koppelen. De app op je beginscherm heeft een eigen geheugen, los van Safari. Koppel daaro
 NL_SIMPLE_REPLACE_PHNOM_PENH | Phnom Penh | Phnom Penh
 OP_DE_KAART | Zet de plek op de kaart | Zet de plek op de kaart
+SINT_X | Sint Eustatius | Aruba, Curaçao en Bonaire liggen vlak bij Venezuela: dat zijn de ABC-eilanden. Sint Maarten, Saba en Sint Eustatius liggen verder naar het noorden.
 SINT_X | Sint Eustatius | Een eiland in de Caraïbische Zee. Het hoort bij Nederland: het is een bijzondere gemeente, net als Bonaire en Sint Eustatius. Het kleinste eiland.
 SINT_X | Sint Eustatius | Een eiland in de Caraïbische Zee. Het hoort bij Nederland: het is een bijzondere gemeente, net als Sint Eustatius en Saba.
 SINT_X | Sint Eustatius | Sint Eustatius
 SINT_X | Sint Eustatius | Vier landen: Nederland, Aruba, Curaçao en Sint Maarten. Bonaire, Sint Eustatius en Saba horen bij Nederland.
+SINT_X | Sint Maarten | Aruba, Curaçao en Bonaire liggen vlak bij Venezuela: dat zijn de ABC-eilanden. Sint Maarten, Saba en Sint Eustatius liggen verder naar het noorden.
 SINT_X | Sint Maarten | Een eiland in de Caraïbische Zee. Het is een eigen land binnen het Koninkrijk der Nederlanden, net als Aruba en Sint Maarten. Hoofdstad: Willemstad.
 SINT_X | Sint Maarten | Een eiland in de Caraïbische Zee. Het is een eigen land binnen het Koninkrijk der Nederlanden, net als Curaçao en Sint Maarten.
 SINT_X | Sint Maarten | Een land binnen het Koninkrijk der Nederlanden, net als Aruba en Sint Maarten. Geen lid van de Verenigde Naties.

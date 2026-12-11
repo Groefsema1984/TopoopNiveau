@@ -293,6 +293,11 @@ lagen = [
 
 import namen
 namen.afwerken(items, lagen)
+from onthoud_nl import ONTHOUD
+for l in lagen:
+    for st in l['sets']:
+        assert st['id'] in ONTHOUD, 'geen "Zo onthoud je ze" voor ' + st['id']
+        st['onthoud'] = ONTHOUD[st['id']]
 # de Waddeneilanden als groep en de losse eilanden zijn nooit elkaars foute antwoord
 items['eerste:waddeneilanden']['ov'] = sorted(set((items['eerste:waddeneilanden'].get('ov') or []) + cito[1]))
 for i in cito[1]:
@@ -301,4 +306,5 @@ uit = {'id': 'nl', 'naam': 'Nederland', 'vb': heel, 'basis': basis, 'lagen': lag
 os.makedirs(os.path.join(HIER, '..', 'data'), exist_ok=True)
 js = 'TOPO_DATA(' + json.dumps(uit, ensure_ascii=False, separators=(',', ':')) + ');\n'
 open(os.path.join(HIER, '..', 'data', 'nl.js'), 'w', encoding='utf-8').write(js)
+import compact; compact.compact(os.path.join(HIER, '..', 'data', 'nl.js'))   # lichter bestand, zelfde punten
 print('nl.js', len(js), 'tekens,', len(items), 'plekken')

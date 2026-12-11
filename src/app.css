@@ -478,3 +478,6 @@ details.fout-open p{margin:8px 0 0}
 .kbring{fill:none;stroke:#0c1d48;pointer-events:none}
 .kaartvak svg:focus-visible{outline:3px solid #0c1d48;outline-offset:-3px}
 .zetlijn{stroke:#0c1d48;fill:none;pointer-events:none}
+.noodrem{margin:10px 0 0;font-weight:500;color:var(--tekst,#222)}
+.onthoud summary{cursor:pointer;list-style:none}.onthoud summary::-webkit-details-marker{display:none}.onthoud summary::after{content:' ▾';color:var(--acc)}.onthoud p{margin:8px 0 10px}
+.kdtabel{width:100%;border-collapse:collapse;font-size:14px}.kdtabel th,.kdtabel td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--lijn)}.tabelrol{overflow-x:auto}.kerndoelen summary{cursor:pointer}
