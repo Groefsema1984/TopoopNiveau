@@ -24,7 +24,7 @@ function laadGebied(id) {
 
 // ---------- toestand ----------
 const SLEUTEL = 'topoopniveau-v1', DAG = 864e5;
-function nieuweToestand() { return { v: 1, naam: '', pt: 0, meter: 0, sterren: 0, w: {}, best: {}, rec: {}, toetsen: [], stempel: {}, dag: {}, tijd: {}, missie: {}, dicht: {}, overhoringen: [], ovher: {}, pin: '', stem: true, start: {} }; }
+function nieuweToestand() { return { v: 1, naam: '', pt: 0, meter: 0, sterren: 0, w: {}, best: {}, rec: {}, toetsen: [], stempel: {}, dag: {}, tijd: {}, missie: {}, dicht: {}, overhoringen: [], ovher: {}, park: {}, pin: '', stem: true, start: {} }; }
 let S = nieuweToestand();
 function laadToestand() { try { const r = localStorage.getItem(SLEUTEL); if (r) { const o = JSON.parse(r); if (o && o.v) S = Object.assign(nieuweToestand(), o); } } catch (e) { } }
 function bewaar() { S.upd = Date.now(); gezinVuil(); try { localStorage.setItem(SLEUTEL, JSON.stringify(S)); } catch (e) { } }
@@ -71,7 +71,15 @@ function rondeKlaar() { const d = vandaag(); S.dag[d] = (S.dag[d] || 0) + 1; if 
 
 // ---------- adaptief kiezen ----------
 function gewicht(id) { const s = stap(id); if (s === 0) return 3; if (s === 1) return S.w[id].r === 0 && S.w[id].f ? 7 : 5; if (s === 2) return isDue(id) ? 5 : 1.2; return isDue(id) ? 4 : 0.4; }
+// foutenbank: geparkeerde plekken (noodrem) komen pas na 2 dagen terug, en dan als eerste
+function geparkeerd(id) { return !!(S.park && S.park[id] && Date.now() < S.park[id]); }
 function kiesRonde(ids, n) {
+  if (ids.every(geparkeerd)) return kiesRonde2(ids, n);   // alles geparkeerd: dan toch gewoon oefenen
+  const terug = ids.filter(id => S.park && S.park[id] && !geparkeerd(id)); terug.forEach(id => delete S.park[id]);
+  ids = ids.filter(id => !geparkeerd(id) && terug.indexOf(id) < 0);
+  return terug.slice(0, 3).concat(kiesRonde2(ids, Math.max(0, n - Math.min(3, terug.length))));
+}
+function kiesRonde2(ids, n) {
   // maximaal 4 nieuwe plekken tegelijk; daarna komen ze pas als de vorige gekend zijn
   const bezig = ids.filter(id => stap(id) === 1).length;
   const nieuw = ids.filter(id => stap(id) === 0); const ruimte = Math.max(1, 4 - bezig);
