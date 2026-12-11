@@ -471,3 +471,4 @@ details.fout-open p{margin:8px 0 0}
 .klcodeuit{display:inline-flex;flex-direction:column;gap:2px;padding:14px 22px;border:2px dashed var(--lijn);border-radius:var(--r)}
 .klcodeuit b{font:900 40px var(--kop);letter-spacing:.18em}
 .fouttekst{color:#b42318}
+.wbbol{fill:#e8590c;stroke:#111}
