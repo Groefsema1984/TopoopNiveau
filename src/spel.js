@@ -76,7 +76,7 @@ function antwoord(goed, uitleg, spel) {
 function vraagAanwijzen(id, opt) {
   const it = R.g.items[id]; opt = opt || {};
   if (opt.oranje) { KAART.doel(opt.oranje); }
-  $('#pv').innerHTML = '<div class="kaart"><div class="vraag">' + (opt.html || 'Wijs <b>' + esc(vraagNaam(it, R.g)) + '</b> aan.') + '</div><p class="zacht klein" style="margin:8px 0 0">' + esc(soortNaam(it)) + '. Tik op de kaart. Je kunt in- en uitzoomen.</p></div>';
+  $('#pv').innerHTML = '<div class="kaart"><div class="vraag">' + (opt.html || 'Wijs <b>' + esc(vraagNaam(it, R.g)) + '</b> aan.') + '</div><p class="zacht klein" style="margin:8px 0 0">' + esc(soortNaam(it)) + '. Tik op de kaart. Je kunt in- en uitzoomen.<span class="kbtip"> Met het toetsenbord: Tab naar de kaart, kies met de pijltjes en druk op Enter.</span></p></div>';
   zeg(opt.zeg || 'Wijs ' + vraagNaam(it, R.g) + ' aan.');
   KAART.opTik = p => {
     if (R.klaar) return; const raak = KAART.raak(p, R.set.items, id); KAART.tikStip(p);
@@ -458,7 +458,7 @@ function werkblad(g, set, metAntwoord) {
 /* ===== Waarom ligt het daar? Eerst de plek aanwijzen, dan één waarom-vraag (nooit twee keer meerkeuze achter elkaar) ===== */
 function waaromAanwijzen(id) {
   const it = R.g.items[id];
-  $('#pv').innerHTML = '<div class="kaart"><div class="vraag">Wijs <b>' + esc(vraagNaam(it, R.g)) + '</b> aan.</div><p class="zacht klein" style="margin:8px 0 0">' + esc(soortNaam(it)) + '. Daarna volgt een waarom-vraag.</p></div>';
+  $('#pv').innerHTML = '<div class="kaart"><div class="vraag">Wijs <b>' + esc(vraagNaam(it, R.g)) + '</b> aan.</div><p class="zacht klein" style="margin:8px 0 0">' + esc(soortNaam(it)) + '. Daarna volgt een waarom-vraag.<span class="kbtip"> Met het toetsenbord: Tab naar de kaart, kies met de pijltjes en druk op Enter.</span></p></div>';
   zeg('Wijs ' + vraagNaam(it, R.g) + ' aan.');
   R.klaar = false;
   KAART.opTik = p => {
@@ -511,3 +511,4 @@ function wbNummers(g, ids) {
     const t = el('text', { x: B.x, y: B.y + 0.5 * u, class: 'wbcijfer', 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': (B.i + 1 > 9 ? 13 : 15) * u }, L); t.textContent = String(B.i + 1);
   }
 }
+if (typeof document !== 'undefined') document.addEventListener('keydown', e => { if (e.key === 'Tab') document.body.classList.add('kb'); });   // toetsenbordtip pas tonen als iemand Tab gebruikt

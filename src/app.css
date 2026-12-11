@@ -1,7 +1,7 @@
 /* Topo op Niveau © 2026 Op Niveau. Huisstijl Op Niveau (2-12-2026): nachtblauwe banner met de golvende pijl,
    Montserrat voor koppen, Lexend voor tekst (uit huisstijl/), vakkleur Topo #9A6B00 (in de banner geel #F7C948). */
 :root{--navy:#0C1D48;--navy2:#16307A;--oranje:#F28C28;--geel:#F7C948;--teal:#22B8A7;--paars:#7B55D6;
- --bg:#F5F6F9;--kaart:#fff;--ink:#17213C;--zacht:#5B6478;--lijn:#E2E5EC;--ring:#ECEEF3;--acc:#9A6B00;--knop:#9A6B00;--donker:#0C1D48;--goed:#2E9C6A;--fout:#D6453D;--goud:#E8AE17;--r:12px;
+ --bg:#F5F6F9;--kaart:#fff;--ink:#17213C;--zacht:#5B6478;--lijn:#E2E5EC;--ring:#ECEEF3;--acc:#946700;--knop:#946700;--donker:#0C1D48;--goed:#2E9C6A;--fout:#D6453D;--goud:#E8AE17;--r:12px;
  --zee:#cfe6ef;--land:#f7f5ef;--buur:#e8e6df;--water:#a8d4e6;--rivier:#3b8fc6;--grensl:#c4bfb2;
  --s0:#d9dce3;--s1:#f5b971;--s2:#93d3a5;--s3:#2E9C6A;
  --schaduw:0 1px 2px rgba(12,29,72,.05);--kop:"Montserrat",system-ui,sans-serif;--tekst:"Lexend",system-ui,sans-serif}
@@ -472,3 +472,8 @@ details.fout-open p{margin:8px 0 0}
 .klcodeuit b{font:900 40px var(--kop);letter-spacing:.18em}
 .fouttekst{color:#b42318}
 .wbbol{fill:#e8590c;stroke:#111}
+/* aanwijzen met het toetsenbord */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.kbtip{display:none}body.kb .kbtip{display:inline}
+.kbring{fill:none;stroke:#0c1d48;pointer-events:none}
+.kaartvak svg:focus-visible{outline:3px solid #0c1d48;outline-offset:-3px}
