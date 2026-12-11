@@ -466,3 +466,8 @@ details.fout-open p{margin:8px 0 0}
 .wbcijfer{font-family:var(--kop);font-weight:900;fill:#111;pointer-events:none}
 .wbstreep{stroke:#111}
 
+/* klascode */
+.klcode{max-width:150px;font:800 22px var(--kop);letter-spacing:.12em;text-transform:uppercase;text-align:center}
+.klcodeuit{display:inline-flex;flex-direction:column;gap:2px;padding:14px 22px;border:2px dashed var(--lijn);border-radius:var(--r)}
+.klcodeuit b{font:900 40px var(--kop);letter-spacing:.18em}
+.fouttekst{color:#b42318}

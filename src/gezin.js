@@ -48,7 +48,7 @@ function gezinToegang() { if (!S.gezin) return true; const t = S.toegang; return
 // dicht: zonder koppeling (en zonder master-code) alleen de voorpagina en het koppelscherm
 const gezinDicht = () => gezinAan() && !S.gezin && !S.opnTest && !(typeof gsMaster === 'function' && gsMaster());   // opnTest: gratis instaptoets in de app (opnapp.js)
 function gezinBlok(naam) {
-  if (gezinDicht()) return ['voorpagina', 'gezinKoppel', 'installeren'].includes(naam) ? naam : 'voorpagina';
+  if (gezinDicht()) return ['voorpagina', 'gezinKoppel', 'installeren', 'docent'].includes(naam) ? naam : 'voorpagina';   // docent: klascode maken kan zonder account
   if (naam === 'voorpagina' && S.naam) return 'home';
   return S.gezin && !gezinToegang() && !['gezinGesloten', 'gezinKoppel', 'welkom', 'installeren'].includes(naam) ? 'gezinGesloten' : naam;
 }
