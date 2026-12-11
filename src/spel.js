@@ -205,9 +205,12 @@ function rondeEinde() {
 // ---------- instaptoets: wat ken je al? ----------
 // Per laag van het gebied drie plekken (benoemen, meerkeuze). De eerste laag met minder dan 2 van de 3 goed wordt
 // het startpunt; "Aanbevolen" slaat de lagen daarvoor over. Goede antwoorden tellen mee als geoefend.
-function startInstap(g) {
+function startInstap(g, maxNiv) {
   const qs = [], laagVan = {};
-  for (const l of g.lagen) {
+  // maxNiv (instaptoets in de app, na de groepkeuze): lagen die pas op een hoger niveau aan bod komen, slaan we over
+  const nivLaag = l => { const ns = l.sets.map(s => typeof OPN_VAK !== 'undefined' ? OPN_VAK.niveauVan(s.id) : 0).filter(Boolean); return ns.length ? Math.min(...ns) : 0; };
+  const lagen = maxNiv ? g.lagen.filter((l, i) => i === 0 || nivLaag(l) <= maxNiv) : g.lagen;
+  for (const l of lagen) {
     const ids = [...new Set([].concat(...l.sets.filter(s => !setDicht(g, s)).map(s => s.items)))].filter(id => !(id in laagVan));
     for (const id of schud(ids).slice(0, 3)) { qs.push(id); laagVan[id] = l.nr; }
   }
