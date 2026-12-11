@@ -120,8 +120,9 @@ function schSet(gid, sid) {
   const best = k => S.best[set.id + ':' + k];
   let h = '<div class="wrap"><div class="rij" style="margin-bottom:14px"><button class="terug" data-terug>← Terug</button><div><span class="eyebrow">' + esc(set.ov ? 'Overhoring van school' : g.naam + ' · laag ' + set.laag) + '</span><h1 style="font-size:30px">' + esc(set.naam) + '</h1></div></div>' +
     '<div class="veld"><div id="skaart"></div><div class="paneel"><div class="kaart"><p style="margin:0 0 10px">' + esc(set.uitleg || '') + '</p><div class="pctrij"><b>' + pk + '%</b><span class="zacht">gekend van ' + set.items.length + ' plekken</span></div>' + balk(set.items) + '</div>' +
-    '<div class="spellen">' + SPELLEN.map(([k, n, u]) => '<button class="spel' + (k === 'oef' ? ' hoofd' : '') + '" data-spel="' + k + '"><b>' + n + '</b><span>' + u + '</span>' + (best(k) != null ? '<span>' + (k === 'race' ? 'record ' + best(k) : 'beste ' + best(k) + '%') + '</span>' : '') + '</button>').join('') + '</div>' +
-    '<div class="kaart"><span class="eyebrow">Afsluitende toets</span><p class="klein" style="margin:6px 0 10px">' + (S.stempel[set.id] ? 'Je hebt deze toets gehaald. Je mag hem altijd opnieuw doen.' : pk >= 80 || set.ov ? 'Net als de echte overhoring: nummers op de kaart, jij typt de namen. Bij 80% goed krijg je een stempel.' : 'Ken je 80% van de plekken? Dan raden we de toets aan. Nu ken je ' + pk + '%.') + '</p><button class="knop' + (pk >= 80 || set.ov ? '' : ' zacht') + '" id="toetsknop">Start de toets</button></div></div></div></div>';
+    '<div class="spellen">' + (set.waarom ? [['waarom', 'Waarom ligt het daar?', 'Wijs de plek aan en ontdek waarom hij daar ligt']] : []).concat(SPELLEN).map(([k, n, u]) => '<button class="spel' + (k === (set.waarom ? 'waarom' : 'oef') ? ' hoofd' : '') + '" data-spel="' + k + '"><b>' + n + '</b><span>' + u + '</span>' + (best(k) != null ? '<span>' + (k === 'race' ? 'record ' + best(k) : 'beste ' + best(k) + '%') + '</span>' : '') + '</button>').join('') + '</div>' +
+    '<div class="kaart"><span class="eyebrow">Afsluitende toets</span><p class="klein" style="margin:6px 0 10px">' + (S.stempel[set.id] ? 'Je hebt deze toets gehaald. Je mag hem altijd opnieuw doen.' : pk >= 80 || set.ov ? 'Net als de echte overhoring: nummers op de kaart, jij typt de namen. Bij 80% goed krijg je een stempel.' : 'Ken je 80% van de plekken? Dan raden we de toets aan. Nu ken je ' + pk + '%.') + '</p><button class="knop' + (pk >= 80 || set.ov ? '' : ' zacht') + '" id="toetsknop">Start de toets</button></div>' +
+    (inStoreApp() ? '' : '<div class="kaart"><span class="eyebrow">Werkblad</span><p class="klein" style="margin:6px 0 10px">Liever op papier oefenen? Druk een blinde kaart af met nummers en een invullijst.</p><button class="knop zacht" id="werkbladknop">Werkblad afdrukken</button></div>') + '</div></div></div>';
   app().innerHTML = h;
   KAART = new Kaart($('#skaart'), g); KAART.zet(set.vb, true);
   KAART.toon(set.items, context(g, set)); KAART.kleur(id => stap(id));
@@ -129,4 +130,5 @@ function schSet(gid, sid) {
   document.querySelector('[data-terug]').onclick = () => set.ov ? go('home') : go('gebied', g.id);
   document.querySelectorAll('[data-spel]').forEach(b => b.onclick = () => { piep('tik'); startSpel(g, set, b.dataset.spel); });
   $('#toetsknop').onclick = () => startToets(g, set);
+  if ($('#werkbladknop')) $('#werkbladknop').onclick = () => { R = null; werkblad(g, set, false); };
 }

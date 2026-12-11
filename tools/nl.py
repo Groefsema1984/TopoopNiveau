@@ -46,7 +46,7 @@ def lijn_item(id_, naam, cat, geom, **kw):
 def punt_item(id_, naam, cat, lat, lon, **kw):
     x, y = P(lon, lat)
     it = {'n': naam, 'c': cat, 'v': 'punt', 'p': [geo.r1(x), geo.r1(y)], 'lp': [geo.r1(x), geo.r1(y)]}
-    it.update({k: v for k, v in kw.items() if v})
+    it.update({('in' if k == 'inn' else k): v for k, v in kw.items() if v})
     items[id_] = it; return Point(x, y)
 
 
@@ -90,7 +90,7 @@ for naam in PROVINCIES:
 
 # ---------- laag 2: hoofdsteden ----------
 for naam, (lat, lon, prov) in HOOFDSTEDEN.items():
-    punt_item('plaats:nl:' + slug(naam), naam, 'hoofdstad', lat, lon,
+    punt_item('plaats:nl:' + slug(naam), naam, 'hoofdstad', lat, lon, inn='prov:' + slug(prov), hv=None if naam == 'Amsterdam' else 'prov:' + slug(prov),
               tip=('De hoofdstad van Nederland.' if naam == 'Amsterdam' else 'Hoofdstad van ' + prov + '.') +
               (' Hier zitten de regering en het parlement.' if naam == 'Den Haag' else ''))
 
@@ -145,7 +145,7 @@ for prov, lijst in PLAATSEN.items():
     for naam, lat, lon in lijst:
         id_ = 'plaats:nl:' + slug(naam)
         if id_ not in items:
-            punt_item(id_, naam, 'plaats', lat, lon, tip=plaatstip(prov, FEIT.get(naam)))
+            punt_item(id_, naam, 'plaats', lat, lon, tip=plaatstip(prov, FEIT.get(naam)), inn='prov:' + slug(prov))
         alle_plaatsen.setdefault(prov, []).append(id_)
 for naam in HOOFDSTEDEN:   # de hoofdsteden hebben al een tip: het feit komt erachter
     if naam in FEIT:
@@ -184,6 +184,9 @@ def geoms(ids):
                 pts = list(zip(r[0::2], r[1::2]))
                 out.append(Polygon(pts) if it['v'] == 'poly' and len(pts) > 2 else LineString(pts))
     return out
+
+
+from waarom_nl import WAAROM
 
 
 def set_(id_, naam, ids, kader=None, uitleg=''):
@@ -279,6 +282,8 @@ lagen = [
         set_('nl-3d', 'Zeeën, meren en zeearmen', cito[3], heel, 'Zee, meer, zeearm en de Afsluitdijk.'),
         set_('nl-3e', 'Rivieren en kanalen', cito[4] + cito[5], heel, 'Rijn, Maas en hun takken, en de grote kanalen.'),
         set_('nl-3g', 'Landschappen van Nederland', landschap_ids, heel, 'Duinen, klei, veen, rivieren, zand en heuvels: zo ziet Nederland eruit.'),
+        dict(set_('nl-3h', 'Waarom ligt het daar?', [w['id'] for w in WAAROM], heel,
+                  'Voor groep 7 en 8: waarom ligt de haven in Rotterdam, en waarom staan er duinen aan de kust?'), waarom=WAAROM),
         set_('nl-3f', 'Het Koninkrijk der Nederlanden', kon_ids, kon_kader,
              'Vier landen: Nederland, Aruba, Curaçao en Sint Maarten. Bonaire, Sint Eustatius en Saba horen bij Nederland.'),
     ]},

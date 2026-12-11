@@ -15,6 +15,8 @@ MORFOLOGIK_RULE_NL_NL | Dyslexiemodus | > Dyslexiemodus (extra leessteun)
 MORFOLOGIK_RULE_NL_NL | Dyslexiemodus | Dyslexiemodus staat
 MORFOLOGIK_RULE_NL_NL | Egeische | Egeische Zee
 MORFOLOGIK_RULE_NL_NL | Hindelooper | Ligt in Friesland. Bekend om het beschilderde Hindelooper houtwerk.
+MORFOLOGIK_RULE_NL_NL | Karelsbrug | Hoofdstad van Tsjechië. Bekend om de Karelsbrug over de Moldau.
+MORFOLOGIK_RULE_NL_NL | Koera | Hoofdstad van Georgië. Ligt aan de rivier de Koera.
 MORFOLOGIK_RULE_NL_NL | Massif | Massif Central
 MORFOLOGIK_RULE_NL_NL | Menkemaborg | Ligt in Groningen. Hier staat de Menkemaborg, een oud landhuis met een gracht.
 MORFOLOGIK_RULE_NL_NL | Novaja | Novaja Zemlja
@@ -29,6 +31,7 @@ MORFOLOGIK_RULE_NL_NL | Topotoets | Topotoets op school? Oefen precies wat er op
 MORFOLOGIK_RULE_NL_NL | Topotoets | Topotoets · groep 4 tot en met de brugklas
 MORFOLOGIK_RULE_NL_NL | Tyrrheense | Tyrrheense Zee
 MORFOLOGIK_RULE_NL_NL | Verde | Cabo Verde
+MORFOLOGIK_RULE_NL_NL | Vitosja | Hoofdstad van Bulgarije. Ligt aan de voet van de berg Vitosja.
 MORFOLOGIK_RULE_NL_NL | Wildlands | Ligt in Drenthe. De grootste stad van Drenthe, met dierenpark Wildlands.
 MORFOLOGIK_RULE_NL_NL | Wolderwijd | Ligt in Flevoland, aan het Wolderwijd.
 MORFOLOGIK_RULE_NL_NL | Woudagemaal | Ligt in Friesland, aan het IJsselmeer. Hier staat het Woudagemaal.

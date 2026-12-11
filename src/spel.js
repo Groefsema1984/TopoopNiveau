@@ -20,9 +20,10 @@ function kleurNu() { KAART.kleur(id => R.m === 'toets' || R.m === 'start' ? 'neu
 
 function startSpel(g, set, m) {
   const ids = set.items.slice();
-  const titel = { oef: 'Slim oefenen', ont: 'Ontdekken', aan: 'Aanwijzen', ben: 'Benoemen', schr: 'Schrijven', puz: 'Kaartpuzzel', race: 'Snelheidsrace' }[m];
+  const titel = { waarom: 'Waarom ligt het daar?', oef: 'Slim oefenen', ont: 'Ontdekken', aan: 'Aanwijzen', ben: 'Benoemen', schr: 'Schrijven', puz: 'Kaartpuzzel', race: 'Snelheidsrace' }[m];
   R = { g, set, m, i: 0, res: [], pt: 0, fout: [], start: Date.now() };
   spelScherm(g, set, titel); kleurNu();
+  if (m === 'waarom') { R.qs = schud(set.waarom.map(w => w.id)).filter(id => g.items[id]); return volgende(); }
   if (m === 'ont') return ontdekken();
   if (m === 'puz') return puzzel();
   if (m === 'race') { R.qs = []; R.eind = Date.now() + (leesSteun() ? 90000 : 60000); R.goed = 0; return volgendeRace(); }
@@ -34,13 +35,32 @@ function volgende() {
   if (R.i >= R.qs.length) return rondeEinde();
   const id = R.qs[R.i]; R.id = id; R.vorm = R.m === 'oef' ? vorm(id) : R.m === 'start' ? (R.i % 3 === 2 ? 'aan' : 'ben') : R.m;   // instaptoets: nooit drie keer meerkeuze, elke derde vraag aanwijzen op de kaart
   if (R.m === 'oef' && R.vorm === 'schr' && leesSteun() && Math.random() < 0.5) R.vorm = 'aan';   // dyslexiemodus: minder typen
+  R.kop = R.m === 'oef' && R.vorm !== 'ben' && stap(id) >= 2 && Math.random() < 0.35 ? kopVorm(id) : null;   // koppelvraag: land en hoofdstad, plaats en provincie
   R.poging = 0; R.opts = null;
   vgBalk(); kleurNu(); KAART.doel(null); KAART.wisExtra(); KAART.labels([]);
+  if (R.kop) return vraagKoppel(id);
+  if (R.m === 'waarom') return waaromAanwijzen(id);
   ({ aan: vraagAanwijzen, ben: vraagBenoemen, schr: vraagSchrijven })[R.vorm](id);
+}
+// ---------- koppelvragen: twee dingen samen ophalen (land en hoofdstad, plaats en provincie) ----------
+// Alleen bij plekken die het kind al kent, en altijd aanwijzen of typen: nooit meerkeuze.
+function kopVorm(id) {
+  const I = R.g.items, it = I[id];
+  if (it.hv && I[it.hv]) return ['hv-aan', 'hv-schr', 'vh-schr'][Math.floor(Math.random() * 3)];
+  if (it.in && I[it.in] && it.c === 'plaats') return 'in-schr';
+  return null;
+}
+function vraagKoppel(id) {
+  const I = R.g.items, it = I[id], naam = esc(metLw(it));
+  if (R.kop === 'hv-aan') { const l = metLw(I[it.hv]); return vraagAanwijzen(id, { oranje: it.hv, html: 'Wijs de hoofdstad van <b>' + esc(l) + '</b> aan.', zeg: 'Wijs de hoofdstad van ' + l + ' aan.' }); }
+  if (R.kop === 'hv-schr') { const l = metLw(I[it.hv]); return vraagSchrijven(id, { oranje: it.hv, html: 'Wat is de hoofdstad van <b>' + esc(l) + '</b>?', zeg: 'Wat is de hoofdstad van ' + l + '?' }); }
+  const doel = R.kop === 'vh-schr' ? I[it.hv] : I[it.in], wat = soortWoord(doel) === 'provincie' ? 'provincie' : 'land';
+  const html = R.kop === 'vh-schr' ? 'Van welk' + (wat === 'land' ? ' ' : 'e ') + wat + ' is <b>' + naam + '</b> de hoofdstad?' : 'In welke provincie ligt <b>' + naam + '</b>?';
+  return vraagSchrijven(id, { doel, oranje: id, html, zeg: html.replace(/<\/?b>/g, '') });
 }
 function antwoord(goed, uitleg, spel) {
   const it = R.g.items[R.id];
-  if (R.poging === 0) { R.res.push(goed); noteer(R.id, goed); if (goed) { const p = R.vorm === 'schr' ? 15 : 10; R.pt += p; punten(p); } else R.fout.push(R.id); bewaar(); }
+  if (R.poging === 0) { R.res.push(goed); noteer(R.id, goed); if (goed) { const p = R.vorm === 'schr' || R.kop ? 15 : 10; R.pt += p; punten(p); } else R.fout.push(R.id); bewaar(); }
   if (R.m === 'start') { vgBalk(); piep('tik'); setTimeout(() => { if (R && R.m === 'start') { R.i++; instapStopVroeg(); volgende(); } }, 250); return; }
   piep(goed ? 'goed' : 'fout'); vgBalk();
   const pv = $('#pv'); const m = document.createElement('div'); m.className = 'melding ' + (goed ? 'goed' : 'fout');
@@ -53,10 +73,11 @@ function antwoord(goed, uitleg, spel) {
   if (goed) zeg(metLw(it, true) + '.'); else zeg('Dit is ' + metLw(it) + '.');
   kleurNu(); KAART.doel(R.id); KAART.labels([{ id: R.id, tekst: it.n }]);
 }
-function vraagAanwijzen(id) {
-  const it = R.g.items[id];
-  $('#pv').innerHTML = '<div class="kaart"><div class="vraag">Wijs <b>' + esc(vraagNaam(it, R.g)) + '</b> aan.</div><p class="zacht klein" style="margin:8px 0 0">' + esc(soortNaam(it)) + '. Tik op de kaart. Je kunt in- en uitzoomen.</p></div>';
-  zeg('Wijs ' + vraagNaam(it, R.g) + ' aan.');
+function vraagAanwijzen(id, opt) {
+  const it = R.g.items[id]; opt = opt || {};
+  if (opt.oranje) { KAART.doel(opt.oranje); }
+  $('#pv').innerHTML = '<div class="kaart"><div class="vraag">' + (opt.html || 'Wijs <b>' + esc(vraagNaam(it, R.g)) + '</b> aan.') + '</div><p class="zacht klein" style="margin:8px 0 0">' + esc(soortNaam(it)) + '. Tik op de kaart. Je kunt in- en uitzoomen.</p></div>';
+  zeg(opt.zeg || 'Wijs ' + vraagNaam(it, R.g) + ' aan.');
   KAART.opTik = p => {
     if (R.klaar) return; const raak = KAART.raak(p, R.set.items, id); KAART.tikStip(p);
     if (raak === id) { R.klaar = true; KAART.flits(id, true); antwoord(true, 'Dat is ' + esc(metLw(it)) + '.'); }
@@ -137,10 +158,10 @@ function vraagBenoemen(id) {
   });
   R.klaar = false;
 }
-function vraagSchrijven(id) {
-  const it = R.g.items[id]; KAART.doel(id); KAART.puls(id); KAART.opTik = null;
-  $('#pv').innerHTML = '<div class="kaart"><div class="vraag">Typ de naam van de oranje plek.</div><p class="zacht klein" style="margin:8px 0 12px">' + esc(soortNaam(it)) + '. Zien we welke plek je bedoelt? Dan telt het goed, ook met een spelfout.</p><input class="invoer" id="inv" type="text" inputmode="text" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false"><div class="rij" style="margin-top:10px"><button class="knop" id="ok">Controleer</button><button class="knop zacht" id="weet">Weet ik niet</button></div></div>';
-  if (leesSteun()) zeg('Typ de naam van de oranje plek.');
+function vraagSchrijven(id, opt) {
+  opt = opt || {}; const it = opt.doel || R.g.items[id], oranje = opt.oranje || id; KAART.doel(oranje); KAART.puls(oranje); KAART.opTik = null;
+  $('#pv').innerHTML = '<div class="kaart"><div class="vraag">' + (opt.html || 'Typ de naam van de oranje plek.') + '</div><p class="zacht klein" style="margin:8px 0 12px">' + esc(soortNaam(it)) + '. Zien we welke plek je bedoelt? Dan telt het goed, ook met een spelfout.</p><input class="invoer" id="inv" type="text" inputmode="text" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false"><div class="rij" style="margin-top:10px"><button class="knop" id="ok">Controleer</button><button class="knop zacht" id="weet">Weet ik niet</button></div></div>';
+  if (leesSteun()) zeg(opt.zeg || 'Typ de naam van de oranje plek.');
   const inv = $('#inv'); inv.focus(); R.klaar = false;
   const ok = (opgeven) => {
     if (R.klaar) return; const k = opgeven ? 'fout' : keur(inv.value, it, R.g); if (k === 'leeg') { inv.focus(); return; }
@@ -156,7 +177,7 @@ function rondeEinde() {
   const k = R.set.id + ':' + R.m; S.best[k] = Math.max(S.best[k] || 0, pct); if (R.set.herh && R.set.ov) { S.ovher = S.ovher || {}; S.ovher[R.set.ov.id + ':' + R.set.herh] = vandaag(); } rondeKlaar(); bewaar();
   KAART.doel(null); KAART.wisExtra(); KAART.labels([]); kleurNu();
   const fout = [...new Set(R.fout)];
-  $('#pv').innerHTML = '<div class="kaart"><span class="eyebrow">Ronde klaar</span><h2 style="font-size:32px;margin:6px 0">' + pct + '% goed</h2><p>+' + R.pt + ' punten. Je kent nu ' + pctGekend(R.set.items) + '% van ' + esc(R.set.naam) + '.</p>' + balk(R.set.items) +
+  $('#pv').innerHTML = '<div class="kaart"><span class="eyebrow">Ronde klaar</span><h2 style="font-size:32px;margin:6px 0">' + pct + '% goed</h2><p>+' + R.pt + ' punten.' + (R.m === 'waarom' ? ' Lees bij een foute vraag de uitleg nog eens.' : ' Je kent nu ' + pctGekend(R.set.items) + '% van ' + esc(R.set.naam) + '.') + '</p>' + (R.m === 'waarom' ? '' : balk(R.set.items)) +
     (fout.length ? '<p class="klein" style="margin:12px 0 6px">Nog even oefenen:</p><div class="lijst">' + fout.map(i => '<span>' + esc(R.g.items[i].n) + '</span>').join('') + '</div>' : '') +
     '<div class="rij" style="margin-top:14px"><button class="knop" id="nog">Nog een ronde</button><button class="knop zacht" id="kies">Ander spel</button></div></div>';
   $('#nog').onclick = () => startSpel(R.g, R.set, R.m); $('#kies').onclick = () => terugNaarSet(R.g, R.set);
@@ -415,4 +436,54 @@ function start() {
   app().innerHTML = '<div class="wrap"><p class="zacht">Kaarten laden…</p></div>';
   const gz = gezinStart();
   Promise.all(GEBIEDEN.map(G => laadGebied(G.id).catch(() => null))).then(() => go(gz || (location.hash === '#installeren' ? 'installeren' : gezinDicht() ? 'voorpagina' : S.naam ? 'home' : 'welkom')));
+}
+/* ===== Werkblad: blinde kaart met nummers om af te drukken (oefenmateriaal, geen toets) ===== */
+function werkblad(g, set, metAntwoord) {
+  const ids = R && R.wb && R.wb.set === set.id ? R.wb.ids : schud(set.items).slice(0, Math.min(30, set.items.length));
+  R = { wb: { set: set.id, ids } };
+  SCHERM = 'werkblad'; document.body.dataset.scherm = 'werkblad'; try { profiel(); band(''); } catch (e) { }
+  const regels = ids.map((id, i) => '<li><span class="wbnr">' + (i + 1) + '.</span><span class="wbsoort">' + esc(soortNaam(g.items[id])) + '</span><span class="wblijn">' + (metAntwoord ? esc(g.items[id].n) : '') + '</span></li>').join('');
+  app().innerHTML = '<div class="wrap werkblad"><div class="rij wbknoppen" style="margin-bottom:14px"><button class="terug" id="wbterug">← Terug</button><span class="sp"></span>' +
+    '<label class="wbvink"><input type="checkbox" id="wbant"' + (metAntwoord ? ' checked' : '') + '> Antwoorden invullen (om na te kijken)</label><button class="knop" id="wbdruk">Afdrukken</button></div>' +
+    '<div class="wbkop"><div><span class="eyebrow">Topo op Niveau · werkblad</span><h1>' + esc(set.naam) + '</h1></div><div class="wbnaam">Naam: <span></span></div></div>' +
+    '<p class="wbuitleg">Schrijf bij elk nummer de naam van de plek. Je mag een atlas gebruiken als je het niet meer weet.</p>' +
+    '<div id="wbkaart"></div><ol class="wblijst">' + regels + '</ol></div>';
+  KAART = new Kaart($('#wbkaart'), g, { klein: true, pr: 4 }); KAART.zet(set.vb, true); KAART.toon(set.items, context(g, set));
+  KAART.kleur(() => 'neutraal'); KAART.labels(ids.map((id, i) => ({ id, tekst: String(i + 1), nr: true })));
+  $('#wbterug').onclick = () => { R = null; terugNaarSet(g, set); };
+  $('#wbdruk').onclick = () => window.print();
+  $('#wbant').onchange = e => werkblad(g, set, e.target.checked);
+}
+/* ===== Waarom ligt het daar? Eerst de plek aanwijzen, dan één waarom-vraag (nooit twee keer meerkeuze achter elkaar) ===== */
+function waaromAanwijzen(id) {
+  const it = R.g.items[id];
+  $('#pv').innerHTML = '<div class="kaart"><div class="vraag">Wijs <b>' + esc(vraagNaam(it, R.g)) + '</b> aan.</div><p class="zacht klein" style="margin:8px 0 0">' + esc(soortNaam(it)) + '. Daarna volgt een waarom-vraag.</p></div>';
+  zeg('Wijs ' + vraagNaam(it, R.g) + ' aan.');
+  R.klaar = false;
+  KAART.opTik = p => {
+    if (R.klaar) return; const raak = KAART.raak(p, R.set.items, id); KAART.tikStip(p); R.klaar = true; KAART.opTik = null;
+    const goed = raak === id; KAART.flits(goed ? id : raak, goed); if (!goed) KAART.puls(id);
+    KAART.doel(id); KAART.labels([{ id, tekst: it.n }]); piep(goed ? 'goed' : 'tik');
+    const m = document.createElement('div'); m.className = 'melding ' + (goed ? 'goed' : 'fout');
+    m.innerHTML = goed ? '<b>Goed!</b> Dat is ' + esc(metLw(it)) + '.' : (raak ? 'Dat is ' + esc(metLw(R.g.items[raak])) + '. ' : '') + esc(metLw(it, true)) + ' is oranje gemaakt.';
+    $('#pv').appendChild(m);
+    setTimeout(() => { if (R && R.m === 'waarom' && R.id === id) waaromVraag(id); }, goed ? 900 : 2200);
+  };
+}
+function waaromVraag(id) {
+  const it = R.g.items[id], w = R.set.waarom.find(x => x.id === id), op = schud([w.a].concat(w.f));
+  KAART.doel(id); KAART.puls(id); KAART.labels([{ id, tekst: it.n }]); R.klaar = false;
+  $('#pv').innerHTML = '<div class="kaart"><span class="eyebrow">Waarom?</span><div class="vraag" style="margin-top:4px">' + esc(w.v) + '</div><div class="opties" style="margin-top:12px">' + op.map((o, i) => '<button class="optie" data-w="' + i + '">' + esc(o) + '</button>').join('') + '</div></div>';
+  if (leesSteun()) zeg(w.v + ' ' + op.join(' Of: '));
+  document.querySelectorAll('[data-w]').forEach(b => b.onclick = () => {
+    if (R.klaar) return; R.klaar = true; const goed = op[+b.dataset.w] === w.a;
+    b.classList.add(goed ? 'goed' : 'fout'); if (!goed) document.querySelector('[data-w="' + op.indexOf(w.a) + '"]').classList.add('goed');
+    R.res.push(goed); if (goed) { R.pt += 10; punten(10); } else R.fout.push(id); bewaar();
+    piep(goed ? 'goed' : 'fout'); vgBalk();
+    const pv = $('#pv'), m = document.createElement('div'); m.className = 'melding ' + (goed ? 'goed' : 'fout');
+    m.innerHTML = (goed ? '<b>Goed!</b> ' : '<b>Niet helemaal.</b> ') + esc(w.u); pv.appendChild(m);
+    if (leesSteun()) zeg(w.u);
+    const k = document.createElement('button'); k.className = 'knop'; k.textContent = R.i + 1 >= R.qs.length ? 'Klaar' : 'Volgende'; k.onclick = () => { R.i++; volgende(); };
+    pv.appendChild(k); k.focus();
+  });
 }

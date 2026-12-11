@@ -442,3 +442,23 @@ details.fout-open p{margin:8px 0 0}
 .luisterbalk.vast{position:fixed;left:0;right:0;top:0;max-width:none;height:6px;margin:0;border-radius:0;z-index:9999;opacity:0;pointer-events:none}
 .luisterbalk.vast.aan{opacity:1}
 @media (prefers-reduced-motion:reduce){.luisterbalk{transition:none}}
+/* werkblad afdrukken */
+.werkblad{max-width:900px}
+.wbvink{display:flex;gap:8px;align-items:center;font-size:15px}
+.wbkop{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:6px}
+.wbkop h1{font-size:28px;margin:2px 0 0}
+.wbnaam{font-weight:700;white-space:nowrap}.wbnaam span{display:inline-block;width:200px;border-bottom:1.5px solid #333;margin-left:6px}
+.wbuitleg{margin:4px 0 12px}
+#wbkaart.kaartvak{aspect-ratio:auto;height:560px;touch-action:auto}
+.wblijst{list-style:none;padding:0;margin:16px 0 0;columns:2;column-gap:32px}
+.wblijst li{display:flex;align-items:baseline;gap:6px;break-inside:avoid;padding:7px 0}
+.wbnr{font-weight:800;min-width:28px}.wbsoort{font-size:12px;color:#666;min-width:70px}
+.wblijn{flex:1;border-bottom:1px solid #999;min-height:20px;font-weight:700;color:#8a4a0a}
+@media print{
+  @page{size:A4 portrait;margin:12mm}
+  body[data-scherm=werkblad] .topnav,body[data-scherm=werkblad] footer.onder,body[data-scherm=werkblad] .wbknoppen,body[data-scherm=werkblad] .luisterbalk,body[data-scherm=werkblad] #toast{display:none!important}
+  body[data-scherm=werkblad]{background:#fff}
+  .werkblad{padding:0;max-width:none}
+  #wbkaart.kaartvak{height:140mm;border-color:#999;break-inside:avoid}
+  .wblijst{columns:3;column-gap:20px;margin-top:10px}.wblijst li{padding:3px 0}.wbsoort{min-width:0;font-size:10px}
+}

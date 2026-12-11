@@ -86,7 +86,7 @@ class Kaart {
   // ---- beeld ----
   u() { const r = this.svg.getBoundingClientRect(); if (!r.width) return this.vb[2] / 800; return Math.max(this.vb[2] / r.width, this.vb[3] / r.height); }
   schaal() {
-    const u = this.u(); const pr = (this.opt.klein ? 2.2 : 5.5) * u;
+    const u = this.u(); const pr = (this.opt.pr || (this.opt.klein ? 2.2 : 5.5)) * u;
     for (const id of Object.keys(this.nodes)) { const n = this.nodes[id]; if (n.tagName === 'circle') n.setAttribute('r', pr); else if (n.classList.contains('it-lijn')) n.style.strokeWidth = this.opt.klein ? 2 : 5; }
     for (const t of this.lLbl.children) { t.style.fontSize = (13 * u) + 'px'; t.style.strokeWidth = (3.5 * u) + 'px'; if (t.dataset.punt === '1') t.setAttribute('dx', 8 * u); }
     if (this._puls) this._puls.setAttribute('r', 16 * u);
