@@ -457,8 +457,12 @@ details.fout-open p{margin:8px 0 0}
 @media print{
   @page{size:A4 portrait;margin:12mm}
   body[data-scherm=werkblad] .topnav,body[data-scherm=werkblad] footer.onder,body[data-scherm=werkblad] .wbknoppen,body[data-scherm=werkblad] .luisterbalk,body[data-scherm=werkblad] #toast{display:none!important}
-  body[data-scherm=werkblad]{background:#fff}
+  html:has(body[data-scherm=werkblad]),body[data-scherm=werkblad]{background:#fff!important}.werkblad .wbuitleg{margin:2px 0 8px}
   .werkblad{padding:0;max-width:none}
-  #wbkaart.kaartvak{height:140mm;border-color:#999;break-inside:avoid}
+  #wbkaart.kaartvak{height:146mm;border-color:#999;break-inside:avoid}
   .wblijst{columns:3;column-gap:20px;margin-top:10px}.wblijst li{padding:3px 0}.wbsoort{min-width:0;font-size:10px}
 }
+.wbrond{fill:#fff;stroke:#111}
+.wbcijfer{font-family:var(--kop);font-weight:900;fill:#111;pointer-events:none}
+.wbstreep{stroke:#111}
+

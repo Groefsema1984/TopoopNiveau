@@ -1,4 +1,4 @@
-const BOUW = '0e91040414';
+const BOUW = '3bb6e51b27';
 // ===== Op Niveau-app (App Store en Google Play) · © 2026 Op Niveau =====
 // De winkel-app zet "OpNiveauApp" in de user-agent. Dan: geen uitleg over het beginscherm, geen betaalknoppen (inStoreApp),
 // een knop terug naar alle vakken, en na het koppelen terug naar op-niveau.nl (zo koppelt één link alle vakken achter elkaar).
@@ -1367,9 +1367,9 @@ function werkblad(g, set, metAntwoord) {
     '<label class="wbvink"><input type="checkbox" id="wbant"' + (metAntwoord ? ' checked' : '') + '> Antwoorden invullen (om na te kijken)</label><button class="knop" id="wbdruk">Afdrukken</button></div>' +
     '<div class="wbkop"><div><span class="eyebrow">Topo op Niveau · werkblad</span><h1>' + esc(set.naam) + '</h1></div><div class="wbnaam">Naam: <span></span></div></div>' +
     '<p class="wbuitleg">Schrijf bij elk nummer de naam van de plek. Je mag een atlas gebruiken als je het niet meer weet.</p>' +
-    '<div id="wbkaart"></div><ol class="wblijst">' + regels + '</ol></div>';
-  KAART = new Kaart($('#wbkaart'), g, { klein: true, pr: 4 }); KAART.zet(set.vb, true); KAART.toon(set.items, context(g, set));
-  KAART.kleur(() => 'neutraal'); KAART.labels(ids.map((id, i) => ({ id, tekst: String(i + 1), nr: true })));
+    '<div class="wbveld"><div id="wbkaart"></div><ol class="wblijst">' + regels + '</ol></div></div>';
+  KAART = new Kaart($('#wbkaart'), g, { klein: true, pr: 4 }); KAART.zet(kaderVan(ids.map(i => g.items[i]), 0.1), true);   // ingezoomd op de plekken zelf: dan is de kaart zo groot mogelijk KAART.toon(set.items, context(g, set));
+  KAART.kleur(() => 'neutraal'); KAART.labels([]); wbNummers(g, ids);
   $('#wbterug').onclick = () => { R = null; terugNaarSet(g, set); };
   $('#wbdruk').onclick = () => window.print();
   $('#wbant').onchange = e => werkblad(g, set, e.target.checked);
@@ -1406,6 +1406,27 @@ function waaromVraag(id) {
     const k = document.createElement('button'); k.className = 'knop'; k.textContent = R.i + 1 >= R.qs.length ? 'Klaar' : 'Volgende'; k.onclick = () => { R.i++; volgende(); };
     pv.appendChild(k); k.focus();
   });
+}
+// Nummers op het werkblad: een wit rondje met een dik zwart cijfer, met een lijntje naar de plek als het rondje opzij moest.
+// Rondjes duwen elkaar weg, zodat ook plekken die dicht bij elkaar liggen (Enschede en Hengelo) twee leesbare nummers hebben.
+function wbNummers(g, ids) {
+  const u = KAART.u(), r = 12 * u, L = KAART.lExtra; L.innerHTML = '';
+  const b = ids.map((id, i) => { const it = g.items[id], p = it.v === 'punt' ? it.p : it.lp; const op = it.v === 'punt'; return { i, ax: p[0], ay: p[1], x: p[0] + (op ? 1.6 * r : 0), y: p[1] - (op ? 1.6 * r : 0), op }; });
+  for (let k = 0; k < 200; k++) {
+    for (let a = 0; a < b.length; a++) for (let c = a + 1; c < b.length; c++) {
+      const A = b[a], C = b[c]; let dx = C.x - A.x, dy = C.y - A.y, d = Math.hypot(dx, dy); const min = 2 * r + 3 * u;
+      if (d < min) { if (d < 1e-6) { dx = 1; dy = 0; d = 1; } const f = (min - d) / 2; A.x -= dx / d * f; A.y -= dy / d * f; C.x += dx / d * f; C.y += dy / d * f; }
+    }
+    for (const B of b) { // een rondje mag zijn eigen stip niet bedekken, en ook geen andere stip
+      for (const P of b) { if (!P.op) continue; const dx = B.x - P.ax, dy = B.y - P.ay, d = Math.hypot(dx, dy), min = r + 5 * u; if (d < min) { const ex = d < 1e-6 ? 1 : dx / d, ey = d < 1e-6 ? -1 : dy / d; B.x = P.ax + ex * min; B.y = P.ay + ey * min; } }
+      const ver = B.op ? 1.6 * r : 0; const dx = B.x - B.ax, dy = B.y - B.ay, d = Math.hypot(dx, dy); if (d > ver + r) { B.x -= dx * 0.03; B.y -= dy * 0.03; }
+    }
+  }
+  for (const B of b) if (Math.hypot(B.x - B.ax, B.y - B.ay) > r * 0.9) el('line', { x1: B.ax, y1: B.ay, x2: B.x, y2: B.y, class: 'wbstreep', 'stroke-width': 1.4 * u }, L);
+  for (const B of b) {
+    el('circle', { cx: B.x, cy: B.y, r, class: 'wbrond', 'stroke-width': 1.8 * u }, L);
+    const t = el('text', { x: B.x, y: B.y + 0.5 * u, class: 'wbcijfer', 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': (B.i + 1 > 9 ? 13 : 15) * u }, L); t.textContent = String(B.i + 1);
+  }
 }
 
 /* ===== Twijfelvragen: "Klopt deze vraag niet?" (zie KWALITEIT.md, punt 5) =====
