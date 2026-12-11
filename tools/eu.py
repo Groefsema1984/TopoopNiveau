@@ -55,6 +55,10 @@ TIPS = {
     'LUX': 'Klein land tussen België, Duitsland en Frankrijk.', 'VAT': 'Het kleinste land ter wereld, midden in Rome.',
     'ISL': 'Eiland met vulkanen en gletsjers.', 'GRC': 'Vasteland met heel veel eilanden.', 'ESP': 'Samen met Portugal het Iberisch Schiereiland.',
 }
+from feiten_eu import LAND as FEIT_LAND, HOOFDSTAD as FEIT_HFD
+ontbreekt = [a for a in alle if not TIPS.get(a) and a not in FEIT_LAND]
+assert not ontbreekt, 'geen feitzin voor land: ' + ', '.join(ontbreekt)
+TIPS = {**FEIT_LAND, **TIPS}
 land_id = {}
 for a3 in alle:
     p = geoms['_p_' + a3]
@@ -93,7 +97,7 @@ hfd_id = {}
 for a3 in alle:
     if a3 in H:
         nl, lon, lat, eng, _ = H[a3]
-        hfd_id[a3] = gb.punt(stad_id(nl, a3), nl, 'hoofdstad', lon, lat, tip='Hoofdstad van ' + met_lw(gb.items[land_id[a3]]['n']) + '.')
+        hfd_id[a3] = gb.punt(stad_id(nl, a3), nl, 'hoofdstad', lon, lat, hv=land_id[a3], tip='Hoofdstad van ' + met_lw(gb.items[land_id[a3]]['n']) + '.' + (' ' + FEIT_HFD[a3] if a3 in FEIT_HFD else ''))
 
 # ---------- grote steden (geen hoofdstad) ----------
 HANDMATIG = {'Aachen': (6.08, 50.78), 'Kortrijk': (3.27, 50.83), 'Leuven': (4.70, 50.88), 'Mechelen': (4.48, 51.03), 'Oostende': (2.92, 51.23)}

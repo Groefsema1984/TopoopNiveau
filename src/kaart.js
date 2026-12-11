@@ -50,14 +50,14 @@ class Kaart {
       houder.appendChild(z);
       const [bi, bu, bt] = z.querySelectorAll('button');
       bi.onclick = () => this.zoomRond(0.7); bu.onclick = () => this.zoomRond(1 / 0.7); bt.onclick = () => this.zet(this.thuis);
-      this.bediening();
+      this.bediening(); this.toetsenbord();
     }
     new ResizeObserver(() => this.schaal()).observe(houder);
   }
   // welke plekken staan er op de kaart; ctx = plekken die alleen als achtergrond meedoen
   toon(ids, ctx) {
     for (const l of [this.lPoly, this.lGebied, this.lLijn, this.lPunt, this.lLbl]) l.innerHTML = '';
-    this.nodes = {}; this.ids = ids.slice(); const I = this.g.items;
+    this.nodes = {}; this.ids = ids.slice(); this._kb = null; if (this.lKb) this.lKb.innerHTML = ''; const I = this.g.items;
     const teken = (id, neutraal) => {
       const it = I[id]; if (!it) return; let n;
       if (it.v === 'poly') n = el('path', { d: ringPad(it.g), class: 'it-poly c-' + it.c + (id.startsWith('oceaan:') ? ' c-zee' : '') }, it.c === 'land' ? this.lPoly : this.lGebied);
@@ -86,7 +86,7 @@ class Kaart {
   // ---- beeld ----
   u() { const r = this.svg.getBoundingClientRect(); if (!r.width) return this.vb[2] / 800; return Math.max(this.vb[2] / r.width, this.vb[3] / r.height); }
   schaal() {
-    const u = this.u(); const pr = (this.opt.klein ? 2.2 : 5.5) * u;
+    const u = this.u(); const pr = (this.opt.pr || (this.opt.klein ? 2.2 : 5.5)) * u;
     for (const id of Object.keys(this.nodes)) { const n = this.nodes[id]; if (n.tagName === 'circle') n.setAttribute('r', pr); else if (n.classList.contains('it-lijn')) n.style.strokeWidth = this.opt.klein ? 2 : 5; }
     for (const t of this.lLbl.children) { t.style.fontSize = (13 * u) + 'px'; t.style.strokeWidth = (3.5 * u) + 'px'; if (t.dataset.punt === '1') t.setAttribute('dx', 8 * u); }
     if (this._puls) this._puls.setAttribute('r', 16 * u);
@@ -110,6 +110,36 @@ class Kaart {
     const eind = e => { const was = ptrs.has(e.pointerId); ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null; if (ptrs.size === 0) { if (was && !verschoven && e.type === 'pointerup' && this.opTik) { const p = this.punt(e); if (p) this.opTik(p, e); } start = null; } };
     svg.addEventListener('pointerup', eind); svg.addEventListener('pointercancel', eind);
     svg.addEventListener('wheel', e => { e.preventDefault(); const p = this.punt(e); this.zoomRond(e.deltaY > 0 ? 1.15 : 1 / 1.15, p[0], p[1]); }, { passive: false });
+  }
+  // Aanwijzen zonder muis of vinger: Tab naar de kaart, met de pijltjes naar de volgende plek in die richting, Enter kiest.
+  // We zeggen niet hoe de plek heet (dat is juist de vraag), alleen het nummer van de plek.
+  toetsenbord() {
+    const svg = this.svg; svg.setAttribute('tabindex', '0'); svg.setAttribute('focusable', 'true');
+    this.lKb = el('g', {}, svg);
+    const live = this._live = document.createElement('p'); live.className = 'sr'; live.setAttribute('aria-live', 'polite'); this.houder.appendChild(live);
+    const pt = id => { const it = this.g.items[id]; return it.v === 'punt' ? it.p : it.lp; };
+    const toon = () => {
+      this.lKb.innerHTML = ''; const id = this._kb; if (!id) return; const p = pt(id), u = this.u();
+      el('circle', { cx: p[0], cy: p[1], r: 13 * u, class: 'kbring', 'stroke-width': 3 * u }, this.lKb);
+      const [x, y, w, h] = this.vb; if (p[0] < x || p[0] > x + w || p[1] < y || p[1] > y + h) this.zet([p[0] - w / 2, p[1] - h / 2, w, h]);
+      live.textContent = 'Plek ' + (this.ids.indexOf(id) + 1) + ' van ' + this.ids.length + '. Druk op Enter om deze plek te kiezen.';
+    };
+    svg.addEventListener('keydown', e => {
+      if (!this.opTik || !this.ids.length) return;
+      const R4 = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] }[e.key];
+      if (R4) {
+        e.preventDefault();
+        if (!this._kb) { this._kb = this.ids.slice().sort((a, b) => pt(a)[0] - pt(b)[0])[R4[0] < 0 ? this.ids.length - 1 : 0]; return toon(); }
+        const p = pt(this._kb); let best = null, bs = 1e18;
+        for (const id of this.ids) { if (id === this._kb) continue; const q = pt(id), dx = q[0] - p[0], dy = q[1] - p[1], voor = dx * R4[0] + dy * R4[1], dwars = Math.abs(dx * R4[1] - dy * R4[0]); if (voor <= 0) continue; const sc = voor + 2.5 * dwars; if (sc < bs) { bs = sc; best = id; } }
+        if (best) { this._kb = best; toon(); }
+      } else if (e.key === 'PageDown' || e.key === 'PageUp') {   // langs alle plekken op volgorde: zo is elke plek altijd te bereiken
+        e.preventDefault(); const n = this.ids.length, i = this.ids.indexOf(this._kb); this._kb = this.ids[((i < 0 ? (e.key === 'PageDown' ? -1 : 0) : i) + (e.key === 'PageDown' ? 1 : n - 1)) % n]; toon();
+      } else if ((e.key === 'Enter' || e.key === ' ') && this._kb) { e.preventDefault(); const id = this._kb; this._kb = null; this.lKb.innerHTML = ''; this.opTik(pt(id).slice(), e); }
+      else if (e.key === 'Escape') { this._kb = null; this.lKb.innerHTML = ''; }
+    });
+    svg.addEventListener('blur', () => { this.lKb.innerHTML = ''; });
+    svg.addEventListener('focus', () => { if (this._kb) toon(); });
   }
   // welke plek is aangetikt (uit de lijst ids)
   raak(p, ids, doel) {

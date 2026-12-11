@@ -1,4 +1,4 @@
-const BOUW = 'c53af9c2b3';
+const BOUW = '4ce63feb43';
 // ===== Op Niveau-app (App Store en Google Play) · © 2026 Op Niveau =====
 // De winkel-app zet "OpNiveauApp" in de user-agent. Dan: geen uitleg over het beginscherm, geen betaalknoppen (inStoreApp),
 // een knop terug naar alle vakken, en na het koppelen terug naar op-niveau.nl (zo koppelt één link alle vakken achter elkaar).
@@ -522,14 +522,14 @@ class Kaart {
       houder.appendChild(z);
       const [bi, bu, bt] = z.querySelectorAll('button');
       bi.onclick = () => this.zoomRond(0.7); bu.onclick = () => this.zoomRond(1 / 0.7); bt.onclick = () => this.zet(this.thuis);
-      this.bediening();
+      this.bediening(); this.toetsenbord();
     }
     new ResizeObserver(() => this.schaal()).observe(houder);
   }
   // welke plekken staan er op de kaart; ctx = plekken die alleen als achtergrond meedoen
   toon(ids, ctx) {
     for (const l of [this.lPoly, this.lGebied, this.lLijn, this.lPunt, this.lLbl]) l.innerHTML = '';
-    this.nodes = {}; this.ids = ids.slice(); const I = this.g.items;
+    this.nodes = {}; this.ids = ids.slice(); this._kb = null; if (this.lKb) this.lKb.innerHTML = ''; const I = this.g.items;
     const teken = (id, neutraal) => {
       const it = I[id]; if (!it) return; let n;
       if (it.v === 'poly') n = el('path', { d: ringPad(it.g), class: 'it-poly c-' + it.c + (id.startsWith('oceaan:') ? ' c-zee' : '') }, it.c === 'land' ? this.lPoly : this.lGebied);
@@ -558,7 +558,7 @@ class Kaart {
   // ---- beeld ----
   u() { const r = this.svg.getBoundingClientRect(); if (!r.width) return this.vb[2] / 800; return Math.max(this.vb[2] / r.width, this.vb[3] / r.height); }
   schaal() {
-    const u = this.u(); const pr = (this.opt.klein ? 2.2 : 5.5) * u;
+    const u = this.u(); const pr = (this.opt.pr || (this.opt.klein ? 2.2 : 5.5)) * u;
     for (const id of Object.keys(this.nodes)) { const n = this.nodes[id]; if (n.tagName === 'circle') n.setAttribute('r', pr); else if (n.classList.contains('it-lijn')) n.style.strokeWidth = this.opt.klein ? 2 : 5; }
     for (const t of this.lLbl.children) { t.style.fontSize = (13 * u) + 'px'; t.style.strokeWidth = (3.5 * u) + 'px'; if (t.dataset.punt === '1') t.setAttribute('dx', 8 * u); }
     if (this._puls) this._puls.setAttribute('r', 16 * u);
@@ -582,6 +582,36 @@ class Kaart {
     const eind = e => { const was = ptrs.has(e.pointerId); ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null; if (ptrs.size === 0) { if (was && !verschoven && e.type === 'pointerup' && this.opTik) { const p = this.punt(e); if (p) this.opTik(p, e); } start = null; } };
     svg.addEventListener('pointerup', eind); svg.addEventListener('pointercancel', eind);
     svg.addEventListener('wheel', e => { e.preventDefault(); const p = this.punt(e); this.zoomRond(e.deltaY > 0 ? 1.15 : 1 / 1.15, p[0], p[1]); }, { passive: false });
+  }
+  // Aanwijzen zonder muis of vinger: Tab naar de kaart, met de pijltjes naar de volgende plek in die richting, Enter kiest.
+  // We zeggen niet hoe de plek heet (dat is juist de vraag), alleen het nummer van de plek.
+  toetsenbord() {
+    const svg = this.svg; svg.setAttribute('tabindex', '0'); svg.setAttribute('focusable', 'true');
+    this.lKb = el('g', {}, svg);
+    const live = this._live = document.createElement('p'); live.className = 'sr'; live.setAttribute('aria-live', 'polite'); this.houder.appendChild(live);
+    const pt = id => { const it = this.g.items[id]; return it.v === 'punt' ? it.p : it.lp; };
+    const toon = () => {
+      this.lKb.innerHTML = ''; const id = this._kb; if (!id) return; const p = pt(id), u = this.u();
+      el('circle', { cx: p[0], cy: p[1], r: 13 * u, class: 'kbring', 'stroke-width': 3 * u }, this.lKb);
+      const [x, y, w, h] = this.vb; if (p[0] < x || p[0] > x + w || p[1] < y || p[1] > y + h) this.zet([p[0] - w / 2, p[1] - h / 2, w, h]);
+      live.textContent = 'Plek ' + (this.ids.indexOf(id) + 1) + ' van ' + this.ids.length + '. Druk op Enter om deze plek te kiezen.';
+    };
+    svg.addEventListener('keydown', e => {
+      if (!this.opTik || !this.ids.length) return;
+      const R4 = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] }[e.key];
+      if (R4) {
+        e.preventDefault();
+        if (!this._kb) { this._kb = this.ids.slice().sort((a, b) => pt(a)[0] - pt(b)[0])[R4[0] < 0 ? this.ids.length - 1 : 0]; return toon(); }
+        const p = pt(this._kb); let best = null, bs = 1e18;
+        for (const id of this.ids) { if (id === this._kb) continue; const q = pt(id), dx = q[0] - p[0], dy = q[1] - p[1], voor = dx * R4[0] + dy * R4[1], dwars = Math.abs(dx * R4[1] - dy * R4[0]); if (voor <= 0) continue; const sc = voor + 2.5 * dwars; if (sc < bs) { bs = sc; best = id; } }
+        if (best) { this._kb = best; toon(); }
+      } else if (e.key === 'PageDown' || e.key === 'PageUp') {   // langs alle plekken op volgorde: zo is elke plek altijd te bereiken
+        e.preventDefault(); const n = this.ids.length, i = this.ids.indexOf(this._kb); this._kb = this.ids[((i < 0 ? (e.key === 'PageDown' ? -1 : 0) : i) + (e.key === 'PageDown' ? 1 : n - 1)) % n]; toon();
+      } else if ((e.key === 'Enter' || e.key === ' ') && this._kb) { e.preventDefault(); const id = this._kb; this._kb = null; this.lKb.innerHTML = ''; this.opTik(pt(id).slice(), e); }
+      else if (e.key === 'Escape') { this._kb = null; this.lKb.innerHTML = ''; }
+    });
+    svg.addEventListener('blur', () => { this.lKb.innerHTML = ''; });
+    svg.addEventListener('focus', () => { if (this._kb) toon(); });
   }
   // welke plek is aangetikt (uit de lijst ids)
   raak(p, ids, doel) {
@@ -653,10 +683,11 @@ function schHome() {
   for (const G of GEBIEDEN) { const g = DATA[G.id]; if (!g) continue; const ids = idsVanGebied(g); h += '<button class="wereld" data-g="' + G.id + '"><span class="mini" id="mini-' + G.id + '"></span><span class="tx"><h3>' + G.naam + '</h3><span class="zacht klein">' + G.sub + '</span><span class="kaartstand">' + kaartDonut(ids, 76) + '<span><b>' + pctGevuld(ids) + '%</b> van de kaart gevuld<small>' + pctGekend(ids) + '% van de plekken gekend</small></span></span></span></button>'; }
   h += '</div><div class="legenda" style="margin-top:12px"><span><i style="background:var(--s0)"></i>nog niet geoefend</span><span><i style="background:var(--s1)"></i>bezig</span><span><i style="background:var(--s2)"></i>gekend</span><span><i style="background:var(--s3)"></i>beheerst</span></div>';
   h += '</div><aside style="display:flex;flex-direction:column;gap:18px"><div class="kaart"><h3 class="kaartkop">Dagmissie</h3><p style="margin:0 0 10px">Speel vandaag drie rondes. Dat is goed voor 30 extra punten.</p><div class="stip">' + [0, 1, 2].map(i => '<i class="' + (i < gedaan ? 'aan' : '') + '"></i>').join('') + '</div></div>' +
-    badgesKaart() +
+    weekKaart() + klascodeKaart() + badgesKaart() +
     '<div class="kaart"><h3 class="kaartkop">Wat ken je al?</h3><div class="cats">' + CATS.map(([c, n]) => { const ids = [].concat(...GEBIEDEN.filter(G => DATA[G.id]).map(G => idsVanGebied(DATA[G.id], c))); return ids.length ? '<div class="cat"><b>' + n + '</b>' + balk(ids) + '<span>' + pctGekend(ids) + '%</span></div>' : ''; }).join('') + '</div></div></aside></div></div>';
   app().innerHTML = h;
   for (const G of GEBIEDEN) if (DATA[G.id]) miniKaart($('#mini-' + G.id), DATA[G.id]);
+  klascodeKoppel(); weekKoppel();
   document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { piep('tik'); go('gebied', b.dataset.g); });
   document.querySelectorAll('[data-ov]').forEach(b => b.onclick = () => { piep('tik'); go('set', 'ov', b.dataset.ov); });
   document.querySelectorAll('[data-ovh]').forEach(b => b.onclick = () => { piep('tik'); const o = S.overhoringen.find(x => x.id === b.dataset.ovh), beurt = ovHerhaalBeurt(o); const { g, set } = haalSet('ov', o.id); set.herh = beurt && beurt.k; startSpel(g, set, 'oef'); });
@@ -705,6 +736,7 @@ const SPELLEN = [
   ['ben', 'Benoemen', 'Kies de goede naam'],
   ['schr', 'Schrijven', 'Typ de naam'],
   ['puz', 'Kaartpuzzel', 'Sleep de namen op de kaart'],
+  ['zet', 'Zet de plek', 'Lege kaart: tik zelf waar de plek ligt'],
   ['race', 'Snelheidsrace', '60 seconden, zo veel mogelijk'],
 ];
 function haalSet(gid, sid) {
@@ -721,8 +753,9 @@ function schSet(gid, sid) {
   const best = k => S.best[set.id + ':' + k];
   let h = '<div class="wrap"><div class="rij" style="margin-bottom:14px"><button class="terug" data-terug>← Terug</button><div><span class="eyebrow">' + esc(set.ov ? 'Overhoring van school' : g.naam + ' · laag ' + set.laag) + '</span><h1 style="font-size:30px">' + esc(set.naam) + '</h1></div></div>' +
     '<div class="veld"><div id="skaart"></div><div class="paneel"><div class="kaart"><p style="margin:0 0 10px">' + esc(set.uitleg || '') + '</p><div class="pctrij"><b>' + pk + '%</b><span class="zacht">gekend van ' + set.items.length + ' plekken</span></div>' + balk(set.items) + '</div>' +
-    '<div class="spellen">' + SPELLEN.map(([k, n, u]) => '<button class="spel' + (k === 'oef' ? ' hoofd' : '') + '" data-spel="' + k + '"><b>' + n + '</b><span>' + u + '</span>' + (best(k) != null ? '<span>' + (k === 'race' ? 'record ' + best(k) : 'beste ' + best(k) + '%') + '</span>' : '') + '</button>').join('') + '</div>' +
-    '<div class="kaart"><span class="eyebrow">Afsluitende toets</span><p class="klein" style="margin:6px 0 10px">' + (S.stempel[set.id] ? 'Je hebt deze toets gehaald. Je mag hem altijd opnieuw doen.' : pk >= 80 || set.ov ? 'Net als de echte overhoring: nummers op de kaart, jij typt de namen. Bij 80% goed krijg je een stempel.' : 'Ken je 80% van de plekken? Dan raden we de toets aan. Nu ken je ' + pk + '%.') + '</p><button class="knop' + (pk >= 80 || set.ov ? '' : ' zacht') + '" id="toetsknop">Start de toets</button></div></div></div></div>';
+    '<div class="spellen">' + (set.waarom ? [['waarom', 'Waarom ligt het daar?', 'Wijs de plek aan en ontdek waarom hij daar ligt']] : []).concat(SPELLEN).map(([k, n, u]) => '<button class="spel' + (k === (set.waarom ? 'waarom' : 'oef') ? ' hoofd' : '') + '" data-spel="' + k + '"><b>' + n + '</b><span>' + u + '</span>' + (best(k) != null ? '<span>' + (k === 'race' ? 'record ' + best(k) : 'beste ' + best(k) + '%') + '</span>' : '') + '</button>').join('') + '</div>' +
+    '<div class="kaart"><span class="eyebrow">Afsluitende toets</span><p class="klein" style="margin:6px 0 10px">' + (S.stempel[set.id] ? 'Je hebt deze toets gehaald. Je mag hem altijd opnieuw doen.' : pk >= 80 || set.ov ? 'Net als de echte overhoring: nummers op de kaart, jij typt de namen. Bij 80% goed krijg je een stempel.' : 'Ken je 80% van de plekken? Dan raden we de toets aan. Nu ken je ' + pk + '%.') + '</p><button class="knop' + (pk >= 80 || set.ov ? '' : ' zacht') + '" id="toetsknop">Start de toets</button></div>' +
+    (inStoreApp() ? '' : '<div class="kaart"><span class="eyebrow">Werkblad</span><p class="klein" style="margin:6px 0 10px">Liever op papier oefenen? Druk een blinde kaart af met nummers en een invullijst.</p><button class="knop zacht" id="werkbladknop">Werkblad afdrukken</button></div>') + '</div></div></div>';
   app().innerHTML = h;
   KAART = new Kaart($('#skaart'), g); KAART.zet(set.vb, true);
   KAART.toon(set.items, context(g, set)); KAART.kleur(id => stap(id));
@@ -730,6 +763,7 @@ function schSet(gid, sid) {
   document.querySelector('[data-terug]').onclick = () => set.ov ? go('home') : go('gebied', g.id);
   document.querySelectorAll('[data-spel]').forEach(b => b.onclick = () => { piep('tik'); startSpel(g, set, b.dataset.spel); });
   $('#toetsknop').onclick = () => startToets(g, set);
+  if ($('#werkbladknop')) $('#werkbladknop').onclick = () => { R = null; werkblad(g, set, false); };
 }
 
 /* ===== Bovenbalk, cirkeldiagram en badges: zelfde opbouw als Rekenen en Taal op Niveau (4-12-2026) =====
@@ -843,7 +877,8 @@ function schAccount() {
 // ---------- Docent: nog geen schoolversie van Topo ----------
 function schDocent() {
   band('Voor leerkrachten', 'Docent', 'Topo op Niveau op school.');
-  app().innerHTML = '<div class="wrap smal"><div class="kaart"><h3 class="kaartkop">Nog geen docentenomgeving</h3><p style="margin:0 0 12px">Topo op Niveau heeft nog geen docentenomgeving met klassen en inlogcodes. Die komt er later, net als bij Rekenen op Niveau.</p><p class="klein zacht" style="margin:0 0 14px">Wilt u Topo op Niveau op school gebruiken of meedoen met een proef? Op op-niveau.nl leest u meer over Op Niveau voor scholen.</p><a class="knop klein" href="https://op-niveau.nl/#scholen" target="_blank" rel="noopener">Op Niveau voor scholen</a></div></div>';
+  app().innerHTML = '<div class="wrap" style="max-width:980px">' + klascodeMaken() + '<div class="kaart" style="margin-top:16px"><h3 class="kaartkop">Docentenomgeving</h3><p style="margin:0 0 12px">Een docentenomgeving met klassen en voortgang komt er later, net als bij Rekenen op Niveau. Met een klascode kunt u nu al de plekken van een overhoring met uw klas delen.</p><p class="klein zacht" style="margin:0 0 14px">Wilt u Topo op Niveau op school gebruiken of meedoen met een proef? Op op-niveau.nl leest u meer over Op Niveau voor scholen.</p><a class="knop klein" href="https://op-niveau.nl/#scholen" target="_blank" rel="noopener">Op Niveau voor scholen</a></div></div>';
+  klascodeMakenKoppel();
 }
 
 // © 2026 Op Niveau · De app installeren: op de iPad (Safari: Zet op beginscherm), Chromebook, Android en computer.
@@ -948,15 +983,16 @@ function spelScherm(g, set, titel) {
   KAART = new Kaart($('#spkaart'), g); KAART.zet(set.vb, true); KAART.toon(set.items, context(g, set));
   $('#stop').onclick = () => { if (R && R.klok) clearInterval(R.klok); R = null; terugNaarSet(g, set); };
 }
-function terugNaarSet(g, set) { if (set.ov) go('set', 'ov', set.ov.id); else go('set', g.id, set.id); }
+function terugNaarSet(g, set) { if (set.week) go('home'); else if (set.ov) go('set', 'ov', set.ov.id); else go('set', g.id, set.id); }
 function vgBalk() { const v = $('#vg'); if (!v || !R.qs) return; v.innerHTML = R.qs.map((_, i) => '<i class="' + (i < R.res.length ? (R.res[i] ? 'ok' : 'x') : i === R.i ? 'nu' : '') + '"></i>').join(''); }
 function kleurNu() { KAART.kleur(id => R.m === 'toets' || R.m === 'start' ? 'neutraal' : stap(id)); }
 
 function startSpel(g, set, m) {
   const ids = set.items.slice();
-  const titel = { oef: 'Slim oefenen', ont: 'Ontdekken', aan: 'Aanwijzen', ben: 'Benoemen', schr: 'Schrijven', puz: 'Kaartpuzzel', race: 'Snelheidsrace' }[m];
+  const titel = { waarom: 'Waarom ligt het daar?', zet: 'Zet de plek op de kaart', oef: 'Slim oefenen', ont: 'Ontdekken', aan: 'Aanwijzen', ben: 'Benoemen', schr: 'Schrijven', puz: 'Kaartpuzzel', race: 'Snelheidsrace' }[m];
   R = { g, set, m, i: 0, res: [], pt: 0, fout: [], start: Date.now() };
   spelScherm(g, set, titel); kleurNu();
+  if (m === 'waarom') { R.qs = schud(set.waarom.map(w => w.id)).filter(id => g.items[id]); return volgende(); }
   if (m === 'ont') return ontdekken();
   if (m === 'puz') return puzzel();
   if (m === 'race') { R.qs = []; R.eind = Date.now() + (leesSteun() ? 90000 : 60000); R.goed = 0; return volgendeRace(); }
@@ -968,13 +1004,32 @@ function volgende() {
   if (R.i >= R.qs.length) return rondeEinde();
   const id = R.qs[R.i]; R.id = id; R.vorm = R.m === 'oef' ? vorm(id) : R.m === 'start' ? (R.i % 3 === 2 ? 'aan' : 'ben') : R.m;   // instaptoets: nooit drie keer meerkeuze, elke derde vraag aanwijzen op de kaart
   if (R.m === 'oef' && R.vorm === 'schr' && leesSteun() && Math.random() < 0.5) R.vorm = 'aan';   // dyslexiemodus: minder typen
+  R.kop = R.m === 'oef' && R.vorm !== 'ben' && stap(id) >= 2 && Math.random() < 0.35 ? kopVorm(id) : null;   // koppelvraag: land en hoofdstad, plaats en provincie
   R.poging = 0; R.opts = null;
   vgBalk(); kleurNu(); KAART.doel(null); KAART.wisExtra(); KAART.labels([]);
-  ({ aan: vraagAanwijzen, ben: vraagBenoemen, schr: vraagSchrijven })[R.vorm](id);
+  if (R.kop) return vraagKoppel(id);
+  if (R.m === 'waarom') return waaromAanwijzen(id);
+  ({ aan: vraagAanwijzen, ben: vraagBenoemen, schr: vraagSchrijven, zet: vraagZet })[R.vorm](id);
+}
+// ---------- koppelvragen: twee dingen samen ophalen (land en hoofdstad, plaats en provincie) ----------
+// Alleen bij plekken die het kind al kent, en altijd aanwijzen of typen: nooit meerkeuze.
+function kopVorm(id) {
+  const I = R.g.items, it = I[id];
+  if (it.hv && I[it.hv]) return ['hv-aan', 'hv-schr', 'vh-schr'][Math.floor(Math.random() * 3)];
+  if (it.in && I[it.in] && it.c === 'plaats') return 'in-schr';
+  return null;
+}
+function vraagKoppel(id) {
+  const I = R.g.items, it = I[id], naam = esc(metLw(it));
+  if (R.kop === 'hv-aan') { const l = metLw(I[it.hv]); return vraagAanwijzen(id, { oranje: it.hv, html: 'Wijs de hoofdstad van <b>' + esc(l) + '</b> aan.', zeg: 'Wijs de hoofdstad van ' + l + ' aan.' }); }
+  if (R.kop === 'hv-schr') { const l = metLw(I[it.hv]); return vraagSchrijven(id, { oranje: it.hv, html: 'Wat is de hoofdstad van <b>' + esc(l) + '</b>?', zeg: 'Wat is de hoofdstad van ' + l + '?' }); }
+  const doel = R.kop === 'vh-schr' ? I[it.hv] : I[it.in], wat = soortWoord(doel) === 'provincie' ? 'provincie' : 'land';
+  const html = R.kop === 'vh-schr' ? 'Van welk' + (wat === 'land' ? ' ' : 'e ') + wat + ' is <b>' + naam + '</b> de hoofdstad?' : 'In welke provincie ligt <b>' + naam + '</b>?';
+  return vraagSchrijven(id, { doel, oranje: id, html, zeg: html.replace(/<\/?b>/g, '') });
 }
 function antwoord(goed, uitleg, spel) {
   const it = R.g.items[R.id];
-  if (R.poging === 0) { R.res.push(goed); noteer(R.id, goed); if (goed) { const p = R.vorm === 'schr' ? 15 : 10; R.pt += p; punten(p); } else R.fout.push(R.id); bewaar(); }
+  if (R.poging === 0) { R.res.push(goed); noteer(R.id, goed); if (goed) { const p = R.vorm === 'schr' || R.vorm === 'zet' || R.kop ? 15 : 10; R.pt += p; punten(p); } else R.fout.push(R.id); bewaar(); }
   if (R.m === 'start') { vgBalk(); piep('tik'); setTimeout(() => { if (R && R.m === 'start') { R.i++; instapStopVroeg(); volgende(); } }, 250); return; }
   piep(goed ? 'goed' : 'fout'); vgBalk();
   const pv = $('#pv'); const m = document.createElement('div'); m.className = 'melding ' + (goed ? 'goed' : 'fout');
@@ -987,10 +1042,11 @@ function antwoord(goed, uitleg, spel) {
   if (goed) zeg(metLw(it, true) + '.'); else zeg('Dit is ' + metLw(it) + '.');
   kleurNu(); KAART.doel(R.id); KAART.labels([{ id: R.id, tekst: it.n }]);
 }
-function vraagAanwijzen(id) {
-  const it = R.g.items[id];
-  $('#pv').innerHTML = '<div class="kaart"><div class="vraag">Wijs <b>' + esc(vraagNaam(it, R.g)) + '</b> aan.</div><p class="zacht klein" style="margin:8px 0 0">' + esc(soortNaam(it)) + '. Tik op de kaart. Je kunt in- en uitzoomen.</p></div>';
-  zeg('Wijs ' + vraagNaam(it, R.g) + ' aan.');
+function vraagAanwijzen(id, opt) {
+  const it = R.g.items[id]; opt = opt || {};
+  if (opt.oranje) { KAART.doel(opt.oranje); }
+  $('#pv').innerHTML = '<div class="kaart"><div class="vraag">' + (opt.html || 'Wijs <b>' + esc(vraagNaam(it, R.g)) + '</b> aan.') + '</div><p class="zacht klein" style="margin:8px 0 0">' + esc(soortNaam(it)) + '. Tik op de kaart. Je kunt in- en uitzoomen.<span class="kbtip"> Met het toetsenbord: Tab naar de kaart, kies met de pijltjes en druk op Enter.</span></p></div>';
+  zeg(opt.zeg || 'Wijs ' + vraagNaam(it, R.g) + ' aan.');
   KAART.opTik = p => {
     if (R.klaar) return; const raak = KAART.raak(p, R.set.items, id); KAART.tikStip(p);
     if (raak === id) { R.klaar = true; KAART.flits(id, true); antwoord(true, 'Dat is ' + esc(metLw(it)) + '.'); }
@@ -1071,10 +1127,10 @@ function vraagBenoemen(id) {
   });
   R.klaar = false;
 }
-function vraagSchrijven(id) {
-  const it = R.g.items[id]; KAART.doel(id); KAART.puls(id); KAART.opTik = null;
-  $('#pv').innerHTML = '<div class="kaart"><div class="vraag">Typ de naam van de oranje plek.</div><p class="zacht klein" style="margin:8px 0 12px">' + esc(soortNaam(it)) + '. Zien we welke plek je bedoelt? Dan telt het goed, ook met een spelfout.</p><input class="invoer" id="inv" type="text" inputmode="text" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false"><div class="rij" style="margin-top:10px"><button class="knop" id="ok">Controleer</button><button class="knop zacht" id="weet">Weet ik niet</button></div></div>';
-  if (leesSteun()) zeg('Typ de naam van de oranje plek.');
+function vraagSchrijven(id, opt) {
+  opt = opt || {}; const it = opt.doel || R.g.items[id], oranje = opt.oranje || id; KAART.doel(oranje); KAART.puls(oranje); KAART.opTik = null;
+  $('#pv').innerHTML = '<div class="kaart"><div class="vraag">' + (opt.html || 'Typ de naam van de oranje plek.') + '</div><p class="zacht klein" style="margin:8px 0 12px">' + esc(soortNaam(it)) + '. Zien we welke plek je bedoelt? Dan telt het goed, ook met een spelfout.</p><input class="invoer" id="inv" type="text" inputmode="text" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false"><div class="rij" style="margin-top:10px"><button class="knop" id="ok">Controleer</button><button class="knop zacht" id="weet">Weet ik niet</button></div></div>';
+  if (leesSteun()) zeg(opt.zeg || 'Typ de naam van de oranje plek.');
   const inv = $('#inv'); inv.focus(); R.klaar = false;
   const ok = (opgeven) => {
     if (R.klaar) return; const k = opgeven ? 'fout' : keur(inv.value, it, R.g); if (k === 'leeg') { inv.focus(); return; }
@@ -1087,10 +1143,10 @@ function vraagSchrijven(id) {
 function rondeEinde() {
   if (R.m === 'start') return instapEinde();
   const goed = R.res.filter(Boolean).length, pct = Math.round(100 * goed / Math.max(1, R.res.length));
-  const k = R.set.id + ':' + R.m; S.best[k] = Math.max(S.best[k] || 0, pct); if (R.set.herh && R.set.ov) { S.ovher = S.ovher || {}; S.ovher[R.set.ov.id + ':' + R.set.herh] = vandaag(); } rondeKlaar(); bewaar();
+  const k = R.set.id + ':' + R.m; S.best[k] = Math.max(S.best[k] || 0, pct); if (R.set.herh && R.set.ov) { S.ovher = S.ovher || {}; S.ovher[R.set.ov.id + ':' + R.set.herh] = vandaag(); } if (R.set.week) S.weekKlaar = R.set.week; rondeKlaar(); bewaar();
   KAART.doel(null); KAART.wisExtra(); KAART.labels([]); kleurNu();
   const fout = [...new Set(R.fout)];
-  $('#pv').innerHTML = '<div class="kaart"><span class="eyebrow">Ronde klaar</span><h2 style="font-size:32px;margin:6px 0">' + pct + '% goed</h2><p>+' + R.pt + ' punten. Je kent nu ' + pctGekend(R.set.items) + '% van ' + esc(R.set.naam) + '.</p>' + balk(R.set.items) +
+  $('#pv').innerHTML = '<div class="kaart"><span class="eyebrow">Ronde klaar</span><h2 style="font-size:32px;margin:6px 0">' + pct + '% goed</h2><p>+' + R.pt + ' punten.' + (R.m === 'waarom' ? ' Lees bij een foute vraag de uitleg nog eens.' : ' Je kent nu ' + pctGekend(R.set.items) + '% van ' + esc(R.set.naam) + '.') + '</p>' + (R.m === 'waarom' ? '' : balk(R.set.items)) +
     (fout.length ? '<p class="klein" style="margin:12px 0 6px">Nog even oefenen:</p><div class="lijst">' + fout.map(i => '<span>' + esc(R.g.items[i].n) + '</span>').join('') + '</div>' : '') +
     '<div class="rij" style="margin-top:14px"><button class="knop" id="nog">Nog een ronde</button><button class="knop zacht" id="kies">Ander spel</button></div></div>';
   $('#nog').onclick = () => startSpel(R.g, R.set, R.m); $('#kies').onclick = () => terugNaarSet(R.g, R.set);
@@ -1308,7 +1364,7 @@ function schOuder(stapje) {
   let h = '<div class="wrap" style="max-width:980px"><div class="rij" style="margin-bottom:14px"><button class="terug" id="tr">← Terug</button><h1 style="font-size:30px">Ouderhoek</h1></div>' +
     '<div class="kaart"><span class="eyebrow">Overhoring van school klaarzetten</span><p class="klein">Kies de plekken die op het werkblad van school staan. Ze komen bij ' + esc(S.naam) + ' bovenaan als <b>Overhoring van school</b>, met een aftelling naar de toets.' + (S.gezin ? ' Dit kan ook vanaf uw eigen telefoon of laptop: log in op op-niveau.nl en kies bij uw kind <b>Overhoring van school</b>.' : '') + '</p>' +
     '<div class="rij"><select class="invoer" id="og" style="max-width:220px">' + GEBIEDEN.filter(G => DATA[G.id]).map(G => '<option value="' + G.id + '">' + G.naam + '</option>').join('') + '</select><select class="invoer" id="os" style="max-width:360px"></select></div>' +
-    '<div class="rij" style="margin:10px 0"><button class="knop klein zacht" id="alle">Alles aan</button><button class="knop klein zacht" id="geen">Alles uit</button><input class="invoer" id="zoek" placeholder="Zoek een plek om toe te voegen" style="max-width:320px;font-size:16px"></div><div class="vinkjes" id="vk"></div>' +
+    '<div class="rij" style="margin:10px 0"><button class="knop klein zacht" id="alle">Alles aan</button><button class="knop klein zacht" id="geen">Alles uit</button><input class="invoer" id="zoek" placeholder="Zoek een plek om toe te voegen" style="max-width:320px;font-size:16px"></div>' + plakHtml('o') + '<div class="vinkjes" id="vk"></div>' +
     '<div class="rij" style="margin-top:12px"><input class="invoer" id="onaam" placeholder="Naam, bijv. Topo blok 3" maxlength="60" style="max-width:420px;font-size:16px"><label class="klein">Toetsdatum <input type="date" id="odatum" class="invoer" style="width:auto;font-size:16px;padding:8px"></label><button class="knop" id="oopsl">Klaarzetten</button></div></div>';
   const ovs = S.overhoringen.filter(o => !o.weg);
   if (ovs.length) h += '<div class="kaart" style="margin-top:16px"><span class="eyebrow">Overhoringen</span><table style="margin-top:8px"><tr><th>Naam</th><th>Plekken</th><th>Gekend</th><th>Toets</th><th></th></tr>' + ovs.map(o => '<tr><td>' + esc(o.naam) + '</td><td>' + o.items.length + '</td><td>' + pctGekend(o.items) + '%</td><td>' + (o.datum ? nlDatum(o.datum) : '–') + '</td><td><button class="knop klein zacht" data-wis="' + o.id + '">' + (o.klaar ? 'Verwijderen' : 'Archiveren') + '</button></td></tr>').join('') + '</table></div>';
@@ -1325,6 +1381,7 @@ function schOuder(stapje) {
   $('#alle').onclick = () => { DATA[og.value].sets[os.value].items.forEach(i => gekozen.add(i)); vulVinkjes(); };
   $('#geen').onclick = () => { gekozen = new Set(); vulVinkjes(); };
   $('#zoek').oninput = function () { const q = norm(this.value); if (q.length < 2) { vulVinkjes(); return; } const g = DATA[og.value]; const hits = Object.keys(g.items).filter(i => norm(g.items[i].n).indexOf(q) >= 0).slice(0, 40); vk.innerHTML = hits.map(i => '<label><input type="checkbox" data-i="' + esc(i) + '" ' + (gekozen.has(i) ? 'checked' : '') + '> ' + esc(g.items[i].n) + ' <span class="zacht klein">' + esc(CATNAAM[g.items[i].c] || '') + '</span></label>').join('') || '<p class="zacht klein">Niets gevonden.</p>'; vk.querySelectorAll('[data-i]').forEach(c => c.onchange = () => { c.checked ? gekozen.add(c.dataset.i) : gekozen.delete(c.dataset.i); }); };
+  plakKoppel('o', () => DATA[og.value], () => DATA[og.value].sets[os.value].items, () => gekozen, () => { const g = DATA[og.value]; vk.innerHTML = [...gekozen].filter(i => g.items[i]).map(i => '<label><input type="checkbox" data-i="' + esc(i) + '" checked> ' + esc(g.items[i].n) + '</label>').join(''); vk.querySelectorAll('[data-i]').forEach(c => c.onchange = () => { c.checked ? gekozen.add(c.dataset.i) : gekozen.delete(c.dataset.i); }); });
   $('#oopsl').onclick = () => { if (!gekozen.size) { toast('Kies eerst plekken'); return; } const naam = $('#onaam').value.trim() || 'Overhoring van school'; S.overhoringen.push({ id: 'o' + Date.now().toString(36), naam: naam.slice(0, 60), datum: $('#odatum').value || '', gebied: og.value, items: [...gekozen], u: Date.now() }); bewaar(); toast('Klaargezet voor ' + S.naam); schOuder(); };
   document.querySelectorAll('[data-wis]').forEach(b => b.onclick = () => { const o = S.overhoringen.find(x => x.id === b.dataset.wis); if (o.klaar) Object.assign(o, { weg: true, items: [] }); else o.klaar = true; o.u = Date.now(); bewaar(); schOuder(); });
   document.querySelectorAll('[data-dicht]').forEach(c => c.onchange = () => { if (c.checked) delete S.dicht[c.dataset.dicht]; else S.dicht[c.dataset.dicht] = true; bewaar(); });
@@ -1347,9 +1404,116 @@ function start() {
   laadToestand(); hulpstandToepassen();
   $('#logo').onclick = () => { if (gezinDicht() || !S.naam) { go('voorpagina'); return; } if (R && R.klok) clearInterval(R.klok); R = null; go('home'); };
   app().innerHTML = '<div class="wrap"><p class="zacht">Kaarten laden…</p></div>';
+  window.addEventListener('hashchange', () => { if (location.hash === '#docent' && DATA.nl) go('docent'); });
   const gz = gezinStart();
-  Promise.all(GEBIEDEN.map(G => laadGebied(G.id).catch(() => null))).then(() => go(gz || (location.hash === '#installeren' ? 'installeren' : gezinDicht() ? 'voorpagina' : S.naam ? 'home' : 'welkom')));
+  Promise.all(GEBIEDEN.map(G => laadGebied(G.id).catch(() => null))).then(() => go(gz || (location.hash === '#installeren' ? 'installeren' : location.hash === '#docent' ? 'docent' : gezinDicht() ? 'voorpagina' : S.naam ? 'home' : 'welkom')));
 }
+/* ===== Werkblad: blinde kaart met nummers om af te drukken (oefenmateriaal, geen toets) ===== */
+function werkblad(g, set, metAntwoord) {
+  const ids = R && R.wb && R.wb.set === set.id ? R.wb.ids : schud(set.items).slice(0, Math.min(30, set.items.length));
+  R = { wb: { set: set.id, ids } };
+  SCHERM = 'werkblad'; document.body.dataset.scherm = 'werkblad'; try { profiel(); band(''); } catch (e) { }
+  const regels = ids.map((id, i) => '<li><span class="wbnr">' + (i + 1) + '.</span><span class="wbsoort">' + esc(soortNaam(g.items[id])) + '</span><span class="wblijn">' + (metAntwoord ? esc(g.items[id].n) : '') + '</span></li>').join('');
+  app().innerHTML = '<div class="wrap werkblad"><div class="rij wbknoppen" style="margin-bottom:14px"><button class="terug" id="wbterug">← Terug</button><span class="sp"></span>' +
+    '<label class="wbvink"><input type="checkbox" id="wbant"' + (metAntwoord ? ' checked' : '') + '> Antwoorden invullen (om na te kijken)</label><button class="knop" id="wbdruk">Afdrukken</button></div>' +
+    '<div class="wbkop"><div><span class="eyebrow">Topo op Niveau · werkblad</span><h1>' + esc(set.naam) + '</h1></div><div class="wbnaam">Naam: <span></span></div></div>' +
+    '<p class="wbuitleg">Schrijf bij elk nummer de naam van de plek. Je mag een atlas gebruiken als je het niet meer weet.</p>' +
+    '<div class="wbveld"><div id="wbkaart"></div><ol class="wblijst">' + regels + '</ol></div></div>';
+  KAART = new Kaart($('#wbkaart'), g, { klein: true, pr: 4 }); KAART.zet(kaderVan(ids.map(i => g.items[i]), 0.1), true);   // ingezoomd op de plekken zelf: dan is de kaart zo groot mogelijk KAART.toon(set.items, context(g, set));
+  KAART.kleur(() => 'neutraal'); KAART.labels([]); wbNummers(g, ids);
+  $('#wbterug').onclick = () => { R = null; terugNaarSet(g, set); };
+  $('#wbdruk').onclick = () => window.print();
+  $('#wbant').onchange = e => werkblad(g, set, e.target.checked);
+}
+/* ===== Waarom ligt het daar? Eerst de plek aanwijzen, dan één waarom-vraag (nooit twee keer meerkeuze achter elkaar) ===== */
+function waaromAanwijzen(id) {
+  const it = R.g.items[id];
+  $('#pv').innerHTML = '<div class="kaart"><div class="vraag">Wijs <b>' + esc(vraagNaam(it, R.g)) + '</b> aan.</div><p class="zacht klein" style="margin:8px 0 0">' + esc(soortNaam(it)) + '. Daarna volgt een waarom-vraag.<span class="kbtip"> Met het toetsenbord: Tab naar de kaart, kies met de pijltjes en druk op Enter.</span></p></div>';
+  zeg('Wijs ' + vraagNaam(it, R.g) + ' aan.');
+  R.klaar = false;
+  KAART.opTik = p => {
+    if (R.klaar) return; const raak = KAART.raak(p, R.set.items, id); KAART.tikStip(p); R.klaar = true; KAART.opTik = null;
+    const goed = raak === id; KAART.flits(goed ? id : raak, goed); if (!goed) KAART.puls(id);
+    KAART.doel(id); KAART.labels([{ id, tekst: it.n }]); piep(goed ? 'goed' : 'tik');
+    const m = document.createElement('div'); m.className = 'melding ' + (goed ? 'goed' : 'fout');
+    m.innerHTML = goed ? '<b>Goed!</b> Dat is ' + esc(metLw(it)) + '.' : (raak ? 'Dat is ' + esc(metLw(R.g.items[raak])) + '. ' : '') + esc(metLw(it, true)) + ' is oranje gemaakt.';
+    $('#pv').appendChild(m);
+    setTimeout(() => { if (R && R.m === 'waarom' && R.id === id) waaromVraag(id); }, goed ? 900 : 2200);
+  };
+}
+function waaromVraag(id) {
+  const it = R.g.items[id], w = R.set.waarom.find(x => x.id === id), op = schud([w.a].concat(w.f));
+  KAART.doel(id); KAART.puls(id); KAART.labels([{ id, tekst: it.n }]); R.klaar = false;
+  $('#pv').innerHTML = '<div class="kaart"><span class="eyebrow">Waarom?</span><div class="vraag" style="margin-top:4px">' + esc(w.v) + '</div><div class="opties" style="margin-top:12px">' + op.map((o, i) => '<button class="optie" data-w="' + i + '">' + esc(o) + '</button>').join('') + '</div></div>';
+  if (leesSteun()) zeg(w.v + ' ' + op.join(' Of: '));
+  document.querySelectorAll('[data-w]').forEach(b => b.onclick = () => {
+    if (R.klaar) return; R.klaar = true; const goed = op[+b.dataset.w] === w.a;
+    b.classList.add(goed ? 'goed' : 'fout'); if (!goed) document.querySelector('[data-w="' + op.indexOf(w.a) + '"]').classList.add('goed');
+    R.res.push(goed); if (goed) { R.pt += 10; punten(10); } else R.fout.push(id); bewaar();
+    piep(goed ? 'goed' : 'fout'); vgBalk();
+    const pv = $('#pv'), m = document.createElement('div'); m.className = 'melding ' + (goed ? 'goed' : 'fout');
+    m.innerHTML = (goed ? '<b>Goed!</b> ' : '<b>Niet helemaal.</b> ') + esc(w.u); pv.appendChild(m);
+    if (leesSteun()) zeg(w.u);
+    const k = document.createElement('button'); k.className = 'knop'; k.textContent = R.i + 1 >= R.qs.length ? 'Klaar' : 'Volgende'; k.onclick = () => { R.i++; volgende(); };
+    pv.appendChild(k); k.focus();
+  });
+}
+// Nummers op het werkblad: een wit rondje met een dik zwart cijfer, met een lijntje naar de plek als het rondje opzij moest.
+// Rondjes duwen elkaar weg, zodat ook plekken die dicht bij elkaar liggen (Enschede en Hengelo) twee leesbare nummers hebben.
+function wbNummers(g, ids) {
+  const u = KAART.u(), r = 12 * u, L = KAART.lExtra; L.innerHTML = '';
+  const b = ids.map((id, i) => { const it = g.items[id], p = it.v === 'punt' ? it.p : it.lp; const op = it.v === 'punt'; return { i, ax: p[0], ay: p[1], x: p[0] + (op ? 1.6 * r : 0), y: p[1] - (op ? 1.6 * r : 0), op }; });
+  for (let k = 0; k < 200; k++) {
+    for (let a = 0; a < b.length; a++) for (let c = a + 1; c < b.length; c++) {
+      const A = b[a], C = b[c]; let dx = C.x - A.x, dy = C.y - A.y, d = Math.hypot(dx, dy); const min = 2 * r + 3 * u;
+      if (d < min) { if (d < 1e-6) { dx = 1; dy = 0; d = 1; } const f = (min - d) / 2; A.x -= dx / d * f; A.y -= dy / d * f; C.x += dx / d * f; C.y += dy / d * f; }
+    }
+    for (const B of b) { // een rondje mag zijn eigen stip niet bedekken, en ook geen andere stip
+      for (const P of b) { if (!P.op) continue; const dx = B.x - P.ax, dy = B.y - P.ay, d = Math.hypot(dx, dy), min = r + 5 * u; if (d < min) { const ex = d < 1e-6 ? 1 : dx / d, ey = d < 1e-6 ? -1 : dy / d; B.x = P.ax + ex * min; B.y = P.ay + ey * min; } }
+      const ver = B.op ? 1.6 * r : 0; const dx = B.x - B.ax, dy = B.y - B.ay, d = Math.hypot(dx, dy); if (d > ver + r) { B.x -= dx * 0.03; B.y -= dy * 0.03; }
+    }
+  }
+  for (const B of b) if (Math.hypot(B.x - B.ax, B.y - B.ay) > r * 0.9) el('line', { x1: B.ax, y1: B.ay, x2: B.x, y2: B.y, class: 'wbstreep', 'stroke-width': 1.4 * u }, L);
+  // een gekleurd bolletje op de plek zelf, aan het eind van het steeltje: dan zie je precies welk plekje bedoeld is
+  for (const B of b) if (B.op || Math.hypot(B.x - B.ax, B.y - B.ay) > r * 0.9) el('circle', { cx: B.ax, cy: B.ay, r: 4 * u, class: 'wbbol', 'stroke-width': 1.3 * u }, L);
+  for (const B of b) {
+    el('circle', { cx: B.x, cy: B.y, r, class: 'wbrond', 'stroke-width': 1.8 * u }, L);
+    const t = el('text', { x: B.x, y: B.y + 0.5 * u, class: 'wbcijfer', 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': (B.i + 1 > 9 ? 13 : 15) * u }, L); t.textContent = String(B.i + 1);
+  }
+}
+if (typeof document !== 'undefined') document.addEventListener('keydown', e => { if (e.key === 'Tab') document.body.classList.add('kb'); });   // toetsenbordtip pas tonen als iemand Tab gebruikt
+/* ===== Zet de plek op de kaart: lege kaart, het kind tikt zelf waar de plek ligt (vrij ophalen, zonder stippen om uit te kiezen) ===== */
+function vraagZet(id) {
+  const it = R.g.items[id], ctx = context(R.g, R.set);   // landen en provincies blijven als grijze achtergrond staan, ook de gevraagde: geen gat dat het antwoord verraadt
+  KAART.toon([], ctx); KAART.kleur(() => 'neutraal'); KAART.labels([]); KAART.wisExtra();
+  $('#pv').innerHTML = '<div class="kaart"><div class="vraag">Waar ligt <b>' + esc(vraagNaam(it, R.g)) + '</b>?</div><p class="zacht klein" style="margin:8px 0 0">' + esc(soortNaam(it)) + '. De kaart is leeg: tik zelf op de plek. Je kunt in- en uitzoomen.</p></div>';
+  zeg('Waar ligt ' + vraagNaam(it, R.g) + '? Tik op de kaart.');
+  R.klaar = false;
+  KAART.opTik = p => {
+    if (R.klaar) return; R.klaar = true; KAART.opTik = null;
+    const u = KAART.u(), d = afstand(it, p[0], p[1]) / u, tol = it.v === 'punt' ? 30 : it.v === 'lijn' ? 22 : 12, goed = d <= tol, bijna = !goed && d <= tol * 3;
+    KAART.toon([id], ctx); KAART.flits(id, goed); if (!goed) KAART.puls(id);   // puls eerst: die maakt de extra laag leeg
+    const q = it.v === 'punt' ? it.p : it.lp; if (!goed) el('line', { x1: p[0], y1: p[1], x2: q[0], y2: q[1], class: 'zetlijn', 'stroke-width': 2.5 * u, 'stroke-dasharray': (6 * u) + ' ' + (4 * u) }, KAART.lExtra);
+    KAART.tikStip(p);
+    antwoord(goed, goed ? 'Precies goed: daar ligt ' + esc(metLw(it)) + '.' : bijna ? 'Je zat er dichtbij. ' + esc(metLw(it, true)) + ' ligt een stukje verderop, bij het oranje.' : esc(metLw(it, true)) + ' ligt bij het oranje. De stippellijn wijst van jouw tik naar de goede plek.');
+  };
+}
+/* ===== Topo van de week: één korte gemengde ronde per week met plekken die het kind al kent (afwisselen en herhalen, geen toets) ===== */
+function weekSleutel(t) { const d = t ? new Date(t) : new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + 3 - (d.getDay() + 6) % 7); const j = new Date(d.getFullYear(), 0, 4); return d.getFullYear() + '-W' + String(1 + Math.round(((d - j) / DAG - 3 + (j.getDay() + 6) % 7) / 7)).padStart(2, '0'); }
+function weekRonde() {
+  const key = weekSleutel(), kand = GEBIEDEN.map(G => DATA[G.id]).filter(Boolean).filter(g => !S.dicht[g.id]).map(g => ({ g, ids: idsVanGebied(g).filter(i => stap(i) >= 2) })).filter(x => x.ids.length >= 8);
+  if (!kand.length) return null;
+  const { g, ids } = kand[parseInt(key.slice(-2), 10) % kand.length];   // elke week een ander gebied (als je er meer kent)
+  const items = ids.slice().sort((a, b) => ((S.w[a] || {}).t || 0) - ((S.w[b] || {}).t || 0)).slice(0, 12);   // het langst niet geoefend eerst
+  return { g, set: { id: 'week-' + key, naam: 'Topo van de week', items, vb: kaderVan(items.map(i => g.items[i]), 0.15), uitleg: 'Plekken die je al kent, door elkaar.', week: key } };
+}
+function weekKaart() {
+  const w = weekRonde(); if (!w) return '';
+  const klaar = S.weekKlaar === w.set.week;
+  return '<div class="kaart"><h3 class="kaartkop">Topo van de week</h3><p style="margin:0 0 10px">' + (klaar ? 'Gedaan voor deze week. Volgende week staan er nieuwe plekken klaar.' : w.set.items.length + ' plekken uit ' + esc(w.g.naam) + ' die je al kent, door elkaar. Weet je ze nog?') + '</p>' +
+    (klaar ? '' : '<button class="knop" id="weekstart">Start</button>') + '</div>';
+}
+function weekKoppel() { const b = $('#weekstart'); if (!b) return; b.onclick = () => { const w = weekRonde(); if (w) { piep('tik'); startSpel(w.g, w.set, 'oef'); } }; }
 
 /* ===== Twijfelvragen: "Klopt deze vraag niet?" (zie KWALITEIT.md, punt 5) =====
    Onder elke uitkomst in een oefenronde staat een knop. Een melding gaat als event mee met de gewone opslag in de
@@ -1462,7 +1626,7 @@ function gezinToegang() { if (!S.gezin) return true; const t = S.toegang; return
 // dicht: zonder koppeling (en zonder master-code) alleen de voorpagina en het koppelscherm
 const gezinDicht = () => gezinAan() && !S.gezin && !S.opnTest && !(typeof gsMaster === 'function' && gsMaster());   // opnTest: gratis instaptoets in de app (opnapp.js)
 function gezinBlok(naam) {
-  if (gezinDicht()) return ['voorpagina', 'gezinKoppel', 'installeren'].includes(naam) ? naam : 'voorpagina';
+  if (gezinDicht()) return ['voorpagina', 'gezinKoppel', 'installeren', 'docent'].includes(naam) ? naam : 'voorpagina';   // docent: klascode maken kan zonder account
   if (naam === 'voorpagina' && S.naam) return 'home';
   return S.gezin && !gezinToegang() && !['gezinGesloten', 'gezinKoppel', 'welkom', 'installeren'].includes(naam) ? 'gezinGesloten' : naam;
 }
@@ -1617,6 +1781,116 @@ function gezinStart() {
   return null;
 }
 
+/* ===== Klaslijst met een klascode =====
+   De leerkracht kiest de plekken van de overhoring en krijgt een code van 6 tekens (30 dagen geldig).
+   Kinderen typen die code in en krijgen de lijst als "Overhoring van school". Anoniem: alleen plek-id's,
+   een naam voor de lijst en een toetsdatum. Geen namen van leerkrachten, scholen of kinderen. */
+const KL_MAX = 200;
+const klUrl = () => typeof window.KLAS_URL === 'string' ? window.KLAS_URL : GEZIN.url ? GEZIN.url.replace(/\/$/, '') + '/functions/v1/klaslijst' : '';
+async function klPost(d) {
+  if (!klUrl()) throw new Error('Klascodes werken nu even niet. Probeer het later opnieuw.');
+  let r; try { r = await fetch(klUrl(), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) }); } catch (e) { throw new Error('Geen verbinding. Controleer het internet en probeer het opnieuw.'); }
+  let j = {}; try { j = await r.json(); } catch (e) { }
+  if (r.status === 429) throw new Error('Even te vaak geprobeerd. Wacht een kwartier en probeer het dan opnieuw.');
+  if (!r.ok || !j.ok) throw new Error(j.fout || 'Er ging iets mis. Probeer het later opnieuw.');
+  return j;
+}
+function klCode(s) { return String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6); }
+
+// ---------- kind: code invullen op het startscherm ----------
+function klascodeKaart() {
+  return '<div class="kaart"><h3 class="kaartkop">Klascode</h3><p class="klein" style="margin:0 0 10px">Kreeg je een code van je juf of meester? Typ hem hier. Dan komen de plekken van de overhoring bovenaan.</p>' +
+    '<div class="rij"><input class="invoer klcode" id="klcode" maxlength="7" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="ABC234" aria-label="Klascode"><button class="knop" id="klhaal">Ophalen</button></div><p class="klein" id="klmeld" role="status" style="margin:8px 0 0"></p></div>';
+}
+function klascodeKoppel() {
+  const inv = $('#klcode'), knop = $('#klhaal'), meld = $('#klmeld'); if (!inv) return;
+  const haal = async () => {
+    const code = klCode(inv.value); if (code.length !== 6) { meld.textContent = 'Een klascode heeft 6 tekens.'; inv.focus(); return; }
+    knop.disabled = true; meld.textContent = 'Even ophalen…';
+    try {
+      const { lijst } = await klPost({ actie: 'lijst_ophalen', code });
+      const g = DATA[lijst.gebied]; const items = (lijst.items || []).filter(i => g && g.items[i]);
+      if (!items.length) throw new Error('Deze lijst heeft geen plekken die Topo op Niveau kent.');
+      const id = 'k-' + code, oud = S.overhoringen.find(o => o.id === id);
+      if (oud && !oud.weg) { meld.textContent = 'Deze overhoring staat er al.'; knop.disabled = false; return; }
+      const o = { id, naam: String(lijst.naam || 'Overhoring van school').slice(0, 60), datum: lijst.datum || '', gebied: lijst.gebied, items, u: Date.now() };
+      if (oud) Object.assign(oud, o, { weg: false, klaar: false }); else S.overhoringen.push(o);
+      bewaar(); piep('goed'); toast('De overhoring staat klaar'); go('home');
+    } catch (e) { meld.textContent = e.message; knop.disabled = false; }
+  };
+  knop.onclick = haal; inv.addEventListener('keydown', e => { if (e.key === 'Enter') haal(); });
+  const p = new URLSearchParams(location.search).get('klas'); if (p && !inv.value) { inv.value = klCode(p); history.replaceState(null, '', location.pathname); haal(); }
+}
+
+// ---------- leerkracht: lijst maken op de docentpagina ----------
+function klascodeMaken() {
+  const G = GEBIEDEN.filter(x => DATA[x.id]);
+  return '<div class="kaart"><span class="eyebrow">Klaslijst delen</span><h3 class="kaartkop" style="margin-top:4px">Maak een klascode voor de overhoring</h3>' +
+    '<p class="klein" style="margin:0 0 12px">Kies de plekken die op het werkblad van uw klas staan. U krijgt een code van 6 tekens. Leerlingen typen die code in Topo op Niveau en oefenen dan precies deze plekken. De code is 30 dagen geldig. Er worden geen namen van leerlingen, leerkrachten of scholen bewaard.</p>' +
+    '<div class="rij"><select class="invoer" id="klg" style="max-width:220px" aria-label="Gebied">' + G.map(x => '<option value="' + x.id + '">' + x.naam + '</option>').join('') + '</select><select class="invoer" id="kls" style="max-width:360px" aria-label="Onderdeel"></select></div>' +
+    '<div class="rij" style="margin:10px 0"><button class="knop klein zacht" id="klalle">Alles aan</button><button class="knop klein zacht" id="klgeen">Alles uit</button><input class="invoer" id="klzoek" placeholder="Zoek een plek om toe te voegen" style="max-width:320px;font-size:16px"></div>' + plakHtml('kl') + '<div class="vinkjes" id="klvk"></div>' +
+    '<div class="rij" style="margin-top:12px"><input class="invoer" id="klnaam" placeholder="Naam, bijv. Topo blok 3" maxlength="60" style="max-width:420px;font-size:16px"><label class="klein">Toetsdatum <input type="date" id="kldatum" class="invoer" style="width:auto;font-size:16px;padding:8px"></label><button class="knop" id="klmaak">Maak klascode</button></div>' +
+    '<div id="kluit" role="status" style="margin-top:12px"></div></div>';
+}
+function klascodeMakenKoppel() {
+  const kg = $('#klg'), ks = $('#kls'), vk = $('#klvk'), uit = $('#kluit'); if (!kg) return; let gekozen = new Set();
+  const vink = ids => { const g = DATA[kg.value]; vk.innerHTML = ids.map(i => '<label><input type="checkbox" data-i="' + esc(i) + '" ' + (gekozen.has(i) ? 'checked' : '') + '> ' + esc(g.items[i].n) + '</label>').join('') || '<p class="zacht klein">Niets gevonden.</p>'; vk.querySelectorAll('[data-i]').forEach(c => c.onchange = () => { c.checked ? gekozen.add(c.dataset.i) : gekozen.delete(c.dataset.i); }); };
+  const vulVinkjes = () => { const g = DATA[kg.value], s = g.sets[ks.value]; vink(s.items.concat([...gekozen].filter(i => s.items.indexOf(i) < 0 && g.items[i]))); };
+  const vulSets = () => { const g = DATA[kg.value]; ks.innerHTML = g.lagen.map(l => l.sets.map(s => '<option value="' + s.id + '">' + l.nr + '. ' + esc(s.naam) + '</option>').join('')).join(''); vulVinkjes(); };
+  kg.onchange = () => { gekozen = new Set(); vulSets(); }; ks.onchange = vulVinkjes; vulSets();
+  $('#klalle').onclick = () => { DATA[kg.value].sets[ks.value].items.forEach(i => gekozen.add(i)); vulVinkjes(); };
+  $('#klgeen').onclick = () => { gekozen = new Set(); vulVinkjes(); };
+  $('#klzoek').oninput = function () { const q = norm(this.value); if (q.length < 2) { vulVinkjes(); return; } const g = DATA[kg.value]; vink(Object.keys(g.items).filter(i => norm(g.items[i].n).indexOf(q) >= 0).slice(0, 40)); };
+  plakKoppel('kl', () => DATA[kg.value], () => DATA[kg.value].sets[ks.value].items, () => gekozen, () => { $('#klzoek').value = ''; vink([...gekozen]); });
+  $('#klmaak').onclick = async () => {
+    if (!gekozen.size) { toast('Kies eerst plekken'); return; }
+    if (gekozen.size > KL_MAX) { toast('Kies hooguit ' + KL_MAX + ' plekken'); return; }
+    const b = $('#klmaak'); b.disabled = true; uit.innerHTML = '<p class="klein">Even geduld…</p>';
+    try {
+      const r = await klPost({ actie: 'lijst_maken', lijst: { naam: $('#klnaam').value.trim() || 'Overhoring van school', datum: $('#kldatum').value || '', gebied: kg.value, items: [...gekozen] } });
+      const tot = nlDatum(String(r.verloopt).slice(0, 10)), link = 'https://topoopniveau.nl/?klas=' + r.code;
+      uit.innerHTML = '<div class="klcodeuit"><span class="klein">Klascode</span><b>' + esc(r.code) + '</b><span class="klein">Geldig tot ' + esc(tot) + ' · ' + gekozen.size + ' plekken</span></div>' +
+        '<p class="klein" style="margin:10px 0 4px">Zet de code op het bord, of deel deze link:</p><div class="rij"><input class="invoer" readonly value="' + esc(link) + '" id="kllink" style="max-width:420px;font-size:15px"><button class="knop klein zacht" id="klkopie">Kopieer link</button></div>';
+      $('#klkopie').onclick = () => { const l = $('#kllink'); l.select(); try { navigator.clipboard.writeText(l.value); toast('Link gekopieerd'); } catch (e) { document.execCommand('copy'); } };
+    } catch (e) { uit.innerHTML = '<p class="klein fouttekst">' + esc(e.message) + '</p>'; }
+    b.disabled = false;
+  };
+}
+
+// ---------- lijst van school plakken: de app herkent de plekken, ook met een spelfout ----------
+function herkenLijst(tekst, g, voorkeur) {
+  const regels = String(tekst || '').split(/[\n;,\t•]+/).map(r => r.replace(/^\s*(\d+|[a-z])[.)]\s*/i, '').replace(/\s+/g, ' ').trim()).filter(r => r.length > 1).slice(0, 300);
+  const ids = [], onbekend = [], gekozenUit = [], twijfel = []; const alle = Object.keys(g.items);
+  const neem = (r, kand) => {
+    const inSet = kand.filter(i => (voorkeur || []).indexOf(i) >= 0), k = inSet.length ? inSet : kand;
+    for (const i of k) if (ids.indexOf(i) < 0) ids.push(i);
+    if (k.length > 1) twijfel.push(r + ': ' + k.map(i => soortNaam(g.items[i]).toLowerCase() || g.items[i].n).join(' én '));
+  };
+  for (const r of regels) {
+    const x = norm(zonderHaakjes(r)); if (!x) continue;
+    const precies = alle.filter(i => { const it = g.items[i]; return [it.n].concat(it.alt || []).some(n => norm(n) === x || norm(zonderHaakjes(n)) === x); });
+    if (precies.length) { neem(r, precies); continue; }
+    const bijna = alle.filter(i => keur(r, g.items[i], g) === 'bijna');
+    if (bijna.length && bijna.every(i => g.items[i].n === g.items[bijna[0]].n)) { neem(r, bijna); gekozenUit.push(r + ' → ' + g.items[bijna[0]].n); } else onbekend.push(r);   // Utreht: stad en provincie heten allebei Utrecht
+  }
+  return { ids, onbekend, gekozenUit, twijfel, regels: regels.length };
+}
+function plakHtml(pre) {
+  return '<details class="plak" style="margin:8px 0"><summary class="klein"><b>Lijst van school plakken</b> (de app zoekt de plekken erbij)</summary>' +
+    '<textarea class="invoer" id="' + pre + 'plak" rows="5" style="font-size:15px;margin-top:8px" placeholder="Plak of typ de plekken, elk op een eigen regel of met komma’s ertussen. Bijvoorbeeld: Zwolle, Deventer, IJssel"></textarea>' +
+    '<div class="rij" style="margin-top:8px"><button class="knop klein" id="' + pre + 'herken">Zoek de plekken</button></div><div class="klein" id="' + pre + 'plakuit" role="status" style="margin-top:8px"></div></details>';
+}
+function plakKoppel(pre, g, voorkeur, gekozen, klaar) {
+  const b = $('#' + pre + 'herken'); if (!b) return;
+  b.onclick = () => {
+    const r = herkenLijst($('#' + pre + 'plak').value, g(), voorkeur()); r.ids.forEach(i => gekozen().add(i)); klaar();
+    $('#' + pre + 'plakuit').innerHTML = '<p style="margin:0"><b>' + r.ids.length + ' plekken gevonden</b> en aangevinkt.</p>' +
+      (r.gekozenUit.length ? '<p style="margin:4px 0 0">Verbeterd: ' + r.gekozenUit.map(esc).join(', ') + '.</p>' : '') +
+      (r.twijfel.length ? '<p style="margin:4px 0 0">Dezelfde naam, allebei aangevinkt: ' + r.twijfel.map(esc).join('; ') + '. Haal weg wat niet hoort.</p>' : '') +
+      (r.onbekend.length ? '<p class="fouttekst" style="margin:4px 0 0">Niet gevonden: ' + r.onbekend.map(esc).join(', ') + '. Kies een ander gebied of zoek de plek hieronder.</p>' : '');
+  };
+}
+
 /* ===== Dyslexiemodus (extra leessteun) =====
    Neutrale schakelaar S.leessteun. De ouder zet hem aan in het portaal op op-niveau.nl (komt mee bij koppelen en
    opslaan), of het kind zet hem aan bij Account. We bewaren alleen aan of uit: geen reden, geen verklaring.
@@ -1730,7 +2004,8 @@ function schVoorpagina() {
     '<section class="vpblok"><div class="vpin"><span class="eyebrow">Voor wie en welke niveaus?</span><h2>Van ' + esc(VP.doelgroep) + '</h2>' +
     '<p class="vplead">' + esc(VP.niveaus) + '</p><ol class="vpladder" aria-label="Voor wie">' + VP.ladder.map((g, i) => '<li><b>' + (i + 1) + '</b><span>' + esc(g) + '</span></li>').join('') + '</ol></div></section>' +
     '<section class="vpblok vpgrijs" id="aan-de-slag"><div class="vpin"><div class="kaart vpstartblok"><div><span class="eyebrow">Aan de slag</span><h2>Probeer 7 dagen gratis</h2>' +
-    '<p>U regelt alles op op-niveau.nl: een ouderaccount maken, een of meer apps kiezen en uw kind toevoegen. De eerste 7 dagen zijn gratis. Alle prijzen vindt u op op-niveau.nl. Uw kind heeft geen e-mailadres of wachtwoord nodig: na het inloggen koppelt u het apparaat met een QR-code of link.</p></div>' +
+    '<p>U regelt alles op op-niveau.nl: een ouderaccount maken, een of meer apps kiezen en uw kind toevoegen. De eerste 7 dagen zijn gratis. Alle prijzen vindt u op op-niveau.nl. Uw kind heeft geen e-mailadres of wachtwoord nodig: na het inloggen koppelt u het apparaat met een QR-code of link.</p>' +
+    '<p class="klein">Bent u leerkracht? <a href="#docent" id="vpdocent">Maak een klascode</a> voor de plekken van uw overhoring. Daarvoor heeft u geen account nodig.</p></div>' +
     '<div class="rij vprij"><a class="knop oranje" href="' + b + 'account.html?aanmelden=1">Aanmelden</a><a class="knop zacht" href="' + b + 'prijzen.html">Prijzen</a><a class="knop zacht" href="' + b + 'account.html">Inloggen</a></div>' + (typeof winkelKnoppen === 'function' && winkelKnoppen() ? '<p class="klein" style="margin:14px 0 6px">Of download de gratis app Op Niveau:</p>' + winkelKnoppen() : '') + '</div></div></section>' +
     '<section class="vpblok"><div class="vpin"><span class="eyebrow">Ook Op Niveau</span><h2>Combineer met een andere app</h2>' +
     '<div class="vpzussen">' + VP_VAKKEN.filter(v => v[0] !== VP.vak).map(([k, n, g, x, u]) => '<a class="kaart vpzuskaart" data-vak="' + k + '" href="' + u + '"><span class="eyebrow">' + esc(g) + '</span><h3>' + esc(n) + '</h3><p>' + esc(x) + '</p><b>Meer over ' + esc(n.replace(' op Niveau', '')) + ' →</b></a>').join('') + '</div>' +

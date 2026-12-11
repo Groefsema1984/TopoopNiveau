@@ -39,6 +39,8 @@ for f in geo.laad('ne_50m_admin_0_countries'):
         landen[doel]['g'] = landen[doel]['g'].union(shape(f['geometry']).buffer(0))
 
 landen['RUS']['g'], landen['UKR']['g'] = bouw.krim_bij_oekraine(landen['RUS']['g'], landen['UKR']['g'])
+from feiten_eu import LAND as FEIT_LAND, HOOFDSTAD as FEIT_HFD   # Europese landen en hoofdsteden: zelfde zin als op de Europakaart
+from feiten_wereld import LAND as FEIT_WERELD, STAAT as FEIT_STAAT
 TIPS = {'RUS': 'Het grootste land ter wereld, in Europa én Azië.', 'CAN': 'Het op een na grootste land ter wereld.', 'CHN': 'Het land met de Chinese Muur.',
         'BRA': 'Het grootste land van Zuid-Amerika, met het Amazonegebied.', 'AUS': 'Een land dat ook een heel werelddeel vult.', 'EGY': 'Het land van de piramides en de Nijl.',
         'SUR': 'Hier spreken ze ook Nederlands.', 'IND': 'Een driehoek die in de Indische Oceaan steekt.', 'GRL': 'Het grootste eiland ter wereld, hoort bij Denemarken.',
@@ -50,7 +52,7 @@ TIPS = {'RUS': 'Het grootste land ter wereld, in Europa én Azië.', 'CAN': 'Het
         'JPN': 'Een rij eilanden in de Stille Oceaan.', 'IDN': 'Het grootste eilandenrijk ter wereld.', 'ZAF': 'Helemaal in het zuiden van Afrika.'}
 land_id = {}
 for a3, d in sorted(landen.items()):
-    land_id[a3] = gb.poly('land:' + a3, landnaam(d['p']), 'land', d['g'], TOL, punt_als_klein=2.5, tip=TIPS.get(a3))
+    land_id[a3] = gb.poly('land:' + a3, landnaam(d['p']), 'land', d['g'], TOL, punt_als_klein=2.5, tip=TIPS.get(a3) or FEIT_LAND.get(a3) or FEIT_WERELD.get(a3))
 per_deel = {k: sorted([a for a in landen if landen[a]['deel'] == k], key=lambda a: gb.items[land_id[a]]['n']) for k in DEELNAAM}
 
 # ---------- basiskaart ----------
@@ -96,7 +98,7 @@ hfd_id = {}
 for a3 in landen:
     if a3 in H:
         nl, lon, lat, eng, _ = H[a3]
-        hfd_id[a3] = gb.punt(stad_id(nl, a3), nl, 'hoofdstad', lon, lat, tip='Hoofdstad van ' + met_lw(gb.items[land_id[a3]]['n']) + '.' + (' Volgens de grondwet; de regering zit in La Paz. Ook La Paz rekenen we goed.' if a3 == 'BOL' else ''))
+        hfd_id[a3] = gb.punt(stad_id(nl, a3), nl, 'hoofdstad', lon, lat, hv=land_id[a3], tip='Hoofdstad van ' + met_lw(gb.items[land_id[a3]]['n']) + '.' + (' Volgens de grondwet; de regering zit in La Paz. Ook La Paz rekenen we goed.' if a3 == 'BOL' else ' ' + FEIT_HFD[a3] if a3 in FEIT_HFD else ''))
 
 BEKEND = ['NLD', 'BEL', 'DEU', 'FRA', 'GBR', 'ESP', 'ITA', 'RUS', 'TUR', 'USA', 'CAN', 'MEX', 'BRA', 'ARG', 'SUR', 'CHN', 'IND', 'JPN', 'IDN', 'AUS',
           'NZL', 'EGY', 'MAR', 'ZAF', 'NGA', 'KEN', 'SAU', 'GRL', 'THA', 'PER']
@@ -194,8 +196,10 @@ for f in geo.laad('ne_10m_admin_1_states_provinces'):
                                  tip={'Texas': 'De grootste staat na Alaska.', 'Alaska': 'De grootste staat, ver in het noorden.', 'Florida': 'Het schiereiland in het zuidoosten.',
                                       'California': 'Aan de Stille Oceaan, met Los Angeles en San Francisco.',
                                       'Washington': 'De staat in het noordwesten, met Seattle. De hoofdstad Washington D.C. ligt aan de andere kant, in het oosten.',
-                                      'New York': 'De staat in het noordoosten; de stad New York ligt helemaal in het zuiden ervan.'}.get(p['name'])))
+                                      'New York': 'De staat in het noordoosten; de stad New York ligt helemaal in het zuiden ervan.'}.get(p['name']) or FEIT_STAAT.get(n)))
 staat_ids.sort(key=lambda i: gb.items[i]['n'])
+zonder = [gb.items[i]['n'] for i in list(land_id.values()) + staat_ids if not gb.items[i].get('tip')]
+assert not zonder, 'geen feitzin voor: ' + ', '.join(zonder)   # elk land en elke staat heeft een feitzin
 VS_STEDEN = ['Washington, D.C.', 'New York', 'Los Angeles', 'Chicago', 'Houston', 'Miami', 'San Francisco', 'Seattle', 'Boston', 'Las Vegas', 'New Orleans', 'Denver',
              'Philadelphia', 'Detroit', 'Atlanta', 'Dallas', 'Phoenix', 'Anchorage', 'Honolulu', 'Orlando', 'Salt Lake City']
 vs_ids = []

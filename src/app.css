@@ -1,7 +1,7 @@
 /* Topo op Niveau © 2026 Op Niveau. Huisstijl Op Niveau (2-12-2026): nachtblauwe banner met de golvende pijl,
    Montserrat voor koppen, Lexend voor tekst (uit huisstijl/), vakkleur Topo #9A6B00 (in de banner geel #F7C948). */
 :root{--navy:#0C1D48;--navy2:#16307A;--oranje:#F28C28;--geel:#F7C948;--teal:#22B8A7;--paars:#7B55D6;
- --bg:#F5F6F9;--kaart:#fff;--ink:#17213C;--zacht:#5B6478;--lijn:#E2E5EC;--ring:#ECEEF3;--acc:#9A6B00;--knop:#9A6B00;--donker:#0C1D48;--goed:#2E9C6A;--fout:#D6453D;--goud:#E8AE17;--r:12px;
+ --bg:#F5F6F9;--kaart:#fff;--ink:#17213C;--zacht:#5B6478;--lijn:#E2E5EC;--ring:#ECEEF3;--acc:#946700;--knop:#946700;--donker:#0C1D48;--goed:#2E9C6A;--fout:#D6453D;--goud:#E8AE17;--r:12px;
  --zee:#cfe6ef;--land:#f7f5ef;--buur:#e8e6df;--water:#a8d4e6;--rivier:#3b8fc6;--grensl:#c4bfb2;
  --s0:#d9dce3;--s1:#f5b971;--s2:#93d3a5;--s3:#2E9C6A;
  --schaduw:0 1px 2px rgba(12,29,72,.05);--kop:"Montserrat",system-ui,sans-serif;--tekst:"Lexend",system-ui,sans-serif}
@@ -442,3 +442,39 @@ details.fout-open p{margin:8px 0 0}
 .luisterbalk.vast{position:fixed;left:0;right:0;top:0;max-width:none;height:6px;margin:0;border-radius:0;z-index:9999;opacity:0;pointer-events:none}
 .luisterbalk.vast.aan{opacity:1}
 @media (prefers-reduced-motion:reduce){.luisterbalk{transition:none}}
+/* werkblad afdrukken */
+.werkblad{max-width:900px}
+.wbvink{display:flex;gap:8px;align-items:center;font-size:15px}
+.wbkop{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:6px}
+.wbkop h1{font-size:28px;margin:2px 0 0}
+.wbnaam{font-weight:700;white-space:nowrap}.wbnaam span{display:inline-block;width:200px;border-bottom:1.5px solid #333;margin-left:6px}
+.wbuitleg{margin:4px 0 12px}
+#wbkaart.kaartvak{aspect-ratio:auto;height:560px;touch-action:auto}
+.wblijst{list-style:none;padding:0;margin:16px 0 0;columns:2;column-gap:32px}
+.wblijst li{display:flex;align-items:baseline;gap:6px;break-inside:avoid;padding:7px 0}
+.wbnr{font-weight:800;min-width:28px}.wbsoort{font-size:12px;color:#666;min-width:70px}
+.wblijn{flex:1;border-bottom:1px solid #999;min-height:20px;font-weight:700;color:#8a4a0a}
+@media print{
+  @page{size:A4 portrait;margin:12mm}
+  body[data-scherm=werkblad] .topnav,body[data-scherm=werkblad] footer.onder,body[data-scherm=werkblad] .wbknoppen,body[data-scherm=werkblad] .luisterbalk,body[data-scherm=werkblad] #toast{display:none!important}
+  html:has(body[data-scherm=werkblad]),body[data-scherm=werkblad]{background:#fff!important}.werkblad .wbuitleg{margin:2px 0 8px}
+  .werkblad{padding:0;max-width:none}
+  #wbkaart.kaartvak{height:146mm;border-color:#999;break-inside:avoid}
+  .wblijst{columns:3;column-gap:20px;margin-top:10px}.wblijst li{padding:3px 0}.wbsoort{min-width:0;font-size:10px}
+}
+.wbrond{fill:#fff;stroke:#111}
+.wbcijfer{font-family:var(--kop);font-weight:900;fill:#111;pointer-events:none}
+.wbstreep{stroke:#111}
+
+/* klascode */
+.klcode{max-width:150px;font:800 22px var(--kop);letter-spacing:.12em;text-transform:uppercase;text-align:center}
+.klcodeuit{display:inline-flex;flex-direction:column;gap:2px;padding:14px 22px;border:2px dashed var(--lijn);border-radius:var(--r)}
+.klcodeuit b{font:900 40px var(--kop);letter-spacing:.18em}
+.fouttekst{color:#b42318}
+.wbbol{fill:#e8590c;stroke:#111}
+/* aanwijzen met het toetsenbord */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.kbtip{display:none}body.kb .kbtip{display:inline}
+.kbring{fill:none;stroke:#0c1d48;pointer-events:none}
+.kaartvak svg:focus-visible{outline:3px solid #0c1d48;outline-offset:-3px}
+.zetlijn{stroke:#0c1d48;fill:none;pointer-events:none}

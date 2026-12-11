@@ -237,6 +237,11 @@ class Gebied:
 
     def schrijf(self):
         import namen
+        from feiten_plekken import FEIT   # feitzin bij elke plek op de Europa- en wereldkaart
+        for i, it in self.items.items():
+            if not it.get('tip') and i in FEIT: it['tip'] = FEIT[i]
+        zonder = [it['n'] for i, it in self.items.items() if not it.get('tip')]
+        assert not zonder, 'geen feitzin voor: ' + ', '.join(zonder)
         namen.afwerken(self.items, self.lagen)
         uit = {'id': self.id, 'naam': self.naam, 'vb': self.vb, 'basis': self.basis, 'lagen': self.lagen, 'items': self.items}
         js = 'TOPO_DATA(' + json.dumps(uit, ensure_ascii=False, separators=(',', ':')) + ');\n'
