@@ -61,11 +61,14 @@ function opnDossierVak() {
 // in een hogere groep aan bod komen. Groep 3 begint bij groep 4 (Mijn eerste kaart); middelbare school = alles.
 function topoGroepKiezen() {
   SCHERM = 'spel'; document.body.dataset.scherm = 'spel'; try { profiel(); band(''); } catch (e) { }
-  const knop = (g, t) => '<button class="knop zacht" type="button" data-groep="' + g + '">' + t + '</button>';
+  // Groep al gekozen in de app (OPN_GROEP 3-14, zie opnapp.js): die knop staat dan klaar
+  const vk = globalThis.OPN_GROEP ? Math.min(9, OPN_GROEP) : 0;
+  const knop = (g, t) => '<button class="knop' + (g === vk ? '' : ' zacht') + '" type="button" data-groep="' + g + '">' + t + '</button>';
   app().innerHTML = '<div class="wrap smal"><div class="kaart"><span class="eyebrow">Instaptoets</span><h1 style="font-size:26px;margin:6px 0 12px">In welke groep zit je?</h1>' +
     '<p class="klein zacht">Dan krijg je alleen vragen die bij jouw groep passen.</p><div class="rij" style="flex-wrap:wrap;gap:10px;margin-top:12px">' +
     [3, 4, 5, 6, 7, 8].map(g => knop(g, 'Groep ' + g)).join('') + knop(9, 'Middelbare school') + '</div></div></div>';
   app().querySelectorAll('[data-groep]').forEach(b => b.onclick = () => {
     const g = +b.dataset.groep; S.groep = g; bewaar(); startInstap(DATA.nl, Math.max(2, g - 2));
   });
+  const klaar = app().querySelector('[data-groep="' + vk + '"]'); if (klaar) klaar.focus();
 }
