@@ -82,14 +82,18 @@ function kiesRonde(ids, n) {
 function kiesRonde2(ids, n) {
   // maximaal 4 nieuwe plekken tegelijk; daarna komen ze pas als de vorige gekend zijn
   const bezig = ids.filter(id => stap(id) === 1).length;
-  const nieuw = ids.filter(id => stap(id) === 0); const ruimte = Math.max(1, 4 - bezig);
+  // vaste regel (Sander 12-12): elke plek hooguit één keer per ronde. Kent het kind nog weinig plekken, dan mogen er
+  // iets meer nieuwe bij (tot de ronde 6 plekken heeft), anders wordt de ronde te kort.
+  const nieuw = ids.filter(id => stap(id) === 0), bekend = ids.length - nieuw.length; const ruimte = Math.max(1, 4 - bezig, Math.min(6, n) - bekend);
   const toegestaan = new Set(ids.filter(id => stap(id) !== 0).concat(schud(nieuw).slice(0, ruimte)));
   const pool = ids.filter(id => toegestaan.has(id));
-  const uit = []; let vorige = null;
+  const uit = [];
   for (let i = 0; i < n; i++) {
-    let tot = 0; const w = pool.map(id => { let g = gewicht(id); if (id === vorige) g = 0; if (uit.filter(x => x === id).length >= 3) g = 0; tot += g; return g; });
+    // geen tweeling: dezelfde plek niet nog eens in deze ronde, ook niet in een andere vorm
+    let tot = 0; const w = pool.map(id => { let g = gewicht(id); if (uit.indexOf(id) >= 0) g = 0; tot += g; return g; });
     if (!tot) break; let r = Math.random() * tot, k = 0; while (r > w[k] && k < pool.length - 1) { r -= w[k]; k++; }
-    uit.push(pool[k]); vorige = pool[k];
+    if (!w[k]) k = w.findIndex(x => x > 0);   // afronding: nooit een plek met gewicht 0 (al gevraagd)
+    uit.push(pool[k]);
   }
   return uit;
 }
