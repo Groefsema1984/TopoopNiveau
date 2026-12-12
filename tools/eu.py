@@ -252,6 +252,7 @@ for f in geo.laad('ne_10m_admin_1_states_provinces'):
         nl = {'Luik': 'Luik (provincie)', 'Namen': 'Namen (provincie)'}.get(nl, nl)
         deel[a3].append(gb.poly('regio:%s:%s' % (bouw.iso2(a3), slug(nl)), nl, 'land', shape(f['geometry']).buffer(0), 0.3, punt_als_klein=1.5))
 
+from waarom_eu import WAAROM as WAAROM_EU   # ronde 5
 # ---------- lagen ----------
 vb = VB
 land_regio = lambda r: [land_id[a] for a in REGIO[r]]
@@ -270,7 +271,8 @@ lagen = [
     {'nr': 4, 'naam': 'Gebergtes en gebieden', 'sets': [
         gb.set_('eu-4-bergen', 'Gebergtes', [i for i in berg_ids if i], 'Van de Alpen tot de Oeral.'),
         gb.set_('eu-4-eilanden', 'Eilanden', [i for i in eiland_ids if i], 'Grote en bekende eilanden.'),
-        gb.set_('eu-4-gebieden', 'Schiereilanden en streken', [i for i in schier_ids if i], 'Schiereilanden, vlaktes en streken.')]},
+        gb.set_('eu-4-gebieden', 'Schiereilanden en streken', [i for i in schier_ids if i], 'Schiereilanden, vlaktes en streken.'),
+        dict(gb.set_('eu-4-waarom', 'Waarom ligt het daar?', [w['id'] for w in WAAROM_EU], 'Voor groep 8 en de brugklas: waarom heeft Noorwegen fjorden en waarom ligt Venetië in het water?', vb), waarom=WAAROM_EU)]},
     {'nr': 5, 'naam': 'Dieper per land', 'sets': [
         gb.set_('eu-5-de-staten', 'Duitsland: deelstaten', deel['DEU'], 'De 16 deelstaten van Duitsland.'),
         gb.set_('eu-5-de', 'Duitsland: steden', dieper['DEU'], 'De bekende steden van Duitsland.'),

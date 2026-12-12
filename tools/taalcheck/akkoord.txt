@@ -21,6 +21,7 @@ MORFOLOGIK_RULE_NL_NL | Garonne | Een stad aan de Garonne, bekend om de wijn.
 MORFOLOGIK_RULE_NL_NL | Hindelooper | Ligt in Friesland. Bekend om het beschilderde Hindelooper houtwerk.
 MORFOLOGIK_RULE_NL_NL | Kameroenberg | Hier ligt de Kameroenberg, een vulkaan.
 MORFOLOGIK_RULE_NL_NL | Karelsbrug | Hoofdstad van Tsjechië. Bekend om de Karelsbrug over de Moldau.
+MORFOLOGIK_RULE_NL_NL | Kielerkanaal | Een Duitse havenstad aan de Oostzee. Hier begint het Kielerkanaal naar de Noordzee.
 MORFOLOGIK_RULE_NL_NL | Koera | Hoofdstad van Georgië. Ligt aan de rivier de Koera.
 MORFOLOGIK_RULE_NL_NL | Massif | Massif Central
 MORFOLOGIK_RULE_NL_NL | Menkemaborg | Ligt in Groningen. Hier staat de Menkemaborg, een oud landhuis met een gracht.
@@ -41,6 +42,7 @@ MORFOLOGIK_RULE_NL_NL | Verde | Cabo Verde
 MORFOLOGIK_RULE_NL_NL | Vitosja | Hoofdstad van Bulgarije. Ligt aan de voet van de berg Vitosja.
 MORFOLOGIK_RULE_NL_NL | Wildlands | Ligt in Drenthe. De grootste stad van Drenthe, met dierenpark Wildlands.
 MORFOLOGIK_RULE_NL_NL | Wolderwijd | Ligt in Flevoland, aan het Wolderwijd.
+MORFOLOGIK_RULE_NL_NL | Wolderwijd | Ligt in Flevoland, aan het Wolderwijd. Een jonge plaats: gebouwd vanaf 1984.
 MORFOLOGIK_RULE_NL_NL | Woudagemaal | Ligt in Friesland, aan het IJsselmeer. Hier staat het Woudagemaal.
 MORFOLOGIK_RULE_NL_NL | Zemlja | Novaja Zemlja
 MORFOLOGIK_RULE_NL_NL | Zuidoost- | Eerst Nederland en de buren, daarna West-, Noord-, Midden-, Zuid-, Zuidoost- en Oost-Europa. Tot slot alle landen door elkaar.
