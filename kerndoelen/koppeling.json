@@ -382,6 +382,15 @@
    "groep": "groep 7-8",
    "naam": "Europa: Schiereilanden en streken"
   },
+  "eu-4-waarom": {
+   "kd": [
+    "PO-26A",
+    "PO-26B"
+   ],
+   "ref": "",
+   "groep": "groep 8",
+   "naam": "Europa: Waarom ligt het daar?"
+  },
   "eu-5-de-staten": {
    "kd": [
     "VO-25A"

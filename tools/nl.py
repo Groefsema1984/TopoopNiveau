@@ -293,6 +293,11 @@ lagen = [
 
 import namen
 namen.afwerken(items, lagen)
+_tips = {}
+for _i, _it in items.items():
+    _tips.setdefault(_it.get('tip'), []).append(_i)
+_dubbel = [' en '.join(v) for t, v in _tips.items() if t and len(v) > 1]
+assert not _dubbel, 'dezelfde feitzin bij: ' + '; '.join(_dubbel)   # ronde 5: elke plek een eigen kenmerk
 from onthoud_nl import ONTHOUD
 for l in lagen:
     for st in l['sets']:

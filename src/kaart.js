@@ -41,7 +41,7 @@ class Kaart {
     this.lBoven = el('g', { class: 'boven' }, svg);
     const BOVEN = { water: 1, meer: 1, rivier: 1 };
     for (const b of gebied.basis) el('path', { d: b.d, class: 'k-' + b.k + ' ks' }, BOVEN[b.k] ? this.lBoven : this.lBasis);
-    this.lGebied = el('g', {}, svg); this.lLijn = el('g', {}, svg); this.lPunt = el('g', {}, svg); this.lLbl = el('g', {}, svg); this.lExtra = el('g', {}, svg);
+    this.lGebied = el('g', {}, svg); this.lLijn = el('g', {}, svg); this.lPunt = el('g', {}, svg); this.lLbl = el('g', {}, svg); this.lNr = el('g', { class: 'nrlaag' }, svg); this.lExtra = el('g', {}, svg);
     this.nodes = {}; this.ids = [];
     this.vb = gebied.vb.slice(); this.thuis = gebied.vb.slice();
     if (!this.opt.klein) {
@@ -90,6 +90,32 @@ class Kaart {
     for (const id of Object.keys(this.nodes)) { const n = this.nodes[id]; if (n.tagName === 'circle') n.setAttribute('r', pr); else if (n.classList.contains('it-lijn')) n.style.strokeWidth = this.opt.klein ? 2 : 5; }
     for (const t of this.lLbl.children) { t.style.fontSize = (13 * u) + 'px'; t.style.strokeWidth = (3.5 * u) + 'px'; if (t.dataset.punt === '1') t.setAttribute('dx', 8 * u); }
     if (this._puls) this._puls.setAttribute('r', 16 * u);
+    if (this._nr && Math.abs(u - this._nrU) > this._nrU * 0.02) this.tekenNummers();
+  }
+  // ---- nummers in witte rondjes (werkblad en toets): rondjes wijken uit, met een steeltje en een oranje bolletje op de plek ----
+  // lijst = [id, ...] in volgorde (nummer = plaats + 1); nu = index van het nummer dat nu gevraagd wordt (oranje rondje)
+  nummers(lijst, nu) { this._nr = lijst ? lijst.slice() : null; this._nrNu = nu; this._nrU = 0; this.tekenNummers(); }
+  nummerNu(nu) { this._nrNu = nu; for (const c of this.lNr.querySelectorAll('.wbrond')) c.classList.toggle('nu', +c.dataset.i === nu); }
+  tekenNummers() {
+    const L = this.lNr; L.innerHTML = ''; if (!this._nr) return;
+    const u = this._nrU = this.u(), r = 12 * u, I = this.g.items;
+    const b = this._nr.map((id, i) => { const it = I[id], p = it.v === 'punt' ? it.p : it.lp; const op = it.v === 'punt'; return { i, ax: p[0], ay: p[1], x: p[0] + (op ? 1.6 * r : 0), y: p[1] - (op ? 1.6 * r : 0), op }; });
+    for (let k = 0; k < 200; k++) {
+      for (let a = 0; a < b.length; a++) for (let c = a + 1; c < b.length; c++) {
+        const A = b[a], C = b[c]; let dx = C.x - A.x, dy = C.y - A.y, d = Math.hypot(dx, dy); const min = 2 * r + 3 * u;
+        if (d < min) { if (d < 1e-6) { dx = 1; dy = 0; d = 1; } const f = (min - d) / 2; A.x -= dx / d * f; A.y -= dy / d * f; C.x += dx / d * f; C.y += dy / d * f; }
+      }
+      for (const B of b) { // een rondje mag zijn eigen stip niet bedekken, en ook geen andere stip
+        for (const P of b) { if (!P.op) continue; const dx = B.x - P.ax, dy = B.y - P.ay, d = Math.hypot(dx, dy), min = r + 5 * u; if (d < min) { const ex = d < 1e-6 ? 1 : dx / d, ey = d < 1e-6 ? -1 : dy / d; B.x = P.ax + ex * min; B.y = P.ay + ey * min; } }
+        const ver = B.op ? 1.6 * r : 0; const dx = B.x - B.ax, dy = B.y - B.ay, d = Math.hypot(dx, dy); if (d > ver + r) { B.x -= dx * 0.03; B.y -= dy * 0.03; }
+      }
+    }
+    for (const B of b) if (Math.hypot(B.x - B.ax, B.y - B.ay) > r * 0.9) el('line', { x1: B.ax, y1: B.ay, x2: B.x, y2: B.y, class: 'wbstreep', 'stroke-width': 1.4 * u }, L);
+    for (const B of b) if (B.op || Math.hypot(B.x - B.ax, B.y - B.ay) > r * 0.9) el('circle', { cx: B.ax, cy: B.ay, r: 4 * u, class: 'wbbol', 'stroke-width': 1.3 * u }, L);
+    for (const B of b) {
+      el('circle', { cx: B.x, cy: B.y, r, class: 'wbrond' + (B.i === this._nrNu ? ' nu' : ''), 'stroke-width': 1.8 * u, 'data-i': B.i }, L);
+      const t = el('text', { x: B.x, y: B.y + 0.5 * u, class: 'wbcijfer', 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': (B.i + 1 > 9 ? 13 : 15) * u }, L); t.textContent = String(B.i + 1);
+    }
   }
   zet(vb, thuis) { if (thuis) this.thuis = vb.slice(); this.vb = vb.slice(); this.svg.setAttribute('viewBox', this.vb.map(v => +v.toFixed(2)).join(' ')); this.schaal(); }
   zoomRond(f, cx, cy) {

@@ -242,7 +242,17 @@ class Gebied:
             if not it.get('tip') and i in FEIT: it['tip'] = FEIT[i]
         zonder = [it['n'] for i, it in self.items.items() if not it.get('tip')]
         assert not zonder, 'geen feitzin voor: ' + ', '.join(zonder)
+        gezien = {}
+        for i, it in self.items.items():
+            gezien.setdefault(it['tip'], []).append(i)
+        dubbel = [' en '.join(v) for v in gezien.values() if len(v) > 1]
+        assert not dubbel, 'dezelfde feitzin bij: ' + '; '.join(dubbel)   # ronde 5: elke plek een eigen kenmerk
         namen.afwerken(self.items, self.lagen)
+        from onthoud_wereld import ONTHOUD   # Zo onthoud je ze (ronde 5)
+        for l in self.lagen:
+            for st in l['sets']:
+                assert st['id'] in ONTHOUD, 'geen "Zo onthoud je ze" voor ' + st['id']
+                st['onthoud'] = ONTHOUD[st['id']]
         uit = {'id': self.id, 'naam': self.naam, 'vb': self.vb, 'basis': self.basis, 'lagen': self.lagen, 'items': self.items}
         js = 'TOPO_DATA(' + json.dumps(uit, ensure_ascii=False, separators=(',', ':')) + ');\n'
         pad = os.path.join(HIER, '..', 'data', self.id + '.js')
