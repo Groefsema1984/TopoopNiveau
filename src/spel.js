@@ -28,7 +28,6 @@ function startSpel(g, set, m) {
   if (m === 'puz') return puzzel();
   if (m === 'race') { R.qs = []; R.eind = Date.now() + (leesSteun() ? 90000 : 60000); R.goed = 0; return volgendeRace(); }
   R.qs = m === 'oef' ? kiesRonde(ids, Math.min(RONDE, Math.max(6, ids.length * 2))) : schud(ids).slice(0, Math.min(RONDE, ids.length));
-  if (m !== 'oef' && R.qs.length < RONDE && ids.length > 3) R.qs = R.qs.concat(schud(ids).slice(0, RONDE - R.qs.length));
   volgende();
 }
 function volgende() {
@@ -36,6 +35,7 @@ function volgende() {
   const id = R.qs[R.i]; R.id = id; R.vorm = R.m === 'oef' ? vorm(id) : R.m === 'start' ? (R.i % 3 === 2 ? 'aan' : 'ben') : R.m;   // instaptoets: nooit drie keer meerkeuze, elke derde vraag aanwijzen op de kaart
   if (R.m === 'oef' && R.vorm === 'schr' && leesSteun() && Math.random() < 0.5) R.vorm = 'aan';   // dyslexiemodus: minder typen
   R.kop = R.m === 'oef' && R.vorm !== 'ben' && stap(id) >= 2 && Math.random() < 0.35 ? kopVorm(id) : null;   // koppelvraag: land en hoofdstad, plaats en provincie
+  if (R.kop) { const it = R.g.items[id], doel = /^hv|^vh/.test(R.kop) ? it.hv : it.in; if (R.qs.indexOf(doel) >= 0) R.kop = null; }   // geen tweeling: de hoofdstad of provincie zelf zit al in deze ronde
   R.poging = 0; R.opts = null;
   vgBalk(); kleurNu(); KAART.doel(null); KAART.wisExtra(); KAART.labels([]);
   if (R.kop) return vraagKoppel(id);
@@ -82,7 +82,7 @@ function noodrem(id, melding) {
   R.ft = R.ft || {}; R.ft[id] = (R.ft[id] || 0) + 1; if (R.ft[id] < 2) return;
   S.park = S.park || {}; S.park[id] = Date.now() + 2 * DAG; bewaar();
   const rest = R.qs.slice(R.i + 1).filter(x => x !== id);
-  const bekend = R.set.items.filter(x => x !== id && stap(x) >= 2 && !geparkeerd(x));
+  const bekend = R.set.items.filter(x => x !== id && stap(x) >= 2 && !geparkeerd(x) && R.qs.indexOf(x) < 0);   // geen tweeling
   if (bekend.length) rest.unshift(schud(bekend)[0]);
   R.qs = R.qs.slice(0, R.i + 1).concat(rest);
   const I = R.g.items, [x0, y0] = plekVan(I[id]); const afst = x => { const q = plekVan(I[x]); return (q[0] - x0) ** 2 + (q[1] - y0) ** 2; };
@@ -283,7 +283,8 @@ function ontdekken() {
 }
 // ---- snelheidsrace ----
 function volgendeRace() {
-  const ids = R.set.items; const id = schud(ids.filter(x => x !== R.id))[0] || ids[0]; R.id = id; R.qs.push(id);
+  const ids = R.set.items; const id = schud(ids.filter(x => R.qs.indexOf(x) < 0))[0]; if (!id) return raceEinde();   // elke plek één keer; alles gehad = klaar
+  R.id = id; R.qs.push(id);
   const it = R.g.items[id]; kleurNu(); KAART.doel(null); KAART.wisExtra();
   const rest = () => Math.max(0, Math.ceil((R.eind - Date.now()) / 1000));
   $('#pv').innerHTML = '<div class="kaart"><div class="rij"><span class="klok" id="klok">' + rest() + '</span><span class="zacht">seconden</span><span class="sp"></span><b style="font-size:24px">' + R.goed + '</b><span class="zacht">goed</span></div><div class="vraag" style="margin-top:10px">Wijs <b>' + esc(metLw(it)) + '</b> aan.</div></div>';
@@ -296,8 +297,8 @@ function volgendeRace() {
   };
 }
 function raceEinde() {
-  KAART.opTik = null; const k = R.set.id + ':race'; const rec = R.goed > (S.best[k] || 0); S.best[k] = Math.max(S.best[k] || 0, R.goed); rondeKlaar(); bewaar(); kleurNu();
-  $('#pv').innerHTML = '<div class="kaart"><span class="eyebrow">Tijd is om</span><h2 style="font-size:32px;margin:6px 0">' + R.goed + ' goed in 60 seconden</h2><p>' + (rec ? 'Nieuw record!' : 'Je record is ' + S.best[k] + '.') + '</p><div class="rij"><button class="knop" id="nog">Nog een keer</button><button class="knop zacht" id="kies">Ander spel</button></div></div>';
+  KAART.opTik = null; if (R.klok) { clearInterval(R.klok); R.klok = null; } const alles = R.qs.length >= R.set.items.length && Date.now() < R.eind; const k = R.set.id + ':race'; const rec = R.goed > (S.best[k] || 0); S.best[k] = Math.max(S.best[k] || 0, R.goed); rondeKlaar(); bewaar(); kleurNu();
+  $('#pv').innerHTML = '<div class="kaart"><span class="eyebrow">' + (alles ? 'Alle plekken gehad' : 'Tijd is om') + '</span><h2 style="font-size:32px;margin:6px 0">' + R.goed + ' goed' + (alles ? ' van de ' + R.qs.length : ' in ' + Math.round((R.eind - R.start) / 1000) + ' seconden') + '</h2><p>' + (rec ? 'Nieuw record!' : 'Je record is ' + S.best[k] + '.') + '</p><div class="rij"><button class="knop" id="nog">Nog een keer</button><button class="knop zacht" id="kies">Ander spel</button></div></div>';
   $('#nog').onclick = () => startSpel(R.g, R.set, 'race'); $('#kies').onclick = () => terugNaarSet(R.g, R.set); sterFeest();
 }
 const nlDatum = d => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d || ''); return m ? (+m[3]) + '-' + (+m[2]) + '-' + m[1] : (d || ''); };

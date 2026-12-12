@@ -21,13 +21,16 @@ T.toetsGoed('b'); ok(T.stap('b') === 3, 'goed in de toets is beheerst');
 ok(T.pctGekend(['a', 'b', 'c', 'd']) === 25, 'percentage gekend');
 ok(T.pctGevuld(['b']) === 100, 'kaart gevuld');
 
-// adaptief: nooit meer dan 4 nieuwe plekken tegelijk, nooit twee keer dezelfde achter elkaar
+// adaptief: weinig nieuwe plekken tegelijk (een eerste ronde hooguit 6), en elke plek hooguit één keer per ronde (regel Sander 12-12)
 const ids = Array.from({ length: 30 }, (_, i) => 'p' + i);
 for (let k = 0; k < 50; k++) {
   const r = T.kiesRonde(ids, 12);
-  ok(new Set(r).size <= 4, 'hooguit 4 nieuwe plekken in een eerste ronde');
-  ok(r.every((x, i) => i === 0 || r[i - 1] !== x), 'niet twee keer dezelfde achter elkaar');
+  ok(r.length <= 6 && r.length >= 1, 'hooguit 6 nieuwe plekken in een eerste ronde');
+  ok(new Set(r).size === r.length, 'geen tweeling: elke plek één keer per ronde');
 }
+const gemengd = Array.from({ length: 20 }, (_, i) => 'm' + i);
+gemengd.slice(0, 10).forEach(id => { T.noteer(id, true); T.noteer(id, true); });
+for (let k = 0; k < 50; k++) { const r = T.kiesRonde(gemengd, 12); ok(new Set(r).size === r.length && r.length >= 6, 'gemengde ronde zonder tweelingen'); }
 ok(T.vorm('p0') === 'ben', 'een nieuwe plek begint met kiezen uit vier namen');
 
 // nakijken van getypte namen
