@@ -9,6 +9,7 @@ const POORT = 8799, root = path.join(__dirname, '..');
   try {
     for (const breed of [1280, 390]) {
       const p = await b.newPage({ viewport: { width: breed, height: 900 } });
+      await p.route('**/*', r => /^http:\/\/(localhost|127\.0\.0\.1)[:/]/.test(r.request().url()) ? r.continue() : r.abort());   // alleen de app zelf: geen stem of server van buiten (CORS vanaf localhost)
       p.on('pageerror', e => fouten.push(breed + ': ' + e.message)); p.on('console', m => { if (m.type() === 'error' && !/^Failed to load resource: net::ERR_/.test(m.text())) fouten.push(breed + ': ' + m.text()); });   // geen netwerk (stem, server) is geen fout in de app
       // zonder koppeling: voorpagina, oefenen zit dicht
       await p.goto('http://localhost:' + POORT + '/'); await p.waitForSelector('.vp');
