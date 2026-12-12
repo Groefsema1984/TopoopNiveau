@@ -15,9 +15,13 @@ function band(eyb, titel, tekst, extra) { const b = $('#bandhero'); if (!b) retu
 
 function schWelkom() {
   band('Groep 4 tot en met de brugklas', 'Topografie op een echte kaart', 'Nederland, Europa en de wereld. De kaart kleurt groen als je het kent.');
-  app().innerHTML = '<div class="wrap"><div class="welkom kaart"><span class="eyebrow">Welkom</span><h1>Topo op Niveau</h1><p class="zacht">Leer Nederland, Europa en de wereld kennen. Je oefent op een echte kaart, en de kaart kleurt groen als je het kent. Hoe heet jij?</p><input class="invoer" id="nm" maxlength="20" autocomplete="off" spellcheck="false" style="text-align:center"><button class="knop groot" id="ok">Start</button>' + (gezinAan() && !S.gezin ? '<button class="terug" id="gzWelkom" style="margin-top:8px">Ik heb een koppelcode van mijn ouder</button>' : '') + '</div></div>';
-  const ok = () => { const v = $('#nm').value.trim(); if (!v) { $('#nm').focus(); return; } S.naam = v.slice(0, 20); bewaar(); zeg('Welkom, ' + S.naam + '!', true); go('home'); };
-  $('#ok').onclick = ok; const gzw = $('#gzWelkom'); if (gzw) gzw.onclick = () => go('gezinKoppel'); $('#nm').addEventListener('keydown', e => { if (e.key === 'Enter') ok(); }); $('#nm').focus();
+  // geen naam vragen (anoniem door ontwerp, zoals de andere vakken) en niet vanzelf voorlezen: alleen de groep kiezen
+  const knop = (g, t) => '<button class="knop' + (g === S.groep ? '' : ' zacht') + '" type="button" data-wgroep="' + g + '">' + t + '</button>';
+  app().innerHTML = '<div class="wrap"><div class="welkom kaart"><span class="eyebrow">Welkom</span><h1>Topo op Niveau</h1><p class="zacht">Leer Nederland, Europa en de wereld kennen. Je oefent op een echte kaart, en de kaart kleurt groen als je het kent. In welke groep zit je?</p>' +
+    '<div class="rij" style="flex-wrap:wrap;gap:10px;justify-content:center;margin:8px 0 4px">' + [3, 4, 5, 6, 7, 8].map(g => knop(g, 'Groep ' + g)).join('') + knop(9, 'Middelbare school') + '</div>' +
+    (gezinAan() && !S.gezin ? '<button class="terug" id="gzWelkom" style="margin-top:8px">Ik heb een koppelcode van mijn ouder</button>' : '') + '</div></div>';
+  app().querySelectorAll('[data-wgroep]').forEach(b => b.onclick = () => { S.groep = +b.dataset.wgroep; S.naam = S.naam || 'Jij'; bewaar(); go('home'); });
+  const gzw = $('#gzWelkom'); if (gzw) gzw.onclick = () => go('gezinKoppel');
 }
 
 // ---------- dashboard ----------
@@ -47,7 +51,7 @@ function schHome() {
       (n != null && n >= 0 ? '<div class="aftel"><span class="n">' + n + '</span><span class="klein">' + (n === 0 ? 'vandaag is<br>de toets' : n === 1 ? 'dag tot<br>de toets' : 'dagen tot<br>de toets') + '</span></div>' : '') +
       '<button class="knop" data-ov="' + o.id + '">Oefenen</button></div><div style="margin-top:12px">' + balk(o.items) + '</div></div>';
   }
-  band('Nederland · Europa · Wereld', 'Hallo ' + esc(S.naam) + '!', 'Kies een kaart. Hoe meer je oefent, hoe meer de kaart vol kleurt.');
+  band('Nederland · Europa · Wereld', (S.naam === 'Jij' ? 'Hallo!' : 'Hallo ' + esc(S.naam) + '!'), 'Kies een kaart. Hoe meer je oefent, hoe meer de kaart vol kleurt.');
   h += '<div class="sectie">Jouw kaarten</div><div class="werelden">';
   for (const G of GEBIEDEN) { const g = DATA[G.id]; if (!g) continue; const ids = idsVanGebied(g); h += '<button class="wereld" data-g="' + G.id + '"><span class="mini" id="mini-' + G.id + '"></span><span class="tx"><h3>' + G.naam + '</h3><span class="zacht klein">' + G.sub + '</span><span class="kaartstand">' + kaartDonut(ids, 76) + '<span><b>' + pctGevuld(ids) + '%</b> van de kaart gevuld<small>' + pctGekend(ids) + '% van de plekken gekend</small></span></span></span></button>'; }
   h += '</div><div class="legenda" style="margin-top:12px"><span><i style="background:var(--s0)"></i>nog niet geoefend</span><span><i style="background:var(--s1)"></i>bezig</span><span><i style="background:var(--s2)"></i>gekend</span><span><i style="background:var(--s3)"></i>beheerst</span></div>';
@@ -146,7 +150,7 @@ function onthoudKoppel(set) {
   if (!set.onthoud) return;
   const eerste = !(S.onthoud && S.onthoud[set.id]);
   S.onthoud = S.onthoud || {}; S.onthoud[set.id] = 1; bewaar();
-  const k = $('#onthoudlees'); if (k) k.onclick = () => zeg(set.onthoud);
+  const k = $('#onthoudlees'); if (k) k.onclick = () => zegNu(set.onthoud);
   if (eerste && leesSteun()) zeg('Zo onthoud je ze. ' + set.onthoud);
 }
 // ---------- foutenbank: plekken die de noodrem heeft geparkeerd ----------

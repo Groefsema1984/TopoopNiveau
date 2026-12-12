@@ -1,4 +1,4 @@
-const BOUW = 'a4e8eeadac';
+const BOUW = 'fa2f906ed9';
 // ===== Op Niveau-app (App Store en Google Play) · © 2026 Op Niveau =====
 // De winkel-app zet "OpNiveauApp" in de user-agent. Dan: geen uitleg over het beginscherm, geen betaalknoppen (inStoreApp),
 // een knop terug naar alle vakken, en na het koppelen terug naar op-niveau.nl (zo koppelt één link alle vakken achter elkaar).
@@ -244,7 +244,8 @@ function winkelKnoppen() {
 // Op Niveau · voorleesstem Aoede (Google Chirp 3 HD). Zelfde bestand in alle vakken: bij een wijziging overal bijwerken.
 // De app stuurt alleen de tekst van een zin en de taal naar de server van Op Niveau (functie "stem"), nooit iets over het kind.
 // De server neemt elke zin één keer op en geeft een vast geluidsbestand terug. Lukt dat niet (geen internet, dagrem vol, oude browser),
-// dan leest de app die zin voor met de stem van het apparaat, zoals vroeger.
+// dan proberen we het nog een keer. Lukt het dan nog niet, dan stopt het voorlezen met een korte melding.
+// Vaste regel Sander (12-12): alleen Aoede, NOOIT de computerstem als terugval (aoedeApparaat wordt niet meer gebruikt).
 const AOEDE = { url: 'https://pgdnappzbdlukhtjpkhk.supabase.co/functions/v1/stem', uit: false, vol: false, urls: new Map(), el: null, beurt: 0, klaar: null, bezig: false };
 function aoedeOntgrendel() {   // iPhone/iPad: geluid mag pas na een tik; tijdens de tik het audio-element even stil laten spelen
   try { if (AOEDE.el || typeof Audio === 'undefined') return; const a = new Audio(); AOEDE.el = a;
@@ -321,9 +322,13 @@ async function aoedeLees(stukken, o = {}) {
     if (url && await aoedeSpeel(url, o.aoedeTempo || 1)) { aoedeBalkZinKlaar(); continue; }
     if (url && beurt === AOEDE.beurt && await aoedeSpeel(url, o.aoedeTempo || 1)) { aoedeBalkZinKlaar(); continue; }   // afspelen geweigerd (bijv. nog geen tik gehad): nog één keer
     if (beurt !== AOEDE.beurt) return;
-    aoedeBalkZin(z.length, false, o.tempo || 1);
-    await aoedeApparaat(z, taal, o.tempo || 1, o.stem ? o.stem(taal) : null);
-    aoedeBalkZinKlaar();
+    if (!url && !AOEDE.vol) { await new Promise(r => setTimeout(r, 1500)); if (beurt !== AOEDE.beurt) return; url = await aoedeUrl(z, taal);   // derde poging na een korte pauze
+      if (url && await aoedeSpeel(url, o.aoedeTempo || 1)) { aoedeBalkZinKlaar(); continue; } }
+    if (beurt !== AOEDE.beurt) return;
+    // geen computerstem: stoppen met een korte melding
+    AOEDE.bezig = false; aoedeBalkStop(false);
+    try { if (typeof melding === 'function') melding('Voorlezen lukt nu even niet. Probeer het zo nog eens.', 4000); else if (typeof toast === 'function') toast('Voorlezen lukt nu even niet. Probeer het zo nog eens.'); } catch (e) { }
+    return;
   }
   if (beurt === AOEDE.beurt) { AOEDE.bezig = false; aoedeBalkStop(true); }
 }
@@ -357,7 +362,7 @@ function laadGebied(id) {
 
 // ---------- toestand ----------
 const SLEUTEL = 'topoopniveau-v1', DAG = 864e5;
-function nieuweToestand() { return { v: 1, naam: '', pt: 0, meter: 0, sterren: 0, w: {}, best: {}, rec: {}, toetsen: [], stempel: {}, dag: {}, tijd: {}, missie: {}, dicht: {}, overhoringen: [], ovher: {}, park: {}, pin: '', stem: true, start: {} }; }
+function nieuweToestand() { return { v: 1, naam: '', pt: 0, meter: 0, sterren: 0, w: {}, best: {}, rec: {}, toetsen: [], stempel: {}, dag: {}, tijd: {}, missie: {}, dicht: {}, overhoringen: [], ovher: {}, park: {}, pin: '', stem: true, voorlees: false, start: {} }; }
 let S = nieuweToestand();
 function laadToestand() { try { const r = localStorage.getItem(SLEUTEL); if (r) { const o = JSON.parse(r); if (o && o.v) S = Object.assign(nieuweToestand(), o); } } catch (e) { } }
 function bewaar() { S.upd = Date.now(); gezinVuil(); try { localStorage.setItem(SLEUTEL, JSON.stringify(S)); } catch (e) { } }
@@ -481,11 +486,13 @@ function metLw(it, hoofd) { const s = (it.lw ? it.lw + ' ' : '') + it.n; return 
 let STEM = null, AC = null;
 function kiesStem() { try { const v = speechSynthesis.getVoices(); STEM = v.find(x => /^nl[-_]NL/i.test(x.lang)) || v.find(x => /^nl/i.test(x.lang)) || null; } catch (e) { } }
 try { speechSynthesis.onvoiceschanged = kiesStem; kiesStem(); } catch (e) { }
-// voorlezen met de stem Aoede (aoede.js, via de server van Op Niveau); lukt dat niet, dan de stem van het apparaat.
-// alleenApparaat: tekst met iets persoonlijks (zoals de naam van het kind) gaat nooit naar de server.
-function zeg(t, alleenApparaat) { if (!S.stem) return;
-  if (!alleenApparaat && typeof aoedeLees === 'function') { aoedeLees([{ taal: 'nl', t }], { tempo: .92, aoedeTempo: 1, stem: () => STEM }); return; }
-  try { aoedeStop(); } catch (e) { } try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'nl-NL'; if (STEM) u.voice = STEM; u.rate = .92; speechSynthesis.speak(u); } catch (e) { } }
+// voorlezen alleen met de stem Aoede (aoede.js, via de server van Op Niveau); NOOIT de computerstem (vaste regel Sander 12-12).
+// alleenApparaat: tekst met iets persoonlijks gaat nooit naar de server, en wordt dus niet voorgelezen.
+// Voorlezen staat standaard UIT (Sander 12-12: "ik kan zelf lezen"); aan met de knop Voorlezen bovenin of de dyslexiemodus.
+function zeg(t, alleenApparaat) { if (!S.voorlees || alleenApparaat) return;
+  if (typeof aoedeLees === 'function') aoedeLees([{ taal: 'nl', t }], { tempo: .92, aoedeTempo: 1, stem: () => STEM }); }
+// knop "Lees voor": leest altijd voor, ook als Voorlezen uit staat (het kind kiest er zelf voor)
+function zegNu(t) { if (typeof aoedeLees === 'function') aoedeLees([{ taal: 'nl', t }], { tempo: .92, aoedeTempo: 1, stem: () => STEM }); }
 function piep(s) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const t = AC.currentTime, n = s === 'goed' ? [660, 990] : s === 'ster' ? [523, 659, 784, 1047] : s === 'tik' ? [880] : [300, 220]; n.forEach((f, i) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = s === 'fout' ? 'triangle' : 'sine'; o.frequency.value = f; g.gain.setValueAtTime(.0001, t + i * .08); g.gain.exponentialRampToValueAtTime(.14, t + i * .08 + .02); g.gain.exponentialRampToValueAtTime(.0001, t + i * .08 + .2); o.connect(g); g.connect(AC.destination); o.start(t + i * .08); o.stop(t + i * .08 + .22); }); } catch (e) { } }
 function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2400); }
 const $ = s => document.querySelector(s);
@@ -692,9 +699,13 @@ function band(eyb, titel, tekst, extra) { const b = $('#bandhero'); if (!b) retu
 
 function schWelkom() {
   band('Groep 4 tot en met de brugklas', 'Topografie op een echte kaart', 'Nederland, Europa en de wereld. De kaart kleurt groen als je het kent.');
-  app().innerHTML = '<div class="wrap"><div class="welkom kaart"><span class="eyebrow">Welkom</span><h1>Topo op Niveau</h1><p class="zacht">Leer Nederland, Europa en de wereld kennen. Je oefent op een echte kaart, en de kaart kleurt groen als je het kent. Hoe heet jij?</p><input class="invoer" id="nm" maxlength="20" autocomplete="off" spellcheck="false" style="text-align:center"><button class="knop groot" id="ok">Start</button>' + (gezinAan() && !S.gezin ? '<button class="terug" id="gzWelkom" style="margin-top:8px">Ik heb een koppelcode van mijn ouder</button>' : '') + '</div></div>';
-  const ok = () => { const v = $('#nm').value.trim(); if (!v) { $('#nm').focus(); return; } S.naam = v.slice(0, 20); bewaar(); zeg('Welkom, ' + S.naam + '!', true); go('home'); };
-  $('#ok').onclick = ok; const gzw = $('#gzWelkom'); if (gzw) gzw.onclick = () => go('gezinKoppel'); $('#nm').addEventListener('keydown', e => { if (e.key === 'Enter') ok(); }); $('#nm').focus();
+  // geen naam vragen (anoniem door ontwerp, zoals de andere vakken) en niet vanzelf voorlezen: alleen de groep kiezen
+  const knop = (g, t) => '<button class="knop' + (g === S.groep ? '' : ' zacht') + '" type="button" data-wgroep="' + g + '">' + t + '</button>';
+  app().innerHTML = '<div class="wrap"><div class="welkom kaart"><span class="eyebrow">Welkom</span><h1>Topo op Niveau</h1><p class="zacht">Leer Nederland, Europa en de wereld kennen. Je oefent op een echte kaart, en de kaart kleurt groen als je het kent. In welke groep zit je?</p>' +
+    '<div class="rij" style="flex-wrap:wrap;gap:10px;justify-content:center;margin:8px 0 4px">' + [3, 4, 5, 6, 7, 8].map(g => knop(g, 'Groep ' + g)).join('') + knop(9, 'Middelbare school') + '</div>' +
+    (gezinAan() && !S.gezin ? '<button class="terug" id="gzWelkom" style="margin-top:8px">Ik heb een koppelcode van mijn ouder</button>' : '') + '</div></div>';
+  app().querySelectorAll('[data-wgroep]').forEach(b => b.onclick = () => { S.groep = +b.dataset.wgroep; S.naam = S.naam || 'Jij'; bewaar(); go('home'); });
+  const gzw = $('#gzWelkom'); if (gzw) gzw.onclick = () => go('gezinKoppel');
 }
 
 // ---------- dashboard ----------
@@ -724,7 +735,7 @@ function schHome() {
       (n != null && n >= 0 ? '<div class="aftel"><span class="n">' + n + '</span><span class="klein">' + (n === 0 ? 'vandaag is<br>de toets' : n === 1 ? 'dag tot<br>de toets' : 'dagen tot<br>de toets') + '</span></div>' : '') +
       '<button class="knop" data-ov="' + o.id + '">Oefenen</button></div><div style="margin-top:12px">' + balk(o.items) + '</div></div>';
   }
-  band('Nederland · Europa · Wereld', 'Hallo ' + esc(S.naam) + '!', 'Kies een kaart. Hoe meer je oefent, hoe meer de kaart vol kleurt.');
+  band('Nederland · Europa · Wereld', (S.naam === 'Jij' ? 'Hallo!' : 'Hallo ' + esc(S.naam) + '!'), 'Kies een kaart. Hoe meer je oefent, hoe meer de kaart vol kleurt.');
   h += '<div class="sectie">Jouw kaarten</div><div class="werelden">';
   for (const G of GEBIEDEN) { const g = DATA[G.id]; if (!g) continue; const ids = idsVanGebied(g); h += '<button class="wereld" data-g="' + G.id + '"><span class="mini" id="mini-' + G.id + '"></span><span class="tx"><h3>' + G.naam + '</h3><span class="zacht klein">' + G.sub + '</span><span class="kaartstand">' + kaartDonut(ids, 76) + '<span><b>' + pctGevuld(ids) + '%</b> van de kaart gevuld<small>' + pctGekend(ids) + '% van de plekken gekend</small></span></span></span></button>'; }
   h += '</div><div class="legenda" style="margin-top:12px"><span><i style="background:var(--s0)"></i>nog niet geoefend</span><span><i style="background:var(--s1)"></i>bezig</span><span><i style="background:var(--s2)"></i>gekend</span><span><i style="background:var(--s3)"></i>beheerst</span></div>';
@@ -823,7 +834,7 @@ function onthoudKoppel(set) {
   if (!set.onthoud) return;
   const eerste = !(S.onthoud && S.onthoud[set.id]);
   S.onthoud = S.onthoud || {}; S.onthoud[set.id] = 1; bewaar();
-  const k = $('#onthoudlees'); if (k) k.onclick = () => zeg(set.onthoud);
+  const k = $('#onthoudlees'); if (k) k.onclick = () => zegNu(set.onthoud);
   if (eerste && leesSteun()) zeg('Zo onthoud je ze. ' + set.onthoud);
 }
 // ---------- foutenbank: plekken die de noodrem heeft geparkeerd ----------
@@ -854,9 +865,9 @@ function kopBalk() {
   }
   if (p && S.naam && !KOP.zonder.includes(SCHERM)) {
     const n = S.sterren || 0;
-    p.innerHTML = '<button class="chip knopje" id="stemknop" aria-pressed="' + S.stem + '" title="Geluid aan of uit">' + (S.stem ? '🔊' : '🔇') + '</button>' +
+    p.innerHTML = '<button class="chip knopje" id="stemknop" aria-pressed="' + !!S.voorlees + '" title="Vragen laten voorlezen: aan of uit">' + (S.voorlees ? '🔊 Voorlezen aan' : '🔇 Voorlezen') + '</button>' +
       '<button class="profiel" id="profielknop" title="Jouw account"><span class="avatar">' + esc((voornaam()[0] || '?').toUpperCase()) + '</span><span>' + esc(voornaam()) + ' · ' + ster(1) + n + (n === 1 ? ' ster' : ' sterren') + '</span></button>';
-    $('#stemknop').onclick = () => { S.stem = !S.stem; bewaar(); kopBalk(); };
+    $('#stemknop').onclick = () => { S.voorlees = !S.voorlees; if (!S.voorlees) try { aoedeStop(); } catch (e) { } bewaar(); kopBalk(); toast(S.voorlees ? 'Voorlezen staat aan.' : 'Voorlezen staat uit.'); };
     $('#profielknop').onclick = () => go('account');
   }
 }
@@ -926,7 +937,7 @@ function schNiveaus() {
 
 // ---------- Account: bijnaam, stand en koppeling (geen persoonsgegevens) ----------
 function schAccount() {
-  band('Jouw account', 'Hallo ' + esc(voornaam()) + '!', 'Hier zie je hoe ver je bent en hoe je app bewaard wordt.');
+  band('Jouw account', (S.naam === 'Jij' ? 'Hallo!' : 'Hallo ' + esc(voornaam()) + '!'), 'Hier zie je hoe ver je bent en hoe je app bewaard wordt.');
   const alle = [].concat(...GEBIEDEN.filter(G => DATA[G.id]).map(G => idsVanGebied(DATA[G.id])));
   const t = telling(alle), min = Math.round(Object.values(S.tijd).reduce((a, b) => a + b, 0) / 60);
   let h = '<div class="wrap smal"><div class="kaart accountkaart"><div class="rij"><span class="avatar groot">' + esc((voornaam()[0] || '?').toUpperCase()) + '</span><div><h2>' + esc(S.naam) + '</h2>' +
@@ -1747,7 +1758,7 @@ function gzMerge(a, b, k) {
 }
 function gezinNeemOver(staat) {
   if (!staat || typeof staat !== 'object') return;
-  const eigen = { pin: S.pin, stem: S.stem, gezin: S.gezin, toegang: S.toegang };
+  const eigen = { pin: S.pin, stem: S.stem, voorlees: S.voorlees, gezin: S.gezin, toegang: S.toegang };
   const [oud, nieuw] = (S.upd || 0) <= (staat.upd || 0) ? [S, staat] : [staat, S];
   const m = gzMerge(oud, nieuw); m.upd = Math.max(S.upd || 0, staat.upd || 0);
   for (const k of ['id', 'klas']) delete m[k];
@@ -2007,12 +2018,12 @@ const HULP_PUNTEN = [
   'Minder typen: vaker aanwijzen of kiezen in plaats van de naam typen.',
 ];
 function hulpstandToepassen() { if (typeof document !== 'undefined' && document.body) document.body.classList.toggle('leessteun', leesSteun()); }
-function zetLeessteun(aan) { S.leessteun = !!aan; if (aan) S.stem = true; bewaar(); hulpstandToepassen(); toast('Dyslexiemodus staat ' + (aan ? 'aan.' : 'uit.')); if (typeof kopBalk === 'function') try { kopBalk(); } catch (e) { } }
+function zetLeessteun(aan) { S.leessteun = !!aan; if (aan) S.voorlees = true; bewaar(); hulpstandToepassen(); toast('Dyslexiemodus staat ' + (aan ? 'aan.' : 'uit.')); if (typeof kopBalk === 'function') try { kopBalk(); } catch (e) { } }
 // Stand uit het ouderportaal: alleen overnemen als de ouder iets veranderde.
 function steunVanServer(st) {
   if (!S || !st || typeof st !== 'object' || typeof st.lezen !== 'boolean') return;
   const was = S.steunSrv || {};
-  if (st.lezen !== was.lezen) { S.leessteun = st.lezen; if (st.lezen) S.stem = true; }
+  if (st.lezen !== was.lezen) { S.leessteun = st.lezen; if (st.lezen) S.voorlees = true; }
   S.steunSrv = { lezen: !!st.lezen, rekenen: !!st.rekenen };
   try { localStorage.setItem(SLEUTEL, JSON.stringify(S)); } catch (e) { }
   hulpstandToepassen();

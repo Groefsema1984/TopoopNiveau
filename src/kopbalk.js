@@ -20,9 +20,9 @@ function kopBalk() {
   }
   if (p && S.naam && !KOP.zonder.includes(SCHERM)) {
     const n = S.sterren || 0;
-    p.innerHTML = '<button class="chip knopje" id="stemknop" aria-pressed="' + S.stem + '" title="Geluid aan of uit">' + (S.stem ? '🔊' : '🔇') + '</button>' +
+    p.innerHTML = '<button class="chip knopje" id="stemknop" aria-pressed="' + !!S.voorlees + '" title="Vragen laten voorlezen: aan of uit">' + (S.voorlees ? '🔊 Voorlezen aan' : '🔇 Voorlezen') + '</button>' +
       '<button class="profiel" id="profielknop" title="Jouw account"><span class="avatar">' + esc((voornaam()[0] || '?').toUpperCase()) + '</span><span>' + esc(voornaam()) + ' · ' + ster(1) + n + (n === 1 ? ' ster' : ' sterren') + '</span></button>';
-    $('#stemknop').onclick = () => { S.stem = !S.stem; bewaar(); kopBalk(); };
+    $('#stemknop').onclick = () => { S.voorlees = !S.voorlees; if (!S.voorlees) try { aoedeStop(); } catch (e) { } bewaar(); kopBalk(); toast(S.voorlees ? 'Voorlezen staat aan.' : 'Voorlezen staat uit.'); };
     $('#profielknop').onclick = () => go('account');
   }
 }
@@ -92,7 +92,7 @@ function schNiveaus() {
 
 // ---------- Account: bijnaam, stand en koppeling (geen persoonsgegevens) ----------
 function schAccount() {
-  band('Jouw account', 'Hallo ' + esc(voornaam()) + '!', 'Hier zie je hoe ver je bent en hoe je app bewaard wordt.');
+  band('Jouw account', (S.naam === 'Jij' ? 'Hallo!' : 'Hallo ' + esc(voornaam()) + '!'), 'Hier zie je hoe ver je bent en hoe je app bewaard wordt.');
   const alle = [].concat(...GEBIEDEN.filter(G => DATA[G.id]).map(G => idsVanGebied(DATA[G.id])));
   const t = telling(alle), min = Math.round(Object.values(S.tijd).reduce((a, b) => a + b, 0) / 60);
   let h = '<div class="wrap smal"><div class="kaart accountkaart"><div class="rij"><span class="avatar groot">' + esc((voornaam()[0] || '?').toUpperCase()) + '</span><div><h2>' + esc(S.naam) + '</h2>' +
