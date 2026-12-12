@@ -9,7 +9,8 @@ const POORT = 8799, root = path.join(__dirname, '..');
   try {
     for (const breed of [1280, 390]) {
       const p = await b.newPage({ viewport: { width: breed, height: 900 } });
-      p.on('pageerror', e => fouten.push(breed + ': ' + e.message)); p.on('console', m => { if (m.type() === 'error') fouten.push(breed + ': ' + m.text()); });
+      await p.route('**/*', r => /^http:\/\/(localhost|127\.0\.0\.1)[:/]/.test(r.request().url()) ? r.continue() : r.abort());   // alleen de app zelf: geen stem of server van buiten (CORS vanaf localhost)
+      p.on('pageerror', e => fouten.push(breed + ': ' + e.message)); p.on('console', m => { if (m.type() === 'error' && !/^Failed to load resource: net::ERR_/.test(m.text())) fouten.push(breed + ': ' + m.text()); });   // geen netwerk (stem, server) is geen fout in de app
       // zonder koppeling: voorpagina, oefenen zit dicht
       await p.goto('http://localhost:' + POORT + '/'); await p.waitForSelector('.vp');
       assert.equal(await p.evaluate(() => document.body.dataset.scherm), 'voorpagina');
@@ -18,6 +19,8 @@ const POORT = 8799, root = path.join(__dirname, '..');
       await p.evaluate(() => go('home')); assert.equal(await p.evaluate(() => document.body.dataset.scherm), 'voorpagina', 'oefenen dicht zonder koppeling');
       await p.click('#vpKoppel'); await p.waitForSelector('#gzCode'); await p.click('#gzTerug'); await p.waitForSelector('.vp');
       await p.evaluate(() => scrollTo(0, 99999)); await p.waitForTimeout(300);
+      for (const im of await p.$$('.vpschermen img')) { await im.scrollIntoViewIfNeeded(); await p.waitForTimeout(150); }   // lazy: elk plaatje even in beeld
+      await p.waitForFunction(() => [...document.querySelectorAll('.vpschermen img')].every(i => i.complete && i.naturalWidth > 0), null, { timeout: 8000 }).catch(() => {});   // lazy laden
       assert(await p.$$eval('.vpschermen img', l => l.every(i => i.complete && i.naturalWidth > 0)), 'schermafbeeldingen laden');
       assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'geen horizontaal scrollen op de voorpagina');
       // verder zonder ouderomgeving (alles op het apparaat)
@@ -51,9 +54,14 @@ const POORT = 8799, root = path.join(__dirname, '..');
       await p.click('#logo'); await p.click('[data-g=nl]'); await p.waitForTimeout(300);
       assert.ok(await p.evaluate(() => /meestal in groep 4-5/.test(document.querySelector('[data-set=nl-1]').textContent)), 'groep-richtlijn bij de provincies');
       await p.click('#starttoets'); await p.waitForTimeout(300);
-      assert.equal(await p.evaluate(() => R.qs.length), 12, 'starttoets Nederland: 4 lagen x 3 vragen');
-      for (let k = 0; k < 12; k++) { await p.evaluate(() => document.querySelector('[data-o="' + CSS.escape(R.id) + '"]').click()); await p.waitForTimeout(20); await p.evaluate(() => [...document.querySelectorAll('#pv .knop')].pop().click()); await p.waitForTimeout(20); }
-      assert.equal(await p.evaluate(() => S.start.nl.laag), 4, 'alles goed: beginnen bij laag 4');
+      const lagenNL = await p.evaluate(() => DATA.nl.lagen.length);
+      assert.equal(await p.evaluate(() => R.qs.length), 3 * lagenNL, 'starttoets Nederland: 3 vragen per laag');
+      // elke derde vraag is aanwijzen op de kaart (nooit drie keer meerkeuze); na elk antwoord gaat de toets vanzelf door
+      for (let k = 0; k < 3 * lagenNL && await p.evaluate(() => R.m === 'start' && R.i < R.qs.length); k++) {
+        await p.evaluate(() => { const b = document.querySelector('[data-o="' + CSS.escape(R.id) + '"]'); if (b) b.click(); else { const it = R.g.items[R.id]; KAART.opTik(it.v === 'punt' ? it.p : it.lp); } });
+        await p.waitForTimeout(350);
+      }
+      assert.equal(await p.evaluate(() => S.start.nl.laag), await p.evaluate(() => DATA.nl.lagen[DATA.nl.lagen.length - 1].nr), 'alles goed: beginnen bij de laatste laag');
       assert.ok(await p.evaluate(() => /Begin bij/.test(document.querySelector('#pv').textContent)));
       await p.evaluate(() => { S.start = {}; bewaar(); }); await p.click('#kies'); await p.waitForTimeout(200);
       // "Klopt deze vraag niet?": alleen met koppeling; de melding gaat zonder persoonsgegevens naar de outbox

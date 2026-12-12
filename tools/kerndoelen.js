@@ -12,9 +12,9 @@ const KD = {
   'VO-25B': 'De aarde als leefomgeving: water, bodem, klimaat en grondstoffen',
 };
 // zelfde indeling als GROEP_RICHTLIJN in src/motor.js
-const GROEP = [[/^nl-0/, 'groep 4'], [/^nl-1/, 'groep 4-5'], [/^nl-2/, 'groep 5'], [/^nl-3/, 'groep 6-8'], [/^nl-4/, 'groep 7-8'], [/^eu-[12]/, 'groep 7'], [/^eu-[34]/, 'groep 7-8'], [/^eu-5/, 'brugklas'],
+const GROEP = [[/^nl-0/, 'groep 4'], [/^nl-1/, 'groep 4-5'], [/^nl-2/, 'groep 5'], [/^nl-3/, 'groep 6-8'], [/^nl-4/, 'groep 7-8'], [/^eu-[12]/, 'groep 7'], [/^eu-4-waarom$/, 'groep 8'], [/^eu-[34]/, 'groep 7-8'], [/^eu-5/, 'brugklas'],
   [/^w-1/, 'groep 6'], [/^w-[23]-(bekend|steden)$/, 'groep 8'], [/^w-4/, 'groep 8'], [/^w-[235]/, 'brugklas']];
-const LEEFOMGEVING = new Set(['nl-3g', 'nl-3h']);   // landschappen en "Waarom ligt het daar?": ook B
+const LEEFOMGEVING = new Set(['nl-3g', 'nl-3h', 'eu-4-waarom']);   // landschappen en "Waarom ligt het daar?": ook B
 const out = { versie: '2025', vak: 'mens en maatschappij (aardrijkskunde, topografie)', bron: 'https://www.eerstekamer.nl/nonav/overig/20251121/kerndoelen_en_toelichting_mens_en_2/document',
   toelichting: 'Per set. Groep 4-8: po-kerndoel 26 (A wereldbeeld, B de aarde als leefomgeving). Brugklas: onderbouw-vo-kerndoel 25 (A, B). Topografie heeft geen referentieniveaus.', leerdoelen: {}, kerndoelen: KD };
 const mis = [];

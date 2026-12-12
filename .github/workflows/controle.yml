@@ -26,3 +26,8 @@ jobs:
           node tests/motor.test.js
           node tests/lengte.test.js
           node tools/kerndoelen.js && git diff --exit-code kerndoelen src/kerndoelen-topo.js
+      - name: Rooktest (hele app in een echte browser, ronde 5)
+        run: |
+          npm install --no-save playwright@1.49.1
+          npx playwright install --with-deps chromium
+          node tests/rook.test.js
