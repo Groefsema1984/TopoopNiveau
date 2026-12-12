@@ -12,12 +12,12 @@ const HULP_PUNTEN = [
   'Minder typen: vaker aanwijzen of kiezen in plaats van de naam typen.',
 ];
 function hulpstandToepassen() { if (typeof document !== 'undefined' && document.body) document.body.classList.toggle('leessteun', leesSteun()); }
-function zetLeessteun(aan) { S.leessteun = !!aan; if (aan) S.stem = true; bewaar(); hulpstandToepassen(); toast('Dyslexiemodus staat ' + (aan ? 'aan.' : 'uit.')); if (typeof kopBalk === 'function') try { kopBalk(); } catch (e) { } }
+function zetLeessteun(aan) { S.leessteun = !!aan; if (aan) S.voorlees = true; bewaar(); hulpstandToepassen(); toast('Dyslexiemodus staat ' + (aan ? 'aan.' : 'uit.')); if (typeof kopBalk === 'function') try { kopBalk(); } catch (e) { } }
 // Stand uit het ouderportaal: alleen overnemen als de ouder iets veranderde.
 function steunVanServer(st) {
   if (!S || !st || typeof st !== 'object' || typeof st.lezen !== 'boolean') return;
   const was = S.steunSrv || {};
-  if (st.lezen !== was.lezen) { S.leessteun = st.lezen; if (st.lezen) S.stem = true; }
+  if (st.lezen !== was.lezen) { S.leessteun = st.lezen; if (st.lezen) S.voorlees = true; }
   S.steunSrv = { lezen: !!st.lezen, rekenen: !!st.rekenen };
   try { localStorage.setItem(SLEUTEL, JSON.stringify(S)); } catch (e) { }
   hulpstandToepassen();

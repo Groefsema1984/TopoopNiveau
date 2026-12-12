@@ -80,7 +80,7 @@ function gzMerge(a, b, k) {
 }
 function gezinNeemOver(staat) {
   if (!staat || typeof staat !== 'object') return;
-  const eigen = { pin: S.pin, stem: S.stem, gezin: S.gezin, toegang: S.toegang };
+  const eigen = { pin: S.pin, stem: S.stem, voorlees: S.voorlees, gezin: S.gezin, toegang: S.toegang };
   const [oud, nieuw] = (S.upd || 0) <= (staat.upd || 0) ? [S, staat] : [staat, S];
   const m = gzMerge(oud, nieuw); m.upd = Math.max(S.upd || 0, staat.upd || 0);
   for (const k of ['id', 'klas']) delete m[k];

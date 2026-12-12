@@ -37,7 +37,7 @@ const browser = await chromium.launch();
 try {
   // ouderomgeving uitgezet (alleen voor tests): niets van te zien
   let page = await browser.newPage(); await page.addInitScript(() => { window.GEZIN_URL = ''; });
-  await page.goto('http://127.0.0.1:' + APP_POORT + '/?koppel=ABCD-EFGH'); await page.waitForSelector('#nm');
+  await page.goto('http://127.0.0.1:' + APP_POORT + '/?koppel=ABCD-EFGH'); await page.waitForSelector('[data-wgroep]');
   ok(!(await page.$('#gzCode')) && !(await page.$('#gzWelkom')), 'ouderomgeving uit: koppel-link doet niets');
   await page.close();
 

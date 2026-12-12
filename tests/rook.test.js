@@ -26,7 +26,7 @@ const POORT = 8799, root = path.join(__dirname, '..');
       // verder zonder ouderomgeving (alles op het apparaat)
       await p.addInitScript(() => { window.GEZIN_URL = ''; });
       await p.goto('http://localhost:' + POORT + '/'); await p.waitForTimeout(500);
-      await p.fill('#nm', 'Test'); await p.click('#ok'); await p.waitForTimeout(500);
+      await p.click('[data-wgroep="6"]'); await p.waitForTimeout(500);
       for (const [g, set] of [['nl', 'nl-1'], ['eu', 'eu-1-buren'], ['wereld', 'w-1-delen'], ['wereld', 'w-5-staten']]) {
         await p.click('#logo'); await p.waitForTimeout(200);
         await p.click('[data-g=' + g + ']'); await p.waitForTimeout(400);
