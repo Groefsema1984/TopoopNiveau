@@ -1,4 +1,4 @@
-const BOUW = 'fa2f906ed9';
+const BOUW = '5b894e5f7b';
 // ===== Op Niveau-app (App Store en Google Play) · © 2026 Op Niveau =====
 // De winkel-app zet "OpNiveauApp" in de user-agent. Dan: geen uitleg over het beginscherm, geen betaalknoppen (inStoreApp),
 // een knop terug naar alle vakken, en na het koppelen terug naar op-niveau.nl (zo koppelt één link alle vakken achter elkaar).
@@ -1789,7 +1789,7 @@ let GEZIN_SLEUTEL = (() => { try {
 async function gezinKoppel(code) {
   const sl = !String(code || '').trim() && GEZIN_SLEUTEL;
   let j; try { j = await gezinPost(sl ? { actie: 'koppel', id: sl.i, token: sl.t } : { actie: 'koppel', code }); } catch (e) { GEZIN_SLEUTEL = null; throw e; }
-  S.gezin = { id: j.id, code: j.code, naam: j.naam, klas: j.klas };
+  S.gezin = { id: j.id, code: j.code, naam: j.naam, klas: j.klas, demo: !!j.demo };
   S.naam = j.naam || S.naam;
   if (j.staat) gezinNeemOver(j.staat);
   if (j.steun) steunVanServer(j.steun);
@@ -1883,6 +1883,10 @@ function gezinStart() {
   if (!gezinAan()) return null;
   setInterval(() => { if (_vuil || outbox().length) sync(); }, 60000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') sync(); });
+  // Demo voor scholen: "Opnieuw beginnen" geeft ?opnieuw=1 mee. Alleen bij een proefleerling van een democode
+  // (S.gezin.demo, of de bijnaam Demo die de server daar altijd geeft) begint Topo dan leeg en koppelt opnieuw. Echte leerlingen ongemoeid.
+  if (GEZIN_KOPPEL && /[?&]opnieuw=1/.test(location.search) && S.gezin && (S.gezin.demo || S.gezin.naam === 'Demo' || S.naam === 'Demo')) {
+    try { localStorage.removeItem(SLEUTEL); localStorage.removeItem(GEZIN_SLEUTEL_OUTBOX); } catch (e) { } S = nieuweToestand(); }
   // al gekoppeld (de app op het beginscherm opent altijd met hetzelfde adres): de code negeren
   if (GEZIN_KOPPEL && S.gezin && !gezinOntkoppeld()) { gezinKoekjeWeg(); if (opnNaKoppelen()) return null; try { if (location.search) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { } }
   else if (GEZIN_KOPPEL) return 'gezinKoppel';
