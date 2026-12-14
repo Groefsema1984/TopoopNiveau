@@ -68,6 +68,10 @@ for f in geo.laad('ne_10m_admin_1_states_provinces'):
     p = f['properties']
     if p['admin'] == 'Netherlands' and p['name'] in PROVINCIES:
         prov_geom[p['name']] = geo.projecteer(shape(f['geometry']), P)
+# Vijfheerenlanden (Leerdam, Vianen) hoort sinds 2019 bij Utrecht; Natural Earth tekent nog de oude grens (feitencheck 14-12)
+vhl = unary_union([geo.projecteer(shape(f['geometry']), P) for f in geo.laad('vijfheerenlanden')])
+prov_geom['Utrecht'] = unary_union([prov_geom['Utrecht'], vhl.intersection(prov_geom['Zuid-Holland'])]).buffer(0)
+prov_geom['Zuid-Holland'] = prov_geom['Zuid-Holland'].difference(vhl).buffer(0)
 land = unary_union(list(prov_geom.values()))
 basis.append({'k': 'land', 'd': geo.pad_van_ringen(geo.ringen(land, 0.5, 1))})
 # meren uit Topo-Tour (IJsselmeer, Markermeer, Friese meren, Lauwersmeer)

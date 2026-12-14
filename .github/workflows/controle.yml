@@ -22,6 +22,7 @@ jobs:
           node tools/taalcheck/taalcheck.mjs
           node tools/verbodencheck.js
           node tools/leesnorm.js --streng
+          node tools/feitencheck.js --streng
       - name: Tests
         run: |
           node tests/data.test.js
