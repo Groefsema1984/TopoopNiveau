@@ -7,6 +7,8 @@ MORFOLOGIK_RULE_NL_NL | Aaiún | El Aaiún
 MORFOLOGIK_RULE_NL_NL | Ababa | Addis Ababa
 MORFOLOGIK_RULE_NL_NL | Aconcagua | Hier ligt de Aconcagua, de hoogste berg van Amerika.
 MORFOLOGIK_RULE_NL_NL | Angelwaterval | Hier ligt de Angelwaterval, de hoogste waterval ter wereld.
+MORFOLOGIK_RULE_NL_NL | Atacama | Boven koud zeewater vormen zich wel mist en lage wolken, maar geen regenbuien. Regen uit het oosten komt niet over de Andes heen. Op sommige plekken in de Ataca
+MORFOLOGIK_RULE_NL_NL | Atacama | De Atacama in Chili ligt vlak naast de oceaan, en toch is het een van de droogste plekken op aarde. Hoe kan dat?
 MORFOLOGIK_RULE_NL_NL | Azovse | Azovse Zee
 MORFOLOGIK_RULE_NL_NL | Balearische | Balearische Eilanden
 MORFOLOGIK_RULE_NL_NL | Basistopo | Basistopo groep 8

@@ -36,10 +36,15 @@ function volgende() {
   if (R.m === 'oef' && R.vorm === 'schr' && leesSteun() && Math.random() < 0.5) R.vorm = 'aan';   // dyslexiemodus: minder typen
   R.kop = R.m === 'oef' && R.vorm !== 'ben' && stap(id) >= 2 && Math.random() < 0.35 ? kopVorm(id) : null;   // koppelvraag: land en hoofdstad, plaats en provincie
   if (R.kop) { const it = R.g.items[id], doel = /^hv|^vh/.test(R.kop) ? it.hv : it.in; if (R.qs.indexOf(doel) >= 0) R.kop = null; }   // geen tweeling: de hoofdstad of provincie zelf zit al in deze ronde
+  // nooit meer dan 2 meerkeuze achter elkaar (vaste regel): na twee keer Benoemen wordt het een aanwijsvraag; is de plek nog nieuw, dan licht hij eerst even op
+  R.hulp = false;
+  if (R.m === 'oef' && !R.kop && R.vorm === 'ben' && (R.mcRij || 0) >= 2) { R.vorm = 'aan'; R.hulp = stap(id) === 0; }
+  R.mcRij = (!R.kop && R.vorm === 'ben') || (R.m === 'start' && R.vorm === 'ben') ? (R.mcRij || 0) + 1 : 0;
   R.poging = 0; R.opts = null;
   vgBalk(); kleurNu(); KAART.doel(null); KAART.wisExtra(); KAART.labels([]);
   if (R.kop) return vraagKoppel(id);
   if (R.m === 'waarom') return waaromAanwijzen(id);
+  if (R.hulp) return aanwijzenMetHulp(id);
   ({ aan: vraagAanwijzen, ben: vraagBenoemen, schr: vraagSchrijven, zet: vraagZet })[R.vorm](id);
 }
 // ---------- koppelvragen: twee dingen samen ophalen (land en hoofdstad, plaats en provincie) ----------
@@ -103,6 +108,12 @@ function vraagAanwijzen(id, opt) {
     else { R.klaar = true; if (raak) KAART.flits(raak, false); KAART.puls(id); antwoord(false, raak ? 'Dat is ' + esc(metLw(R.g.items[raak])) + '. ' + esc(metLw(it, true)) + ' is oranje gemaakt.' : esc(metLw(it, true)) + ' is oranje gemaakt.'); }
   };
   R.klaar = false;
+}
+// aanwijzen met hulp: een nieuwe plek licht eerst 2 seconden op met zijn naam, dan verdwijnt hij en wijst het kind hem zelf aan
+function aanwijzenMetHulp(id) {
+  const it = R.g.items[id]; R.klaar = true; KAART.opTik = null; KAART.doel(id); KAART.puls(id); KAART.labels([{ id, tekst: it.n }]);
+  $('#pv').innerHTML = '<div class="kaart"><div class="vraag">Kijk goed: dit is <b>' + esc(metLw(it)) + '</b>.</div><p class="zacht klein" style="margin:8px 0 0">Zo meteen wijs je de plek zelf aan.</p></div>';
+  const beurt = R; setTimeout(() => { if (R !== beurt || R.id !== id) return; KAART.doel(null); KAART.puls(null); KAART.labels([]); kleurNu(); vraagAanwijzen(id); }, 2200);
 }
 // soort binnen een categorie, zodat de foute antwoorden van dezelfde soort zijn (rivier bij rivier, eiland bij eiland)
 const SOORT_EILAND = /eiland|^(Texel|Vlieland|Terschelling|Ameland|Schiermonnikoog|Groot-Brittannië|Sicilië|Sardinië|Corsica|Kreta|Mallorca|Balearen|Faeröer|Hebriden|Gotland|Lofoten|Azoren|Madeira|Cycladen|Rhodos|Nova Zembla|Seeland|Madagaskar|Borneo|Nieuw-Guinea|Sumatra|Java|Tasmanië|Antillen|Vuurland)$/;
@@ -168,7 +179,7 @@ function vraagBenoemen(id) {
   // dyslexiemodus en Mijn eerste kaart (groep 4, leest nog niet vlot): vraag en antwoorden voorlezen.
   // Groep 4 tot en met 21-12 met de stem van het apparaat: de Aoede-tekens zijn tot dan voor de kerstquiz.
   const jong = !!(R.set && R.set.laag === 0 && R.set.gebied === 'nl');
-  if (leesSteun() || jong) zeg('Hoe heet de oranje plek? ' + [...document.querySelectorAll('[data-o]')].map(b => b.textContent.trim()).join(', of ') + '?', !leesSteun() && vandaag() <= '2026-12-21');
+  if (leesSteun() || jong) zeg('Hoe heet de oranje plek? ' + [...document.querySelectorAll('[data-o]')].map(b => b.textContent.trim()).join(', of ') + '?');
   document.querySelectorAll('[data-o]').forEach(b => b.onclick = () => {
     if (R.klaar) return; R.klaar = true; const goed = b.dataset.o === id;
     if (R.m === 'start') { R.gegeven = R.gegeven || {}; R.gegeven[R.i] = R.g.items[b.dataset.o].n; b.classList.add('gekozen'); return antwoord(goed, ''); }

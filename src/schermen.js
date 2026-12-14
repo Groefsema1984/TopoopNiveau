@@ -20,7 +20,8 @@ function schWelkom() {
   app().innerHTML = '<div class="wrap"><div class="welkom kaart"><span class="eyebrow">Welkom</span><h1>Topo op Niveau</h1><p class="zacht">Leer Nederland, Europa en de wereld kennen. Je oefent op een echte kaart, en de kaart kleurt groen als je het kent. In welke groep zit je?</p>' +
     '<div class="rij" style="flex-wrap:wrap;gap:10px;justify-content:center;margin:8px 0 4px">' + [3, 4, 5, 6, 7, 8].map(g => knop(g, 'Groep ' + g)).join('') + knop(9, 'Middelbare school') + '</div>' +
     (gezinAan() && !S.gezin ? '<button class="terug" id="gzWelkom" style="margin-top:8px">Ik heb een koppelcode van mijn ouder</button>' : '') + '</div></div>';
-  app().querySelectorAll('[data-wgroep]').forEach(b => b.onclick = () => { S.groep = +b.dataset.wgroep; S.naam = S.naam || 'Jij'; bewaar(); go('home'); });
+  app().querySelectorAll('[data-wgroep]').forEach(b => b.onclick = () => { S.groep = +b.dataset.wgroep; S.naam = S.naam || 'Jij'; if (S.groep <= 4) S.voorlees = true;   // groep 3-4: voorlezen standaard aan (Sander 14-12), knop bovenin zet het uit
+    bewaar(); go('home'); });
   const gzw = $('#gzWelkom'); if (gzw) gzw.onclick = () => go('gezinKoppel');
 }
 

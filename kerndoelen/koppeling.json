@@ -639,6 +639,15 @@
    "groep": "groep 8",
    "naam": "De wereld: Eilanden en schiereilanden"
   },
+  "w-4-waarom": {
+   "kd": [
+    "PO-26A",
+    "PO-26B"
+   ],
+   "ref": "",
+   "groep": "groep 8",
+   "naam": "De wereld: Waarom ligt het daar?"
+  },
   "w-5-staten": {
    "kd": [
     "VO-25A"

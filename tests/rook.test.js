@@ -35,6 +35,7 @@ const POORT = 8799, root = path.join(__dirname, '..');
         await p.click('[data-spel=oef]'); await p.waitForTimeout(300);
         let vragen = 0;
         for (let k = 0; k < 40; k++) {
+          await p.waitForFunction(() => !R || !R.hulp || typeof KAART.opTik === 'function', null, { timeout: 5000 });   // aanwijzen met hulp: eerst 2 s kijken
           const st = await p.evaluate(() => R && R.qs && R.i < R.qs.length ? { vorm: R.vorm, n: R.g.items[R.id].n } : null);
           if (!st) break; vragen++;
           if (st.vorm === 'ben') await p.evaluate(n => [...document.querySelectorAll('[data-o]')].find(x => x.textContent.trim() === n).click(), st.n);

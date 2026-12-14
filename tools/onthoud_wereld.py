@@ -110,6 +110,7 @@ ONTHOUD = {
     'w-4-gebieden': 'De Sahara is de grootste hete woestijn, in het noorden van Afrika. '
                     'Het Amazonegebied is een groot regenwoud in Zuid-Amerika.',
     'w-4-eilanden': 'Groenland is het grootste eiland van de wereld. Madagaskar ligt bij Afrika, Borneo en Sumatra in Azië.',
+    'w-4-waarom': 'Denk bij elke plek aan drie dingen: ligt het bij de evenaar of de pool, hoog of laag, en ligt er water in de buurt?',
     'w-5-staten': 'Alaska is de grootste staat en ligt linksboven, naast Canada. Hawaï bestaat uit eilanden in de Stille Oceaan. '
                   'Californië ligt aan de westkust, Florida in het zuidoosten.',
     'w-5-steden': 'Washington en New York liggen aan de oostkust, Los Angeles en San Francisco aan de westkust. '

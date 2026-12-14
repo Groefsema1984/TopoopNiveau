@@ -8,6 +8,7 @@ const KOP = {
   zonder: ['voorpagina', 'welkom', 'gezinKoppel', 'gezinGesloten'],
 };
 const voornaam = () => String(S.naam || '').trim().split(/\s+/)[0] || '';
+const avatarTeken = () => S.naam === 'Jij' ? '🌍' : esc((voornaam()[0] || '?').toUpperCase());   // geen naam (anoniem): een wereldbol
 function kopBalk() {
   const m = $('#appmenu'), v = $('#kopvak'), p = $('#profiel');
   const binnen = !!S.naam && !KOP.zonder.includes(SCHERM) && !gezinDicht();
@@ -21,7 +22,7 @@ function kopBalk() {
   if (p && S.naam && !KOP.zonder.includes(SCHERM)) {
     const n = S.sterren || 0;
     p.innerHTML = '<button class="chip knopje" id="stemknop" aria-pressed="' + !!S.voorlees + '" title="Vragen laten voorlezen: aan of uit">' + (S.voorlees ? '🔊 Voorlezen aan' : '🔇 Voorlezen') + '</button>' +
-      '<button class="profiel" id="profielknop" title="Jouw account"><span class="avatar">' + esc((voornaam()[0] || '?').toUpperCase()) + '</span><span>' + esc(voornaam()) + ' · ' + ster(1) + n + (n === 1 ? ' ster' : ' sterren') + '</span></button>';
+      '<button class="profiel" id="profielknop" title="Jouw account"><span class="avatar">' + avatarTeken() + '</span><span>' + esc(voornaam()) + ' · ' + ster(1) + n + (n === 1 ? ' ster' : ' sterren') + '</span></button>';
     $('#stemknop').onclick = () => { S.voorlees = !S.voorlees; if (!S.voorlees) try { aoedeStop(); } catch (e) { } bewaar(); kopBalk(); toast(S.voorlees ? 'Voorlezen staat aan.' : 'Voorlezen staat uit.'); };
     $('#profielknop').onclick = () => go('account');
   }
@@ -95,7 +96,7 @@ function schAccount() {
   band('Jouw account', (S.naam === 'Jij' ? 'Hallo!' : 'Hallo ' + esc(voornaam()) + '!'), 'Hier zie je hoe ver je bent en hoe je app bewaard wordt.');
   const alle = [].concat(...GEBIEDEN.filter(G => DATA[G.id]).map(G => idsVanGebied(DATA[G.id])));
   const t = telling(alle), min = Math.round(Object.values(S.tijd).reduce((a, b) => a + b, 0) / 60);
-  let h = '<div class="wrap smal"><div class="kaart accountkaart"><div class="rij"><span class="avatar groot">' + esc((voornaam()[0] || '?').toUpperCase()) + '</span><div><h2>' + esc(S.naam) + '</h2>' +
+  let h = '<div class="wrap smal"><div class="kaart accountkaart"><div class="rij"><span class="avatar groot">' + avatarTeken() + '</span><div><h2>' + esc(S.naam) + '</h2>' +
     (S.gezin && S.gezin.klas ? '<p class="klein zacht" style="margin:2px 0 0">' + esc(S.gezin.klas) + '</p>' : '') + '</div></div>' +
     '<div class="acijfers"><div><b>' + S.sterren + '</b><small>sterren</small></div><div><b>' + (t[2] + t[3]) + '</b><small>plekken gekend</small></div><div><b>' + Object.keys(S.stempel).length + '</b><small>toetsen gehaald</small></div><div><b>' + min + '</b><small>minuten</small></div></div></div>';
   h += gezinOuderKaart().replace('<span class="eyebrow">Ouderaccount</span>', '<h3 class="kaartkop">Ouderaccount</h3>');

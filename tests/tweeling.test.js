@@ -27,6 +27,20 @@ const POORT = 8797, root = path.join(__dirname, '..');
       for (const g of Object.values(DATA)) { startInstap(g); tel(g.id + ' instaptoets', R.qs); }
       return uit;
     });
+    // vaste regel: nooit meer dan 2 meerkeuze (Benoemen) achter elkaar in Slim oefenen en de instaptoets
+    const mc = await p.evaluate(() => {
+      let max = 0, rondes = 0, waar = '';
+      const loop = (naam) => { rondes++; let rij = 0; for (let i = 0; i < R.qs.length; i++) { R.i = i; volgende(); const isMc = !R.kop && !R.hulp && R.vorm === 'ben'; rij = isMc ? rij + 1 : 0; if (rij > max) { max = rij; waar = naam; } } };
+      for (const g of Object.values(DATA)) for (const l of g.lagen) for (const s of l.sets) {
+        S.w = {}; for (let k = 0; k < 3; k++) { startSpel(g, s, 'oef'); loop(s.id + ' nieuw'); }
+        s.items.forEach((id, j) => { S.w[id] = { g: 1, f: j % 2 ? 2 : 0, r: 0, k: Date.now(), due: Date.now() - 1, t: Date.now() }; });
+        startSpel(g, s, 'oef'); loop(s.id + ' bezig');
+      }
+      for (const g of Object.values(DATA)) { startInstap(g); loop(g.id + ' instaptoets'); }
+      go('home'); return { max, rondes, waar };
+    });
+    console.log('meerkeuzetest: ' + mc.rondes + ' rondes, langste reeks meerkeuze ' + mc.max + (mc.max > 2 ? ' (' + mc.waar + ')' : ''));
+    assert.ok(mc.max <= 2, 'meer dan 2 meerkeuzevragen achter elkaar');
     console.log('tweelingtest: ' + r.rondes + ' rondes, ' + r.tweelingen + ' tweelingen' + (r.voorbeelden.length ? ' (' + r.voorbeelden.join(', ') + ')' : ''));
     assert.equal(r.tweelingen, 0, 'dezelfde plek twee keer in één ronde');
   } finally { await b.close(); srv.kill(); }

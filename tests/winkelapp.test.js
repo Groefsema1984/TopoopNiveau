@@ -61,6 +61,7 @@ const POORT = 8798, root = path.join(__dirname, '..');
     await tc.route(/supabase/, r => r.abort());
     const q = await tc.newPage(); q.on('pageerror', e => fouten.push(e.message));
     await q.goto('http://localhost:' + POORT + '/?test=1'); await q.waitForTimeout(2000);
+    if (await q.$('[data-groep]')) { await q.click('[data-groep="6"]'); await q.waitForTimeout(500); }   // eerst de groep kiezen (sinds 11-12)
     assert(await q.evaluate(() => S.opnTest && S.naam === 'Gast' && typeof R !== 'undefined' && R && R.m === 'start'), 'test begint meteen, anoniem');
     await q.evaluate(() => { R.res = R.qs.map((x, i) => i < 4); instapEinde(); }); await q.waitForTimeout(300);
     assert(await q.evaluate(() => !!localStorage.getItem('opn-test-topo')), 'uitslag bewaard op het apparaat');
