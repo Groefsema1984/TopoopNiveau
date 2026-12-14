@@ -1,6 +1,6 @@
 // Topo op Niveau: werkt ook offline. Bij een nieuwe versie verandert de cachenaam.
-const CACHE = 'topo-cf46e1f083';
-const BESTANDEN = ['./', 'index.html', 'app.cf46e1f083.js', 'data/nl.js', 'data/eu.js', 'data/wereld.js', 'huisstijl/op-niveau.css', 'huisstijl/fonts/montserrat-latin.woff2', 'huisstijl/fonts/lexend-latin.woff2', 'huisstijl/logo/icoon.svg', 'huisstijl/logo/woordmerk-topo-licht.svg', 'huisstijl/logo/woordmerk-algemeen-licht.svg', 'huisstijl/logo/golfpijl.svg', 'manifest.webmanifest'];
+const CACHE = 'topo-2cc5935d11';
+const BESTANDEN = ['./', 'index.html', 'app.2cc5935d11.js', 'data/nl.js', 'data/eu.js', 'data/wereld.js', 'huisstijl/op-niveau.css', 'huisstijl/fonts/montserrat-latin.woff2', 'huisstijl/fonts/lexend-latin.woff2', 'huisstijl/logo/icoon.svg', 'huisstijl/logo/woordmerk-topo-licht.svg', 'huisstijl/logo/woordmerk-algemeen-licht.svg', 'huisstijl/logo/golfpijl.svg', 'manifest.webmanifest'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => Promise.all(BESTANDEN.map(b => c.add(b).catch(() => null)))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('topo-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {

@@ -1,4 +1,4 @@
-const BOUW = 'cf46e1f083';
+const BOUW = '2cc5935d11';
 // ===== Op Niveau-app (App Store en Google Play) · © 2026 Op Niveau =====
 // De winkel-app zet "OpNiveauApp" in de user-agent. Dan: geen uitleg over het beginscherm, geen betaalknoppen (inStoreApp),
 // een knop terug naar alle vakken, en na het koppelen terug naar op-niveau.nl (zo koppelt één link alle vakken achter elkaar).
@@ -680,6 +680,11 @@ class Kaart {
     }
     // tik je binnen het gevraagde gebied op een deel ervan (Mallorca in de Balearen, Rijnmond in de Randstad), dan is dat goed
     if (doel && best && best !== doel && I[doel] && (I[doel].ov || []).indexOf(best) >= 0 && afstand(I[doel], p[0], p[1]) === 0) return doel;
+    // een heel klein gebied (Luxemburg op de kaart van heel Europa, een paar pixels groot) is met een vinger bijna niet te raken:
+    // tik je er net naast (samen een vak van ongeveer 26 pixels, hooguit 10 pixels marge) en ligt het gevraagde gebied dichterbij dan wat je anders raakt, dan telt het als goed
+    const kl = doel && best !== doel && I[doel] && I[doel].v === 'poly' ? Math.sqrt(oppervlak(I[doel])) / u : 99;   // grootte in schermpixels
+    const dg = kl < 20 ? afstand(I[doel], p[0], p[1]) : 1e9;
+    if (dg <= Math.min(10, (26 - kl) / 2) * u && (!best || dg <= afstand(I[best], p[0], p[1]) || I[best].v === 'poly' && afstand(I[best], p[0], p[1]) === 0 && oppervlak(I[best]) > oppervlak(I[doel]))) return doel;
     return best;
   }
 }
@@ -1629,7 +1634,8 @@ function weekKoppel() { const b = $('#weekstart'); if (!b) return; b.onclick = (
    ouderomgeving (alleen als de app gekoppeld is) en komt in het maandrapport. Geen vrije tekst, geen persoonsgegevens:
    alleen welke plek, welke vraag en de reden. */
 const MELD_REDENEN = [['antwoord', 'De plek op de kaart klopt niet'], ['taal', 'De naam is verkeerd geschreven'], ['meer', 'Een ander antwoord is ook goed'], ['onduidelijk', 'De vraag is onduidelijk']];
-const MELD_VRAAG = { aan: 'Wijs {n} aan.', ben: 'Welke plek is oranje? ({n})', schr: 'Schrijf de naam van de oranje plek. ({n})' };
+// zoals het kind de vraag ziet; de naam van de oranje plek staat er alleen voor het rapport achter (het kind ziet die niet)
+const MELD_VRAAG = { aan: 'Wijs {n} aan.', ben: 'Hoe heet de oranje plek? [oranje plek: {n}]', schr: 'Hoe heet de oranje plek? (typen) [oranje plek: {n}]' };
 function meldCode(g, id) { const t = (g.id + '|' + id).toLowerCase(); let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return 'vq:' + (h >>> 0).toString(36); }
 const meldKan = () => !!(S && S.gezin);
 function meldKnop(pv, voor) {
@@ -1641,12 +1647,14 @@ function meldKnop(pv, voor) {
 function meldOpen() {
   const v = $('#meldVak'); if (!v) return;
   v.innerHTML = '<div class="kaart" style="padding:14px"><b>Wat klopt er niet?</b>' +
-    MELD_REDENEN.map(([k, t], i) => '<label style="display:block;margin-top:8px"><input type="radio" name="meldReden" value="' + k + '"' + (i ? '' : ' checked') + '> ' + t + '</label>').join('') +
-    '<div class="rij" style="margin-top:12px;gap:8px"><button type="button" class="knop klein" id="meldStuur">Versturen</button><button type="button" class="knop zacht klein" id="meldTerug">Annuleren</button></div></div>';
+    MELD_REDENEN.map(([k, t]) => '<label style="display:block;margin-top:8px"><input type="radio" name="meldReden" value="' + k + '"> ' + t + '</label>').join('') +
+    '<div class="rij" style="margin-top:12px;gap:8px"><button type="button" class="knop klein" id="meldStuur" disabled>Versturen</button><button type="button" class="knop zacht klein" id="meldTerug">Annuleren</button></div></div>';
+  // geen keuze vooraf aangevinkt: anders gaat een snelle tik op Versturen als "De plek op de kaart klopt niet" de deur uit
+  v.querySelectorAll('input[name="meldReden"]').forEach(r => { r.onchange = () => { $('#meldStuur').disabled = false; }; });
   $('#meldStuur').onclick = meldStuur; $('#meldTerug').onclick = () => { v.innerHTML = '<button type="button" class="knop zacht klein" id="meldOpen">Klopt deze vraag niet?</button>'; $('#meldOpen').onclick = meldOpen; };
 }
 function meldStuur() {
-  const v = $('#meldVak'); if (!v || !R) return; const r = document.querySelector('input[name="meldReden"]:checked');
+  const v = $('#meldVak'); if (!v || !R) return; const r = document.querySelector('input[name="meldReden"]:checked'); if (!r) return;
   const it = R.g.items[R.id], plek = R.g.id + '/' + R.id;
   gezinEvent({ t: 'melding', vc: meldCode(R.g, R.id), sj: plek + '|' + R.vorm, ld: plek, vorm: R.vorm, niv: R.set.id || '', reden: r ? r.value : 'antwoord',
     vraag: (MELD_VRAAG[R.vorm] || '{n}').replace('{n}', it.n).slice(0, 400), opties: (R.opts || []).map(x => R.g.items[x].n).join(' | ').slice(0, 400), juist: it.n });

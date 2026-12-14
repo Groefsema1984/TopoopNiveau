@@ -41,6 +41,19 @@ const POORT = 8797, root = path.join(__dirname, '..');
     });
     console.log('meerkeuzetest: ' + mc.rondes + ' rondes, langste reeks meerkeuze ' + mc.max + (mc.max > 2 ? ' (' + mc.waar + ')' : ''));
     assert.ok(mc.max <= 2, 'meer dan 2 meerkeuzevragen achter elkaar');
+    // kleine gebieden (Luxemburg op de kaart van heel Europa) mogen niet 'opgeslokt' worden door een groot buurgebied:
+    // een tik tot 6 pixels naast het midden van het kleine gebied telt als goed, ook als die tik net in het grote buurland valt
+    const tik = await p.evaluate(() => {
+      let n = 0; const mis = [];
+      for (const g of Object.values(DATA)) { go('gebied', g.id); for (const l of g.lagen) for (const s of l.sets) {
+        startSpel(g, s, 'aan'); const u = KAART.u();
+        for (const id of s.items) { const it = g.items[id]; if (it.v !== 'poly' || !it.lp || afstand(it, it.lp[0], it.lp[1]) > 0 || Math.sqrt(oppervlak(it)) / u >= 12) continue; n++;
+          for (let a = 0; a < 8; a++) { const q = [it.lp[0] + 6 * u * Math.cos(a * Math.PI / 4), it.lp[1] + 6 * u * Math.sin(a * Math.PI / 4)]; const rr = KAART.raak(q, s.items, id);
+            const b = rr && g.items[rr]; if (rr !== id && b && b.v === 'poly' && afstand(b, q[0], q[1]) === 0 && oppervlak(b) > oppervlak(it)) { mis.push(s.id + ' ' + id + '->' + rr); break; } } } } }
+      go('home'); return { n, mis };
+    });
+    console.log('tiktest kleine gebieden: ' + tik.n + ' keer getest, ' + tik.mis.length + ' opgeslokt door een groot buurgebied' + (tik.mis.length ? ' (' + tik.mis.slice(0, 8).join(', ') + ')' : ''));
+    assert.equal(tik.mis.length, 0, 'klein gebied niet te raken');
     console.log('tweelingtest: ' + r.rondes + ' rondes, ' + r.tweelingen + ' tweelingen' + (r.voorbeelden.length ? ' (' + r.voorbeelden.join(', ') + ')' : ''));
     assert.equal(r.tweelingen, 0, 'dezelfde plek twee keer in één ronde');
   } finally { await b.close(); srv.kill(); }
