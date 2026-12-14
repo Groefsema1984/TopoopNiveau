@@ -1,4 +1,4 @@
-const BOUW = 'c303c1dae8';
+const BOUW = '40e498b63e';
 // ===== Op Niveau-app (App Store en Google Play) · © 2026 Op Niveau =====
 // De winkel-app zet "OpNiveauApp" in de user-agent. Dan: geen uitleg over het beginscherm, geen betaalknoppen (inStoreApp),
 // een knop terug naar alle vakken, en na het koppelen terug naar op-niveau.nl (zo koppelt één link alle vakken achter elkaar).
@@ -399,7 +399,7 @@ function setDicht(g, set) { return !!(S.dicht[g.id] || S.dicht[set.id]); }
 function teJong(sid) { if (!S.groep) return false; const r = groepVan(sid); const m = /brugklas/.test(r) ? 9 : Math.max(0, ...((r.match(/\d+/g) || []).map(Number))); return m > 0 && m < S.groep - 2; }
 function aanbevolen(g) { const st = S.start && S.start[g.id]; for (const l of g.lagen) { if (st && l.nr < st.laag) continue; for (const s of l.sets) if (!setDicht(g, s) && pctGekend(s.items) < 80 && (st || !teJong(s.id))) return s; } for (const l of g.lagen) for (const s of l.sets) if (!setDicht(g, s) && pctGekend(s.items) < 80) return s; return null; }
 // Richtlijn: in welke groep oefenen de meeste scholen dit onderdeel (zie DEKKING.md). Elke school volgt haar eigen methode.
-const GROEP_RICHTLIJN = [[/^nl-0/, 'groep 4'], [/^nl-1/, 'groep 4-5'], [/^nl-2/, 'groep 5'], [/^nl-3/, 'groep 6-8'], [/^nl-4/, 'groep 7-8'], [/^eu-[12]/, 'groep 7'], [/^eu-4-waarom$/, 'groep 8'], [/^w-4-waarom$/, 'groep 8'], [/^eu-[34]/, 'groep 7-8'], [/^eu-5/, 'brugklas'],
+const GROEP_RICHTLIJN = [[/^nl-0/, 'groep 4'], [/^nl-1/, 'groep 4-5'], [/^nl-2/, 'groep 5'], [/^nl-3k$/, 'groep 5-6'], [/^nl-3/, 'groep 6-8'], [/^nl-4/, 'groep 7-8'], [/^eu-[12]/, 'groep 7'], [/^eu-4-waarom$/, 'groep 8'], [/^w-4-waarom$/, 'groep 8'], [/^eu-[34]/, 'groep 7-8'], [/^eu-5/, 'brugklas'],
   [/^w-1/, 'groep 6'], [/^w-[23]-(bekend|steden)$/, 'groep 8'], [/^w-4/, 'groep 8'], [/^w-[235]/, 'brugklas']];
 const groepVan = sid => (GROEP_RICHTLIJN.find(([r]) => r.test(sid)) || [0, ''])[1];
 
@@ -668,6 +668,26 @@ class Kaart {
     svg.addEventListener('blur', () => { this.lKb.innerHTML = ''; });
     svg.addEventListener('focus', () => { if (this._kb) toon(); });
   }
+  // Plekken die zelfs helemaal ingezoomd minder dan 24 pixels uit elkaar liggen (Rome en Vaticaanstad, Kinshasa en Brazzaville):
+  // op het scherm is dat één stip, dus een tik op die stip telt voor allebei.
+  onscheidbaar() {
+    if (this.g._ons) return this.g._ons;
+    const I = this.g.items, drempel = this.g.vb[2] / 40 * 24 / 356, uit = {}, lijst = Object.keys(I).filter(k => I[k].v === 'punt');
+    for (let i = 0; i < lijst.length; i++) for (let j = i + 1; j < lijst.length; j++) { const a = I[lijst[i]].p, b = I[lijst[j]].p;
+      if (Math.hypot(a[0] - b[0], a[1] - b[1]) < drempel) { (uit[lijst[i]] = uit[lijst[i]] || []).push(lijst[j]); (uit[lijst[j]] = uit[lijst[j]] || []).push(lijst[i]); } }
+    return (this.g._ons = uit);
+  }
+  // Liggen er rond de tik twee of meer kleine plekken dichter dan 24 pixels bij elkaar (Amsterdam en Utrecht op de wereldkaart,
+  // Saint Lucia en Saint Vincent), dan geeft dit de zoomfactor waarmee ze 32 pixels uit elkaar komen te liggen; anders 0.
+  // Er wordt ingezoomd rond de plek waar het kind tikte, dus de kaart verklapt niets.
+  dichtbij(p, ids) {
+    const u = this.u(), I = this.g.items, ons = this.onscheidbaar(), pt = it => it.v === 'punt' ? it.p : it.lp;
+    const bij = ids.filter(id => { const it = I[id]; if (!it || it.v === 'lijn' || !pt(it)) return false; if (it.v === 'poly' && Math.sqrt(oppervlak(it)) / u >= 20) return false; return afstand(it, p[0], p[1]) <= 24 * u; });
+    let m = 1e9;
+    for (let i = 0; i < bij.length; i++) for (let j = i + 1; j < bij.length; j++) { if ((ons[bij[i]] || []).indexOf(bij[j]) >= 0) continue; const a = pt(I[bij[i]]), b = pt(I[bij[j]]); m = Math.min(m, Math.hypot(a[0] - b[0], a[1] - b[1]) / u); }
+    if (m >= 24) return 0;
+    return Math.max(0.05, m / 32);
+  }
   // welke plek is aangetikt (uit de lijst ids)
   raak(p, ids, doel) {
     const u = this.u(), I = this.g.items; let best = null, bs = 1e9;
@@ -680,6 +700,15 @@ class Kaart {
     }
     // tik je binnen het gevraagde gebied op een deel ervan (Mallorca in de Balearen, Rijnmond in de Randstad), dan is dat goed
     if (doel && best && best !== doel && I[doel] && (I[doel].ov || []).indexOf(best) >= 0 && afstand(I[doel], p[0], p[1]) === 0) return doel;
+    // tik je midden in het gevraagde gebied, dan is dat goed, ook als daar een stip, rivier of klein gebied ligt
+    // (Italië aantikken bij Rome gaf anders "Dat is Vaticaanstad", de Alpen bij de Rijn gaf "Dat is de Rijn")
+    if (doel && best && best !== doel && I[doel] && I[doel].v === 'poly' && afstand(I[doel], p[0], p[1]) === 0 && (I[best].v !== 'poly' || oppervlak(I[best]) < oppervlak(I[doel]))) return doel;
+    // een heel klein gebied (Luxemburg op de kaart van heel Europa, een paar pixels groot) is met een vinger bijna niet te raken:
+    // tik je er net naast (samen een vak van ongeveer 26 pixels, hooguit 10 pixels marge) en ligt het gevraagde gebied dichterbij dan wat je anders raakt, dan telt het als goed
+    const kl = doel && best !== doel && I[doel] && I[doel].v === 'poly' ? Math.sqrt(oppervlak(I[doel])) / u : 99;   // grootte in schermpixels
+    const dg = kl < 20 ? afstand(I[doel], p[0], p[1]) : 1e9;
+    if (dg <= Math.min(10, (26 - kl) / 2) * u && (!best || dg <= afstand(I[best], p[0], p[1]) || I[best].v === 'poly' && afstand(I[best], p[0], p[1]) === 0 && oppervlak(I[best]) > oppervlak(I[doel]))) return doel;
+    if (doel && best && best !== doel && (this.onscheidbaar()[doel] || []).indexOf(best) >= 0) return doel;
     return best;
   }
 }
@@ -743,7 +772,7 @@ function schHome() {
   for (const G of GEBIEDEN) { const g = DATA[G.id]; if (!g) continue; const ids = idsVanGebied(g); h += '<button class="wereld" data-g="' + G.id + '"><span class="mini" id="mini-' + G.id + '"></span><span class="tx"><h3>' + G.naam + '</h3><span class="zacht klein">' + G.sub + '</span><span class="kaartstand">' + kaartDonut(ids, 76) + '<span><b>' + pctGevuld(ids) + '%</b> van de kaart gevuld<small>' + pctGekend(ids) + '% van de plekken gekend</small></span></span></span></button>'; }
   h += '</div><div class="legenda" style="margin-top:12px"><span><i style="background:var(--s0)"></i>nog niet geoefend</span><span><i style="background:var(--s1)"></i>bezig</span><span><i style="background:var(--s2)"></i>gekend</span><span><i style="background:var(--s3)"></i>beheerst</span></div>';
   h += '</div><aside style="display:flex;flex-direction:column;gap:18px"><div class="kaart"><h3 class="kaartkop">Dagmissie</h3><p style="margin:0 0 10px">Speel vandaag drie rondes. Dat is goed voor 30 extra punten.</p><div class="stip">' + [0, 1, 2].map(i => '<i class="' + (i < gedaan ? 'aan' : '') + '"></i>').join('') + '</div></div>' +
-    weekKaart() + klascodeKaart() + badgesKaart() +
+    weekKaart() + klascodeKaart() + badgesKaart() + '<div id="filmKaart">' + (typeof filmKaartHtml === 'function' ? filmKaartHtml() : '') + '</div>' +
     '<div class="kaart"><h3 class="kaartkop">Wat ken je al?</h3><div class="cats">' + CATS.map(([c, n]) => { const ids = [].concat(...GEBIEDEN.filter(G => DATA[G.id]).map(G => idsVanGebied(DATA[G.id], c))); return ids.length ? '<div class="cat"><b>' + n + '</b>' + balk(ids) + '<span>' + pctGekend(ids) + '%</span></div>' : ''; }).join('') + '</div></div></aside></div></div>';
   app().innerHTML = h;
   for (const G of GEBIEDEN) if (DATA[G.id]) miniKaart($('#mini-' + G.id), DATA[G.id]);
@@ -812,8 +841,8 @@ function schSet(gid, sid) {
   const { g, set } = haalSet(gid, sid); const pk = pctGekend(set.items);
   const best = k => S.best[set.id + ':' + k];
   let h = '<div class="wrap"><div class="rij" style="margin-bottom:14px"><button class="terug" data-terug>← Terug</button><div><span class="eyebrow">' + esc(set.ov ? 'Overhoring van school' : g.naam + ' · laag ' + set.laag) + '</span><h1 style="font-size:30px">' + esc(set.naam) + '</h1></div></div>' +
-    '<div class="veld"><div id="skaart"></div><div class="paneel"><div class="kaart"><p style="margin:0 0 10px">' + esc(set.uitleg || '') + '</p><div class="pctrij"><b>' + pk + '%</b><span class="zacht">gekend van ' + set.items.length + ' plekken</span></div>' + balk(set.items) + fbRegel(set) + '</div>' + onthoudKaart(set) +
-    '<div class="spellen">' + (set.waarom ? [['waarom', 'Waarom ligt het daar?', 'Wijs de plek aan en ontdek waarom hij daar ligt']] : []).concat(SPELLEN).map(([k, n, u]) => '<button class="spel' + (k === (set.waarom ? 'waarom' : 'oef') ? ' hoofd' : '') + '" data-spel="' + k + '"><b>' + n + '</b><span>' + u + '</span>' + (best(k) != null ? '<span>' + (k === 'race' ? 'record ' + best(k) : 'beste ' + best(k) + '%') + '</span>' : '') + '</button>').join('') + '</div>' +
+    '<div class="veld"><div id="skaart"></div><div class="paneel"><div class="kaart"><p style="margin:0 0 10px">' + esc(set.uitleg || '') + '</p><div class="pctrij"><b>' + pk + '%</b><span class="zacht">gekend van ' + set.items.length + ' plekken</span></div>' + balk(set.items) + fbRegel(set) + '</div>' + onthoudKaart(set) + (typeof filmBijSet === 'function' ? filmBijSet(set) : '') +
+    '<div class="spellen">' + (set.waarom ? [set.vraagsoort === 'kaart' ? ['waarom', 'Kaart lezen', 'Wijs de plek aan en beantwoord een vraag over de kaart'] : ['waarom', 'Waarom ligt het daar?', 'Wijs de plek aan en ontdek waarom hij daar ligt']] : []).concat(SPELLEN).map(([k, n, u]) => '<button class="spel' + (k === (set.waarom ? 'waarom' : 'oef') ? ' hoofd' : '') + '" data-spel="' + k + '"><b>' + n + '</b><span>' + u + '</span>' + (best(k) != null ? '<span>' + (k === 'race' ? 'record ' + best(k) : 'beste ' + best(k) + '%') + '</span>' : '') + '</button>').join('') + '</div>' +
     '<div class="kaart"><span class="eyebrow">Afsluitende toets</span><p class="klein" style="margin:6px 0 10px">' + (S.stempel[set.id] ? 'Je hebt deze toets gehaald. Je mag hem altijd opnieuw doen.' : pk >= 80 || set.ov ? 'Net als de echte overhoring: nummers op de kaart, jij typt de namen. Bij 80% goed krijg je een stempel.' : 'Ken je 80% van de plekken? Dan raden we de toets aan. Nu ken je ' + pk + '%.') + '</p><button class="knop' + (pk >= 80 || set.ov ? '' : ' zacht') + '" id="toetsknop">Start de toets</button></div>' +
     (inStoreApp() ? '' : '<div class="kaart"><span class="eyebrow">Werkblad</span><p class="klein" style="margin:6px 0 10px">Liever op papier oefenen? Druk een blinde kaart af met nummers en een invullijst.</p><button class="knop zacht" id="werkbladknop">Werkblad afdrukken</button></div>') + '</div></div></div>';
   app().innerHTML = h; onthoudKoppel(set);
@@ -1081,7 +1110,7 @@ function kleurNu() { KAART.kleur(id => R.m === 'toets' || R.m === 'start' ? 'neu
 
 function startSpel(g, set, m) {
   const ids = set.items.slice();
-  const titel = { waarom: 'Waarom ligt het daar?', zet: 'Zet de plek op de kaart', oef: 'Slim oefenen', ont: 'Ontdekken', aan: 'Aanwijzen', ben: 'Benoemen', schr: 'Schrijven', puz: 'Kaartpuzzel', race: 'Snelheidsrace' }[m];
+  const titel = { waarom: set.vraagsoort === 'kaart' ? 'Kaart lezen' : 'Waarom ligt het daar?', zet: 'Zet de plek op de kaart', oef: 'Slim oefenen', ont: 'Ontdekken', aan: 'Aanwijzen', ben: 'Benoemen', schr: 'Schrijven', puz: 'Kaartpuzzel', race: 'Snelheidsrace' }[m];
   R = { g, set, m, i: 0, res: [], pt: 0, fout: [], start: Date.now() };
   spelScherm(g, set, titel); kleurNu();
   if (m === 'waarom') { R.qs = schud(set.waarom.map(w => w.id)).filter(id => g.items[id]); return volgende(); }
@@ -1098,10 +1127,16 @@ function volgende() {
   R.kop = R.m === 'oef' && R.vorm !== 'ben' && stap(id) >= 2 && Math.random() < 0.35 ? kopVorm(id) : null;   // koppelvraag: land en hoofdstad, plaats en provincie
   if (R.kop) { const it = R.g.items[id], doel = /^hv|^vh/.test(R.kop) ? it.hv : it.in; if (R.qs.indexOf(doel) >= 0) R.kop = null; }   // geen tweeling: de hoofdstad of provincie zelf zit al in deze ronde
   // nooit meer dan 2 meerkeuze achter elkaar (vaste regel): na twee keer Benoemen wordt het een aanwijsvraag; is de plek nog nieuw, dan licht hij eerst even op
+  // "Zet de plek op de kaart" ook in Slim oefenen: bij plekken die het kind al kent (stap 2 of hoger) 1 op de 5 aanwijsvragen
+  // op een lege kaart. Vrij ophalen zonder grenzen houdt de plek het best vast (ronde 7, V2). Niet bij lijnen.
+  if (R.m === 'oef' && !R.kop && R.vorm === 'aan' && stap(id) >= 2 && R.g.items[id].v !== 'lijn' && Math.random() < 0.2) R.vorm = 'zet';
+  if (R.leeg && R.vorm !== 'zet') { KAART.toon(R.set.items, context(R.g, R.set)); R.leeg = false; }   // na een vraag op de lege kaart de set weer tonen
+  if (R.vorm === 'zet') R.leeg = true;
   R.hulp = false;
   if (R.m === 'oef' && !R.kop && R.vorm === 'ben' && (R.mcRij || 0) >= 2) { R.vorm = 'aan'; R.hulp = stap(id) === 0; }
   R.mcRij = (!R.kop && R.vorm === 'ben') || (R.m === 'start' && R.vorm === 'ben') ? (R.mcRij || 0) + 1 : 0;
   R.poging = 0; R.opts = null;
+  if (R.zoomTerug) { KAART.zet(R.zoomTerug); R.zoomTerug = null; }   // na het inzoomen bij dichte plekken: terug naar de kaart van daarvoor
   vgBalk(); kleurNu(); KAART.doel(null); KAART.wisExtra(); KAART.labels([]);
   if (R.kop) return vraagKoppel(id);
   if (R.m === 'waarom') return waaromAanwijzen(id);
@@ -1140,6 +1175,7 @@ function antwoord(goed, uitleg, spel) {
   if (goed) zeg(metLw(it, true) + '.' + fz); else zeg('Dit is ' + metLw(it) + '.' + fz);
   kleurNu(); KAART.doel(R.id); KAART.labels([{ id: R.id, tekst: it.n }]);
   if (!goed && R.poging === 0 && R.m === 'oef' && !R.kop) noodrem(R.id, m);
+  if (!goed && R.poging === 0 && typeof filmNaFout === 'function') { const fk = filmNaFout(); if (fk) m.insertAdjacentHTML('beforeend', fk); }
 }
 // ---------- noodrem (zoals Rekenen): twee keer fout op dezelfde plek in één ronde ----------
 // Niet nog een keer dezelfde vraag: de plek laten zien met de plekken eromheen, parkeren (foutenbank, over 2 dagen terug)
@@ -1164,11 +1200,19 @@ function vraagAanwijzen(id, opt) {
   $('#pv').innerHTML = '<div class="kaart"><div class="vraag">' + (opt.html || 'Wijs <b>' + esc(vraagNaam(it, R.g)) + '</b> aan.') + '</div><p class="zacht klein" style="margin:8px 0 0">' + esc(soortNaam(it)) + '. Tik op de kaart. Je kunt in- en uitzoomen.<span class="kbtip"> Met het toetsenbord: Tab naar de kaart, kies met de pijltjes en druk op Enter.</span></p></div>';
   zeg(opt.zeg || 'Wijs ' + vraagNaam(it, R.g) + ' aan.');
   KAART.opTik = p => {
-    if (R.klaar) return; const raak = KAART.raak(p, R.set.items, id); KAART.tikStip(p);
+    if (R.klaar) return; if (zoomBijDicht(p, id)) return; const raak = KAART.raak(p, R.set.items, id); KAART.tikStip(p);
     if (raak === id) { R.klaar = true; KAART.flits(id, true); antwoord(true, 'Dat is ' + esc(metLw(it)) + '.'); }
     else { R.klaar = true; if (raak) KAART.flits(raak, false); KAART.puls(id); antwoord(false, raak ? 'Dat is ' + esc(metLw(R.g.items[raak])) + '. ' + esc(metLw(it, true)) + ' is oranje gemaakt.' : esc(metLw(it, true)) + ' is oranje gemaakt.'); }
   };
   R.klaar = false;
+}
+// Tikt het kind tussen plekken die heel dicht bij elkaar liggen, dan zoomt de kaart daar eerst in en tikt het nog een keer.
+// Eén keer per vraag, en alleen rond de tik zelf: het goede antwoord wordt niet verklapt.
+function zoomBijDicht(p, id) {
+  if (R.zoomId === id + ':' + R.i) return false;
+  const f = KAART.dichtbij(p, R.set.items); if (!f) return false;
+  R.zoomId = id + ':' + R.i; R.zoomTerug = KAART.vb.slice(); KAART.zoomRond(f, p[0], p[1]); toast('Hier liggen plekken dicht bij elkaar. Tik nog een keer.'); piep('tik');
+  return true;
 }
 // aanwijzen met hulp: een nieuwe plek licht eerst 2 seconden op met zijn naam, dan verdwijnt hij en wijst het kind hem zelf aan
 function aanwijzenMetHulp(id) {
@@ -1533,6 +1577,7 @@ function start() {
   app().innerHTML = '<div class="wrap"><p class="zacht">Kaarten laden…</p></div>';
   window.addEventListener('hashchange', () => { if (location.hash === '#docent' && DATA.nl) go('docent'); });
   const gz = gezinStart();
+  try { filmsLaden(); } catch (e) { }
   Promise.all(GEBIEDEN.map(G => laadGebied(G.id).catch(() => null))).then(() => go(gz || (location.hash === '#installeren' ? 'installeren' : location.hash === '#docent' ? 'docent' : gezinDicht() ? 'voorpagina' : S.naam ? 'home' : 'welkom')));
 }
 /* ===== Werkblad: blinde kaart met nummers om af te drukken (oefenmateriaal, geen toets) ===== */
@@ -1555,11 +1600,11 @@ function werkblad(g, set, metAntwoord) {
 /* ===== Waarom ligt het daar? Eerst de plek aanwijzen, dan één waarom-vraag (nooit twee keer meerkeuze achter elkaar) ===== */
 function waaromAanwijzen(id) {
   const it = R.g.items[id];
-  $('#pv').innerHTML = '<div class="kaart"><div class="vraag">Wijs <b>' + esc(vraagNaam(it, R.g)) + '</b> aan.</div><p class="zacht klein" style="margin:8px 0 0">' + esc(soortNaam(it)) + '. Daarna volgt een waarom-vraag.<span class="kbtip"> Met het toetsenbord: Tab naar de kaart, kies met de pijltjes en druk op Enter.</span></p></div>';
+  $('#pv').innerHTML = '<div class="kaart"><div class="vraag">Wijs <b>' + esc(vraagNaam(it, R.g)) + '</b> aan.</div><p class="zacht klein" style="margin:8px 0 0">' + esc(soortNaam(it)) + '. Daarna volgt een ' + (R.set.vraagsoort === 'kaart' ? 'vraag over de kaart' : 'waarom-vraag') + '.<span class="kbtip"> Met het toetsenbord: Tab naar de kaart, kies met de pijltjes en druk op Enter.</span></p></div>';
   zeg('Wijs ' + vraagNaam(it, R.g) + ' aan.');
   R.klaar = false;
   KAART.opTik = p => {
-    if (R.klaar) return; const raak = KAART.raak(p, R.set.items, id); KAART.tikStip(p); R.klaar = true; KAART.opTik = null;
+    if (R.klaar) return; if (zoomBijDicht(p, id)) return; const raak = KAART.raak(p, R.set.items, id); KAART.tikStip(p); R.klaar = true; KAART.opTik = null;
     const goed = raak === id; KAART.flits(goed ? id : raak, goed); if (!goed) KAART.puls(id);
     KAART.doel(id); KAART.labels([{ id, tekst: it.n }]); piep(goed ? 'goed' : 'tik');
     const m = document.createElement('div'); m.className = 'melding ' + (goed ? 'goed' : 'fout');
@@ -1570,8 +1615,9 @@ function waaromAanwijzen(id) {
 }
 function waaromVraag(id) {
   const it = R.g.items[id], w = R.set.waarom.find(x => x.id === id), op = schud([w.a].concat(w.f));
-  KAART.doel(id); KAART.puls(id); KAART.labels([{ id, tekst: it.n }]); R.klaar = false;
-  $('#pv').innerHTML = '<div class="kaart"><span class="eyebrow">Waarom?</span><div class="vraag" style="margin-top:4px">' + esc(w.v) + '</div><div class="opties" style="margin-top:12px">' + op.map((o, i) => '<button class="optie" data-w="' + i + '">' + esc(o) + '</button>').join('') + '</div></div>';
+  KAART.doel(id); KAART.puls(id); KAART.labels([{ id, tekst: it.n }].concat(w.van && R.g.items[w.van] ? [{ id: w.van, tekst: R.g.items[w.van].n }] : [])); R.klaar = false;
+  if (w.van && R.g.items[w.van]) KAART.tikStip(R.g.items[w.van].p);   // windrichting: de plek waar je staat ook op de kaart
+  $('#pv').innerHTML = '<div class="kaart"><span class="eyebrow">' + (R.set.vraagsoort === 'kaart' ? 'Kaart lezen' : 'Waarom?') + '</span><div class="vraag" style="margin-top:4px">' + esc(w.v) + '</div><div class="opties" style="margin-top:12px">' + op.map((o, i) => '<button class="optie" data-w="' + i + '">' + esc(o) + '</button>').join('') + '</div></div>';
   if (leesSteun()) zeg(w.v + ' ' + op.join(' Of: '));
   document.querySelectorAll('[data-w]').forEach(b => b.onclick = () => {
     if (R.klaar) return; R.klaar = true; const goed = op[+b.dataset.w] === w.a;
@@ -1627,7 +1673,8 @@ function weekKoppel() { const b = $('#weekstart'); if (!b) return; b.onclick = (
    ouderomgeving (alleen als de app gekoppeld is) en komt in het maandrapport. Geen vrije tekst, geen persoonsgegevens:
    alleen welke plek, welke vraag en de reden. */
 const MELD_REDENEN = [['antwoord', 'De plek op de kaart klopt niet'], ['taal', 'De naam is verkeerd geschreven'], ['meer', 'Een ander antwoord is ook goed'], ['onduidelijk', 'De vraag is onduidelijk']];
-const MELD_VRAAG = { aan: 'Wijs {n} aan.', ben: 'Welke plek is oranje? ({n})', schr: 'Schrijf de naam van de oranje plek. ({n})' };
+// zoals het kind de vraag ziet; de naam van de oranje plek staat er alleen voor het rapport achter (het kind ziet die niet)
+const MELD_VRAAG = { aan: 'Wijs {n} aan.', ben: 'Hoe heet de oranje plek? [oranje plek: {n}]', schr: 'Hoe heet de oranje plek? (typen) [oranje plek: {n}]' };
 function meldCode(g, id) { const t = (g.id + '|' + id).toLowerCase(); let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return 'vq:' + (h >>> 0).toString(36); }
 const meldKan = () => !!(S && S.gezin);
 function meldKnop(pv, voor) {
@@ -1639,12 +1686,14 @@ function meldKnop(pv, voor) {
 function meldOpen() {
   const v = $('#meldVak'); if (!v) return;
   v.innerHTML = '<div class="kaart" style="padding:14px"><b>Wat klopt er niet?</b>' +
-    MELD_REDENEN.map(([k, t], i) => '<label style="display:block;margin-top:8px"><input type="radio" name="meldReden" value="' + k + '"' + (i ? '' : ' checked') + '> ' + t + '</label>').join('') +
-    '<div class="rij" style="margin-top:12px;gap:8px"><button type="button" class="knop klein" id="meldStuur">Versturen</button><button type="button" class="knop zacht klein" id="meldTerug">Annuleren</button></div></div>';
+    MELD_REDENEN.map(([k, t]) => '<label style="display:block;margin-top:8px"><input type="radio" name="meldReden" value="' + k + '"> ' + t + '</label>').join('') +
+    '<div class="rij" style="margin-top:12px;gap:8px"><button type="button" class="knop klein" id="meldStuur" disabled>Versturen</button><button type="button" class="knop zacht klein" id="meldTerug">Annuleren</button></div></div>';
+  // geen keuze vooraf aangevinkt: anders gaat een snelle tik op Versturen als "De plek op de kaart klopt niet" de deur uit
+  v.querySelectorAll('input[name="meldReden"]').forEach(r => { r.onchange = () => { $('#meldStuur').disabled = false; }; });
   $('#meldStuur').onclick = meldStuur; $('#meldTerug').onclick = () => { v.innerHTML = '<button type="button" class="knop zacht klein" id="meldOpen">Klopt deze vraag niet?</button>'; $('#meldOpen').onclick = meldOpen; };
 }
 function meldStuur() {
-  const v = $('#meldVak'); if (!v || !R) return; const r = document.querySelector('input[name="meldReden"]:checked');
+  const v = $('#meldVak'); if (!v || !R) return; const r = document.querySelector('input[name="meldReden"]:checked'); if (!r) return;
   const it = R.g.items[R.id], plek = R.g.id + '/' + R.id;
   gezinEvent({ t: 'melding', vc: meldCode(R.g, R.id), sj: plek + '|' + R.vorm, ld: plek, vorm: R.vorm, niv: R.set.id || '', reden: r ? r.value : 'antwoord',
     vraag: (MELD_VRAAG[R.vorm] || '{n}').replace('{n}', it.n).slice(0, 400), opties: (R.opts || []).map(x => R.g.items[x].n).join(' | ').slice(0, 400), juist: it.n });
@@ -1808,6 +1857,8 @@ async function gezinKoppel(code) {
   S.naam = j.naam || S.naam;
   if (j.staat) gezinNeemOver(j.staat);
   if (j.steun) steunVanServer(j.steun);
+  // demo voor scholen: de proefleerling zit in de groep die op het startscherm is gekozen (?groep=3..8), anders groep 6
+  if (j.demo) { const gr = globalThis.OPN_GROEP >= 3 && globalThis.OPN_GROEP <= 8 ? globalThis.OPN_GROEP : 6; S.gezin.klas = 'groep ' + gr; S.groep = gr; if (gr <= 4) S.voorlees = true; }
   gezinStand(j.toegang); S.upd = Date.now(); bewaar(); _vuil = true;
   gezinKoekjeWeg(); try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { }
   return j;
@@ -2021,7 +2072,7 @@ function plakKoppel(pre, g, voorkeur, gekozen, klaar) {
 }
 
 // Gemaakt met tools/kerndoelen.js uit dezelfde koppeling als kerndoelen/koppeling.json. Niet met de hand bewerken.
-const KD_TOPO={"bron":"https://www.eerstekamer.nl/nonav/overig/20251121/kerndoelen_en_toelichting_mens_en_2/document","kerndoelen":{"PO-26A":"Wereldbeeld: plekken, landen, werelddelen en landschappen op de kaart","PO-26B":"De aarde als leefomgeving: hoe mens en natuur elkaar beïnvloeden","VO-25A":"Wereldbeeld: ruimtelijke patronen herkennen met kaarten en plaatsnamen","VO-25B":"De aarde als leefomgeving: water, bodem, klimaat en grondstoffen"},"sets":{"nl-0a":[["PO-26A"],"Nederland: Nederland en de buren","groep 4"],"nl-0b":[["PO-26A"],"Nederland: Noord, oost, zuid en west","groep 4"],"nl-1":[["PO-26A"],"Nederland: De 12 provincies","groep 4-5"],"nl-2":[["PO-26A"],"Nederland: Provinciehoofdsteden","groep 5"],"nl-3a":[["PO-26A"],"Nederland: Grote plaatsen","groep 6-8"],"nl-3b":[["PO-26A"],"Nederland: Waddeneilanden","groep 6-8"],"nl-3c":[["PO-26A"],"Nederland: Streken","groep 6-8"],"nl-3d":[["PO-26A"],"Nederland: Zeeën, meren en zeearmen","groep 6-8"],"nl-3e":[["PO-26A"],"Nederland: Rivieren en kanalen","groep 6-8"],"nl-3g":[["PO-26A","PO-26B"],"Nederland: Landschappen van Nederland","groep 6-8"],"nl-3h":[["PO-26A","PO-26B"],"Nederland: Waarom ligt het daar?","groep 6-8"],"nl-3f":[["PO-26A"],"Nederland: Het Koninkrijk der Nederlanden","groep 6-8"],"nl-4-noord-holland":[["PO-26A"],"Nederland: Noord-Holland","groep 7-8"],"nl-4-zuid-holland":[["PO-26A"],"Nederland: Zuid-Holland","groep 7-8"],"nl-4-utrecht":[["PO-26A"],"Nederland: Utrecht","groep 7-8"],"nl-4-zeeland":[["PO-26A"],"Nederland: Zeeland","groep 7-8"],"nl-4-noord-brabant":[["PO-26A"],"Nederland: Noord-Brabant","groep 7-8"],"nl-4-limburg":[["PO-26A"],"Nederland: Limburg","groep 7-8"],"nl-4-gelderland":[["PO-26A"],"Nederland: Gelderland","groep 7-8"],"nl-4-overijssel":[["PO-26A"],"Nederland: Overijssel","groep 7-8"],"nl-4-flevoland":[["PO-26A"],"Nederland: Flevoland","groep 7-8"],"nl-4-drenthe":[["PO-26A"],"Nederland: Drenthe","groep 7-8"],"nl-4-friesland":[["PO-26A"],"Nederland: Friesland","groep 7-8"],"nl-4-groningen":[["PO-26A"],"Nederland: Groningen","groep 7-8"],"eu-1-buren":[["PO-26A"],"Europa: Nederland en de buren","groep 7"],"eu-1-west-europa":[["PO-26A"],"Europa: West-Europa","groep 7"],"eu-1-noord-europa":[["PO-26A"],"Europa: Noord-Europa","groep 7"],"eu-1-midden-europa":[["PO-26A"],"Europa: Midden-Europa","groep 7"],"eu-1-zuid-europa":[["PO-26A"],"Europa: Zuid-Europa","groep 7"],"eu-1-zuidoost-europa":[["PO-26A"],"Europa: Zuidoost-Europa","groep 7"],"eu-1-oost-europa":[["PO-26A"],"Europa: Oost-Europa","groep 7"],"eu-1-alle":[["PO-26A"],"Europa: Alle landen van Europa","groep 7"],"eu-2-buren":[["PO-26A"],"Europa: Hoofdsteden dichtbij","groep 7"],"eu-2-west-europa":[["PO-26A"],"Europa: Hoofdsteden West-Europa","groep 7"],"eu-2-noord-europa":[["PO-26A"],"Europa: Hoofdsteden Noord-Europa","groep 7"],"eu-2-midden-europa":[["PO-26A"],"Europa: Hoofdsteden Midden-Europa","groep 7"],"eu-2-zuid-europa":[["PO-26A"],"Europa: Hoofdsteden Zuid-Europa","groep 7"],"eu-2-zuidoost-europa":[["PO-26A"],"Europa: Hoofdsteden Zuidoost-Europa","groep 7"],"eu-2-oost-europa":[["PO-26A"],"Europa: Hoofdsteden Oost-Europa","groep 7"],"eu-2-alle":[["PO-26A"],"Europa: Alle hoofdsteden van Europa","groep 7"],"eu-3-steden":[["PO-26A"],"Europa: Grote steden","groep 7-8"],"eu-3-zeeen":[["PO-26A"],"Europa: Zeeën en oceanen","groep 7-8"],"eu-3-meren":[["PO-26A"],"Europa: Meren","groep 7-8"],"eu-3-rivieren":[["PO-26A"],"Europa: Rivieren","groep 7-8"],"eu-4-bergen":[["PO-26A"],"Europa: Gebergtes","groep 7-8"],"eu-4-eilanden":[["PO-26A"],"Europa: Eilanden","groep 7-8"],"eu-4-gebieden":[["PO-26A"],"Europa: Schiereilanden en streken","groep 7-8"],"eu-4-waarom":[["PO-26A","PO-26B"],"Europa: Waarom ligt het daar?","groep 8"],"eu-5-de-staten":[["VO-25A"],"Europa: Duitsland: deelstaten","brugklas"],"eu-5-de":[["VO-25A"],"Europa: Duitsland: steden","brugklas"],"eu-5-be-prov":[["VO-25A"],"Europa: België: provincies","brugklas"],"eu-5-be":[["VO-25A"],"Europa: België: steden","brugklas"],"eu-5-fr":[["VO-25A"],"Europa: Frankrijk: steden","brugklas"],"eu-5-gb":[["VO-25A"],"Europa: Verenigd Koninkrijk: steden","brugklas"],"eu-5-es":[["VO-25A"],"Europa: Spanje: steden","brugklas"],"eu-5-it":[["VO-25A"],"Europa: Italië: steden","brugklas"],"w-1-delen":[["PO-26A"],"De wereld: De werelddelen","groep 6"],"w-1-oceanen":[["PO-26A"],"De wereld: De oceanen","groep 6"],"w-2-bekend":[["PO-26A"],"De wereld: Bekende landen","groep 8"],"w-2-europa":[["VO-25A"],"De wereld: Landen van Europa","brugklas"],"w-2-azie":[["VO-25A"],"De wereld: Landen van Azië","brugklas"],"w-2-afrika":[["VO-25A"],"De wereld: Landen van Afrika","brugklas"],"w-2-noord-en-midden-amerika":[["VO-25A"],"De wereld: Landen van Noord- en Midden-Amerika","brugklas"],"w-2-zuid-amerika":[["VO-25A"],"De wereld: Landen van Zuid-Amerika","brugklas"],"w-2-oceanie":[["VO-25A"],"De wereld: Landen van Oceanië","brugklas"],"w-3-bekend":[["PO-26A"],"De wereld: Bekende hoofdsteden","groep 8"],"w-3-steden":[["PO-26A"],"De wereld: Wereldsteden","groep 8"],"w-3-europa":[["VO-25A"],"De wereld: Hoofdsteden van Europa","brugklas"],"w-3-azie":[["VO-25A"],"De wereld: Hoofdsteden van Azië","brugklas"],"w-3-afrika":[["VO-25A"],"De wereld: Hoofdsteden van Afrika","brugklas"],"w-3-noord-en-midden-amerika":[["VO-25A"],"De wereld: Hoofdsteden van Noord- en Midden-Amerika","brugklas"],"w-3-zuid-amerika":[["VO-25A"],"De wereld: Hoofdsteden van Zuid-Amerika","brugklas"],"w-3-oceanie":[["VO-25A"],"De wereld: Hoofdsteden van Oceanië","brugklas"],"w-4-rivieren":[["PO-26A"],"De wereld: Rivieren","groep 8"],"w-4-zeeen":[["PO-26A"],"De wereld: Zeeën en golven","groep 8"],"w-4-meren":[["PO-26A"],"De wereld: Meren","groep 8"],"w-4-bergen":[["PO-26A"],"De wereld: Gebergtes","groep 8"],"w-4-gebieden":[["PO-26A"],"De wereld: Woestijnen en landschappen","groep 8"],"w-4-eilanden":[["PO-26A"],"De wereld: Eilanden en schiereilanden","groep 8"],"w-4-waarom":[["PO-26A","PO-26B"],"De wereld: Waarom ligt het daar?","groep 8"],"w-5-staten":[["VO-25A"],"De wereld: De 50 staten","brugklas"],"w-5-steden":[["VO-25A"],"De wereld: Steden in de VS","brugklas"]}};
+const KD_TOPO={"bron":"https://www.eerstekamer.nl/nonav/overig/20251121/kerndoelen_en_toelichting_mens_en_2/document","kerndoelen":{"PO-26A":"Wereldbeeld: plekken, landen, werelddelen en landschappen op de kaart","PO-26B":"De aarde als leefomgeving: hoe mens en natuur elkaar beïnvloeden","VO-25A":"Wereldbeeld: ruimtelijke patronen herkennen met kaarten en plaatsnamen","VO-25B":"De aarde als leefomgeving: water, bodem, klimaat en grondstoffen"},"sets":{"nl-0a":[["PO-26A"],"Nederland: Nederland en de buren","groep 4"],"nl-0b":[["PO-26A"],"Nederland: Noord, oost, zuid en west","groep 4"],"nl-1":[["PO-26A"],"Nederland: De 12 provincies","groep 4-5"],"nl-2":[["PO-26A"],"Nederland: Provinciehoofdsteden","groep 5"],"nl-3a":[["PO-26A"],"Nederland: Grote plaatsen","groep 6-8"],"nl-3b":[["PO-26A"],"Nederland: Waddeneilanden","groep 6-8"],"nl-3c":[["PO-26A"],"Nederland: Streken","groep 6-8"],"nl-3d":[["PO-26A"],"Nederland: Zeeën, meren en zeearmen","groep 6-8"],"nl-3e":[["PO-26A"],"Nederland: Rivieren en kanalen","groep 6-8"],"nl-3g":[["PO-26A","PO-26B"],"Nederland: Landschappen van Nederland","groep 6-8"],"nl-3h":[["PO-26A","PO-26B"],"Nederland: Waarom ligt het daar?","groep 6-8"],"nl-3k":[["PO-26A"],"Nederland: Kaart lezen","groep 5-6"],"nl-3f":[["PO-26A"],"Nederland: Het Koninkrijk der Nederlanden","groep 6-8"],"nl-4-noord-holland":[["PO-26A"],"Nederland: Noord-Holland","groep 7-8"],"nl-4-zuid-holland":[["PO-26A"],"Nederland: Zuid-Holland","groep 7-8"],"nl-4-utrecht":[["PO-26A"],"Nederland: Utrecht","groep 7-8"],"nl-4-zeeland":[["PO-26A"],"Nederland: Zeeland","groep 7-8"],"nl-4-noord-brabant":[["PO-26A"],"Nederland: Noord-Brabant","groep 7-8"],"nl-4-limburg":[["PO-26A"],"Nederland: Limburg","groep 7-8"],"nl-4-gelderland":[["PO-26A"],"Nederland: Gelderland","groep 7-8"],"nl-4-overijssel":[["PO-26A"],"Nederland: Overijssel","groep 7-8"],"nl-4-flevoland":[["PO-26A"],"Nederland: Flevoland","groep 7-8"],"nl-4-drenthe":[["PO-26A"],"Nederland: Drenthe","groep 7-8"],"nl-4-friesland":[["PO-26A"],"Nederland: Friesland","groep 7-8"],"nl-4-groningen":[["PO-26A"],"Nederland: Groningen","groep 7-8"],"eu-1-buren":[["PO-26A"],"Europa: Nederland en de buren","groep 7"],"eu-1-west-europa":[["PO-26A"],"Europa: West-Europa","groep 7"],"eu-1-noord-europa":[["PO-26A"],"Europa: Noord-Europa","groep 7"],"eu-1-midden-europa":[["PO-26A"],"Europa: Midden-Europa","groep 7"],"eu-1-zuid-europa":[["PO-26A"],"Europa: Zuid-Europa","groep 7"],"eu-1-zuidoost-europa":[["PO-26A"],"Europa: Zuidoost-Europa","groep 7"],"eu-1-oost-europa":[["PO-26A"],"Europa: Oost-Europa","groep 7"],"eu-1-alle":[["PO-26A"],"Europa: Alle landen van Europa","groep 7"],"eu-2-buren":[["PO-26A"],"Europa: Hoofdsteden dichtbij","groep 7"],"eu-2-west-europa":[["PO-26A"],"Europa: Hoofdsteden West-Europa","groep 7"],"eu-2-noord-europa":[["PO-26A"],"Europa: Hoofdsteden Noord-Europa","groep 7"],"eu-2-midden-europa":[["PO-26A"],"Europa: Hoofdsteden Midden-Europa","groep 7"],"eu-2-zuid-europa":[["PO-26A"],"Europa: Hoofdsteden Zuid-Europa","groep 7"],"eu-2-zuidoost-europa":[["PO-26A"],"Europa: Hoofdsteden Zuidoost-Europa","groep 7"],"eu-2-oost-europa":[["PO-26A"],"Europa: Hoofdsteden Oost-Europa","groep 7"],"eu-2-alle":[["PO-26A"],"Europa: Alle hoofdsteden van Europa","groep 7"],"eu-3-steden":[["PO-26A"],"Europa: Grote steden","groep 7-8"],"eu-3-zeeen":[["PO-26A"],"Europa: Zeeën en oceanen","groep 7-8"],"eu-3-meren":[["PO-26A"],"Europa: Meren","groep 7-8"],"eu-3-rivieren":[["PO-26A"],"Europa: Rivieren","groep 7-8"],"eu-4-bergen":[["PO-26A"],"Europa: Gebergtes","groep 7-8"],"eu-4-eilanden":[["PO-26A"],"Europa: Eilanden","groep 7-8"],"eu-4-gebieden":[["PO-26A"],"Europa: Schiereilanden en streken","groep 7-8"],"eu-4-waarom":[["PO-26A","PO-26B"],"Europa: Waarom ligt het daar?","groep 8"],"eu-5-de-staten":[["VO-25A"],"Europa: Duitsland: deelstaten","brugklas"],"eu-5-de":[["VO-25A"],"Europa: Duitsland: steden","brugklas"],"eu-5-be-prov":[["VO-25A"],"Europa: België: provincies","brugklas"],"eu-5-be":[["VO-25A"],"Europa: België: steden","brugklas"],"eu-5-fr":[["VO-25A"],"Europa: Frankrijk: steden","brugklas"],"eu-5-gb":[["VO-25A"],"Europa: Verenigd Koninkrijk: steden","brugklas"],"eu-5-es":[["VO-25A"],"Europa: Spanje: steden","brugklas"],"eu-5-it":[["VO-25A"],"Europa: Italië: steden","brugklas"],"w-1-delen":[["PO-26A"],"De wereld: De werelddelen","groep 6"],"w-1-oceanen":[["PO-26A"],"De wereld: De oceanen","groep 6"],"w-2-bekend":[["PO-26A"],"De wereld: Bekende landen","groep 8"],"w-2-europa":[["VO-25A"],"De wereld: Landen van Europa","brugklas"],"w-2-azie":[["VO-25A"],"De wereld: Landen van Azië","brugklas"],"w-2-afrika":[["VO-25A"],"De wereld: Landen van Afrika","brugklas"],"w-2-noord-en-midden-amerika":[["VO-25A"],"De wereld: Landen van Noord- en Midden-Amerika","brugklas"],"w-2-zuid-amerika":[["VO-25A"],"De wereld: Landen van Zuid-Amerika","brugklas"],"w-2-oceanie":[["VO-25A"],"De wereld: Landen van Oceanië","brugklas"],"w-3-bekend":[["PO-26A"],"De wereld: Bekende hoofdsteden","groep 8"],"w-3-steden":[["PO-26A"],"De wereld: Wereldsteden","groep 8"],"w-3-europa":[["VO-25A"],"De wereld: Hoofdsteden van Europa","brugklas"],"w-3-azie":[["VO-25A"],"De wereld: Hoofdsteden van Azië","brugklas"],"w-3-afrika":[["VO-25A"],"De wereld: Hoofdsteden van Afrika","brugklas"],"w-3-noord-en-midden-amerika":[["VO-25A"],"De wereld: Hoofdsteden van Noord- en Midden-Amerika","brugklas"],"w-3-zuid-amerika":[["VO-25A"],"De wereld: Hoofdsteden van Zuid-Amerika","brugklas"],"w-3-oceanie":[["VO-25A"],"De wereld: Hoofdsteden van Oceanië","brugklas"],"w-4-rivieren":[["PO-26A"],"De wereld: Rivieren","groep 8"],"w-4-zeeen":[["PO-26A"],"De wereld: Zeeën en golven","groep 8"],"w-4-meren":[["PO-26A"],"De wereld: Meren","groep 8"],"w-4-bergen":[["PO-26A"],"De wereld: Gebergtes","groep 8"],"w-4-gebieden":[["PO-26A"],"De wereld: Woestijnen en landschappen","groep 8"],"w-4-eilanden":[["PO-26A"],"De wereld: Eilanden en schiereilanden","groep 8"],"w-4-waarom":[["PO-26A","PO-26B"],"De wereld: Waarom ligt het daar?","groep 8"],"w-5-staten":[["VO-25A"],"De wereld: De 50 staten","brugklas"],"w-5-steden":[["VO-25A"],"De wereld: Steden in de VS","brugklas"]}};
 
 /* ===== Dyslexiemodus (extra leessteun) =====
    Neutrale schakelaar S.leessteun. De ouder zet hem aan in het portaal op op-niveau.nl (komt mee bij koppelen en
@@ -2152,6 +2203,70 @@ function schVoorpagina() {
   $('#vpKoppel').onclick = e => { e.preventDefault(); go('gezinKoppel'); };
   $('#vpFilmknop').onclick = () => vpNaar('filmpje');
 }
+
+// ===== Uitlegfilmpjes (zoals Rekenen PR 179, thread 17) =====
+// De filmpjes staan op op-niveau.nl/uitleg/films (één plek voor alle vakken). films.json geeft {id,vak,groep,titel},
+// koppeling.json per vak: film-id -> lijst set-id's (in Topo is een set het leerdoel). Lukt het laden niet (offline,
+// nog geen films), dan is er gewoon geen filmknop. Wat het kind bekeken heeft, blijft alleen op dit apparaat (localStorage).
+// Adaptief: na 2 fouten in dezelfde set in één ronde een kaartje "Bekijk de uitleg" (nooit verplicht, hoogstens 1x per dag per set).
+// Geen inline onclick (CSP): knoppen met data-film, één luisteraar op document.
+const FILM_BASIS = 'https://op-niveau.nl/uitleg/films/', FILM_VAK = 'topo', FILM_SLEUTEL = 'opn-films-' + FILM_VAK, FILM_FOUTEN = 2;
+let FILMS = null;   // null = nog niet geladen, false = niet beschikbaar, anders {lijst, perSet, perId}
+function filmsLaden() {
+  if (FILMS !== null || filmsLaden.bezig || typeof fetch !== 'function') return; filmsLaden.bezig = true;
+  const haal = f => fetch(FILM_BASIS + f, { cache: 'no-cache' }).then(r => r.ok ? r.json() : Promise.reject(r.status));
+  Promise.all([haal('films.json'), haal('koppeling.json')]).then(([lijst, kop]) => {
+    const k = (kop && kop[FILM_VAK]) || {}, perSet = {}, perId = {};
+    const eigen = (Array.isArray(lijst) ? lijst : []).filter(f => f && f.vak === FILM_VAK && /^[a-z0-9-]+$/.test(f.id || '') && f.titel);
+    eigen.forEach(f => { perId[f.id] = f; (Array.isArray(k[f.id]) ? k[f.id] : []).forEach(sid => { if (/^[a-z0-9-]+$/.test(sid)) (perSet[sid] = perSet[sid] || []).push(f); }); });
+    FILMS = eigen.length ? { lijst: eigen, perSet, perId } : false;
+  }).catch(() => { FILMS = false; }).finally(() => { filmsLaden.bezig = false; filmKaartVullen(); });
+}
+const filmLocal = () => { try { return JSON.parse(localStorage.getItem(FILM_SLEUTEL)) || {}; } catch (e) { return {}; } };
+function filmLocalZet(f) { const d = filmLocal(); f(d); try { localStorage.setItem(FILM_SLEUTEL, JSON.stringify(d)); } catch (e) { } }
+const filmDag = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
+const filmUrl = (f, ext) => FILM_BASIS + FILM_VAK + '/' + f.id + ext;
+const filmVoorSet = sid => { const l = FILMS && FILMS.perSet[sid]; return l && l.length ? l[0] : null; };
+const filmKnop = (f, tekst, sid) => '<button class="knop zacht klein" type="button" data-film="' + f.id + '"' + (sid ? ' data-filmset="' + sid + '"' : '') + '>▶ ' + tekst + '</button>';
+// kaartje onder de feedback na een fout (spel.js antwoord): pas bij de 2e fout in dezelfde set in deze ronde
+function filmNaFout() {
+  if (!FILMS || !R || !R.set || ['toets', 'start', 'race'].indexOf(R.m) >= 0) return '';
+  R.setFout = (R.setFout || 0) + 1; if (R.setFout < FILM_FOUTEN) return '';
+  const f = filmVoorSet(R.set.id); if (!f) return '';
+  const d = filmLocal(); if (d.a && d.a[R.set.id] === filmDag()) return '';
+  filmLocalZet(x => { x.a = Object.assign({}, x.a, { [R.set.id]: filmDag() }); });
+  return '<div class="filmkaart"><span class="eyebrow">Uitlegfilmpje</span><p class="klein">In het filmpje "' + esc(f.titel) + '" zie je hoe je ze onthoudt.</p>' + filmKnop(f, 'Bekijk de uitleg') + '</div>';
+}
+// knop op het setscherm, bij "Zo onthoud je ze"
+function filmBijSet(set) { const f = FILMS && filmVoorSet(set.id); return f ? '<p style="margin:10px 0 0">' + filmKnop(f, 'Bekijk het uitlegfilmpje') + '</p>' : ''; }
+function filmOpen(id) {
+  const f = FILMS && FILMS.perId[id]; if (!f) return;
+  try { aoedeStop(); } catch (e) { }
+  filmSluit(); const terug = document.activeElement;
+  const laag = document.createElement('div'); laag.className = 'filmlaag'; laag.id = 'filmLaag';
+  laag.setAttribute('role', 'dialog'); laag.setAttribute('aria-modal', 'true'); laag.setAttribute('aria-label', f.titel);
+  laag.innerHTML = '<div class="filmvak"><h2>' + esc(f.titel) + '</h2><video controls playsinline preload="metadata" crossorigin="anonymous" poster="' + filmUrl(f, '-poster.jpg') + '"><source src="' + filmUrl(f, '.mp4') + '" type="video/mp4"><track kind="captions" srclang="nl" label="Nederlands" src="' + filmUrl(f, '.vtt') + '" default></video>' +
+    '<div class="rij" style="justify-content:flex-end;margin-top:12px"><button class="knop zacht" type="button" id="filmDicht">Sluiten</button></div></div>';
+  laag.addEventListener('click', e => { if (e.target === laag || e.target.id === 'filmDicht') filmSluit(); });
+  laag._terug = terug; document.body.appendChild(laag); document.body.classList.add('filmopen');
+  const v = laag.querySelector('video'); v.addEventListener('play', () => filmLocalZet(x => { x.b = Object.assign({}, x.b, { [id]: 1 }); }), { once: true });
+  try { v.focus(); } catch (e) { }
+}
+function filmSluit() {
+  const l = document.getElementById('filmLaag'); if (!l) return;
+  try { l.querySelector('video').pause(); } catch (e) { }
+  l.remove(); document.body.classList.remove('filmopen'); try { l._terug && l._terug.focus(); } catch (e) { }
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('filmLaag')) filmSluit(); });
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-film]'); if (b) filmOpen(b.dataset.film); });
+// kaart op het beginscherm met alle Topo-filmpjes (gevuld zodra de lijst geladen is)
+function filmKaartHtml() {
+  if (!FILMS) return '';
+  const b = filmLocal().b || {};
+  return '<div class="kaart"><h3 class="kaartkop">Uitlegfilmpjes</h3><p class="klein" style="margin:0 0 10px">Korte filmpjes die laten zien hoe je de kaart onthoudt.</p><div class="filmrij">' +
+    FILMS.lijst.map(f => '<button class="filmtegel" type="button" data-film="' + f.id + '"><img src="' + filmUrl(f, '-poster.jpg') + '" alt="" loading="lazy"><span><b>' + esc(f.titel) + '</b>' + (b[f.id] ? '<small>✓ bekeken</small>' : '') + '</span></button>').join('') + '</div></div>';
+}
+function filmKaartVullen() { const el = document.getElementById('filmKaart'); if (el) el.innerHTML = filmKaartHtml(); }
 
 // ===== Op Niveau-app: dit vak op het startscherm · © 2026 Op Niveau =====
 // Voortgang die mee teruggaat naar het startscherm (alleen getallen) en hoe Slimme Start begint. Zie opnapp.js.

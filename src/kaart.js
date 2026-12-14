@@ -167,6 +167,26 @@ class Kaart {
     svg.addEventListener('blur', () => { this.lKb.innerHTML = ''; });
     svg.addEventListener('focus', () => { if (this._kb) toon(); });
   }
+  // Plekken die zelfs helemaal ingezoomd minder dan 24 pixels uit elkaar liggen (Rome en Vaticaanstad, Kinshasa en Brazzaville):
+  // op het scherm is dat één stip, dus een tik op die stip telt voor allebei.
+  onscheidbaar() {
+    if (this.g._ons) return this.g._ons;
+    const I = this.g.items, drempel = this.g.vb[2] / 40 * 24 / 356, uit = {}, lijst = Object.keys(I).filter(k => I[k].v === 'punt');
+    for (let i = 0; i < lijst.length; i++) for (let j = i + 1; j < lijst.length; j++) { const a = I[lijst[i]].p, b = I[lijst[j]].p;
+      if (Math.hypot(a[0] - b[0], a[1] - b[1]) < drempel) { (uit[lijst[i]] = uit[lijst[i]] || []).push(lijst[j]); (uit[lijst[j]] = uit[lijst[j]] || []).push(lijst[i]); } }
+    return (this.g._ons = uit);
+  }
+  // Liggen er rond de tik twee of meer kleine plekken dichter dan 24 pixels bij elkaar (Amsterdam en Utrecht op de wereldkaart,
+  // Saint Lucia en Saint Vincent), dan geeft dit de zoomfactor waarmee ze 32 pixels uit elkaar komen te liggen; anders 0.
+  // Er wordt ingezoomd rond de plek waar het kind tikte, dus de kaart verklapt niets.
+  dichtbij(p, ids) {
+    const u = this.u(), I = this.g.items, ons = this.onscheidbaar(), pt = it => it.v === 'punt' ? it.p : it.lp;
+    const bij = ids.filter(id => { const it = I[id]; if (!it || it.v === 'lijn' || !pt(it)) return false; if (it.v === 'poly' && Math.sqrt(oppervlak(it)) / u >= 20) return false; return afstand(it, p[0], p[1]) <= 24 * u; });
+    let m = 1e9;
+    for (let i = 0; i < bij.length; i++) for (let j = i + 1; j < bij.length; j++) { if ((ons[bij[i]] || []).indexOf(bij[j]) >= 0) continue; const a = pt(I[bij[i]]), b = pt(I[bij[j]]); m = Math.min(m, Math.hypot(a[0] - b[0], a[1] - b[1]) / u); }
+    if (m >= 24) return 0;
+    return Math.max(0.05, m / 32);
+  }
   // welke plek is aangetikt (uit de lijst ids)
   raak(p, ids, doel) {
     const u = this.u(), I = this.g.items; let best = null, bs = 1e9;
@@ -179,6 +199,15 @@ class Kaart {
     }
     // tik je binnen het gevraagde gebied op een deel ervan (Mallorca in de Balearen, Rijnmond in de Randstad), dan is dat goed
     if (doel && best && best !== doel && I[doel] && (I[doel].ov || []).indexOf(best) >= 0 && afstand(I[doel], p[0], p[1]) === 0) return doel;
+    // tik je midden in het gevraagde gebied, dan is dat goed, ook als daar een stip, rivier of klein gebied ligt
+    // (Italië aantikken bij Rome gaf anders "Dat is Vaticaanstad", de Alpen bij de Rijn gaf "Dat is de Rijn")
+    if (doel && best && best !== doel && I[doel] && I[doel].v === 'poly' && afstand(I[doel], p[0], p[1]) === 0 && (I[best].v !== 'poly' || oppervlak(I[best]) < oppervlak(I[doel]))) return doel;
+    // een heel klein gebied (Luxemburg op de kaart van heel Europa, een paar pixels groot) is met een vinger bijna niet te raken:
+    // tik je er net naast (samen een vak van ongeveer 26 pixels, hooguit 10 pixels marge) en ligt het gevraagde gebied dichterbij dan wat je anders raakt, dan telt het als goed
+    const kl = doel && best !== doel && I[doel] && I[doel].v === 'poly' ? Math.sqrt(oppervlak(I[doel])) / u : 99;   // grootte in schermpixels
+    const dg = kl < 20 ? afstand(I[doel], p[0], p[1]) : 1e9;
+    if (dg <= Math.min(10, (26 - kl) / 2) * u && (!best || dg <= afstand(I[best], p[0], p[1]) || I[best].v === 'poly' && afstand(I[best], p[0], p[1]) === 0 && oppervlak(I[best]) > oppervlak(I[doel]))) return doel;
+    if (doel && best && best !== doel && (this.onscheidbaar()[doel] || []).indexOf(best) >= 0) return doel;
     return best;
   }
 }

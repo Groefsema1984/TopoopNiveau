@@ -25,6 +25,8 @@ ONTHOUD = {
     'nl-3g': 'Loop in gedachten van de kust naar het oosten. Eerst de duinen, dan klei en veen in het lage westen en noorden. '
              'In het midden liggen de rivieren, in het oosten en zuiden zand. Heuvels zijn er alleen in het zuiden van Limburg.',
     'nl-3h': 'Elke plek ligt daar met een reden. Kijk bij elke vraag wat er vlakbij ligt: een rivier, de zee, een dijk of hoge grond.',
+    'nl-3k': 'Boven op de kaart is noord. Draai met de klok mee: Nooit Oorlog Zonder Wapens. '
+             'Bij de schaal doe je keer: 3 centimeter op een kaart van 10 kilometer per centimeter is 30 kilometer.',
     'nl-3f': 'Aruba, Curaçao en Bonaire liggen vlak bij Venezuela: dat zijn de ABC-eilanden. '
              'Sint Maarten, Saba en Sint Eustatius liggen verder naar het noorden.',
     'nl-4-noord-holland': 'Begin bij Amsterdam en Haarlem. Langs de kust liggen Zandvoort, IJmuiden, Castricum en helemaal bovenaan Den Helder. '

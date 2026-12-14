@@ -20,7 +20,7 @@ function kleurNu() { KAART.kleur(id => R.m === 'toets' || R.m === 'start' ? 'neu
 
 function startSpel(g, set, m) {
   const ids = set.items.slice();
-  const titel = { waarom: 'Waarom ligt het daar?', zet: 'Zet de plek op de kaart', oef: 'Slim oefenen', ont: 'Ontdekken', aan: 'Aanwijzen', ben: 'Benoemen', schr: 'Schrijven', puz: 'Kaartpuzzel', race: 'Snelheidsrace' }[m];
+  const titel = { waarom: set.vraagsoort === 'kaart' ? 'Kaart lezen' : 'Waarom ligt het daar?', zet: 'Zet de plek op de kaart', oef: 'Slim oefenen', ont: 'Ontdekken', aan: 'Aanwijzen', ben: 'Benoemen', schr: 'Schrijven', puz: 'Kaartpuzzel', race: 'Snelheidsrace' }[m];
   R = { g, set, m, i: 0, res: [], pt: 0, fout: [], start: Date.now() };
   spelScherm(g, set, titel); kleurNu();
   if (m === 'waarom') { R.qs = schud(set.waarom.map(w => w.id)).filter(id => g.items[id]); return volgende(); }
@@ -37,10 +37,16 @@ function volgende() {
   R.kop = R.m === 'oef' && R.vorm !== 'ben' && stap(id) >= 2 && Math.random() < 0.35 ? kopVorm(id) : null;   // koppelvraag: land en hoofdstad, plaats en provincie
   if (R.kop) { const it = R.g.items[id], doel = /^hv|^vh/.test(R.kop) ? it.hv : it.in; if (R.qs.indexOf(doel) >= 0) R.kop = null; }   // geen tweeling: de hoofdstad of provincie zelf zit al in deze ronde
   // nooit meer dan 2 meerkeuze achter elkaar (vaste regel): na twee keer Benoemen wordt het een aanwijsvraag; is de plek nog nieuw, dan licht hij eerst even op
+  // "Zet de plek op de kaart" ook in Slim oefenen: bij plekken die het kind al kent (stap 2 of hoger) 1 op de 5 aanwijsvragen
+  // op een lege kaart. Vrij ophalen zonder grenzen houdt de plek het best vast (ronde 7, V2). Niet bij lijnen.
+  if (R.m === 'oef' && !R.kop && R.vorm === 'aan' && stap(id) >= 2 && R.g.items[id].v !== 'lijn' && Math.random() < 0.2) R.vorm = 'zet';
+  if (R.leeg && R.vorm !== 'zet') { KAART.toon(R.set.items, context(R.g, R.set)); R.leeg = false; }   // na een vraag op de lege kaart de set weer tonen
+  if (R.vorm === 'zet') R.leeg = true;
   R.hulp = false;
   if (R.m === 'oef' && !R.kop && R.vorm === 'ben' && (R.mcRij || 0) >= 2) { R.vorm = 'aan'; R.hulp = stap(id) === 0; }
   R.mcRij = (!R.kop && R.vorm === 'ben') || (R.m === 'start' && R.vorm === 'ben') ? (R.mcRij || 0) + 1 : 0;
   R.poging = 0; R.opts = null;
+  if (R.zoomTerug) { KAART.zet(R.zoomTerug); R.zoomTerug = null; }   // na het inzoomen bij dichte plekken: terug naar de kaart van daarvoor
   vgBalk(); kleurNu(); KAART.doel(null); KAART.wisExtra(); KAART.labels([]);
   if (R.kop) return vraagKoppel(id);
   if (R.m === 'waarom') return waaromAanwijzen(id);
@@ -79,6 +85,7 @@ function antwoord(goed, uitleg, spel) {
   if (goed) zeg(metLw(it, true) + '.' + fz); else zeg('Dit is ' + metLw(it) + '.' + fz);
   kleurNu(); KAART.doel(R.id); KAART.labels([{ id: R.id, tekst: it.n }]);
   if (!goed && R.poging === 0 && R.m === 'oef' && !R.kop) noodrem(R.id, m);
+  if (!goed && R.poging === 0 && typeof filmNaFout === 'function') { const fk = filmNaFout(); if (fk) m.insertAdjacentHTML('beforeend', fk); }
 }
 // ---------- noodrem (zoals Rekenen): twee keer fout op dezelfde plek in één ronde ----------
 // Niet nog een keer dezelfde vraag: de plek laten zien met de plekken eromheen, parkeren (foutenbank, over 2 dagen terug)
@@ -103,11 +110,19 @@ function vraagAanwijzen(id, opt) {
   $('#pv').innerHTML = '<div class="kaart"><div class="vraag">' + (opt.html || 'Wijs <b>' + esc(vraagNaam(it, R.g)) + '</b> aan.') + '</div><p class="zacht klein" style="margin:8px 0 0">' + esc(soortNaam(it)) + '. Tik op de kaart. Je kunt in- en uitzoomen.<span class="kbtip"> Met het toetsenbord: Tab naar de kaart, kies met de pijltjes en druk op Enter.</span></p></div>';
   zeg(opt.zeg || 'Wijs ' + vraagNaam(it, R.g) + ' aan.');
   KAART.opTik = p => {
-    if (R.klaar) return; const raak = KAART.raak(p, R.set.items, id); KAART.tikStip(p);
+    if (R.klaar) return; if (zoomBijDicht(p, id)) return; const raak = KAART.raak(p, R.set.items, id); KAART.tikStip(p);
     if (raak === id) { R.klaar = true; KAART.flits(id, true); antwoord(true, 'Dat is ' + esc(metLw(it)) + '.'); }
     else { R.klaar = true; if (raak) KAART.flits(raak, false); KAART.puls(id); antwoord(false, raak ? 'Dat is ' + esc(metLw(R.g.items[raak])) + '. ' + esc(metLw(it, true)) + ' is oranje gemaakt.' : esc(metLw(it, true)) + ' is oranje gemaakt.'); }
   };
   R.klaar = false;
+}
+// Tikt het kind tussen plekken die heel dicht bij elkaar liggen, dan zoomt de kaart daar eerst in en tikt het nog een keer.
+// Eén keer per vraag, en alleen rond de tik zelf: het goede antwoord wordt niet verklapt.
+function zoomBijDicht(p, id) {
+  if (R.zoomId === id + ':' + R.i) return false;
+  const f = KAART.dichtbij(p, R.set.items); if (!f) return false;
+  R.zoomId = id + ':' + R.i; R.zoomTerug = KAART.vb.slice(); KAART.zoomRond(f, p[0], p[1]); toast('Hier liggen plekken dicht bij elkaar. Tik nog een keer.'); piep('tik');
+  return true;
 }
 // aanwijzen met hulp: een nieuwe plek licht eerst 2 seconden op met zijn naam, dan verdwijnt hij en wijst het kind hem zelf aan
 function aanwijzenMetHulp(id) {
@@ -472,6 +487,7 @@ function start() {
   app().innerHTML = '<div class="wrap"><p class="zacht">Kaarten laden…</p></div>';
   window.addEventListener('hashchange', () => { if (location.hash === '#docent' && DATA.nl) go('docent'); });
   const gz = gezinStart();
+  try { filmsLaden(); } catch (e) { }
   Promise.all(GEBIEDEN.map(G => laadGebied(G.id).catch(() => null))).then(() => go(gz || (location.hash === '#installeren' ? 'installeren' : location.hash === '#docent' ? 'docent' : gezinDicht() ? 'voorpagina' : S.naam ? 'home' : 'welkom')));
 }
 /* ===== Werkblad: blinde kaart met nummers om af te drukken (oefenmateriaal, geen toets) ===== */
@@ -494,11 +510,11 @@ function werkblad(g, set, metAntwoord) {
 /* ===== Waarom ligt het daar? Eerst de plek aanwijzen, dan één waarom-vraag (nooit twee keer meerkeuze achter elkaar) ===== */
 function waaromAanwijzen(id) {
   const it = R.g.items[id];
-  $('#pv').innerHTML = '<div class="kaart"><div class="vraag">Wijs <b>' + esc(vraagNaam(it, R.g)) + '</b> aan.</div><p class="zacht klein" style="margin:8px 0 0">' + esc(soortNaam(it)) + '. Daarna volgt een waarom-vraag.<span class="kbtip"> Met het toetsenbord: Tab naar de kaart, kies met de pijltjes en druk op Enter.</span></p></div>';
+  $('#pv').innerHTML = '<div class="kaart"><div class="vraag">Wijs <b>' + esc(vraagNaam(it, R.g)) + '</b> aan.</div><p class="zacht klein" style="margin:8px 0 0">' + esc(soortNaam(it)) + '. Daarna volgt een ' + (R.set.vraagsoort === 'kaart' ? 'vraag over de kaart' : 'waarom-vraag') + '.<span class="kbtip"> Met het toetsenbord: Tab naar de kaart, kies met de pijltjes en druk op Enter.</span></p></div>';
   zeg('Wijs ' + vraagNaam(it, R.g) + ' aan.');
   R.klaar = false;
   KAART.opTik = p => {
-    if (R.klaar) return; const raak = KAART.raak(p, R.set.items, id); KAART.tikStip(p); R.klaar = true; KAART.opTik = null;
+    if (R.klaar) return; if (zoomBijDicht(p, id)) return; const raak = KAART.raak(p, R.set.items, id); KAART.tikStip(p); R.klaar = true; KAART.opTik = null;
     const goed = raak === id; KAART.flits(goed ? id : raak, goed); if (!goed) KAART.puls(id);
     KAART.doel(id); KAART.labels([{ id, tekst: it.n }]); piep(goed ? 'goed' : 'tik');
     const m = document.createElement('div'); m.className = 'melding ' + (goed ? 'goed' : 'fout');
@@ -509,8 +525,9 @@ function waaromAanwijzen(id) {
 }
 function waaromVraag(id) {
   const it = R.g.items[id], w = R.set.waarom.find(x => x.id === id), op = schud([w.a].concat(w.f));
-  KAART.doel(id); KAART.puls(id); KAART.labels([{ id, tekst: it.n }]); R.klaar = false;
-  $('#pv').innerHTML = '<div class="kaart"><span class="eyebrow">Waarom?</span><div class="vraag" style="margin-top:4px">' + esc(w.v) + '</div><div class="opties" style="margin-top:12px">' + op.map((o, i) => '<button class="optie" data-w="' + i + '">' + esc(o) + '</button>').join('') + '</div></div>';
+  KAART.doel(id); KAART.puls(id); KAART.labels([{ id, tekst: it.n }].concat(w.van && R.g.items[w.van] ? [{ id: w.van, tekst: R.g.items[w.van].n }] : [])); R.klaar = false;
+  if (w.van && R.g.items[w.van]) KAART.tikStip(R.g.items[w.van].p);   // windrichting: de plek waar je staat ook op de kaart
+  $('#pv').innerHTML = '<div class="kaart"><span class="eyebrow">' + (R.set.vraagsoort === 'kaart' ? 'Kaart lezen' : 'Waarom?') + '</span><div class="vraag" style="margin-top:4px">' + esc(w.v) + '</div><div class="opties" style="margin-top:12px">' + op.map((o, i) => '<button class="optie" data-w="' + i + '">' + esc(o) + '</button>').join('') + '</div></div>';
   if (leesSteun()) zeg(w.v + ' ' + op.join(' Of: '));
   document.querySelectorAll('[data-w]').forEach(b => b.onclick = () => {
     if (R.klaar) return; R.klaar = true; const goed = op[+b.dataset.w] === w.a;

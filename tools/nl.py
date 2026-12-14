@@ -187,6 +187,7 @@ def geoms(ids):
 
 
 from waarom_nl import WAAROM
+from kaartlezen_nl import KAARTLEZEN   # ronde 7
 
 
 def set_(id_, naam, ids, kader=None, uitleg=''):
@@ -284,6 +285,9 @@ lagen = [
         set_('nl-3g', 'Landschappen van Nederland', landschap_ids, heel, 'Duinen, klei, veen, rivieren, zand en heuvels: zo ziet Nederland eruit.'),
         dict(set_('nl-3h', 'Waarom ligt het daar?', [w['id'] for w in WAAROM], heel,
                   'Voor groep 7 en 8: waarom ligt de haven in Rotterdam, en waarom staan er duinen aan de kust?'), waarom=WAAROM),
+        dict(set_('nl-3k', 'Kaart lezen', [w['id'] for w in KAARTLEZEN], heel,
+                  'Voor groep 5 en 6: windrichting, schaal en legenda, bij echte plekken in Nederland.'),
+             waarom=[dict({k: w[k] for k in ('id', 'v', 'a', 'f', 'u')}, **({'van': 'plaats:nl:' + w['van']} if 'van' in w else {})) for w in KAARTLEZEN], vraagsoort='kaart'),
         set_('nl-3f', 'Het Koninkrijk der Nederlanden', kon_ids, kon_kader,
              'Vier landen: Nederland, Aruba, Curaçao en Sint Maarten. Bonaire, Sint Eustatius en Saba horen bij Nederland.'),
     ]},
