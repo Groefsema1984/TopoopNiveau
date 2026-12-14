@@ -1,4 +1,4 @@
-const BOUW = 'd39f5b7349';
+const BOUW = 'cf46e1f083';
 // ===== Op Niveau-app (App Store en Google Play) · © 2026 Op Niveau =====
 // De winkel-app zet "OpNiveauApp" in de user-agent. Dan: geen uitleg over het beginscherm, geen betaalknoppen (inStoreApp),
 // een knop terug naar alle vakken, en na het koppelen terug naar op-niveau.nl (zo koppelt één link alle vakken achter elkaar).
@@ -743,7 +743,7 @@ function schHome() {
   for (const G of GEBIEDEN) { const g = DATA[G.id]; if (!g) continue; const ids = idsVanGebied(g); h += '<button class="wereld" data-g="' + G.id + '"><span class="mini" id="mini-' + G.id + '"></span><span class="tx"><h3>' + G.naam + '</h3><span class="zacht klein">' + G.sub + '</span><span class="kaartstand">' + kaartDonut(ids, 76) + '<span><b>' + pctGevuld(ids) + '%</b> van de kaart gevuld<small>' + pctGekend(ids) + '% van de plekken gekend</small></span></span></span></button>'; }
   h += '</div><div class="legenda" style="margin-top:12px"><span><i style="background:var(--s0)"></i>nog niet geoefend</span><span><i style="background:var(--s1)"></i>bezig</span><span><i style="background:var(--s2)"></i>gekend</span><span><i style="background:var(--s3)"></i>beheerst</span></div>';
   h += '</div><aside style="display:flex;flex-direction:column;gap:18px"><div class="kaart"><h3 class="kaartkop">Dagmissie</h3><p style="margin:0 0 10px">Speel vandaag drie rondes. Dat is goed voor 30 extra punten.</p><div class="stip">' + [0, 1, 2].map(i => '<i class="' + (i < gedaan ? 'aan' : '') + '"></i>').join('') + '</div></div>' +
-    weekKaart() + klascodeKaart() + badgesKaart() +
+    weekKaart() + klascodeKaart() + badgesKaart() + '<div id="filmKaart">' + (typeof filmKaartHtml === 'function' ? filmKaartHtml() : '') + '</div>' +
     '<div class="kaart"><h3 class="kaartkop">Wat ken je al?</h3><div class="cats">' + CATS.map(([c, n]) => { const ids = [].concat(...GEBIEDEN.filter(G => DATA[G.id]).map(G => idsVanGebied(DATA[G.id], c))); return ids.length ? '<div class="cat"><b>' + n + '</b>' + balk(ids) + '<span>' + pctGekend(ids) + '%</span></div>' : ''; }).join('') + '</div></div></aside></div></div>';
   app().innerHTML = h;
   for (const G of GEBIEDEN) if (DATA[G.id]) miniKaart($('#mini-' + G.id), DATA[G.id]);
@@ -812,7 +812,7 @@ function schSet(gid, sid) {
   const { g, set } = haalSet(gid, sid); const pk = pctGekend(set.items);
   const best = k => S.best[set.id + ':' + k];
   let h = '<div class="wrap"><div class="rij" style="margin-bottom:14px"><button class="terug" data-terug>← Terug</button><div><span class="eyebrow">' + esc(set.ov ? 'Overhoring van school' : g.naam + ' · laag ' + set.laag) + '</span><h1 style="font-size:30px">' + esc(set.naam) + '</h1></div></div>' +
-    '<div class="veld"><div id="skaart"></div><div class="paneel"><div class="kaart"><p style="margin:0 0 10px">' + esc(set.uitleg || '') + '</p><div class="pctrij"><b>' + pk + '%</b><span class="zacht">gekend van ' + set.items.length + ' plekken</span></div>' + balk(set.items) + fbRegel(set) + '</div>' + onthoudKaart(set) +
+    '<div class="veld"><div id="skaart"></div><div class="paneel"><div class="kaart"><p style="margin:0 0 10px">' + esc(set.uitleg || '') + '</p><div class="pctrij"><b>' + pk + '%</b><span class="zacht">gekend van ' + set.items.length + ' plekken</span></div>' + balk(set.items) + fbRegel(set) + '</div>' + onthoudKaart(set) + (typeof filmBijSet === 'function' ? filmBijSet(set) : '') +
     '<div class="spellen">' + (set.waarom ? [['waarom', 'Waarom ligt het daar?', 'Wijs de plek aan en ontdek waarom hij daar ligt']] : []).concat(SPELLEN).map(([k, n, u]) => '<button class="spel' + (k === (set.waarom ? 'waarom' : 'oef') ? ' hoofd' : '') + '" data-spel="' + k + '"><b>' + n + '</b><span>' + u + '</span>' + (best(k) != null ? '<span>' + (k === 'race' ? 'record ' + best(k) : 'beste ' + best(k) + '%') + '</span>' : '') + '</button>').join('') + '</div>' +
     '<div class="kaart"><span class="eyebrow">Afsluitende toets</span><p class="klein" style="margin:6px 0 10px">' + (S.stempel[set.id] ? 'Je hebt deze toets gehaald. Je mag hem altijd opnieuw doen.' : pk >= 80 || set.ov ? 'Net als de echte overhoring: nummers op de kaart, jij typt de namen. Bij 80% goed krijg je een stempel.' : 'Ken je 80% van de plekken? Dan raden we de toets aan. Nu ken je ' + pk + '%.') + '</p><button class="knop' + (pk >= 80 || set.ov ? '' : ' zacht') + '" id="toetsknop">Start de toets</button></div>' +
     (inStoreApp() ? '' : '<div class="kaart"><span class="eyebrow">Werkblad</span><p class="klein" style="margin:6px 0 10px">Liever op papier oefenen? Druk een blinde kaart af met nummers en een invullijst.</p><button class="knop zacht" id="werkbladknop">Werkblad afdrukken</button></div>') + '</div></div></div>';
@@ -1140,6 +1140,7 @@ function antwoord(goed, uitleg, spel) {
   if (goed) zeg(metLw(it, true) + '.' + fz); else zeg('Dit is ' + metLw(it) + '.' + fz);
   kleurNu(); KAART.doel(R.id); KAART.labels([{ id: R.id, tekst: it.n }]);
   if (!goed && R.poging === 0 && R.m === 'oef' && !R.kop) noodrem(R.id, m);
+  if (!goed && R.poging === 0 && typeof filmNaFout === 'function') { const fk = filmNaFout(); if (fk) m.insertAdjacentHTML('beforeend', fk); }
 }
 // ---------- noodrem (zoals Rekenen): twee keer fout op dezelfde plek in één ronde ----------
 // Niet nog een keer dezelfde vraag: de plek laten zien met de plekken eromheen, parkeren (foutenbank, over 2 dagen terug)
@@ -1533,6 +1534,7 @@ function start() {
   app().innerHTML = '<div class="wrap"><p class="zacht">Kaarten laden…</p></div>';
   window.addEventListener('hashchange', () => { if (location.hash === '#docent' && DATA.nl) go('docent'); });
   const gz = gezinStart();
+  try { filmsLaden(); } catch (e) { }
   Promise.all(GEBIEDEN.map(G => laadGebied(G.id).catch(() => null))).then(() => go(gz || (location.hash === '#installeren' ? 'installeren' : location.hash === '#docent' ? 'docent' : gezinDicht() ? 'voorpagina' : S.naam ? 'home' : 'welkom')));
 }
 /* ===== Werkblad: blinde kaart met nummers om af te drukken (oefenmateriaal, geen toets) ===== */
@@ -2154,6 +2156,70 @@ function schVoorpagina() {
   $('#vpKoppel').onclick = e => { e.preventDefault(); go('gezinKoppel'); };
   $('#vpFilmknop').onclick = () => vpNaar('filmpje');
 }
+
+// ===== Uitlegfilmpjes (zoals Rekenen PR 179, thread 17) =====
+// De filmpjes staan op op-niveau.nl/uitleg/films (één plek voor alle vakken). films.json geeft {id,vak,groep,titel},
+// koppeling.json per vak: film-id -> lijst set-id's (in Topo is een set het leerdoel). Lukt het laden niet (offline,
+// nog geen films), dan is er gewoon geen filmknop. Wat het kind bekeken heeft, blijft alleen op dit apparaat (localStorage).
+// Adaptief: na 2 fouten in dezelfde set in één ronde een kaartje "Bekijk de uitleg" (nooit verplicht, hoogstens 1x per dag per set).
+// Geen inline onclick (CSP): knoppen met data-film, één luisteraar op document.
+const FILM_BASIS = 'https://op-niveau.nl/uitleg/films/', FILM_VAK = 'topo', FILM_SLEUTEL = 'opn-films-' + FILM_VAK, FILM_FOUTEN = 2;
+let FILMS = null;   // null = nog niet geladen, false = niet beschikbaar, anders {lijst, perSet, perId}
+function filmsLaden() {
+  if (FILMS !== null || filmsLaden.bezig || typeof fetch !== 'function') return; filmsLaden.bezig = true;
+  const haal = f => fetch(FILM_BASIS + f, { cache: 'no-cache' }).then(r => r.ok ? r.json() : Promise.reject(r.status));
+  Promise.all([haal('films.json'), haal('koppeling.json')]).then(([lijst, kop]) => {
+    const k = (kop && kop[FILM_VAK]) || {}, perSet = {}, perId = {};
+    const eigen = (Array.isArray(lijst) ? lijst : []).filter(f => f && f.vak === FILM_VAK && /^[a-z0-9-]+$/.test(f.id || '') && f.titel);
+    eigen.forEach(f => { perId[f.id] = f; (Array.isArray(k[f.id]) ? k[f.id] : []).forEach(sid => { if (/^[a-z0-9-]+$/.test(sid)) (perSet[sid] = perSet[sid] || []).push(f); }); });
+    FILMS = eigen.length ? { lijst: eigen, perSet, perId } : false;
+  }).catch(() => { FILMS = false; }).finally(() => { filmsLaden.bezig = false; filmKaartVullen(); });
+}
+const filmLocal = () => { try { return JSON.parse(localStorage.getItem(FILM_SLEUTEL)) || {}; } catch (e) { return {}; } };
+function filmLocalZet(f) { const d = filmLocal(); f(d); try { localStorage.setItem(FILM_SLEUTEL, JSON.stringify(d)); } catch (e) { } }
+const filmDag = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
+const filmUrl = (f, ext) => FILM_BASIS + FILM_VAK + '/' + f.id + ext;
+const filmVoorSet = sid => { const l = FILMS && FILMS.perSet[sid]; return l && l.length ? l[0] : null; };
+const filmKnop = (f, tekst, sid) => '<button class="knop zacht klein" type="button" data-film="' + f.id + '"' + (sid ? ' data-filmset="' + sid + '"' : '') + '>▶ ' + tekst + '</button>';
+// kaartje onder de feedback na een fout (spel.js antwoord): pas bij de 2e fout in dezelfde set in deze ronde
+function filmNaFout() {
+  if (!FILMS || !R || !R.set || ['toets', 'start', 'race'].indexOf(R.m) >= 0) return '';
+  R.setFout = (R.setFout || 0) + 1; if (R.setFout < FILM_FOUTEN) return '';
+  const f = filmVoorSet(R.set.id); if (!f) return '';
+  const d = filmLocal(); if (d.a && d.a[R.set.id] === filmDag()) return '';
+  filmLocalZet(x => { x.a = Object.assign({}, x.a, { [R.set.id]: filmDag() }); });
+  return '<div class="filmkaart"><span class="eyebrow">Uitlegfilmpje</span><p class="klein">In het filmpje "' + esc(f.titel) + '" zie je hoe je ze onthoudt.</p>' + filmKnop(f, 'Bekijk de uitleg') + '</div>';
+}
+// knop op het setscherm, bij "Zo onthoud je ze"
+function filmBijSet(set) { const f = FILMS && filmVoorSet(set.id); return f ? '<p style="margin:10px 0 0">' + filmKnop(f, 'Bekijk het uitlegfilmpje') + '</p>' : ''; }
+function filmOpen(id) {
+  const f = FILMS && FILMS.perId[id]; if (!f) return;
+  try { aoedeStop(); } catch (e) { }
+  filmSluit(); const terug = document.activeElement;
+  const laag = document.createElement('div'); laag.className = 'filmlaag'; laag.id = 'filmLaag';
+  laag.setAttribute('role', 'dialog'); laag.setAttribute('aria-modal', 'true'); laag.setAttribute('aria-label', f.titel);
+  laag.innerHTML = '<div class="filmvak"><h2>' + esc(f.titel) + '</h2><video controls playsinline preload="metadata" crossorigin="anonymous" poster="' + filmUrl(f, '-poster.jpg') + '"><source src="' + filmUrl(f, '.mp4') + '" type="video/mp4"><track kind="captions" srclang="nl" label="Nederlands" src="' + filmUrl(f, '.vtt') + '" default></video>' +
+    '<div class="rij" style="justify-content:flex-end;margin-top:12px"><button class="knop zacht" type="button" id="filmDicht">Sluiten</button></div></div>';
+  laag.addEventListener('click', e => { if (e.target === laag || e.target.id === 'filmDicht') filmSluit(); });
+  laag._terug = terug; document.body.appendChild(laag); document.body.classList.add('filmopen');
+  const v = laag.querySelector('video'); v.addEventListener('play', () => filmLocalZet(x => { x.b = Object.assign({}, x.b, { [id]: 1 }); }), { once: true });
+  try { v.focus(); } catch (e) { }
+}
+function filmSluit() {
+  const l = document.getElementById('filmLaag'); if (!l) return;
+  try { l.querySelector('video').pause(); } catch (e) { }
+  l.remove(); document.body.classList.remove('filmopen'); try { l._terug && l._terug.focus(); } catch (e) { }
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('filmLaag')) filmSluit(); });
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-film]'); if (b) filmOpen(b.dataset.film); });
+// kaart op het beginscherm met alle Topo-filmpjes (gevuld zodra de lijst geladen is)
+function filmKaartHtml() {
+  if (!FILMS) return '';
+  const b = filmLocal().b || {};
+  return '<div class="kaart"><h3 class="kaartkop">Uitlegfilmpjes</h3><p class="klein" style="margin:0 0 10px">Korte filmpjes die laten zien hoe je de kaart onthoudt.</p><div class="filmrij">' +
+    FILMS.lijst.map(f => '<button class="filmtegel" type="button" data-film="' + f.id + '"><img src="' + filmUrl(f, '-poster.jpg') + '" alt="" loading="lazy"><span><b>' + esc(f.titel) + '</b>' + (b[f.id] ? '<small>✓ bekeken</small>' : '') + '</span></button>').join('') + '</div></div>';
+}
+function filmKaartVullen() { const el = document.getElementById('filmKaart'); if (el) el.innerHTML = filmKaartHtml(); }
 
 // ===== Op Niveau-app: dit vak op het startscherm · © 2026 Op Niveau =====
 // Voortgang die mee teruggaat naar het startscherm (alleen getallen) en hoe Slimme Start begint. Zie opnapp.js.

@@ -3,7 +3,7 @@
 <html lang="nl" data-vak="topo">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-iqxqeANUjfHnuBF4pcLpynNddEfSBEpZbgG00QzG+ws='; connect-src 'self' https://pgdnappzbdlukhtjpkhk.supabase.co; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; media-src 'self' blob: data: https://pgdnappzbdlukhtjpkhk.supabase.co; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-iqxqeANUjfHnuBF4pcLpynNddEfSBEpZbgG00QzG+ws='; connect-src 'self' https://pgdnappzbdlukhtjpkhk.supabase.co https://op-niveau.nl; img-src 'self' data: blob: https://op-niveau.nl; style-src 'self' 'unsafe-inline'; font-src 'self' data:; media-src 'self' blob: data: https://pgdnappzbdlukhtjpkhk.supabase.co https://op-niveau.nl; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="author" content="Op Niveau">
 <link rel="canonical" href="https://topoopniveau.nl/">
@@ -512,6 +512,15 @@ details.fout-open p{margin:8px 0 0}
 .onthoud summary{cursor:pointer;list-style:none}.onthoud summary::-webkit-details-marker{display:none}.onthoud summary::after{content:' ▾';color:var(--acc)}.onthoud p{margin:8px 0 10px}
 .kdtabel{width:100%;border-collapse:collapse;font-size:14px}.kdtabel th,.kdtabel td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--lijn)}.tabelrol{overflow-x:auto}.kerndoelen summary{cursor:pointer}
 .wbrond.nu{fill:#e8590c}.wbrond.nu+.wbcijfer{fill:#fff}
+/* uitlegfilmpjes (films.js) */
+.filmkaart{margin-top:10px;padding:10px 12px;border-radius:8px;background:#fff;border:1px solid var(--lijn);font-weight:400}
+.filmlaag{position:fixed;inset:0;z-index:90;background:rgba(10,20,50,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+.filmvak{background:#fff;border-radius:14px;padding:16px;width:min(860px,100%);max-height:100%;overflow:auto}
+.filmvak h2{font-size:22px;margin:0 0 10px}.filmvak video{width:100%;border-radius:8px;background:#000}
+body.filmopen{overflow:hidden}
+.filmrij{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.filmtegel{display:flex;flex-direction:column;gap:6px;text-align:left;background:#fff;border:1px solid var(--lijn);border-radius:10px;padding:6px;cursor:pointer;font:inherit}
+.filmtegel img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;background:#e8ecf4}.filmtegel small{display:block;color:var(--goed)}
 
 </style>
 </head>
@@ -540,7 +549,7 @@ details.fout-open p{margin:8px 0 0}
 </header>
 <div id="app"></div>
 <footer class="onder"><svg class="draad" aria-hidden="true"><use href="#draad"/></svg><div class="in"><span class="wm"><img src="huisstijl/logo/woordmerk-algemeen-licht.svg" alt="Op Niveau"></span><span>© 2026 Op Niveau</span><nav class="voetlinks" aria-label="Voettekst"><a href="https://op-niveau.nl/prijzen.html">Prijzen</a><a href="https://op-niveau.nl/contact.html">Contact</a><a href="https://op-niveau.nl/privacy.html">Privacy</a><a href="https://op-niveau.nl/voorwaarden.html">Voorwaarden</a></nav><span data-sociaal></span></div></footer>
-<script src="app.d39f5b7349.js"></script>
+<script src="app.cf46e1f083.js"></script>
 <script>
 start();
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)) window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
