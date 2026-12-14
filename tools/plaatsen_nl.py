@@ -10,12 +10,12 @@ def slug(s):
 
 PROVINCIES = {
     'Groningen': 'Helemaal in het noordoosten, boven Drenthe.',
-    'Friesland': 'In het noorden, met de Friese meren en vier Waddeneilanden.',
+    'Friesland': 'In het noorden, met meren en vier Waddeneilanden.',
     'Drenthe': 'Tussen Groningen en Overijssel, met hunebedden.',
-    'Overijssel': 'In het oosten, met Twente en de stad Zwolle.',
+    'Overijssel': 'In het oosten, met Twente en Zwolle.',
     'Flevoland': 'De jongste provincie, gemaakt uit het IJsselmeer.',
     'Gelderland': 'De grootste provincie, met de Veluwe.',
-    'Utrecht': 'De kleine provincie in het midden van het land.',
+    'Utrecht': 'De kleine provincie midden in het land.',
     'Noord-Holland': 'In het westen, boven Zuid-Holland, met Amsterdam.',
     'Zuid-Holland': 'In het westen, met Rotterdam en Den Haag.',
     'Zeeland': 'In het zuidwesten, met eilanden en zeearmen.',

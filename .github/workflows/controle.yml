@@ -21,6 +21,8 @@ jobs:
           npm install --no-save acorn@8.14.0 acorn-walk@8.3.4
           node tools/taalcheck/taalcheck.mjs
           node tools/verbodencheck.js
+          node tools/leesnorm.js --streng
+          node tools/feitencheck.js --streng
       - name: Tests
         run: |
           node tests/data.test.js
@@ -35,6 +37,7 @@ jobs:
           node tests/tweeling.test.js
           node tests/winkelapp.test.js
           node tests/films.test.js
+          node tests/voorlees.test.js
       - name: Lanceercheck (donkere telefoon, geen naamvraag, koppellink twee keer)
         run: |
           python3 -m http.server 8799 --bind 127.0.0.1 >/dev/null 2>&1 &

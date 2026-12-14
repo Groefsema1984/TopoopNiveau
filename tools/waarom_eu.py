@@ -32,7 +32,7 @@ WAAROM = [
      'a': 'De bergen zijn hoog. Hoe hoger je komt, hoe kouder het is, dus blijft de sneeuw liggen.',
      'f': ['De Alpen liggen het dichtst bij de Noordpool van alle gebergtes in Europa.',
            'Op de bergen wordt elke nacht sneeuw gemaakt door één grote fabriek in Zwitserland.'],
-     'u': 'Elke honderd meter hoger wordt het ongeveer een halve graad kouder. Op de hoge toppen ligt zelfs in de zomer sneeuw.'},
+     'u': 'Elke honderd meter hoger wordt het ruim een halve graad kouder. Op de hoge toppen ligt zelfs in de zomer sneeuw.'},
     {'id': 'plaats:it:venetie',
      'v': 'Venetië heeft grachten in plaats van straten. Waarom is de stad zo gebouwd?',
      'a': 'De stad ligt op eilandjes in een lagune, een ondiep stuk zee achter de kust.',

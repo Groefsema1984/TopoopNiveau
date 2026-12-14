@@ -1,4 +1,4 @@
-const BOUW = '7ed8d2db0b';
+const BOUW = 'a9639c11dc';
 // ===== Op Niveau-app (App Store en Google Play) · © 2026 Op Niveau =====
 // De winkel-app zet "OpNiveauApp" in de user-agent. Dan: geen uitleg over het beginscherm, geen betaalknoppen (inStoreApp),
 // een knop terug naar alle vakken, en na het koppelen terug naar op-niveau.nl (zo koppelt één link alle vakken achter elkaar).
@@ -427,7 +427,7 @@ function setDicht(g, set) { return !!(S.dicht[g.id] || S.dicht[set.id]); }
 function teJong(sid) { if (!S.groep) return false; const r = groepVan(sid); const m = /brugklas/.test(r) ? 9 : Math.max(0, ...((r.match(/\d+/g) || []).map(Number))); return m > 0 && m < S.groep - 2; }
 function aanbevolen(g) { const st = S.start && S.start[g.id]; for (const l of g.lagen) { if (st && l.nr < st.laag) continue; for (const s of l.sets) if (!setDicht(g, s) && pctGekend(s.items) < 80 && (st || !teJong(s.id))) return s; } for (const l of g.lagen) for (const s of l.sets) if (!setDicht(g, s) && pctGekend(s.items) < 80) return s; return null; }
 // Richtlijn: in welke groep oefenen de meeste scholen dit onderdeel (zie DEKKING.md). Elke school volgt haar eigen methode.
-const GROEP_RICHTLIJN = [[/^nl-0/, 'groep 4'], [/^nl-1/, 'groep 4-5'], [/^nl-2/, 'groep 5'], [/^nl-3k$/, 'groep 5-6'], [/^nl-3/, 'groep 6-8'], [/^nl-4/, 'groep 7-8'], [/^eu-[12]/, 'groep 7'], [/^eu-4-waarom$/, 'groep 8'], [/^w-4-waarom$/, 'groep 8'], [/^eu-[34]/, 'groep 7-8'], [/^eu-5/, 'brugklas'],
+const GROEP_RICHTLIJN = [[/^nl-0/, 'groep 4'], [/^nl-1/, 'groep 4-5'], [/^nl-2/, 'groep 5'], [/^nl-3k$/, 'groep 5-6'], [/^nl-3h$/, 'groep 7-8'], [/^nl-3/, 'groep 6-8'], [/^nl-4/, 'groep 7-8'], [/^eu-[12]/, 'groep 7'], [/^eu-4-waarom$/, 'groep 8'], [/^w-4-waarom$/, 'groep 8'], [/^eu-[34]/, 'groep 7-8'], [/^eu-5/, 'brugklas'],
   [/^w-1/, 'groep 6'], [/^w-[23]-(bekend|steden)$/, 'groep 8'], [/^w-4/, 'groep 8'], [/^w-[235]/, 'brugklas']];
 const groepVan = sid => (GROEP_RICHTLIJN.find(([r]) => r.test(sid)) || [0, ''])[1];
 
@@ -646,6 +646,19 @@ class Kaart {
       const t = el('text', { x: B.x, y: B.y + 0.5 * u, class: 'wbcijfer', 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': (B.i + 1 > 9 ? 13 : 15) * u }, L); t.textContent = String(B.i + 1);
     }
   }
+  // Startkader van een set: het kader van de set, vergroot tot elke plek erin valt (Bakoe, Hawaï), en op een smal scherm
+  // rechts een strook vrij voor de zoomknoppen, zodat er nooit een plek onder een knop ligt (ronde 8).
+  startKader(vb, ids) {
+    const I = this.g.items; let [x0, y0, x1, y1] = [vb[0], vb[1], vb[0] + vb[2], vb[1] + vb[3]]; const m = vb[2] * 0.03;
+    for (const id of ids || []) { const it = I[id]; if (!it) continue; const q = it.v === 'punt' ? it.p : it.lp; if (!q) continue;
+      x0 = Math.min(x0, q[0] - m); x1 = Math.max(x1, q[0] + m); y0 = Math.min(y0, q[1] - m); y1 = Math.max(y1, q[1] + m); }
+    let w = x1 - x0, h = y1 - y0; const r = this.svg.getBoundingClientRect();
+    if (!this.opt.klein && r.width && r.width < 700) {
+      const knop = 58; for (let k = 0; k < 3; k++) { const s = Math.max(w / r.width, h / r.height), leegRechts = (r.width * s - w) / 2; if (leegRechts >= knop * s) break; w += knop * s - leegRechts; }
+      // houd de oude middenlijn: de extra strook komt alleen rechts
+    }
+    return [x0, y0, w, h];
+  }
   zet(vb, thuis) { if (thuis) this.thuis = vb.slice(); this.vb = vb.slice(); this.svg.setAttribute('viewBox', this.vb.map(v => +v.toFixed(2)).join(' ')); this.schaal(); }
   zoomRond(f, cx, cy) {
     const [x, y, w, h] = this.vb; if (cx == null) { cx = x + w / 2; cy = y + h / 2; }
@@ -800,11 +813,11 @@ function schHome() {
   for (const G of GEBIEDEN) { const g = DATA[G.id]; if (!g) continue; const ids = idsVanGebied(g); h += '<button class="wereld" data-g="' + G.id + '"><span class="mini" id="mini-' + G.id + '"></span><span class="tx"><h3>' + G.naam + '</h3><span class="zacht klein">' + G.sub + '</span><span class="kaartstand">' + kaartDonut(ids, 76) + '<span><b>' + pctGevuld(ids) + '%</b> van de kaart gevuld<small>' + pctGekend(ids) + '% van de plekken gekend</small></span></span></span></button>'; }
   h += '</div><div class="legenda" style="margin-top:12px"><span><i style="background:var(--s0)"></i>nog niet geoefend</span><span><i style="background:var(--s1)"></i>bezig</span><span><i style="background:var(--s2)"></i>gekend</span><span><i style="background:var(--s3)"></i>beheerst</span></div>';
   h += '</div><aside style="display:flex;flex-direction:column;gap:18px"><div class="kaart"><h3 class="kaartkop">Dagmissie</h3><p style="margin:0 0 10px">Speel vandaag drie rondes. Dat is goed voor 30 extra punten.</p><div class="stip">' + [0, 1, 2].map(i => '<i class="' + (i < gedaan ? 'aan' : '') + '"></i>').join('') + '</div></div>' +
-    weekKaart() + klascodeKaart() + badgesKaart() + '<div id="filmKaart">' + (typeof filmKaartHtml === 'function' ? filmKaartHtml() : '') + '</div>' +
+    herhaalKaart() + weekKaart() + klascodeKaart() + badgesKaart() + '<div id="filmKaart">' + (typeof filmKaartHtml === 'function' ? filmKaartHtml() : '') + '</div>' +
     '<div class="kaart"><h3 class="kaartkop">Wat ken je al?</h3><div class="cats">' + CATS.map(([c, n]) => { const ids = [].concat(...GEBIEDEN.filter(G => DATA[G.id]).map(G => idsVanGebied(DATA[G.id], c))); return ids.length ? '<div class="cat"><b>' + n + '</b>' + balk(ids) + '<span>' + pctGekend(ids) + '%</span></div>' : ''; }).join('') + '</div></div></aside></div></div>';
   app().innerHTML = h;
   for (const G of GEBIEDEN) if (DATA[G.id]) miniKaart($('#mini-' + G.id), DATA[G.id]);
-  klascodeKoppel(); weekKoppel();
+  klascodeKoppel(); weekKoppel(); herhaalKoppel();
   document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { piep('tik'); go('gebied', b.dataset.g); });
   document.querySelectorAll('[data-ov]').forEach(b => b.onclick = () => { piep('tik'); go('set', 'ov', b.dataset.ov); });
   document.querySelectorAll('[data-ovh]').forEach(b => b.onclick = () => { piep('tik'); const o = S.overhoringen.find(x => x.id === b.dataset.ovh), beurt = ovHerhaalBeurt(o); const { g, set } = haalSet('ov', o.id); set.herh = beurt && beurt.k; startSpel(g, set, 'oef'); });
@@ -874,7 +887,7 @@ function schSet(gid, sid) {
     '<div class="kaart"><span class="eyebrow">Afsluitende toets</span><p class="klein" style="margin:6px 0 10px">' + (S.stempel[set.id] ? 'Je hebt deze toets gehaald. Je mag hem altijd opnieuw doen.' : pk >= 80 || set.ov ? 'Net als de echte overhoring: nummers op de kaart, jij typt de namen. Bij 80% goed krijg je een stempel.' : 'Ken je 80% van de plekken? Dan raden we de toets aan. Nu ken je ' + pk + '%.') + '</p><button class="knop' + (pk >= 80 || set.ov ? '' : ' zacht') + '" id="toetsknop">Start de toets</button></div>' +
     (inStoreApp() ? '' : '<div class="kaart"><span class="eyebrow">Werkblad</span><p class="klein" style="margin:6px 0 10px">Liever op papier oefenen? Druk een blinde kaart af met nummers en een invullijst.</p><button class="knop zacht" id="werkbladknop">Werkblad afdrukken</button></div>') + '</div></div></div>';
   app().innerHTML = h; onthoudKoppel(set);
-  KAART = new Kaart($('#skaart'), g); KAART.zet(set.vb, true);
+  KAART = new Kaart($('#skaart'), g); KAART.zet(KAART.startKader(set.vb, set.items), true);
   KAART.toon(set.items, context(g, set)); KAART.kleur(id => stap(id));
   KAART.opTik = p => { const id = KAART.raak(p, set.items); if (id) { toast(g.items[id].n); zeg(g.items[id].n); } };
   document.querySelector('[data-terug]').onclick = () => set.ov ? go('home') : go('gebied', g.id);
@@ -895,7 +908,7 @@ function onthoudKoppel(set) {
   const eerste = !(S.onthoud && S.onthoud[set.id]);
   S.onthoud = S.onthoud || {}; S.onthoud[set.id] = 1; bewaar();
   const k = $('#onthoudlees'); if (k) k.onclick = () => zegNu(set.onthoud);
-  if (eerste && leesSteun()) zeg('Zo onthoud je ze. ' + set.onthoud);
+  if (eerste) zeg('Zo onthoud je ze. ' + set.onthoud);
 }
 // ---------- foutenbank: plekken die de noodrem heeft geparkeerd ----------
 function fbRegel(set) {
@@ -1129,10 +1142,10 @@ if (typeof document !== 'undefined') document.addEventListener('touchend', toets
 function spelScherm(g, set, titel) {
   SCHERM = 'spel'; document.body.dataset.scherm = 'spel'; try { profiel(); band(''); } catch (e) { }   // ook als de instaptoets direct vanaf de voorpagina start: geen sitemenu/kop
   app().innerHTML = '<div class="wrap"><div class="rij" style="margin-bottom:12px"><button class="terug" id="stop">← Stoppen</button><div><span class="eyebrow">' + esc(set.naam) + '</span><h1 style="font-size:26px">' + titel + '</h1></div><span class="sp"></span><div class="voortgang" id="vg"></div></div><div class="veld"><div id="spkaart"></div><div class="paneel" id="pv"></div></div></div>';
-  KAART = new Kaart($('#spkaart'), g); KAART.zet(set.vb, true); KAART.toon(set.items, context(g, set));
+  KAART = new Kaart($('#spkaart'), g); KAART.zet(KAART.startKader(set.vb, set.items), true); KAART.toon(set.items, context(g, set));
   $('#stop').onclick = () => { if (R && R.klok) clearInterval(R.klok); R = null; terugNaarSet(g, set); };
 }
-function terugNaarSet(g, set) { if (set.week) go('home'); else if (set.ov) go('set', 'ov', set.ov.id); else go('set', g.id, set.id); }
+function terugNaarSet(g, set) { if (set.week || set.vrij) go('home'); else if (set.ov) go('set', 'ov', set.ov.id); else go('set', g.id, set.id); }
 function vgBalk() { const v = $('#vg'); if (!v || !R.qs) return; v.innerHTML = R.qs.map((_, i) => '<i class="' + (i < R.res.length ? (R.res[i] ? 'ok' : 'x') : i === R.i ? 'nu' : '') + '"></i>').join(''); }
 function kleurNu() { KAART.kleur(id => R.m === 'toets' || R.m === 'start' ? 'neutraal' : stap(id)); }
 
@@ -1199,7 +1212,7 @@ function antwoord(goed, uitleg, spel) {
   if (spel) { const v = document.createElement('div'); pv.appendChild(v); b.hidden = true; spelOefening(v, spel, () => { b.hidden = false; b.focus(); }); }
   pv.appendChild(b); if (!spel) b.focus();
   if (typeof meldKnop === 'function') meldKnop(pv, b);
-  const fz = leesSteun() && it.tip ? ' ' + it.tip : '';   // dyslexiemodus: ook de feitzin voorlezen (voorleescheck 16)
+  const fz = it.tip ? ' ' + it.tip : '';   // Voorlezen aan: ook de feitzin die op het scherm staat (kwaliteitsronde 14-12: alles voorlezen)
   if (goed) zeg(metLw(it, true) + '.' + fz); else zeg('Dit is ' + metLw(it) + '.' + fz);
   kleurNu(); KAART.doel(R.id); KAART.labels([{ id: R.id, tekst: it.n }]);
   if (!goed && R.poging === 0 && R.m === 'oef' && !R.kop) noodrem(R.id, m);
@@ -1309,10 +1322,8 @@ function vraagBenoemen(id) {
   const it = R.g.items[id]; KAART.doel(id); KAART.puls(id); KAART.opTik = null;
   const op = opties(id); R.opts = op;
   $('#pv').innerHTML = '<div class="kaart"><div class="vraag">Hoe heet de oranje plek?</div><p class="zacht klein" style="margin:8px 0 12px">' + esc(soortNaam(it)) + '</p><div class="opties">' + op.map(o => '<button class="optie" data-o="' + esc(o) + '">' + esc(R.g.items[o].n) + '</button>').join('') + '</div></div>';
-  // dyslexiemodus en Mijn eerste kaart (groep 4, leest nog niet vlot): vraag en antwoorden voorlezen.
-  // Groep 4 tot en met 21-12 met de stem van het apparaat: de Aoede-tekens zijn tot dan voor de kerstquiz.
-  const jong = !!(R.set && R.set.laag === 0 && R.set.gebied === 'nl');
-  if (leesSteun() || jong) zeg('Hoe heet de oranje plek? ' + [...document.querySelectorAll('[data-o]')].map(b => b.textContent.trim()).join(', of ') + '?');
+  // Voorlezen aan (standaard in groep 3-4, of zelf gekozen): vraag en antwoorden voorlezen, met de Aoede-stem.
+  zeg('Hoe heet de oranje plek? ' + [...document.querySelectorAll('[data-o]')].map(b => b.textContent.trim()).join(', of ') + '?');
   document.querySelectorAll('[data-o]').forEach(b => b.onclick = () => {
     if (R.klaar) return; R.klaar = true; const goed = b.dataset.o === id;
     if (R.m === 'start') { R.gegeven = R.gegeven || {}; R.gegeven[R.i] = R.g.items[b.dataset.o].n; b.classList.add('gekozen'); return antwoord(goed, ''); }
@@ -1324,7 +1335,7 @@ function vraagBenoemen(id) {
 function vraagSchrijven(id, opt) {
   opt = opt || {}; const it = opt.doel || R.g.items[id], oranje = opt.oranje || id; KAART.doel(oranje); KAART.puls(oranje); KAART.opTik = null;
   $('#pv').innerHTML = '<div class="kaart"><div class="vraag">' + (opt.html || 'Typ de naam van de oranje plek.') + '</div><p class="zacht klein" style="margin:8px 0 12px">' + esc(soortNaam(it)) + '. Zien we welke plek je bedoelt? Dan telt het goed, ook met een spelfout.</p><input class="invoer" id="inv" type="text" inputmode="text" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false"><div class="rij" style="margin-top:10px"><button class="knop" id="ok">Controleer</button><button class="knop zacht" id="weet">Weet ik niet</button></div></div>';
-  if (leesSteun()) zeg(opt.zeg || 'Typ de naam van de oranje plek.');
+  zeg(opt.zeg || 'Typ de naam van de oranje plek.');
   const inv = $('#inv'); inv.focus(); R.klaar = false;
   const ok = (opgeven) => {
     if (R.klaar) return; const k = opgeven ? 'fout' : keur(inv.value, it, R.g); if (k === 'leeg') { inv.focus(); return; }
@@ -1637,7 +1648,7 @@ function waaromAanwijzen(id) {
     KAART.doel(id); KAART.labels([{ id, tekst: it.n }]); piep(goed ? 'goed' : 'tik');
     const m = document.createElement('div'); m.className = 'melding ' + (goed ? 'goed' : 'fout');
     m.innerHTML = goed ? '<b>Goed!</b> Dat is ' + esc(metLw(it)) + '.' : (raak ? 'Dat is ' + esc(metLw(R.g.items[raak])) + '. ' : '') + esc(metLw(it, true)) + ' is oranje gemaakt.';
-    $('#pv').appendChild(m);
+    $('#pv').appendChild(m); zeg(m.textContent);
     setTimeout(() => { if (R && R.m === 'waarom' && R.id === id) waaromVraag(id); }, goed ? 900 : 2200);
   };
 }
@@ -1646,7 +1657,7 @@ function waaromVraag(id) {
   KAART.doel(id); KAART.puls(id); KAART.labels([{ id, tekst: it.n }].concat(w.van && R.g.items[w.van] ? [{ id: w.van, tekst: R.g.items[w.van].n }] : [])); R.klaar = false;
   if (w.van && R.g.items[w.van]) KAART.tikStip(R.g.items[w.van].p);   // windrichting: de plek waar je staat ook op de kaart
   $('#pv').innerHTML = '<div class="kaart"><span class="eyebrow">' + (R.set.vraagsoort === 'kaart' ? 'Kaart lezen' : 'Waarom?') + '</span><div class="vraag" style="margin-top:4px">' + esc(w.v) + '</div><div class="opties" style="margin-top:12px">' + op.map((o, i) => '<button class="optie" data-w="' + i + '">' + esc(o) + '</button>').join('') + '</div></div>';
-  if (leesSteun()) zeg(w.v + ' ' + op.join(' Of: '));
+  zeg(w.v + ' ' + op.join(' Of: '));
   document.querySelectorAll('[data-w]').forEach(b => b.onclick = () => {
     if (R.klaar) return; R.klaar = true; const goed = op[+b.dataset.w] === w.a;
     b.classList.add(goed ? 'goed' : 'fout'); if (!goed) document.querySelector('[data-w="' + op.indexOf(w.a) + '"]').classList.add('goed');
@@ -1654,7 +1665,7 @@ function waaromVraag(id) {
     piep(goed ? 'goed' : 'fout'); vgBalk();
     const pv = $('#pv'), m = document.createElement('div'); m.className = 'melding ' + (goed ? 'goed' : 'fout');
     m.innerHTML = (goed ? '<b>Goed!</b> ' : '<b>Niet helemaal.</b> ') + esc(w.u); pv.appendChild(m);
-    if (leesSteun()) zeg(w.u);
+    zeg(w.u);
     const k = document.createElement('button'); k.className = 'knop'; k.textContent = R.i + 1 >= R.qs.length ? 'Klaar' : 'Volgende'; k.onclick = () => { R.i++; volgende(); };
     pv.appendChild(k); k.focus();
   });
@@ -1694,6 +1705,21 @@ function weekKaart() {
   return '<div class="kaart"><h3 class="kaartkop">Topo van de week</h3><p style="margin:0 0 10px">' + (klaar ? 'Gedaan voor deze week. Volgende week staan er nieuwe plekken klaar.' : w.set.items.length + ' plekken uit ' + esc(w.g.naam) + ' die je al kent, door elkaar. Weet je ze nog?') + '</p>' +
     (klaar ? '' : '<button class="knop" id="weekstart">Start</button>') + '</div>';
 }
+/* ===== Herhaling van vandaag (ronde 8): de plekken die vandaag aan de beurt zijn uit alle sets van één gebied, door elkaar.
+   Gespreid en gemengd herhalen over sets heen; het gebied met de meeste plekken die klaarstaan komt eerst. Hoogstens 12. ===== */
+function herhaalRonde() {
+  const kand = GEBIEDEN.map(G => DATA[G.id]).filter(Boolean).filter(g => !S.dicht[g.id])
+    .map(g => ({ g, ids: idsVanGebied(g).filter(i => isDue(i) && !geparkeerd(i)) })).filter(x => x.ids.length >= 4).sort((a, b) => b.ids.length - a.ids.length);
+  if (!kand.length) return null;
+  const { g, ids } = kand[0], items = ids.slice().sort((a, b) => S.w[a].due - S.w[b].due).slice(0, 12);   // wat het langst wacht eerst
+  return { g, totaal: ids.length, set: { id: 'herhaal-' + g.id, naam: 'Herhaling van vandaag', vrij: true, items, vb: kaderVan(items.map(i => g.items[i]), 0.15), uitleg: 'Plekken die vandaag aan de beurt zijn, uit al je onderdelen door elkaar.' } };
+}
+function herhaalKaart() {
+  const h = herhaalRonde(); if (!h) return '';
+  return '<div class="kaart"><h3 class="kaartkop">Herhaling van vandaag</h3><p style="margin:0 0 10px">' + h.totaal + (h.totaal === 1 ? ' plek' : ' plekken') + ' uit ' + esc(h.g.naam) +
+    ' staan klaar om te herhalen, uit al je onderdelen door elkaar. Zo onthoud je ze het best.</p><button class="knop" id="herhaalstart">Herhaal ' + h.set.items.length + ' plekken</button></div>';
+}
+function herhaalKoppel() { const b = $('#herhaalstart'); if (!b) return; b.onclick = () => { const h = herhaalRonde(); if (h) { piep('tik'); startSpel(h.g, h.set, 'oef'); } }; }
 function weekKoppel() { const b = $('#weekstart'); if (!b) return; b.onclick = () => { const w = weekRonde(); if (w) { piep('tik'); startSpel(w.g, w.set, 'oef'); } }; }
 
 /* ===== Twijfelvragen: "Klopt deze vraag niet?" (zie KWALITEIT.md, punt 5) =====
@@ -2112,7 +2138,7 @@ function plakKoppel(pre, g, voorkeur, gekozen, klaar) {
 }
 
 // Gemaakt met tools/kerndoelen.js uit dezelfde koppeling als kerndoelen/koppeling.json. Niet met de hand bewerken.
-const KD_TOPO={"bron":"https://www.eerstekamer.nl/nonav/overig/20251121/kerndoelen_en_toelichting_mens_en_2/document","kerndoelen":{"PO-26A":"Wereldbeeld: plekken, landen, werelddelen en landschappen op de kaart","PO-26B":"De aarde als leefomgeving: hoe mens en natuur elkaar beïnvloeden","VO-25A":"Wereldbeeld: ruimtelijke patronen herkennen met kaarten en plaatsnamen","VO-25B":"De aarde als leefomgeving: water, bodem, klimaat en grondstoffen"},"sets":{"nl-0a":[["PO-26A"],"Nederland: Nederland en de buren","groep 4"],"nl-0b":[["PO-26A"],"Nederland: Noord, oost, zuid en west","groep 4"],"nl-1":[["PO-26A"],"Nederland: De 12 provincies","groep 4-5"],"nl-2":[["PO-26A"],"Nederland: Provinciehoofdsteden","groep 5"],"nl-3a":[["PO-26A"],"Nederland: Grote plaatsen","groep 6-8"],"nl-3b":[["PO-26A"],"Nederland: Waddeneilanden","groep 6-8"],"nl-3c":[["PO-26A"],"Nederland: Streken","groep 6-8"],"nl-3d":[["PO-26A"],"Nederland: Zeeën, meren en zeearmen","groep 6-8"],"nl-3e":[["PO-26A"],"Nederland: Rivieren en kanalen","groep 6-8"],"nl-3g":[["PO-26A","PO-26B"],"Nederland: Landschappen van Nederland","groep 6-8"],"nl-3h":[["PO-26A","PO-26B"],"Nederland: Waarom ligt het daar?","groep 6-8"],"nl-3k":[["PO-26A"],"Nederland: Kaart lezen","groep 5-6"],"nl-3f":[["PO-26A"],"Nederland: Het Koninkrijk der Nederlanden","groep 6-8"],"nl-4-noord-holland":[["PO-26A"],"Nederland: Noord-Holland","groep 7-8"],"nl-4-zuid-holland":[["PO-26A"],"Nederland: Zuid-Holland","groep 7-8"],"nl-4-utrecht":[["PO-26A"],"Nederland: Utrecht","groep 7-8"],"nl-4-zeeland":[["PO-26A"],"Nederland: Zeeland","groep 7-8"],"nl-4-noord-brabant":[["PO-26A"],"Nederland: Noord-Brabant","groep 7-8"],"nl-4-limburg":[["PO-26A"],"Nederland: Limburg","groep 7-8"],"nl-4-gelderland":[["PO-26A"],"Nederland: Gelderland","groep 7-8"],"nl-4-overijssel":[["PO-26A"],"Nederland: Overijssel","groep 7-8"],"nl-4-flevoland":[["PO-26A"],"Nederland: Flevoland","groep 7-8"],"nl-4-drenthe":[["PO-26A"],"Nederland: Drenthe","groep 7-8"],"nl-4-friesland":[["PO-26A"],"Nederland: Friesland","groep 7-8"],"nl-4-groningen":[["PO-26A"],"Nederland: Groningen","groep 7-8"],"eu-1-buren":[["PO-26A"],"Europa: Nederland en de buren","groep 7"],"eu-1-west-europa":[["PO-26A"],"Europa: West-Europa","groep 7"],"eu-1-noord-europa":[["PO-26A"],"Europa: Noord-Europa","groep 7"],"eu-1-midden-europa":[["PO-26A"],"Europa: Midden-Europa","groep 7"],"eu-1-zuid-europa":[["PO-26A"],"Europa: Zuid-Europa","groep 7"],"eu-1-zuidoost-europa":[["PO-26A"],"Europa: Zuidoost-Europa","groep 7"],"eu-1-oost-europa":[["PO-26A"],"Europa: Oost-Europa","groep 7"],"eu-1-alle":[["PO-26A"],"Europa: Alle landen van Europa","groep 7"],"eu-2-buren":[["PO-26A"],"Europa: Hoofdsteden dichtbij","groep 7"],"eu-2-west-europa":[["PO-26A"],"Europa: Hoofdsteden West-Europa","groep 7"],"eu-2-noord-europa":[["PO-26A"],"Europa: Hoofdsteden Noord-Europa","groep 7"],"eu-2-midden-europa":[["PO-26A"],"Europa: Hoofdsteden Midden-Europa","groep 7"],"eu-2-zuid-europa":[["PO-26A"],"Europa: Hoofdsteden Zuid-Europa","groep 7"],"eu-2-zuidoost-europa":[["PO-26A"],"Europa: Hoofdsteden Zuidoost-Europa","groep 7"],"eu-2-oost-europa":[["PO-26A"],"Europa: Hoofdsteden Oost-Europa","groep 7"],"eu-2-alle":[["PO-26A"],"Europa: Alle hoofdsteden van Europa","groep 7"],"eu-3-steden":[["PO-26A"],"Europa: Grote steden","groep 7-8"],"eu-3-zeeen":[["PO-26A"],"Europa: Zeeën en oceanen","groep 7-8"],"eu-3-meren":[["PO-26A"],"Europa: Meren","groep 7-8"],"eu-3-rivieren":[["PO-26A"],"Europa: Rivieren","groep 7-8"],"eu-4-bergen":[["PO-26A"],"Europa: Gebergtes","groep 7-8"],"eu-4-eilanden":[["PO-26A"],"Europa: Eilanden","groep 7-8"],"eu-4-gebieden":[["PO-26A"],"Europa: Schiereilanden en streken","groep 7-8"],"eu-4-waarom":[["PO-26A","PO-26B"],"Europa: Waarom ligt het daar?","groep 8"],"eu-5-de-staten":[["VO-25A"],"Europa: Duitsland: deelstaten","brugklas"],"eu-5-de":[["VO-25A"],"Europa: Duitsland: steden","brugklas"],"eu-5-be-prov":[["VO-25A"],"Europa: België: provincies","brugklas"],"eu-5-be":[["VO-25A"],"Europa: België: steden","brugklas"],"eu-5-fr":[["VO-25A"],"Europa: Frankrijk: steden","brugklas"],"eu-5-gb":[["VO-25A"],"Europa: Verenigd Koninkrijk: steden","brugklas"],"eu-5-es":[["VO-25A"],"Europa: Spanje: steden","brugklas"],"eu-5-it":[["VO-25A"],"Europa: Italië: steden","brugklas"],"w-1-delen":[["PO-26A"],"De wereld: De werelddelen","groep 6"],"w-1-oceanen":[["PO-26A"],"De wereld: De oceanen","groep 6"],"w-2-bekend":[["PO-26A"],"De wereld: Bekende landen","groep 8"],"w-2-europa":[["VO-25A"],"De wereld: Landen van Europa","brugklas"],"w-2-azie":[["VO-25A"],"De wereld: Landen van Azië","brugklas"],"w-2-afrika":[["VO-25A"],"De wereld: Landen van Afrika","brugklas"],"w-2-noord-en-midden-amerika":[["VO-25A"],"De wereld: Landen van Noord- en Midden-Amerika","brugklas"],"w-2-zuid-amerika":[["VO-25A"],"De wereld: Landen van Zuid-Amerika","brugklas"],"w-2-oceanie":[["VO-25A"],"De wereld: Landen van Oceanië","brugklas"],"w-3-bekend":[["PO-26A"],"De wereld: Bekende hoofdsteden","groep 8"],"w-3-steden":[["PO-26A"],"De wereld: Wereldsteden","groep 8"],"w-3-europa":[["VO-25A"],"De wereld: Hoofdsteden van Europa","brugklas"],"w-3-azie":[["VO-25A"],"De wereld: Hoofdsteden van Azië","brugklas"],"w-3-afrika":[["VO-25A"],"De wereld: Hoofdsteden van Afrika","brugklas"],"w-3-noord-en-midden-amerika":[["VO-25A"],"De wereld: Hoofdsteden van Noord- en Midden-Amerika","brugklas"],"w-3-zuid-amerika":[["VO-25A"],"De wereld: Hoofdsteden van Zuid-Amerika","brugklas"],"w-3-oceanie":[["VO-25A"],"De wereld: Hoofdsteden van Oceanië","brugklas"],"w-4-rivieren":[["PO-26A"],"De wereld: Rivieren","groep 8"],"w-4-zeeen":[["PO-26A"],"De wereld: Zeeën en golven","groep 8"],"w-4-meren":[["PO-26A"],"De wereld: Meren","groep 8"],"w-4-bergen":[["PO-26A"],"De wereld: Gebergtes","groep 8"],"w-4-gebieden":[["PO-26A"],"De wereld: Woestijnen en landschappen","groep 8"],"w-4-eilanden":[["PO-26A"],"De wereld: Eilanden en schiereilanden","groep 8"],"w-4-waarom":[["PO-26A","PO-26B"],"De wereld: Waarom ligt het daar?","groep 8"],"w-5-staten":[["VO-25A"],"De wereld: De 50 staten","brugklas"],"w-5-steden":[["VO-25A"],"De wereld: Steden in de VS","brugklas"]}};
+const KD_TOPO={"bron":"https://www.eerstekamer.nl/nonav/overig/20251121/kerndoelen_en_toelichting_mens_en_2/document","kerndoelen":{"PO-26A":"Wereldbeeld: plekken, landen, werelddelen en landschappen op de kaart","PO-26B":"De aarde als leefomgeving: hoe mens en natuur elkaar beïnvloeden","VO-25A":"Wereldbeeld: ruimtelijke patronen herkennen met kaarten en plaatsnamen","VO-25B":"De aarde als leefomgeving: water, bodem, klimaat en grondstoffen"},"sets":{"nl-0a":[["PO-26A"],"Nederland: Nederland en de buren","groep 4"],"nl-0b":[["PO-26A"],"Nederland: Noord, oost, zuid en west","groep 4"],"nl-1":[["PO-26A"],"Nederland: De 12 provincies","groep 4-5"],"nl-2":[["PO-26A"],"Nederland: Provinciehoofdsteden","groep 5"],"nl-3a":[["PO-26A"],"Nederland: Grote plaatsen","groep 6-8"],"nl-3b":[["PO-26A"],"Nederland: Waddeneilanden","groep 6-8"],"nl-3c":[["PO-26A"],"Nederland: Streken","groep 6-8"],"nl-3d":[["PO-26A"],"Nederland: Zeeën, meren en zeearmen","groep 6-8"],"nl-3e":[["PO-26A"],"Nederland: Rivieren en kanalen","groep 6-8"],"nl-3g":[["PO-26A","PO-26B"],"Nederland: Landschappen van Nederland","groep 6-8"],"nl-3h":[["PO-26A","PO-26B"],"Nederland: Waarom ligt het daar?","groep 7-8"],"nl-3k":[["PO-26A"],"Nederland: Kaart lezen","groep 5-6"],"nl-3f":[["PO-26A"],"Nederland: Het Koninkrijk der Nederlanden","groep 6-8"],"nl-4-noord-holland":[["PO-26A"],"Nederland: Noord-Holland","groep 7-8"],"nl-4-zuid-holland":[["PO-26A"],"Nederland: Zuid-Holland","groep 7-8"],"nl-4-utrecht":[["PO-26A"],"Nederland: Utrecht","groep 7-8"],"nl-4-zeeland":[["PO-26A"],"Nederland: Zeeland","groep 7-8"],"nl-4-noord-brabant":[["PO-26A"],"Nederland: Noord-Brabant","groep 7-8"],"nl-4-limburg":[["PO-26A"],"Nederland: Limburg","groep 7-8"],"nl-4-gelderland":[["PO-26A"],"Nederland: Gelderland","groep 7-8"],"nl-4-overijssel":[["PO-26A"],"Nederland: Overijssel","groep 7-8"],"nl-4-flevoland":[["PO-26A"],"Nederland: Flevoland","groep 7-8"],"nl-4-drenthe":[["PO-26A"],"Nederland: Drenthe","groep 7-8"],"nl-4-friesland":[["PO-26A"],"Nederland: Friesland","groep 7-8"],"nl-4-groningen":[["PO-26A"],"Nederland: Groningen","groep 7-8"],"eu-1-buren":[["PO-26A"],"Europa: Nederland en de buren","groep 7"],"eu-1-west-europa":[["PO-26A"],"Europa: West-Europa","groep 7"],"eu-1-noord-europa":[["PO-26A"],"Europa: Noord-Europa","groep 7"],"eu-1-midden-europa":[["PO-26A"],"Europa: Midden-Europa","groep 7"],"eu-1-zuid-europa":[["PO-26A"],"Europa: Zuid-Europa","groep 7"],"eu-1-zuidoost-europa":[["PO-26A"],"Europa: Zuidoost-Europa","groep 7"],"eu-1-oost-europa":[["PO-26A"],"Europa: Oost-Europa","groep 7"],"eu-1-alle":[["PO-26A"],"Europa: Alle landen van Europa","groep 7"],"eu-2-buren":[["PO-26A"],"Europa: Hoofdsteden dichtbij","groep 7"],"eu-2-west-europa":[["PO-26A"],"Europa: Hoofdsteden West-Europa","groep 7"],"eu-2-noord-europa":[["PO-26A"],"Europa: Hoofdsteden Noord-Europa","groep 7"],"eu-2-midden-europa":[["PO-26A"],"Europa: Hoofdsteden Midden-Europa","groep 7"],"eu-2-zuid-europa":[["PO-26A"],"Europa: Hoofdsteden Zuid-Europa","groep 7"],"eu-2-zuidoost-europa":[["PO-26A"],"Europa: Hoofdsteden Zuidoost-Europa","groep 7"],"eu-2-oost-europa":[["PO-26A"],"Europa: Hoofdsteden Oost-Europa","groep 7"],"eu-2-alle":[["PO-26A"],"Europa: Alle hoofdsteden van Europa","groep 7"],"eu-3-steden":[["PO-26A"],"Europa: Grote steden","groep 7-8"],"eu-3-zeeen":[["PO-26A"],"Europa: Zeeën en oceanen","groep 7-8"],"eu-3-meren":[["PO-26A"],"Europa: Meren","groep 7-8"],"eu-3-rivieren":[["PO-26A"],"Europa: Rivieren","groep 7-8"],"eu-4-bergen":[["PO-26A"],"Europa: Gebergtes","groep 7-8"],"eu-4-eilanden":[["PO-26A"],"Europa: Eilanden","groep 7-8"],"eu-4-gebieden":[["PO-26A"],"Europa: Schiereilanden en streken","groep 7-8"],"eu-4-waarom":[["PO-26A","PO-26B"],"Europa: Waarom ligt het daar?","groep 8"],"eu-5-de-staten":[["VO-25A"],"Europa: Duitsland: deelstaten","brugklas"],"eu-5-de":[["VO-25A"],"Europa: Duitsland: steden","brugklas"],"eu-5-be-prov":[["VO-25A"],"Europa: België: provincies","brugklas"],"eu-5-be":[["VO-25A"],"Europa: België: steden","brugklas"],"eu-5-fr":[["VO-25A"],"Europa: Frankrijk: steden","brugklas"],"eu-5-gb":[["VO-25A"],"Europa: Verenigd Koninkrijk: steden","brugklas"],"eu-5-es":[["VO-25A"],"Europa: Spanje: steden","brugklas"],"eu-5-it":[["VO-25A"],"Europa: Italië: steden","brugklas"],"w-1-delen":[["PO-26A"],"De wereld: De werelddelen","groep 6"],"w-1-oceanen":[["PO-26A"],"De wereld: De oceanen","groep 6"],"w-2-bekend":[["PO-26A"],"De wereld: Bekende landen","groep 8"],"w-2-europa":[["VO-25A"],"De wereld: Landen van Europa","brugklas"],"w-2-azie":[["VO-25A"],"De wereld: Landen van Azië","brugklas"],"w-2-afrika":[["VO-25A"],"De wereld: Landen van Afrika","brugklas"],"w-2-noord-en-midden-amerika":[["VO-25A"],"De wereld: Landen van Noord- en Midden-Amerika","brugklas"],"w-2-zuid-amerika":[["VO-25A"],"De wereld: Landen van Zuid-Amerika","brugklas"],"w-2-oceanie":[["VO-25A"],"De wereld: Landen van Oceanië","brugklas"],"w-3-bekend":[["PO-26A"],"De wereld: Bekende hoofdsteden","groep 8"],"w-3-steden":[["PO-26A"],"De wereld: Wereldsteden","groep 8"],"w-3-europa":[["VO-25A"],"De wereld: Hoofdsteden van Europa","brugklas"],"w-3-azie":[["VO-25A"],"De wereld: Hoofdsteden van Azië","brugklas"],"w-3-afrika":[["VO-25A"],"De wereld: Hoofdsteden van Afrika","brugklas"],"w-3-noord-en-midden-amerika":[["VO-25A"],"De wereld: Hoofdsteden van Noord- en Midden-Amerika","brugklas"],"w-3-zuid-amerika":[["VO-25A"],"De wereld: Hoofdsteden van Zuid-Amerika","brugklas"],"w-3-oceanie":[["VO-25A"],"De wereld: Hoofdsteden van Oceanië","brugklas"],"w-4-rivieren":[["PO-26A"],"De wereld: Rivieren","groep 8"],"w-4-zeeen":[["PO-26A"],"De wereld: Zeeën en golven","groep 8"],"w-4-meren":[["PO-26A"],"De wereld: Meren","groep 8"],"w-4-bergen":[["PO-26A"],"De wereld: Gebergtes","groep 8"],"w-4-gebieden":[["PO-26A"],"De wereld: Woestijnen en landschappen","groep 8"],"w-4-eilanden":[["PO-26A"],"De wereld: Eilanden en schiereilanden","groep 8"],"w-4-waarom":[["PO-26A","PO-26B"],"De wereld: Waarom ligt het daar?","groep 8"],"w-5-staten":[["VO-25A"],"De wereld: De 50 staten","brugklas"],"w-5-steden":[["VO-25A"],"De wereld: Steden in de VS","brugklas"]}};
 
 /* ===== Dyslexiemodus (extra leessteun) =====
    Neutrale schakelaar S.leessteun. De ouder zet hem aan in het portaal op op-niveau.nl (komt mee bij koppelen en

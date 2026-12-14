@@ -68,6 +68,10 @@ for f in geo.laad('ne_10m_admin_1_states_provinces'):
     p = f['properties']
     if p['admin'] == 'Netherlands' and p['name'] in PROVINCIES:
         prov_geom[p['name']] = geo.projecteer(shape(f['geometry']), P)
+# Vijfheerenlanden (Leerdam, Vianen) hoort sinds 2019 bij Utrecht; Natural Earth tekent nog de oude grens (feitencheck 14-12)
+vhl = unary_union([geo.projecteer(shape(f['geometry']), P) for f in geo.laad('vijfheerenlanden')])
+prov_geom['Utrecht'] = unary_union([prov_geom['Utrecht'], vhl.intersection(prov_geom['Zuid-Holland'])]).buffer(0)
+prov_geom['Zuid-Holland'] = prov_geom['Zuid-Holland'].difference(vhl).buffer(0)
 land = unary_union(list(prov_geom.values()))
 basis.append({'k': 'land', 'd': geo.pad_van_ringen(geo.ringen(land, 0.5, 1))})
 # meren uit Topo-Tour (IJsselmeer, Markermeer, Friese meren, Lauwersmeer)
@@ -167,7 +171,7 @@ RICHTING = {
     'noorden': (['Groningen', 'Friesland', 'Drenthe'], 'Boven op de kaart is het noorden. Daar liggen Groningen, Friesland en Drenthe.'),
     'oosten': (['Overijssel', 'Gelderland'], 'Rechts op de kaart is het oosten. Daar liggen Overijssel en Gelderland.'),
     'zuiden': (['Zeeland', 'Noord-Brabant', 'Limburg'], 'Onder op de kaart is het zuiden. Daar liggen Zeeland, Noord-Brabant en Limburg.'),
-    'westen': (['Noord-Holland', 'Zuid-Holland'], 'Links op de kaart is het westen, bij de zee. Daar liggen Noord-Holland en Zuid-Holland.'),
+    'westen': (['Noord-Holland', 'Zuid-Holland'], 'Links op de kaart is het westen. Daar liggen Noord-Holland en Zuid-Holland.'),
 }
 for r, (provs, tip) in RICHTING.items():
     poly_item('eerste:' + r, r, 'gebied', unary_union([prov_geom[p] for p in provs]), tip=tip, lw='het', alt=['het ' + r])
@@ -195,7 +199,7 @@ def set_(id_, naam, ids, kader=None, uitleg=''):
 
 
 wad = unary_union([g for g in geoms(cito[1]) if g.geom_type == 'Polygon'])
-poly_item('eerste:waddeneilanden', 'Waddeneilanden', 'gebied', wad, tip='Vijf eilanden in een rij, boven in het noorden van Nederland.', lw='de')
+poly_item('eerste:waddeneilanden', 'Waddeneilanden', 'gebied', wad, tip='Vijf eilanden in een rij, in het noorden.', lw='de')
 
 # ---------- het Koninkrijk der Nederlanden (Caribisch deel) ----------
 # De eilanden liggen ver weg, dus net als in de atlas in twee kaartjes. Die staan ver onder Nederland,
@@ -235,14 +239,14 @@ for q in kon_geo.pop('NLD'):
     bes.setdefault(naam, []).append(q)
 basis.append({'k': 'buur', 'd': geo.pad_van_ringen(geo.ringen(unary_union(kon_buur), 0.6))})
 basis.append({'k': 'kader', 'd': geo.pad_van_ringen([[geo.r1(v) for xy in list(r[2].exterior.coords)[:-1] for v in xy] for r in (ABC, SSS)])})
-KON_LAND = 'Een eiland in de Caraïbische Zee. Het is een eigen land binnen het Koninkrijk der Nederlanden'
-KON_GEM = 'Een eiland in de Caraïbische Zee. Het hoort bij Nederland: het is een bijzondere gemeente'
-poly_item('kon:aruba', 'Aruba', 'land', kon_geo['ABW'], tol=0.3, tip=KON_LAND + ', net als Curaçao en Sint Maarten.')
-poly_item('kon:curacao', 'Curaçao', 'land', kon_geo['CUW'], tol=0.3, tip=KON_LAND + ', net als Aruba en Sint Maarten. Hoofdstad: Willemstad.', alt=['Curacao'])
+KON_LAND = 'Een eiland in de Caraïbische Zee. Het is een eigen land in het Koninkrijk der Nederlanden'
+KON_GEM = 'Een eiland in de Caraïbische Zee. Het hoort bij Nederland als bijzondere gemeente'
+poly_item('kon:aruba', 'Aruba', 'land', kon_geo['ABW'], tol=0.3, tip=KON_LAND + '. Curaçao en Sint Maarten zijn dat ook.')
+poly_item('kon:curacao', 'Curaçao', 'land', kon_geo['CUW'], tol=0.3, tip=KON_LAND + '. Aruba en Sint Maarten zijn dat ook. Hoofdstad: Willemstad.', alt=['Curacao'])
 poly_item('kon:sint-maarten', 'Sint Maarten', 'land', kon_geo['SXM'], tol=0.3, tip=KON_LAND + '. De andere helft van het eiland is Frans.')
-poly_item('kon:bonaire', 'Bonaire', 'land', MultiPolygon(bes['Bonaire']), tol=0.3, tip=KON_GEM + ', net als Sint Eustatius en Saba.', bg=1)
-poly_item('kon:sint-eustatius', 'Sint Eustatius', 'land', MultiPolygon(bes['Sint Eustatius']), tol=0.3, tip=KON_GEM + ', net als Bonaire en Saba. Ook wel Statia genoemd.', alt=['Statia'], bg=1)
-poly_item('kon:saba', 'Saba', 'land', MultiPolygon(bes['Saba']), tol=0.3, tip=KON_GEM + ', net als Bonaire en Sint Eustatius. Het kleinste eiland.', bg=1)
+poly_item('kon:bonaire', 'Bonaire', 'land', MultiPolygon(bes['Bonaire']), tol=0.3, tip=KON_GEM + '. Sint Eustatius en Saba zijn dat ook.', bg=1)
+poly_item('kon:sint-eustatius', 'Sint Eustatius', 'land', MultiPolygon(bes['Sint Eustatius']), tol=0.3, tip=KON_GEM + '. Bonaire en Saba zijn dat ook. Ook wel Statia genoemd.', alt=['Statia'], bg=1)
+poly_item('kon:saba', 'Saba', 'land', MultiPolygon(bes['Saba']), tol=0.3, tip=KON_GEM + '. Bonaire en Sint Eustatius zijn dat ook. Het kleinste eiland.', bg=1)
 kon_ids = ['kon:aruba', 'kon:curacao', 'kon:sint-maarten', 'kon:bonaire', 'kon:sint-eustatius', 'kon:saba']
 kon_kader = geo.kader([ABC[2], SSS[2]], 0.03, 120)
 # ---------- landschappen van Nederland (Fysisch Geografische Regio's, RVO via PDOK, publiek domein) ----------
@@ -270,9 +274,9 @@ hfd_ids = ['plaats:nl:' + slug(n) for n in HOOFDSTEDEN]
 lagen = [
     {'nr': 0, 'naam': 'Mijn eerste kaart', 'sets': [
         set_('nl-0a', 'Nederland en de buren', ['nl:noordzee', 'eerste:belgie', 'eerste:duitsland', 'eerste:waddeneilanden', 'plaats:nl:amsterdam', 'plaats:nl:den-haag'], heel,
-             'De zee, de buurlanden, de eilanden en de twee belangrijkste steden.'),
+             'Zee, buurlanden, eilanden en twee grote steden.'),
         set_('nl-0b', 'Noord, oost, zuid en west', ['eerste:noorden', 'eerste:oosten', 'eerste:zuiden', 'eerste:westen'], heel,
-             'Boven is noord, onder is zuid, rechts is oost en links is west.'),
+             'Boven is noord en onder is zuid. Rechts is oost en links is west.'),
     ]},
     {'nr': 1, 'naam': 'Provincies', 'sets': [set_('nl-1', 'De 12 provincies', prov_ids, heel, 'Waar ligt welke provincie?')]},
     {'nr': 2, 'naam': 'Hoofdsteden', 'sets': [set_('nl-2', 'Provinciehoofdsteden', hfd_ids, heel, 'De hoofdstad van elke provincie, en Amsterdam als hoofdstad van Nederland.')]},
@@ -284,9 +288,9 @@ lagen = [
         set_('nl-3e', 'Rivieren en kanalen', cito[4] + cito[5], heel, 'Rijn, Maas en hun takken, en de grote kanalen.'),
         set_('nl-3g', 'Landschappen van Nederland', landschap_ids, heel, 'Duinen, klei, veen, rivieren, zand en heuvels: zo ziet Nederland eruit.'),
         dict(set_('nl-3h', 'Waarom ligt het daar?', [w['id'] for w in WAAROM], heel,
-                  'Voor groep 7 en 8: waarom ligt de haven in Rotterdam, en waarom staan er duinen aan de kust?'), waarom=WAAROM),
+                  'Waarom ligt de haven in Rotterdam? En waarom staan er duinen aan de kust?'), waarom=WAAROM),
         dict(set_('nl-3k', 'Kaart lezen', [w['id'] for w in KAARTLEZEN], heel,
-                  'Voor groep 5 en 6: windrichting, schaal en legenda, bij echte plekken in Nederland.'),
+                  'Windrichting, schaal en legenda, bij echte plekken in Nederland.'),
              waarom=[dict({k: w[k] for k in ('id', 'v', 'a', 'f', 'u')}, **({'van': 'plaats:nl:' + w['van']} if 'van' in w else {})) for w in KAARTLEZEN], vraagsoort='kaart'),
         set_('nl-3f', 'Het Koninkrijk der Nederlanden', kon_ids, kon_kader,
              'Vier landen: Nederland, Aruba, Curaçao en Sint Maarten. Bonaire, Sint Eustatius en Saba horen bij Nederland.'),
