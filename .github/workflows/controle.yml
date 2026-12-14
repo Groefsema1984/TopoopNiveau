@@ -23,6 +23,7 @@ jobs:
           node tools/verbodencheck.js
           node tools/leesnorm.js --streng
           node tools/feitencheck.js --streng
+          node tools/stem-zinnen.js --check
       - name: Tests
         run: |
           node tests/data.test.js

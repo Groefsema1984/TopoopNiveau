@@ -192,7 +192,7 @@ function vraagBenoemen(id) {
   const op = opties(id); R.opts = op;
   $('#pv').innerHTML = '<div class="kaart"><div class="vraag">Hoe heet de oranje plek?</div><p class="zacht klein" style="margin:8px 0 12px">' + esc(soortNaam(it)) + '</p><div class="opties">' + op.map(o => '<button class="optie" data-o="' + esc(o) + '">' + esc(R.g.items[o].n) + '</button>').join('') + '</div></div>';
   // Voorlezen aan (standaard in groep 3-4, of zelf gekozen): vraag en antwoorden voorlezen, met de Aoede-stem.
-  zeg('Hoe heet de oranje plek? ' + [...document.querySelectorAll('[data-o]')].map(b => b.textContent.trim()).join(', of ') + '?');
+  zeg('Hoe heet de oranje plek? ' + [...document.querySelectorAll('[data-o]')].map(b => 'Is het ' + b.textContent.trim() + '?').join(' '));   // elke keuze een eigen zin: zo kan de stem ze vooraf inlezen (tools/stem-zinnen.js)
   document.querySelectorAll('[data-o]').forEach(b => b.onclick = () => {
     if (R.klaar) return; R.klaar = true; const goed = b.dataset.o === id;
     if (R.m === 'start') { R.gegeven = R.gegeven || {}; R.gegeven[R.i] = R.g.items[b.dataset.o].n; b.classList.add('gekozen'); return antwoord(goed, ''); }
@@ -526,7 +526,7 @@ function waaromVraag(id) {
   KAART.doel(id); KAART.puls(id); KAART.labels([{ id, tekst: it.n }].concat(w.van && R.g.items[w.van] ? [{ id: w.van, tekst: R.g.items[w.van].n }] : [])); R.klaar = false;
   if (w.van && R.g.items[w.van]) KAART.tikStip(R.g.items[w.van].p);   // windrichting: de plek waar je staat ook op de kaart
   $('#pv').innerHTML = '<div class="kaart"><span class="eyebrow">' + (R.set.vraagsoort === 'kaart' ? 'Kaart lezen' : 'Waarom?') + '</span><div class="vraag" style="margin-top:4px">' + esc(w.v) + '</div><div class="opties" style="margin-top:12px">' + op.map((o, i) => '<button class="optie" data-w="' + i + '">' + esc(o) + '</button>').join('') + '</div></div>';
-  zeg(w.v + ' ' + op.join(' Of: '));
+  zeg(w.v + ' ' + op.map(o => /[.!?]$/.test(o) ? o : o + '.').join(' Of: '));   // korte keuzes (kaart lezen) met een punt: elke keuze een eigen zin
   document.querySelectorAll('[data-w]').forEach(b => b.onclick = () => {
     if (R.klaar) return; R.klaar = true; const goed = op[+b.dataset.w] === w.a;
     b.classList.add(goed ? 'goed' : 'fout'); if (!goed) document.querySelector('[data-w="' + op.indexOf(w.a) + '"]').classList.add('goed');

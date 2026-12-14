@@ -6,7 +6,8 @@ const POORT = 8796, root = path.join(__dirname, '..');
 (async () => {
   const srv = spawn('python3', ['-m', 'http.server', String(POORT), '--bind', '127.0.0.1'], { cwd: root, stdio: 'ignore' });
   await new Promise(r => setTimeout(r, 800));
-  const b = await chromium.launch(); const fouten = []; let vragen = 0, zinnen = 0;
+  const b = await chromium.launch(); const fouten = []; let vragen = 0, zinnen = 0; const alle = [];
+  const lijst = new Set(require(path.join(root, 'stem-zinnen.json')).zinnen.map(x => x.z));   // tools/stem-zinnen.js: wat vooraf ingelezen kan worden
   try {
     const p = await b.newPage({ viewport: { width: 1280, height: 900 } });
     await p.route('**/*', r => /^http:\/\/(localhost|127\.0\.0\.1)[:/]/.test(r.request().url()) ? r.continue() : r.abort());
@@ -18,7 +19,7 @@ const POORT = 8796, root = path.join(__dirname, '..');
     await p.goto('http://127.0.0.1:' + POORT + '/'); await p.waitForTimeout(500);
     await p.click('[data-wgroep="6"]'); await p.waitForTimeout(400);
     await p.evaluate(() => { S.voorlees = true; window.aoedeLees = (delen) => { window.__gelezen.push(delen.map(d => d.t).join(' ')); }; });
-    const nieuw = async () => p.evaluate(() => window.__gelezen.splice(0));
+    const nieuw = async () => { const l = await p.evaluate(() => window.__gelezen.splice(0)); alle.push(...l); return l; };
     const open = async (g, set, spel) => {
       await p.click('#logo'); await p.waitForTimeout(150); await p.click('[data-g=' + g + ']'); await p.waitForTimeout(250);
       await p.click('[data-set=' + set + ']'); await p.waitForTimeout(250); await nieuw();
@@ -51,6 +52,9 @@ const POORT = 8796, root = path.join(__dirname, '..');
       await open(g, set, spel); await ronde(set + '/' + spel, 12);
     }
     if (await p.evaluate(() => window.__synth)) fouten.push('speechSynthesis gebruikt');
+    // elke voorgelezen zin staat in stem-zinnen.json (zelfde splitsing als aoedeZinnen), anders kan hij niet vooraf ingelezen worden
+    const ontbreekt = [...new Set(alle.flatMap(t => String(t).replace(/([.!?])\s+/g, '$1\n').split('\n').map(z => z.trim()).filter(z => z && z.length <= 300 && /[A-Za-zÀ-ÿ0-9]/.test(z))))].filter(z => !lijst.has(z));
+    if (ontbreekt.length) fouten.push('niet in stem-zinnen.json: ' + JSON.stringify(ontbreekt.slice(0, 10)));
   } catch (e) { fouten.push(String(e)); }
   await b.close(); srv.kill();
   console.log('voorleestest: ' + vragen + ' vragen, ' + zinnen + ' keer voorgelezen, ' + fouten.length + ' fouten');
