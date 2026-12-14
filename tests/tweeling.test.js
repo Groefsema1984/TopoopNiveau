@@ -8,7 +8,7 @@ const POORT = 8797, root = path.join(__dirname, '..');
   await new Promise(r => setTimeout(r, 800));
   const b = await chromium.launch();
   try {
-    const p = await b.newPage();
+    const p = await b.newPage({ viewport: { width: 390, height: 844 } });   // telefoonformaat: daar liggen plekken het dichtst op elkaar
     await p.route('**/*', r => /^http:\/\/(localhost|127\.0\.0\.1)[:/]/.test(r.request().url()) ? r.continue() : r.abort());
     await p.addInitScript(() => { window.GEZIN_URL = ''; localStorage.setItem('topoopniveau-v1', JSON.stringify({ v: 1, naam: 'T' })); });
     await p.goto('http://127.0.0.1:' + POORT + '/index.html'); await p.waitForTimeout(800);
@@ -54,6 +54,18 @@ const POORT = 8797, root = path.join(__dirname, '..');
     });
     console.log('tiktest kleine gebieden: ' + tik.n + ' keer getest, ' + tik.mis.length + ' opgeslokt door een groot buurgebied' + (tik.mis.length ? ' (' + tik.mis.slice(0, 8).join(', ') + ')' : ''));
     assert.equal(tik.mis.length, 0, 'klein gebied niet te raken');
+    // elke plek is aan te wijzen: tik op de plek zelf (zo nodig zoomt de kaart eerst in bij dichte plekken, dan nog een keer tikken)
+    const aanwijs = await p.evaluate(() => {
+      let n = 0; const mis = [];
+      for (const g of Object.values(DATA)) { go('gebied', g.id); for (const l of g.lagen) for (const s of l.sets) for (const id of s.items) {
+        const it = g.items[id]; if (it.v === 'lijn') continue; const q = it.v === 'punt' ? it.p : it.lp; if (!q || (it.v === 'poly' && afstand(it, q[0], q[1]) > 0)) continue;
+        startSpel(g, s, 'aan'); R.qs = [id]; R.i = 0; volgende(); n++;
+        KAART.opTik(q.slice()); if (!R.klaar) KAART.opTik(q.slice());
+        if (!document.querySelector('#pv .melding.goed')) mis.push(s.id + ' ' + id); } }
+      go('home'); return { n, mis };
+    });
+    console.log('aanwijstest: ' + aanwijs.n + ' plekken aangetikt, ' + aanwijs.mis.length + ' niet goed' + (aanwijs.mis.length ? ' (' + aanwijs.mis.slice(0, 8).join(', ') + ')' : ''));
+    assert.equal(aanwijs.mis.length, 0, 'plek niet aan te wijzen');
     console.log('tweelingtest: ' + r.rondes + ' rondes, ' + r.tweelingen + ' tweelingen' + (r.voorbeelden.length ? ' (' + r.voorbeelden.join(', ') + ')' : ''));
     assert.equal(r.tweelingen, 0, 'dezelfde plek twee keer in één ronde');
   } finally { await b.close(); srv.kill(); }

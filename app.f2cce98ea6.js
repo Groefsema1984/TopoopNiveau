@@ -1,4 +1,4 @@
-const BOUW = '2cc5935d11';
+const BOUW = 'f2cce98ea6';
 // ===== Op Niveau-app (App Store en Google Play) · © 2026 Op Niveau =====
 // De winkel-app zet "OpNiveauApp" in de user-agent. Dan: geen uitleg over het beginscherm, geen betaalknoppen (inStoreApp),
 // een knop terug naar alle vakken, en na het koppelen terug naar op-niveau.nl (zo koppelt één link alle vakken achter elkaar).
@@ -668,6 +668,26 @@ class Kaart {
     svg.addEventListener('blur', () => { this.lKb.innerHTML = ''; });
     svg.addEventListener('focus', () => { if (this._kb) toon(); });
   }
+  // Plekken die zelfs helemaal ingezoomd minder dan 24 pixels uit elkaar liggen (Rome en Vaticaanstad, Kinshasa en Brazzaville):
+  // op het scherm is dat één stip, dus een tik op die stip telt voor allebei.
+  onscheidbaar() {
+    if (this.g._ons) return this.g._ons;
+    const I = this.g.items, drempel = this.g.vb[2] / 40 * 24 / 356, uit = {}, lijst = Object.keys(I).filter(k => I[k].v === 'punt');
+    for (let i = 0; i < lijst.length; i++) for (let j = i + 1; j < lijst.length; j++) { const a = I[lijst[i]].p, b = I[lijst[j]].p;
+      if (Math.hypot(a[0] - b[0], a[1] - b[1]) < drempel) { (uit[lijst[i]] = uit[lijst[i]] || []).push(lijst[j]); (uit[lijst[j]] = uit[lijst[j]] || []).push(lijst[i]); } }
+    return (this.g._ons = uit);
+  }
+  // Liggen er rond de tik twee of meer kleine plekken dichter dan 24 pixels bij elkaar (Amsterdam en Utrecht op de wereldkaart,
+  // Saint Lucia en Saint Vincent), dan geeft dit de zoomfactor waarmee ze 32 pixels uit elkaar komen te liggen; anders 0.
+  // Er wordt ingezoomd rond de plek waar het kind tikte, dus de kaart verklapt niets.
+  dichtbij(p, ids) {
+    const u = this.u(), I = this.g.items, ons = this.onscheidbaar(), pt = it => it.v === 'punt' ? it.p : it.lp;
+    const bij = ids.filter(id => { const it = I[id]; if (!it || it.v === 'lijn' || !pt(it)) return false; if (it.v === 'poly' && Math.sqrt(oppervlak(it)) / u >= 20) return false; return afstand(it, p[0], p[1]) <= 24 * u; });
+    let m = 1e9;
+    for (let i = 0; i < bij.length; i++) for (let j = i + 1; j < bij.length; j++) { if ((ons[bij[i]] || []).indexOf(bij[j]) >= 0) continue; const a = pt(I[bij[i]]), b = pt(I[bij[j]]); m = Math.min(m, Math.hypot(a[0] - b[0], a[1] - b[1]) / u); }
+    if (m >= 24) return 0;
+    return Math.max(0.05, m / 32);
+  }
   // welke plek is aangetikt (uit de lijst ids)
   raak(p, ids, doel) {
     const u = this.u(), I = this.g.items; let best = null, bs = 1e9;
@@ -680,11 +700,15 @@ class Kaart {
     }
     // tik je binnen het gevraagde gebied op een deel ervan (Mallorca in de Balearen, Rijnmond in de Randstad), dan is dat goed
     if (doel && best && best !== doel && I[doel] && (I[doel].ov || []).indexOf(best) >= 0 && afstand(I[doel], p[0], p[1]) === 0) return doel;
+    // tik je midden in het gevraagde gebied, dan is dat goed, ook als daar een stip, rivier of klein gebied ligt
+    // (Italië aantikken bij Rome gaf anders "Dat is Vaticaanstad", de Alpen bij de Rijn gaf "Dat is de Rijn")
+    if (doel && best && best !== doel && I[doel] && I[doel].v === 'poly' && afstand(I[doel], p[0], p[1]) === 0 && (I[best].v !== 'poly' || oppervlak(I[best]) < oppervlak(I[doel]))) return doel;
     // een heel klein gebied (Luxemburg op de kaart van heel Europa, een paar pixels groot) is met een vinger bijna niet te raken:
     // tik je er net naast (samen een vak van ongeveer 26 pixels, hooguit 10 pixels marge) en ligt het gevraagde gebied dichterbij dan wat je anders raakt, dan telt het als goed
     const kl = doel && best !== doel && I[doel] && I[doel].v === 'poly' ? Math.sqrt(oppervlak(I[doel])) / u : 99;   // grootte in schermpixels
     const dg = kl < 20 ? afstand(I[doel], p[0], p[1]) : 1e9;
     if (dg <= Math.min(10, (26 - kl) / 2) * u && (!best || dg <= afstand(I[best], p[0], p[1]) || I[best].v === 'poly' && afstand(I[best], p[0], p[1]) === 0 && oppervlak(I[best]) > oppervlak(I[doel]))) return doel;
+    if (doel && best && best !== doel && (this.onscheidbaar()[doel] || []).indexOf(best) >= 0) return doel;
     return best;
   }
 }
@@ -1107,6 +1131,7 @@ function volgende() {
   if (R.m === 'oef' && !R.kop && R.vorm === 'ben' && (R.mcRij || 0) >= 2) { R.vorm = 'aan'; R.hulp = stap(id) === 0; }
   R.mcRij = (!R.kop && R.vorm === 'ben') || (R.m === 'start' && R.vorm === 'ben') ? (R.mcRij || 0) + 1 : 0;
   R.poging = 0; R.opts = null;
+  if (R.zoomTerug) { KAART.zet(R.zoomTerug); R.zoomTerug = null; }   // na het inzoomen bij dichte plekken: terug naar de kaart van daarvoor
   vgBalk(); kleurNu(); KAART.doel(null); KAART.wisExtra(); KAART.labels([]);
   if (R.kop) return vraagKoppel(id);
   if (R.m === 'waarom') return waaromAanwijzen(id);
@@ -1170,11 +1195,19 @@ function vraagAanwijzen(id, opt) {
   $('#pv').innerHTML = '<div class="kaart"><div class="vraag">' + (opt.html || 'Wijs <b>' + esc(vraagNaam(it, R.g)) + '</b> aan.') + '</div><p class="zacht klein" style="margin:8px 0 0">' + esc(soortNaam(it)) + '. Tik op de kaart. Je kunt in- en uitzoomen.<span class="kbtip"> Met het toetsenbord: Tab naar de kaart, kies met de pijltjes en druk op Enter.</span></p></div>';
   zeg(opt.zeg || 'Wijs ' + vraagNaam(it, R.g) + ' aan.');
   KAART.opTik = p => {
-    if (R.klaar) return; const raak = KAART.raak(p, R.set.items, id); KAART.tikStip(p);
+    if (R.klaar) return; if (zoomBijDicht(p, id)) return; const raak = KAART.raak(p, R.set.items, id); KAART.tikStip(p);
     if (raak === id) { R.klaar = true; KAART.flits(id, true); antwoord(true, 'Dat is ' + esc(metLw(it)) + '.'); }
     else { R.klaar = true; if (raak) KAART.flits(raak, false); KAART.puls(id); antwoord(false, raak ? 'Dat is ' + esc(metLw(R.g.items[raak])) + '. ' + esc(metLw(it, true)) + ' is oranje gemaakt.' : esc(metLw(it, true)) + ' is oranje gemaakt.'); }
   };
   R.klaar = false;
+}
+// Tikt het kind tussen plekken die heel dicht bij elkaar liggen, dan zoomt de kaart daar eerst in en tikt het nog een keer.
+// Eén keer per vraag, en alleen rond de tik zelf: het goede antwoord wordt niet verklapt.
+function zoomBijDicht(p, id) {
+  if (R.zoomId === id + ':' + R.i) return false;
+  const f = KAART.dichtbij(p, R.set.items); if (!f) return false;
+  R.zoomId = id + ':' + R.i; R.zoomTerug = KAART.vb.slice(); KAART.zoomRond(f, p[0], p[1]); toast('Hier liggen plekken dicht bij elkaar. Tik nog een keer.'); piep('tik');
+  return true;
 }
 // aanwijzen met hulp: een nieuwe plek licht eerst 2 seconden op met zijn naam, dan verdwijnt hij en wijst het kind hem zelf aan
 function aanwijzenMetHulp(id) {
@@ -1566,7 +1599,7 @@ function waaromAanwijzen(id) {
   zeg('Wijs ' + vraagNaam(it, R.g) + ' aan.');
   R.klaar = false;
   KAART.opTik = p => {
-    if (R.klaar) return; const raak = KAART.raak(p, R.set.items, id); KAART.tikStip(p); R.klaar = true; KAART.opTik = null;
+    if (R.klaar) return; if (zoomBijDicht(p, id)) return; const raak = KAART.raak(p, R.set.items, id); KAART.tikStip(p); R.klaar = true; KAART.opTik = null;
     const goed = raak === id; KAART.flits(goed ? id : raak, goed); if (!goed) KAART.puls(id);
     KAART.doel(id); KAART.labels([{ id, tekst: it.n }]); piep(goed ? 'goed' : 'tik');
     const m = document.createElement('div'); m.className = 'melding ' + (goed ? 'goed' : 'fout');
