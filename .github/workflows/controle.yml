@@ -37,3 +37,4 @@ jobs:
           node tests/tweeling.test.js
           node tests/winkelapp.test.js
           node tests/films.test.js
+          node tests/voorlees.test.js

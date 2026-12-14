@@ -1,4 +1,4 @@
-const BOUW = '97e5ad7da1';
+const BOUW = 'c42266596a';
 // ===== Op Niveau-app (App Store en Google Play) · © 2026 Op Niveau =====
 // De winkel-app zet "OpNiveauApp" in de user-agent. Dan: geen uitleg over het beginscherm, geen betaalknoppen (inStoreApp),
 // een knop terug naar alle vakken, en na het koppelen terug naar op-niveau.nl (zo koppelt één link alle vakken achter elkaar).
@@ -880,7 +880,7 @@ function onthoudKoppel(set) {
   const eerste = !(S.onthoud && S.onthoud[set.id]);
   S.onthoud = S.onthoud || {}; S.onthoud[set.id] = 1; bewaar();
   const k = $('#onthoudlees'); if (k) k.onclick = () => zegNu(set.onthoud);
-  if (eerste && leesSteun()) zeg('Zo onthoud je ze. ' + set.onthoud);
+  if (eerste) zeg('Zo onthoud je ze. ' + set.onthoud);
 }
 // ---------- foutenbank: plekken die de noodrem heeft geparkeerd ----------
 function fbRegel(set) {
@@ -1184,7 +1184,7 @@ function antwoord(goed, uitleg, spel) {
   if (spel) { const v = document.createElement('div'); pv.appendChild(v); b.hidden = true; spelOefening(v, spel, () => { b.hidden = false; b.focus(); }); }
   pv.appendChild(b); if (!spel) b.focus();
   if (typeof meldKnop === 'function') meldKnop(pv, b);
-  const fz = leesSteun() && it.tip ? ' ' + it.tip : '';   // dyslexiemodus: ook de feitzin voorlezen (voorleescheck 16)
+  const fz = it.tip ? ' ' + it.tip : '';   // Voorlezen aan: ook de feitzin die op het scherm staat (kwaliteitsronde 14-12: alles voorlezen)
   if (goed) zeg(metLw(it, true) + '.' + fz); else zeg('Dit is ' + metLw(it) + '.' + fz);
   kleurNu(); KAART.doel(R.id); KAART.labels([{ id: R.id, tekst: it.n }]);
   if (!goed && R.poging === 0 && R.m === 'oef' && !R.kop) noodrem(R.id, m);
@@ -1294,10 +1294,8 @@ function vraagBenoemen(id) {
   const it = R.g.items[id]; KAART.doel(id); KAART.puls(id); KAART.opTik = null;
   const op = opties(id); R.opts = op;
   $('#pv').innerHTML = '<div class="kaart"><div class="vraag">Hoe heet de oranje plek?</div><p class="zacht klein" style="margin:8px 0 12px">' + esc(soortNaam(it)) + '</p><div class="opties">' + op.map(o => '<button class="optie" data-o="' + esc(o) + '">' + esc(R.g.items[o].n) + '</button>').join('') + '</div></div>';
-  // dyslexiemodus en Mijn eerste kaart (groep 4, leest nog niet vlot): vraag en antwoorden voorlezen.
-  // Groep 4 tot en met 21-12 met de stem van het apparaat: de Aoede-tekens zijn tot dan voor de kerstquiz.
-  const jong = !!(R.set && R.set.laag === 0 && R.set.gebied === 'nl');
-  if (leesSteun() || jong) zeg('Hoe heet de oranje plek? ' + [...document.querySelectorAll('[data-o]')].map(b => b.textContent.trim()).join(', of ') + '?');
+  // Voorlezen aan (standaard in groep 3-4, of zelf gekozen): vraag en antwoorden voorlezen, met de Aoede-stem.
+  zeg('Hoe heet de oranje plek? ' + [...document.querySelectorAll('[data-o]')].map(b => b.textContent.trim()).join(', of ') + '?');
   document.querySelectorAll('[data-o]').forEach(b => b.onclick = () => {
     if (R.klaar) return; R.klaar = true; const goed = b.dataset.o === id;
     if (R.m === 'start') { R.gegeven = R.gegeven || {}; R.gegeven[R.i] = R.g.items[b.dataset.o].n; b.classList.add('gekozen'); return antwoord(goed, ''); }
@@ -1309,7 +1307,7 @@ function vraagBenoemen(id) {
 function vraagSchrijven(id, opt) {
   opt = opt || {}; const it = opt.doel || R.g.items[id], oranje = opt.oranje || id; KAART.doel(oranje); KAART.puls(oranje); KAART.opTik = null;
   $('#pv').innerHTML = '<div class="kaart"><div class="vraag">' + (opt.html || 'Typ de naam van de oranje plek.') + '</div><p class="zacht klein" style="margin:8px 0 12px">' + esc(soortNaam(it)) + '. Zien we welke plek je bedoelt? Dan telt het goed, ook met een spelfout.</p><input class="invoer" id="inv" type="text" inputmode="text" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false"><div class="rij" style="margin-top:10px"><button class="knop" id="ok">Controleer</button><button class="knop zacht" id="weet">Weet ik niet</button></div></div>';
-  if (leesSteun()) zeg(opt.zeg || 'Typ de naam van de oranje plek.');
+  zeg(opt.zeg || 'Typ de naam van de oranje plek.');
   const inv = $('#inv'); inv.focus(); R.klaar = false;
   const ok = (opgeven) => {
     if (R.klaar) return; const k = opgeven ? 'fout' : keur(inv.value, it, R.g); if (k === 'leeg') { inv.focus(); return; }
@@ -1622,7 +1620,7 @@ function waaromAanwijzen(id) {
     KAART.doel(id); KAART.labels([{ id, tekst: it.n }]); piep(goed ? 'goed' : 'tik');
     const m = document.createElement('div'); m.className = 'melding ' + (goed ? 'goed' : 'fout');
     m.innerHTML = goed ? '<b>Goed!</b> Dat is ' + esc(metLw(it)) + '.' : (raak ? 'Dat is ' + esc(metLw(R.g.items[raak])) + '. ' : '') + esc(metLw(it, true)) + ' is oranje gemaakt.';
-    $('#pv').appendChild(m);
+    $('#pv').appendChild(m); zeg(m.textContent);
     setTimeout(() => { if (R && R.m === 'waarom' && R.id === id) waaromVraag(id); }, goed ? 900 : 2200);
   };
 }
@@ -1631,7 +1629,7 @@ function waaromVraag(id) {
   KAART.doel(id); KAART.puls(id); KAART.labels([{ id, tekst: it.n }].concat(w.van && R.g.items[w.van] ? [{ id: w.van, tekst: R.g.items[w.van].n }] : [])); R.klaar = false;
   if (w.van && R.g.items[w.van]) KAART.tikStip(R.g.items[w.van].p);   // windrichting: de plek waar je staat ook op de kaart
   $('#pv').innerHTML = '<div class="kaart"><span class="eyebrow">' + (R.set.vraagsoort === 'kaart' ? 'Kaart lezen' : 'Waarom?') + '</span><div class="vraag" style="margin-top:4px">' + esc(w.v) + '</div><div class="opties" style="margin-top:12px">' + op.map((o, i) => '<button class="optie" data-w="' + i + '">' + esc(o) + '</button>').join('') + '</div></div>';
-  if (leesSteun()) zeg(w.v + ' ' + op.join(' Of: '));
+  zeg(w.v + ' ' + op.join(' Of: '));
   document.querySelectorAll('[data-w]').forEach(b => b.onclick = () => {
     if (R.klaar) return; R.klaar = true; const goed = op[+b.dataset.w] === w.a;
     b.classList.add(goed ? 'goed' : 'fout'); if (!goed) document.querySelector('[data-w="' + op.indexOf(w.a) + '"]').classList.add('goed');
@@ -1639,7 +1637,7 @@ function waaromVraag(id) {
     piep(goed ? 'goed' : 'fout'); vgBalk();
     const pv = $('#pv'), m = document.createElement('div'); m.className = 'melding ' + (goed ? 'goed' : 'fout');
     m.innerHTML = (goed ? '<b>Goed!</b> ' : '<b>Niet helemaal.</b> ') + esc(w.u); pv.appendChild(m);
-    if (leesSteun()) zeg(w.u);
+    zeg(w.u);
     const k = document.createElement('button'); k.className = 'knop'; k.textContent = R.i + 1 >= R.qs.length ? 'Klaar' : 'Volgende'; k.onclick = () => { R.i++; volgende(); };
     pv.appendChild(k); k.focus();
   });

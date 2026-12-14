@@ -152,7 +152,7 @@ function onthoudKoppel(set) {
   const eerste = !(S.onthoud && S.onthoud[set.id]);
   S.onthoud = S.onthoud || {}; S.onthoud[set.id] = 1; bewaar();
   const k = $('#onthoudlees'); if (k) k.onclick = () => zegNu(set.onthoud);
-  if (eerste && leesSteun()) zeg('Zo onthoud je ze. ' + set.onthoud);
+  if (eerste) zeg('Zo onthoud je ze. ' + set.onthoud);
 }
 // ---------- foutenbank: plekken die de noodrem heeft geparkeerd ----------
 function fbRegel(set) {
