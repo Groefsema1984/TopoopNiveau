@@ -264,7 +264,7 @@ lagen = [
         [gb.set_('eu-2-' + slug(r), 'Hoofdsteden ' + r, [hfd_id[a] for a in REGIO[r] if a in hfd_id], 'De hoofdsteden van ' + r + '.') for r in REGIO] +
         [gb.set_('eu-2-alle', 'Alle hoofdsteden van Europa', [hfd_id[a] for a in alle if a in hfd_id], 'Alle hoofdsteden door elkaar.', vb)]},
     {'nr': 3, 'naam': 'Steden en water', 'sets': [
-        gb.set_('eu-3-steden', 'Grote steden', grote_ids, 'Bekende steden die geen hoofdstad zijn.'),
+        gb.set_('eu-3-steden', 'Grote steden', grote_ids, 'Bekende steden die geen hoofdstad van een land zijn.'),
         gb.set_('eu-3-zeeen', 'Zeeën en oceanen', zee_ids, 'Oceanen, zeeën, golven en zeestraten rond Europa.', vb),
         gb.set_('eu-3-meren', 'Meren', meer_ids, 'De bekendste meren van Europa.'),
         gb.set_('eu-3-rivieren', 'Rivieren', riv_ids, 'De grote rivieren van Europa.')]},

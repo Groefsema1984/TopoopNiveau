@@ -13,8 +13,8 @@ const pak = naam => {   // function naam(...) { ... } of const NAAM = ...; uit d
   return bron.slice(i, j + 1);
 };
 const CATS = eval(bron.match(/const CATS = (\[[\s\S]*?\n\]);/)[1]);
-const F = new Function('CATS', ['const CATNAAM = Object.fromEntries(CATS);', ...['SOORT_EILAND', 'SOORT_SCHIER', 'SOORT_BERG', 'SOORT_WOESTIJN', 'metLw', 'soortVan', 'soortWoord', 'vraagNaam'].map(pak),
-  'return { metLw, soortWoord, vraagNaam };'].join('\n'))(CATS);
+const F = new Function('CATS', ['const CATNAAM = Object.fromEntries(CATS);', ...['SOORT_EILAND', 'SOORT_SCHIER', 'SOORT_BERG', 'SOORT_WOESTIJN', 'metLw', 'ww', 'soortVan', 'soortWoord', 'vraagNaam'].map(pak),
+  'return { metLw, ww, soortWoord, vraagNaam };'].join('\n'))(CATS);
 const motor = fs.readFileSync(path.join(root, 'src', 'motor.js'), 'utf8');
 const RICHT = eval(motor.match(/const GROEP_RICHTLIJN = (\[[\s\S]*?\]\]);/)[1]);
 const groepVan = id => { const r = (RICHT.find(([re]) => re.test(id)) || [0, 'brugklas'])[1], m = r.match(/\d+/); return m ? +m[0] : 9; };
@@ -44,8 +44,8 @@ for (const f of ['nl', 'eu', 'wereld']) {
     const gr = groepItem[id]; if (!gr) continue;
     const vn = F.vraagNaam(it, g), lw = F.metLw(it), LW = F.metLw(it, true), tip = it.tip || '';
     voeg(it.n, gr); voeg(it.n + '.', gr); voeg(LW, gr); voeg(LW + '.', gr); voeg(tip, gr);           // ontdekken, puzzel, spelling, antwoord + feitzin
-    voeg('Dit is ' + lw + '.', gr); voeg('Dat is ' + lw + '.', gr); voeg(LW + ' is oranje gemaakt.', gr);
-    voeg('Wijs ' + vn + ' aan.', gr); voeg('Waar ligt ' + vn + '?', gr); voeg('Is het ' + it.n + '?', gr);
+    voeg(F.ww(it, 'Dit is ', 'Dit zijn ') + lw + '.', gr); voeg(F.ww(it, 'Dat is ', 'Dat zijn ') + lw + '.', gr); voeg(LW + F.ww(it, ' is', ' zijn') + ' oranje gemaakt.', gr);
+    voeg('Wijs ' + vn + ' aan.', gr); voeg(F.ww(it, 'Waar ligt ', 'Waar liggen ') + vn + '?', gr); voeg(F.ww(it, 'Is het ', 'Zijn het ') + lw + '?', gr);
     if (it.hv && I[it.hv]) {   // koppelvragen hoofdstad <-> provincie of land
       const h = F.metLw(I[it.hv]), wat = F.soortWoord(I[it.hv]) === 'provincie' ? 'provincie' : 'land';
       voeg('Wijs de hoofdstad van ' + h + ' aan.', gr); voeg('Wat is de hoofdstad van ' + h + '?', gr);

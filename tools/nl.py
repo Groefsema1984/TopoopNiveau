@@ -239,8 +239,8 @@ for q in kon_geo.pop('NLD'):
     bes.setdefault(naam, []).append(q)
 basis.append({'k': 'buur', 'd': geo.pad_van_ringen(geo.ringen(unary_union(kon_buur), 0.6))})
 basis.append({'k': 'kader', 'd': geo.pad_van_ringen([[geo.r1(v) for xy in list(r[2].exterior.coords)[:-1] for v in xy] for r in (ABC, SSS)])})
-KON_LAND = 'Een eiland in de Caraïbische Zee. Het is een eigen land in het Koninkrijk der Nederlanden'
-KON_GEM = 'Een eiland in de Caraïbische Zee. Het hoort bij Nederland als bijzondere gemeente'
+KON_LAND = 'Een eiland in de Caribische Zee. Het is een eigen land in het Koninkrijk der Nederlanden'
+KON_GEM = 'Een eiland in de Caribische Zee. Het hoort bij Nederland als bijzondere gemeente'
 poly_item('kon:aruba', 'Aruba', 'land', kon_geo['ABW'], tol=0.3, tip=KON_LAND + '. Curaçao en Sint Maarten zijn dat ook.')
 poly_item('kon:curacao', 'Curaçao', 'land', kon_geo['CUW'], tol=0.3, tip=KON_LAND + '. Aruba en Sint Maarten zijn dat ook. Hoofdstad: Willemstad.', alt=['Curacao'])
 poly_item('kon:sint-maarten', 'Sint Maarten', 'land', kon_geo['SXM'], tol=0.3, tip=KON_LAND + '. De andere helft van het eiland is Frans.')

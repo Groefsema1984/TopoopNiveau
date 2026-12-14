@@ -15,7 +15,7 @@ WAAROM = [
      'a': 'Er werd een dam in de rivier de Amstel gelegd. Bij die dam ontstond de stad.',
      'f': ['De stad is genoemd naar een Romeinse keizer met een fort hier.',
            'Het is een oud woord voor “stad aan zee”.'],
-     'u': 'Amstel + dam = Amsterdam. Bij de dam konden schepen hun lading overslaan. Zo groeide het dorp uit tot een handelsstad.'},
+     'u': 'De naam komt van Amstel en dam. Bij de dam konden schepen hun lading overslaan. Zo groeide het dorp uit tot een handelsstad.'},
     {'id': 'plaats:nl:nijmegen',
      'v': 'Nijmegen is een van de oudste steden van Nederland. Waarom bouwden de Romeinen hier een legerkamp?',
      'a': 'Op een heuvel bij de Waal: hoog, droog en met ver uitzicht.',

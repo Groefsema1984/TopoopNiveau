@@ -14,7 +14,7 @@ PROVINCIES = {
     'Drenthe': 'Tussen Groningen en Overijssel, met hunebedden.',
     'Overijssel': 'In het oosten, met Twente en Zwolle.',
     'Flevoland': 'De jongste provincie, gemaakt uit het IJsselmeer.',
-    'Gelderland': 'De grootste provincie, met de Veluwe.',
+    'Gelderland': 'De provincie met het meeste land. Hier ligt de Veluwe.',
     'Utrecht': 'De kleine provincie midden in het land.',
     'Noord-Holland': 'In het westen, boven Zuid-Holland, met Amsterdam.',
     'Zuid-Holland': 'In het westen, met Rotterdam en Den Haag.',
