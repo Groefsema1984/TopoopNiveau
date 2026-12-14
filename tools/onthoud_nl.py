@@ -1,5 +1,5 @@
 """Zo onthoud je ze: korte geheugensteun of route per set van Nederland (ronde 4, uitleg vooraf).
-Elke zin is nagekeken op feiten en met de taalcheck. Nooit het woord "hangen": altijd "onthouden".
+Elke zin is nagekeken op feiten en met de taalcheck. Nooit het verboden woord (zie tools/verbodencheck.js): altijd "onthouden".
 De bouw stopt als een set van Nederland geen tekst heeft."""
 
 ONTHOUD = {

@@ -1,5 +1,5 @@
 """Zo onthoud je ze voor Europa en de wereld (ronde 5): korte route of geheugensteun per set.
-Elke zin is nagekeken op feiten en met de taalcheck. Nooit het woord "hangen": altijd "onthouden".
+Elke zin is nagekeken op feiten en met de taalcheck. Nooit het verboden woord (zie tools/verbodencheck.js): altijd "onthouden".
 De bouw (bouw.py schrijf) stopt als een set geen tekst heeft."""
 
 ONTHOUD = {
