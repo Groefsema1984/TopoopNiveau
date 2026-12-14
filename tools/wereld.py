@@ -214,6 +214,7 @@ for eng in VS_STEDEN:
         vs_ids.append(i)
 vs_kader = gb.kader([i for i in staat_ids if gb.items[i]['n'] not in ('Alaska', 'Hawaï')], 0.06)
 
+from waarom_wereld import WAAROM as WAAROM_W   # dubbelcheck 14-12
 # ---------- lagen ----------
 VB = gb.vb
 # Cyprus en Turkije liggen (grotendeels) in Azië, maar horen op school ook bij Europa: ze staan in beide lijsten
@@ -234,7 +235,8 @@ gb.lagen = [
         gb.set_('w-4-meren', 'Meren', meer_ids, 'De grote meren van de wereld.', VB),
         gb.set_('w-4-bergen', 'Gebergtes', [i for i in berg_ids if i], 'De grote gebergtes en hooglanden.', VB),
         gb.set_('w-4-gebieden', 'Woestijnen en landschappen', [i for i in woest_ids if i], 'Woestijnen, regenwouden en vlaktes.', VB),
-        gb.set_('w-4-eilanden', 'Eilanden en schiereilanden', [i for i in eil_ids if i], 'Grote eilanden en schiereilanden.', VB)]},
+        gb.set_('w-4-eilanden', 'Eilanden en schiereilanden', [i for i in eil_ids if i], 'Grote eilanden en schiereilanden.', VB),
+        dict(gb.set_('w-4-waarom', 'Waarom ligt het daar?', [w['id'] for w in WAAROM_W], 'Voor groep 8 en de brugklas: waarom regent het niet in de Sahara en waarom beeft de aarde in Japan?', VB), waarom=WAAROM_W)]},
     {'nr': 5, 'naam': 'Verenigde Staten', 'sets': [
         gb.set_('w-5-staten', 'De 50 staten', staat_ids, 'Alle staten van de Verenigde Staten.', vs_kader),
         gb.set_('w-5-steden', 'Steden in de VS', vs_ids, 'De bekende steden van de Verenigde Staten.', vs_kader)]},

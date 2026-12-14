@@ -1,5 +1,5 @@
 """Eén korte feitzin per plaats in Nederland. Komt achter "Ligt in <provincie>." en wordt getoond na het antwoord
-en bij Ontdekken. Kindertaal, één feit, nagekeken. Nooit het woord "hangen". Nieuwe zin: feit eerst controleren."""
+en bij Ontdekken. Kindertaal, één feit, nagekeken. Nooit het verboden woord (zie tools/verbodencheck.js). Nieuwe zin: feit eerst controleren."""
 
 FEIT = {
     # hoofdsteden (komt achter de bestaande tip)
