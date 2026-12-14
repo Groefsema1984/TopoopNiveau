@@ -50,13 +50,13 @@ KAARTLEZEN = [
      'a': '35 kilometer', 'f': ['12 kilometer', '75 kilometer'],
      'u': 'Elke centimeter is 5 kilometer. 7 keer 5 kilometer is 35 kilometer. Niet optellen, maar keer doen.'},
     {'id': 'plaats:nl:maastricht',
-     'v': 'Hoe ver is het ongeveer van Groningen naar Maastricht, in een rechte lijn?',
+     'v': 'Hoe ver is het van Groningen naar Maastricht, in een rechte lijn?',
      'a': 'ongeveer 270 kilometer', 'f': ['ongeveer 27 kilometer', 'ongeveer 2.700 kilometer'],
      'u': 'Nederland is van boven naar onder ongeveer 300 kilometer lang. Groningen ligt bijna bovenaan en Maastricht helemaal onderaan.'},
     {'id': 'plaats:nl:haarlem',
      'v': 'Je wilt weten in welke straat het station van Haarlem ligt. Welke kaart pak je?',
      'a': 'een plattegrond van Haarlem', 'f': ['een kaart van Europa', 'een kaart van de wereld'],
-     'u': 'Hoe kleiner het stuk dat de kaart laat zien, hoe meer je ziet. Op een plattegrond van één stad staan zelfs de straten.'},
+     'u': 'Een kaart van een klein stuk laat veel details zien. Op een plattegrond van één stad staan zelfs de straten.'},
     # ---- legenda ----
     {'id': 'nl:ijssel',
      'v': 'Op de kaart is de IJssel een blauwe lijn. Waar zoek je op wat een blauwe lijn betekent?',
@@ -69,7 +69,7 @@ KAARTLEZEN = [
     {'id': 'landschap:heuvelland',
      'v': 'Op een hoogtekaart is Zuid-Limburg bruin en het westen van Nederland groen. Wat laat die kleur zien?',
      'a': 'hoe hoog het land ligt', 'f': ['hoeveel mensen er wonen', 'hoe warm het er is'],
-     'u': 'Op een hoogtekaart is laag land groen en hoog land geel en bruin. In Zuid-Limburg liggen de heuvels.'},
+     'u': 'Op een hoogtekaart is laag land groen. Hoog land is geel en bruin. In Zuid-Limburg liggen de heuvels.'},
 ]
 
 # echte coördinaten (breedte, lengte) om de windrichtingen na te rekenen

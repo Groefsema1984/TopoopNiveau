@@ -17,7 +17,7 @@ ONTHOUD = {
     'eu-1-zuidoost-europa': 'Dit is de Balkan. Kroatië ligt als een boog langs de Adriatische Zee. '
                             'Roemenië en Bulgarije liggen aan de Zwarte Zee. Turkije ligt deels in Europa en deels in Azië.',
     'eu-1-oost-europa': 'Rusland is het grootste land ter wereld. Belarus en Oekraïne liggen tussen Rusland en Polen. '
-                        'Georgië, Armenië en Azerbeidzjan liggen in de Kaukasus, tussen de Zwarte Zee en de Kaspische Zee.',
+                        'Georgië, Armenië en Azerbeidzjan liggen in de Kaukasus. Die ligt tussen de Zwarte Zee en de Kaspische Zee.',
     'eu-1-alle': 'Leer eerst de landen per streek: west, noord, midden, zuid, zuidoost en oost. '
                  'Doe daarna deze set, waarin alles door elkaar staat.',
     # ---------- Europa: hoofdsteden ----------
@@ -37,9 +37,9 @@ ONTHOUD = {
                         'Tbilisi, Jerevan en Bakoe liggen in de Kaukasus.',
     'eu-2-alle': 'Leer eerst de hoofdsteden per streek. Doe daarna deze set, waarin alles door elkaar staat.',
     # ---------- Europa: natuur en steden ----------
-    'eu-3-steden': 'Zoek eerst het land en dan de stad. Barcelona ligt in Spanje aan zee, Milaan in het noorden van Italië '
-                   'en München in het zuiden van Duitsland.',
-    'eu-3-zeeen': 'Rond Europa liggen vier grote zeeën: de Noordzee, de Oostzee, de Middellandse Zee en de Zwarte Zee. '
+    'eu-3-steden': 'Zoek eerst het land en dan de stad. Barcelona ligt in Spanje aan zee. Milaan ligt in het noorden van Italië. '
+                   'München ligt in het zuiden van Duitsland.',
+    'eu-3-zeeen': 'Rond Europa liggen vier grote zeeën. Dat zijn de Noordzee, de Oostzee, de Middellandse Zee en de Zwarte Zee. '
                   'Het Kanaal ligt tussen Engeland en Frankrijk.',
     'eu-3-meren': 'De grootste meren liggen in het noorden, in Rusland, Zweden en Finland. '
                   'In de Alpen liggen het Bodenmeer, het Meer van Genève en het Gardameer.',
@@ -71,10 +71,10 @@ ONTHOUD = {
     # ---------- Wereld ----------
     'w-1-delen': 'Europa en Azië liggen aan elkaar vast. Afrika ligt onder Europa. Noord- en Zuid-Amerika liggen aan de andere kant '
                  'van de Atlantische Oceaan. Oceanië ligt rechtsonder, Antarctica helemaal onderaan.',
-    'w-1-oceanen': 'De Stille Oceaan is de grootste. De Atlantische Oceaan ligt tussen Europa en Amerika, '
-                   'de Indische Oceaan onder Azië. Bovenaan ligt de Noordelijke IJszee en onderaan de Zuidelijke Oceaan.',
+    'w-1-oceanen': 'De Stille Oceaan is de grootste. De Atlantische Oceaan ligt tussen Europa en Amerika. '
+                   'De Indische Oceaan ligt onder Azië. Bovenaan ligt de Noordelijke IJszee en onderaan de Zuidelijke Oceaan.',
     'w-2-bekend': 'Zoek eerst het werelddeel en dan het land. Rusland, Canada, de Verenigde Staten, China en Brazilië '
-                  'zijn zo groot dat je ze meteen ziet.',
+                  'zijn heel groot. Die zie je meteen.',
     'w-2-europa': 'Leer eerst de landen per streek in de sets van Europa. Doe daarna deze set op de wereldkaart.',
     'w-2-azie': 'China en India zijn de grote landen in het midden. Japan bestaat uit eilanden in het oosten. '
                 'Indonesië is een land van duizenden eilanden. Saoedi-Arabië ligt in het westen.',
@@ -86,8 +86,8 @@ ONTHOUD = {
                         'Suriname ligt bovenaan, naast Guyana.',
     'w-2-oceanie': 'Australië is het grootste land, met Nieuw-Zeeland rechtsonder. '
                    'Papoea-Nieuw-Guinea ligt erboven. De andere landen liggen op kleine eilanden in de Stille Oceaan.',
-    'w-3-bekend': 'Let op de lastige: de hoofdstad van Australië is Canberra, die van Canada is Ottawa '
-                  'en die van de Verenigde Staten is Washington.',
+    'w-3-bekend': 'Let op de lastige hoofdsteden. Australië heeft Canberra. Canada heeft Ottawa. '
+                  'De Verenigde Staten hebben Washington.',
     'w-3-steden': 'Veel wereldsteden liggen aan zee of aan een grote rivier. New York, Los Angeles en Sjanghai zijn grote havensteden.',
     'w-3-europa': 'Leer eerst de hoofdsteden per streek in de sets van Europa. Doe daarna deze set op de wereldkaart.',
     'w-3-azie': 'Koppel elke hoofdstad aan haar land. Peking ligt in China, New Delhi in India en Tokio in Japan.',
@@ -110,7 +110,7 @@ ONTHOUD = {
     'w-4-gebieden': 'De Sahara is de grootste hete woestijn, in het noorden van Afrika. '
                     'Het Amazonegebied is een groot regenwoud in Zuid-Amerika.',
     'w-4-eilanden': 'Groenland is het grootste eiland van de wereld. Madagaskar ligt bij Afrika, Borneo en Sumatra in Azië.',
-    'w-4-waarom': 'Denk bij elke plek aan drie dingen: ligt het bij de evenaar of de pool, hoog of laag, en ligt er water in de buurt?',
+    'w-4-waarom': 'Denk bij elke plek aan drie dingen. Ligt het bij de evenaar of de pool? Is het hoog of laag? Ligt er water in de buurt?',
     'w-5-staten': 'Alaska is de grootste staat en ligt linksboven, naast Canada. Hawaï bestaat uit eilanden in de Stille Oceaan. '
                   'Californië ligt aan de westkust, Florida in het zuidoosten.',
     'w-5-steden': 'Washington en New York liggen aan de oostkust, Los Angeles en San Francisco aan de westkust. '

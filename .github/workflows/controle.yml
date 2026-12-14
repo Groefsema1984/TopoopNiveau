@@ -21,6 +21,7 @@ jobs:
           npm install --no-save acorn@8.14.0 acorn-walk@8.3.4
           node tools/taalcheck/taalcheck.mjs
           node tools/verbodencheck.js
+          node tools/leesnorm.js --streng
       - name: Tests
         run: |
           node tests/data.test.js
