@@ -1,4 +1,4 @@
-const BOUW = '63a917ab2f';
+const BOUW = 'b5dae0db3a';
 // ===== Op Niveau-app (App Store en Google Play) · © 2026 Op Niveau =====
 // De winkel-app zet "OpNiveauApp" in de user-agent. Dan: geen uitleg over het beginscherm, geen betaalknoppen (inStoreApp),
 // een knop terug naar alle vakken, en na het koppelen terug naar op-niveau.nl (zo koppelt één link alle vakken achter elkaar).
@@ -785,11 +785,11 @@ function schHome() {
   for (const G of GEBIEDEN) { const g = DATA[G.id]; if (!g) continue; const ids = idsVanGebied(g); h += '<button class="wereld" data-g="' + G.id + '"><span class="mini" id="mini-' + G.id + '"></span><span class="tx"><h3>' + G.naam + '</h3><span class="zacht klein">' + G.sub + '</span><span class="kaartstand">' + kaartDonut(ids, 76) + '<span><b>' + pctGevuld(ids) + '%</b> van de kaart gevuld<small>' + pctGekend(ids) + '% van de plekken gekend</small></span></span></span></button>'; }
   h += '</div><div class="legenda" style="margin-top:12px"><span><i style="background:var(--s0)"></i>nog niet geoefend</span><span><i style="background:var(--s1)"></i>bezig</span><span><i style="background:var(--s2)"></i>gekend</span><span><i style="background:var(--s3)"></i>beheerst</span></div>';
   h += '</div><aside style="display:flex;flex-direction:column;gap:18px"><div class="kaart"><h3 class="kaartkop">Dagmissie</h3><p style="margin:0 0 10px">Speel vandaag drie rondes. Dat is goed voor 30 extra punten.</p><div class="stip">' + [0, 1, 2].map(i => '<i class="' + (i < gedaan ? 'aan' : '') + '"></i>').join('') + '</div></div>' +
-    weekKaart() + klascodeKaart() + badgesKaart() + '<div id="filmKaart">' + (typeof filmKaartHtml === 'function' ? filmKaartHtml() : '') + '</div>' +
+    herhaalKaart() + weekKaart() + klascodeKaart() + badgesKaart() + '<div id="filmKaart">' + (typeof filmKaartHtml === 'function' ? filmKaartHtml() : '') + '</div>' +
     '<div class="kaart"><h3 class="kaartkop">Wat ken je al?</h3><div class="cats">' + CATS.map(([c, n]) => { const ids = [].concat(...GEBIEDEN.filter(G => DATA[G.id]).map(G => idsVanGebied(DATA[G.id], c))); return ids.length ? '<div class="cat"><b>' + n + '</b>' + balk(ids) + '<span>' + pctGekend(ids) + '%</span></div>' : ''; }).join('') + '</div></div></aside></div></div>';
   app().innerHTML = h;
   for (const G of GEBIEDEN) if (DATA[G.id]) miniKaart($('#mini-' + G.id), DATA[G.id]);
-  klascodeKoppel(); weekKoppel();
+  klascodeKoppel(); weekKoppel(); herhaalKoppel();
   document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { piep('tik'); go('gebied', b.dataset.g); });
   document.querySelectorAll('[data-ov]').forEach(b => b.onclick = () => { piep('tik'); go('set', 'ov', b.dataset.ov); });
   document.querySelectorAll('[data-ovh]').forEach(b => b.onclick = () => { piep('tik'); const o = S.overhoringen.find(x => x.id === b.dataset.ovh), beurt = ovHerhaalBeurt(o); const { g, set } = haalSet('ov', o.id); set.herh = beurt && beurt.k; startSpel(g, set, 'oef'); });
@@ -1117,7 +1117,7 @@ function spelScherm(g, set, titel) {
   KAART = new Kaart($('#spkaart'), g); KAART.zet(KAART.startKader(set.vb, set.items), true); KAART.toon(set.items, context(g, set));
   $('#stop').onclick = () => { if (R && R.klok) clearInterval(R.klok); R = null; terugNaarSet(g, set); };
 }
-function terugNaarSet(g, set) { if (set.week) go('home'); else if (set.ov) go('set', 'ov', set.ov.id); else go('set', g.id, set.id); }
+function terugNaarSet(g, set) { if (set.week || set.vrij) go('home'); else if (set.ov) go('set', 'ov', set.ov.id); else go('set', g.id, set.id); }
 function vgBalk() { const v = $('#vg'); if (!v || !R.qs) return; v.innerHTML = R.qs.map((_, i) => '<i class="' + (i < R.res.length ? (R.res[i] ? 'ok' : 'x') : i === R.i ? 'nu' : '') + '"></i>').join(''); }
 function kleurNu() { KAART.kleur(id => R.m === 'toets' || R.m === 'start' ? 'neutraal' : stap(id)); }
 
@@ -1679,6 +1679,21 @@ function weekKaart() {
   return '<div class="kaart"><h3 class="kaartkop">Topo van de week</h3><p style="margin:0 0 10px">' + (klaar ? 'Gedaan voor deze week. Volgende week staan er nieuwe plekken klaar.' : w.set.items.length + ' plekken uit ' + esc(w.g.naam) + ' die je al kent, door elkaar. Weet je ze nog?') + '</p>' +
     (klaar ? '' : '<button class="knop" id="weekstart">Start</button>') + '</div>';
 }
+/* ===== Herhaling van vandaag (ronde 8): de plekken die vandaag aan de beurt zijn uit alle sets van één gebied, door elkaar.
+   Gespreid en gemengd herhalen over sets heen; het gebied met de meeste plekken die klaarstaan komt eerst. Hoogstens 12. ===== */
+function herhaalRonde() {
+  const kand = GEBIEDEN.map(G => DATA[G.id]).filter(Boolean).filter(g => !S.dicht[g.id])
+    .map(g => ({ g, ids: idsVanGebied(g).filter(i => isDue(i) && !geparkeerd(i)) })).filter(x => x.ids.length >= 4).sort((a, b) => b.ids.length - a.ids.length);
+  if (!kand.length) return null;
+  const { g, ids } = kand[0], items = ids.slice().sort((a, b) => S.w[a].due - S.w[b].due).slice(0, 12);   // wat het langst wacht eerst
+  return { g, totaal: ids.length, set: { id: 'herhaal-' + g.id, naam: 'Herhaling van vandaag', vrij: true, items, vb: kaderVan(items.map(i => g.items[i]), 0.15), uitleg: 'Plekken die vandaag aan de beurt zijn, uit al je onderdelen door elkaar.' } };
+}
+function herhaalKaart() {
+  const h = herhaalRonde(); if (!h) return '';
+  return '<div class="kaart"><h3 class="kaartkop">Herhaling van vandaag</h3><p style="margin:0 0 10px">' + h.totaal + (h.totaal === 1 ? ' plek' : ' plekken') + ' uit ' + esc(h.g.naam) +
+    ' staan klaar om te herhalen, uit al je onderdelen door elkaar. Zo onthoud je ze het best.</p><button class="knop" id="herhaalstart">Herhaal ' + h.set.items.length + ' plekken</button></div>';
+}
+function herhaalKoppel() { const b = $('#herhaalstart'); if (!b) return; b.onclick = () => { const h = herhaalRonde(); if (h) { piep('tik'); startSpel(h.g, h.set, 'oef'); } }; }
 function weekKoppel() { const b = $('#weekstart'); if (!b) return; b.onclick = () => { const w = weekRonde(); if (w) { piep('tik'); startSpel(w.g, w.set, 'oef'); } }; }
 
 /* ===== Twijfelvragen: "Klopt deze vraag niet?" (zie KWALITEIT.md, punt 5) =====

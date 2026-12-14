@@ -14,7 +14,7 @@ function spelScherm(g, set, titel) {
   KAART = new Kaart($('#spkaart'), g); KAART.zet(KAART.startKader(set.vb, set.items), true); KAART.toon(set.items, context(g, set));
   $('#stop').onclick = () => { if (R && R.klok) clearInterval(R.klok); R = null; terugNaarSet(g, set); };
 }
-function terugNaarSet(g, set) { if (set.week) go('home'); else if (set.ov) go('set', 'ov', set.ov.id); else go('set', g.id, set.id); }
+function terugNaarSet(g, set) { if (set.week || set.vrij) go('home'); else if (set.ov) go('set', 'ov', set.ov.id); else go('set', g.id, set.id); }
 function vgBalk() { const v = $('#vg'); if (!v || !R.qs) return; v.innerHTML = R.qs.map((_, i) => '<i class="' + (i < R.res.length ? (R.res[i] ? 'ok' : 'x') : i === R.i ? 'nu' : '') + '"></i>').join(''); }
 function kleurNu() { KAART.kleur(id => R.m === 'toets' || R.m === 'start' ? 'neutraal' : stap(id)); }
 
@@ -576,4 +576,19 @@ function weekKaart() {
   return '<div class="kaart"><h3 class="kaartkop">Topo van de week</h3><p style="margin:0 0 10px">' + (klaar ? 'Gedaan voor deze week. Volgende week staan er nieuwe plekken klaar.' : w.set.items.length + ' plekken uit ' + esc(w.g.naam) + ' die je al kent, door elkaar. Weet je ze nog?') + '</p>' +
     (klaar ? '' : '<button class="knop" id="weekstart">Start</button>') + '</div>';
 }
+/* ===== Herhaling van vandaag (ronde 8): de plekken die vandaag aan de beurt zijn uit alle sets van één gebied, door elkaar.
+   Gespreid en gemengd herhalen over sets heen; het gebied met de meeste plekken die klaarstaan komt eerst. Hoogstens 12. ===== */
+function herhaalRonde() {
+  const kand = GEBIEDEN.map(G => DATA[G.id]).filter(Boolean).filter(g => !S.dicht[g.id])
+    .map(g => ({ g, ids: idsVanGebied(g).filter(i => isDue(i) && !geparkeerd(i)) })).filter(x => x.ids.length >= 4).sort((a, b) => b.ids.length - a.ids.length);
+  if (!kand.length) return null;
+  const { g, ids } = kand[0], items = ids.slice().sort((a, b) => S.w[a].due - S.w[b].due).slice(0, 12);   // wat het langst wacht eerst
+  return { g, totaal: ids.length, set: { id: 'herhaal-' + g.id, naam: 'Herhaling van vandaag', vrij: true, items, vb: kaderVan(items.map(i => g.items[i]), 0.15), uitleg: 'Plekken die vandaag aan de beurt zijn, uit al je onderdelen door elkaar.' } };
+}
+function herhaalKaart() {
+  const h = herhaalRonde(); if (!h) return '';
+  return '<div class="kaart"><h3 class="kaartkop">Herhaling van vandaag</h3><p style="margin:0 0 10px">' + h.totaal + (h.totaal === 1 ? ' plek' : ' plekken') + ' uit ' + esc(h.g.naam) +
+    ' staan klaar om te herhalen, uit al je onderdelen door elkaar. Zo onthoud je ze het best.</p><button class="knop" id="herhaalstart">Herhaal ' + h.set.items.length + ' plekken</button></div>';
+}
+function herhaalKoppel() { const b = $('#herhaalstart'); if (!b) return; b.onclick = () => { const h = herhaalRonde(); if (h) { piep('tik'); startSpel(h.g, h.set, 'oef'); } }; }
 function weekKoppel() { const b = $('#weekstart'); if (!b) return; b.onclick = () => { const w = weekRonde(); if (w) { piep('tik'); startSpel(w.g, w.set, 'oef'); } }; }

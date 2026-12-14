@@ -67,6 +67,15 @@ const POORT = 8797, root = path.join(__dirname, '..');
     });
     console.log('beeldtest: ' + beeld.length + ' plekken buiten beeld of onder een knop' + (beeld.length ? ' (' + beeld.slice(0, 8).join(', ') + ')' : ''));
     assert.equal(beeld.length, 0, 'plek buiten beeld of onder een knop');
+    // Herhaling van vandaag (ronde 8): alleen plekken die aan de beurt zijn, hoogstens 12, elke plek één keer, en weg als alles herhaald is
+    const herh = await p.evaluate(() => {
+      const nu = Date.now(), oud = S.w; S.w = {}; const ids = idsVanGebied(DATA.nl).slice(0, 20);
+      ids.forEach((id, i) => { S.w[id] = { g: 3, f: 0, r: 3, b: true, k: nu - 864e6, h: 1, due: nu - (i + 1) * 36e5, t: nu - 432e6 }; });
+      const h = herhaalRonde(); startSpel(h.g, h.set, 'oef'); const uit = { n: R.qs.length, uniek: new Set(R.qs).size, alleDue: R.qs.every(id => ids.indexOf(id) >= 0) };
+      ids.forEach(id => noteer(id, true)); uit.weg = !herhaalRonde(); S.w = oud; go('home'); return uit;
+    });
+    console.log('herhaaltest: ' + JSON.stringify(herh));
+    assert.ok(herh.n > 0 && herh.n <= 12 && herh.n === herh.uniek && herh.alleDue && herh.weg, 'Herhaling van vandaag klopt niet');
     // elke plek is aan te wijzen: tik op de plek zelf (zo nodig zoomt de kaart eerst in bij dichte plekken, dan nog een keer tikken)
     const aanwijs = await p.evaluate(() => {
       let n = 0; const mis = [];
