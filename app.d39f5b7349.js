@@ -1,4 +1,4 @@
-const BOUW = 'c303c1dae8';
+const BOUW = 'd39f5b7349';
 // ===== Op Niveau-app (App Store en Google Play) · © 2026 Op Niveau =====
 // De winkel-app zet "OpNiveauApp" in de user-agent. Dan: geen uitleg over het beginscherm, geen betaalknoppen (inStoreApp),
 // een knop terug naar alle vakken, en na het koppelen terug naar op-niveau.nl (zo koppelt één link alle vakken achter elkaar).
@@ -1808,6 +1808,8 @@ async function gezinKoppel(code) {
   S.naam = j.naam || S.naam;
   if (j.staat) gezinNeemOver(j.staat);
   if (j.steun) steunVanServer(j.steun);
+  // demo voor scholen: de proefleerling zit in de groep die op het startscherm is gekozen (?groep=3..8), anders groep 6
+  if (j.demo) { const gr = globalThis.OPN_GROEP >= 3 && globalThis.OPN_GROEP <= 8 ? globalThis.OPN_GROEP : 6; S.gezin.klas = 'groep ' + gr; S.groep = gr; if (gr <= 4) S.voorlees = true; }
   gezinStand(j.toegang); S.upd = Date.now(); bewaar(); _vuil = true;
   gezinKoekjeWeg(); try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { }
   return j;
