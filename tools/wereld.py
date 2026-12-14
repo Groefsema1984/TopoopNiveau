@@ -160,7 +160,7 @@ RIV = [('nijl', 'Nijl', ['Nile', 'White Nile', 'Albert Nile', 'Victoria Nile', '
        ('ob', 'Ob', ['Ob'], None, box(60, 45, 90, 70)), ('jenisej', 'Jenisej', ['Yenisey'], None, None), ('lena', 'Lena', ['Lena'], None, box(100, 50, 135, 75)),
        ('murray', 'Murray', ['Murray'], None, box(135, -40, 155, -25)), ('parana', 'Paraná', ['Paraná'], None, None), ('orinoco', 'Orinoco', ['Orinoco'], None, None),
        ('sint-laurens', 'Sint-Laurensrivier', ['St. Lawrence'], None, None), ('colorado', 'Colorado', ['Colorado'], 'Stroomt door de Grand Canyon.', box(-120, 30, -100, 45)),
-       ('rio-grande', 'Rio Grande', ['Rio Grande'], 'De grens tussen de Verenigde Staten en Mexico.', box(-110, 24, -95, 40)), ('eufraat', 'Eufraat', ['Euphrates'], None, None),
+       ('rio-grande', 'Rio Grande', ['Rio Grande'], 'Vormt een deel van de grens tussen de Verenigde Staten en Mexico.', box(-110, 24, -95, 40)), ('eufraat', 'Eufraat', ['Euphrates'], None, None),
        ('tigris', 'Tigris', ['Tigris'], None, None), ('donau', 'Donau', ['Danube', 'Donau'], None, None), ('wolga', 'Wolga', ['Volga'], None, None), ('rijn', 'Rijn', ['Rhine', 'Rhein', 'Rhin'], None, None),
        ('yukon', 'Yukon', ['Yukon'], None, None), ('amoer', 'Amoer', ['Amur', 'Heilong Jiang'], None, None), ('brahmaputra', 'Brahmaputra', ['Brahmaputra', 'Yarlung'], None, None)]
 riv_ids = []

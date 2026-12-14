@@ -15,7 +15,7 @@ NAAM_ID = {
 ALT = {
     # Nederland
     "'s-Hertogenbosch": ['Den Bosch'], 'Den Haag': ["'s-Gravenhage"], 'Friesland': ['Fryslân'], 'Biesbosch': ['Biesbos'],
-    'Neder-Rijn': ['Nederrijn'], 'Amsterdam-Rijnkanaal': ['Amsterdam-Rijn-kanaal'], 'West-Friesland': ['Westfriesland'],
+    'Nederrijn': ['Neder-Rijn'], 'Amsterdam-Rijnkanaal': ['Amsterdam-Rijn-kanaal'], 'West-Friesland': ['Westfriesland'],
     'Zaandam': ['Zaanstad'], 'Den Burg': ['Den Burg (Texel)'],
     # landen
     'Belarus': ['Wit-Rusland'], 'Moldavië': ['Moldova'], 'Myanmar': ['Birma', 'Burma'], 'Eswatini': ['Swaziland'],

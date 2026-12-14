@@ -82,7 +82,7 @@ HOOFDSTAD = {
     'MNE': 'De grootste stad van Montenegro.',
     'NLD': 'Bekend om de grachten.',
     'NOR': 'Ligt aan het eind van een lange fjord.',
-    'POL': 'Ligt aan de Wisla.',
+    'POL': 'Ligt aan de Weichsel.',
     'PRT': 'Ligt aan de monding van de Taag.',
     'ROU': 'Hier staat het Paleis van het Parlement, een van de grootste gebouwen ter wereld.',
     'RUS': 'Hier staan het Kremlin en het Rode Plein.',
