@@ -39,7 +39,7 @@ const POORT = 8799, root = path.join(__dirname, '..');
           const st = await p.evaluate(() => R && R.qs && R.i < R.qs.length ? { vorm: R.vorm, n: R.g.items[R.id].n } : null);
           if (!st) break; vragen++;
           if (st.vorm === 'ben') await p.evaluate(n => [...document.querySelectorAll('[data-o]')].find(x => x.textContent.trim() === n).click(), st.n);
-          else if (st.vorm === 'aan') await p.evaluate(() => { const it = R.g.items[R.id]; KAART.opTik(it.v === 'punt' ? it.p : it.lp); });
+          else if (st.vorm === 'aan' || st.vorm === 'zet') await p.evaluate(() => { const it = R.g.items[R.id], q = it.v === 'punt' ? it.p : it.lp; KAART.opTik(q.slice()); if (!R.klaar) KAART.opTik(q.slice()); });   // dichte plekken: eerst inzoomen, dan nog een keer tikken
           else { await p.fill('#inv', st.n); await p.click('#ok'); }
           await p.waitForTimeout(30);
           const goed = await p.evaluate(() => R.res[R.res.length - 1]);
@@ -59,7 +59,7 @@ const POORT = 8799, root = path.join(__dirname, '..');
       assert.equal(await p.evaluate(() => R.qs.length), 3 * lagenNL, 'starttoets Nederland: 3 vragen per laag');
       // elke derde vraag is aanwijzen op de kaart (nooit drie keer meerkeuze); na elk antwoord gaat de toets vanzelf door
       for (let k = 0; k < 3 * lagenNL && await p.evaluate(() => R.m === 'start' && R.i < R.qs.length); k++) {
-        await p.evaluate(() => { const b = document.querySelector('[data-o="' + CSS.escape(R.id) + '"]'); if (b) b.click(); else { const it = R.g.items[R.id]; KAART.opTik(it.v === 'punt' ? it.p : it.lp); } });
+        await p.evaluate(() => { const b = document.querySelector('[data-o="' + CSS.escape(R.id) + '"]'); if (b) b.click(); else { const it = R.g.items[R.id], q = it.v === 'punt' ? it.p : it.lp; KAART.opTik(q.slice()); if (!R.klaar) KAART.opTik(q.slice()); } });
         await p.waitForTimeout(350);
       }
       assert.equal(await p.evaluate(() => S.start.nl.laag), await p.evaluate(() => DATA.nl.lagen[DATA.nl.lagen.length - 1].nr), 'alles goed: beginnen bij de laatste laag');
