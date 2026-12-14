@@ -131,7 +131,7 @@ function schSet(gid, sid) {
     '<div class="kaart"><span class="eyebrow">Afsluitende toets</span><p class="klein" style="margin:6px 0 10px">' + (S.stempel[set.id] ? 'Je hebt deze toets gehaald. Je mag hem altijd opnieuw doen.' : pk >= 80 || set.ov ? 'Net als de echte overhoring: nummers op de kaart, jij typt de namen. Bij 80% goed krijg je een stempel.' : 'Ken je 80% van de plekken? Dan raden we de toets aan. Nu ken je ' + pk + '%.') + '</p><button class="knop' + (pk >= 80 || set.ov ? '' : ' zacht') + '" id="toetsknop">Start de toets</button></div>' +
     (inStoreApp() ? '' : '<div class="kaart"><span class="eyebrow">Werkblad</span><p class="klein" style="margin:6px 0 10px">Liever op papier oefenen? Druk een blinde kaart af met nummers en een invullijst.</p><button class="knop zacht" id="werkbladknop">Werkblad afdrukken</button></div>') + '</div></div></div>';
   app().innerHTML = h; onthoudKoppel(set);
-  KAART = new Kaart($('#skaart'), g); KAART.zet(set.vb, true);
+  KAART = new Kaart($('#skaart'), g); KAART.zet(KAART.startKader(set.vb, set.items), true);
   KAART.toon(set.items, context(g, set)); KAART.kleur(id => stap(id));
   KAART.opTik = p => { const id = KAART.raak(p, set.items); if (id) { toast(g.items[id].n); zeg(g.items[id].n); } };
   document.querySelector('[data-terug]').onclick = () => set.ov ? go('home') : go('gebied', g.id);

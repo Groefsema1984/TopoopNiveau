@@ -117,6 +117,19 @@ class Kaart {
       const t = el('text', { x: B.x, y: B.y + 0.5 * u, class: 'wbcijfer', 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': (B.i + 1 > 9 ? 13 : 15) * u }, L); t.textContent = String(B.i + 1);
     }
   }
+  // Startkader van een set: het kader van de set, vergroot tot elke plek erin valt (Bakoe, Hawaï), en op een smal scherm
+  // rechts een strook vrij voor de zoomknoppen, zodat er nooit een plek onder een knop ligt (ronde 8).
+  startKader(vb, ids) {
+    const I = this.g.items; let [x0, y0, x1, y1] = [vb[0], vb[1], vb[0] + vb[2], vb[1] + vb[3]]; const m = vb[2] * 0.03;
+    for (const id of ids || []) { const it = I[id]; if (!it) continue; const q = it.v === 'punt' ? it.p : it.lp; if (!q) continue;
+      x0 = Math.min(x0, q[0] - m); x1 = Math.max(x1, q[0] + m); y0 = Math.min(y0, q[1] - m); y1 = Math.max(y1, q[1] + m); }
+    let w = x1 - x0, h = y1 - y0; const r = this.svg.getBoundingClientRect();
+    if (!this.opt.klein && r.width && r.width < 700) {
+      const knop = 58; for (let k = 0; k < 3; k++) { const s = Math.max(w / r.width, h / r.height), leegRechts = (r.width * s - w) / 2; if (leegRechts >= knop * s) break; w += knop * s - leegRechts; }
+      // houd de oude middenlijn: de extra strook komt alleen rechts
+    }
+    return [x0, y0, w, h];
+  }
   zet(vb, thuis) { if (thuis) this.thuis = vb.slice(); this.vb = vb.slice(); this.svg.setAttribute('viewBox', this.vb.map(v => +v.toFixed(2)).join(' ')); this.schaal(); }
   zoomRond(f, cx, cy) {
     const [x, y, w, h] = this.vb; if (cx == null) { cx = x + w / 2; cy = y + h / 2; }

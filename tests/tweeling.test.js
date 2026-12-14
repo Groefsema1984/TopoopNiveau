@@ -54,6 +54,19 @@ const POORT = 8797, root = path.join(__dirname, '..');
     });
     console.log('tiktest kleine gebieden: ' + tik.n + ' keer getest, ' + tik.mis.length + ' opgeslokt door een groot buurgebied' + (tik.mis.length ? ' (' + tik.mis.slice(0, 8).join(', ') + ')' : ''));
     assert.equal(tik.mis.length, 0, 'klein gebied niet te raken');
+    // bij de start van elke set staat elke plek in beeld en ligt er geen plek onder de zoomknoppen (ronde 8)
+    const beeld = await p.evaluate(() => {
+      const mis = [];
+      for (const g of Object.values(DATA)) { go('gebied', g.id); for (const l of g.lagen) for (const s of l.sets) {
+        startSpel(g, s, 'aan'); const svg = KAART.svg.getBoundingClientRect(), m = KAART.svg.getScreenCTM();
+        const knop = [...document.querySelectorAll('#spkaart .zoom button')].map(b => b.getBoundingClientRect()).filter(x => x.width);
+        for (const id of s.items) { const it = g.items[id]; if (it.v === 'lijn') continue; const q = it.v === 'punt' ? it.p : it.lp; if (!q) continue; const x = m.a * q[0] + m.e, y = m.d * q[1] + m.f;
+          if (x < svg.left + 4 || x > svg.right - 4 || y < svg.top + 4 || y > svg.bottom - 4) mis.push(s.id + ' buiten beeld: ' + it.n);
+          else if (knop.some(k => x > k.left - 6 && x < k.right + 6 && y > k.top - 6 && y < k.bottom + 6)) mis.push(s.id + ' onder knop: ' + it.n); } } }
+      go('home'); return mis;
+    });
+    console.log('beeldtest: ' + beeld.length + ' plekken buiten beeld of onder een knop' + (beeld.length ? ' (' + beeld.slice(0, 8).join(', ') + ')' : ''));
+    assert.equal(beeld.length, 0, 'plek buiten beeld of onder een knop');
     // elke plek is aan te wijzen: tik op de plek zelf (zo nodig zoomt de kaart eerst in bij dichte plekken, dan nog een keer tikken)
     const aanwijs = await p.evaluate(() => {
       let n = 0; const mis = [];

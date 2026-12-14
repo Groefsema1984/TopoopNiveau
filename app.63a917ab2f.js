@@ -1,4 +1,4 @@
-const BOUW = '40e498b63e';
+const BOUW = '63a917ab2f';
 // ===== Op Niveau-app (App Store en Google Play) · © 2026 Op Niveau =====
 // De winkel-app zet "OpNiveauApp" in de user-agent. Dan: geen uitleg over het beginscherm, geen betaalknoppen (inStoreApp),
 // een knop terug naar alle vakken, en na het koppelen terug naar op-niveau.nl (zo koppelt één link alle vakken achter elkaar).
@@ -618,6 +618,19 @@ class Kaart {
       const t = el('text', { x: B.x, y: B.y + 0.5 * u, class: 'wbcijfer', 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': (B.i + 1 > 9 ? 13 : 15) * u }, L); t.textContent = String(B.i + 1);
     }
   }
+  // Startkader van een set: het kader van de set, vergroot tot elke plek erin valt (Bakoe, Hawaï), en op een smal scherm
+  // rechts een strook vrij voor de zoomknoppen, zodat er nooit een plek onder een knop ligt (ronde 8).
+  startKader(vb, ids) {
+    const I = this.g.items; let [x0, y0, x1, y1] = [vb[0], vb[1], vb[0] + vb[2], vb[1] + vb[3]]; const m = vb[2] * 0.03;
+    for (const id of ids || []) { const it = I[id]; if (!it) continue; const q = it.v === 'punt' ? it.p : it.lp; if (!q) continue;
+      x0 = Math.min(x0, q[0] - m); x1 = Math.max(x1, q[0] + m); y0 = Math.min(y0, q[1] - m); y1 = Math.max(y1, q[1] + m); }
+    let w = x1 - x0, h = y1 - y0; const r = this.svg.getBoundingClientRect();
+    if (!this.opt.klein && r.width && r.width < 700) {
+      const knop = 58; for (let k = 0; k < 3; k++) { const s = Math.max(w / r.width, h / r.height), leegRechts = (r.width * s - w) / 2; if (leegRechts >= knop * s) break; w += knop * s - leegRechts; }
+      // houd de oude middenlijn: de extra strook komt alleen rechts
+    }
+    return [x0, y0, w, h];
+  }
   zet(vb, thuis) { if (thuis) this.thuis = vb.slice(); this.vb = vb.slice(); this.svg.setAttribute('viewBox', this.vb.map(v => +v.toFixed(2)).join(' ')); this.schaal(); }
   zoomRond(f, cx, cy) {
     const [x, y, w, h] = this.vb; if (cx == null) { cx = x + w / 2; cy = y + h / 2; }
@@ -846,7 +859,7 @@ function schSet(gid, sid) {
     '<div class="kaart"><span class="eyebrow">Afsluitende toets</span><p class="klein" style="margin:6px 0 10px">' + (S.stempel[set.id] ? 'Je hebt deze toets gehaald. Je mag hem altijd opnieuw doen.' : pk >= 80 || set.ov ? 'Net als de echte overhoring: nummers op de kaart, jij typt de namen. Bij 80% goed krijg je een stempel.' : 'Ken je 80% van de plekken? Dan raden we de toets aan. Nu ken je ' + pk + '%.') + '</p><button class="knop' + (pk >= 80 || set.ov ? '' : ' zacht') + '" id="toetsknop">Start de toets</button></div>' +
     (inStoreApp() ? '' : '<div class="kaart"><span class="eyebrow">Werkblad</span><p class="klein" style="margin:6px 0 10px">Liever op papier oefenen? Druk een blinde kaart af met nummers en een invullijst.</p><button class="knop zacht" id="werkbladknop">Werkblad afdrukken</button></div>') + '</div></div></div>';
   app().innerHTML = h; onthoudKoppel(set);
-  KAART = new Kaart($('#skaart'), g); KAART.zet(set.vb, true);
+  KAART = new Kaart($('#skaart'), g); KAART.zet(KAART.startKader(set.vb, set.items), true);
   KAART.toon(set.items, context(g, set)); KAART.kleur(id => stap(id));
   KAART.opTik = p => { const id = KAART.raak(p, set.items); if (id) { toast(g.items[id].n); zeg(g.items[id].n); } };
   document.querySelector('[data-terug]').onclick = () => set.ov ? go('home') : go('gebied', g.id);
@@ -1101,7 +1114,7 @@ if (typeof document !== 'undefined') document.addEventListener('touchend', toets
 function spelScherm(g, set, titel) {
   SCHERM = 'spel'; document.body.dataset.scherm = 'spel'; try { profiel(); band(''); } catch (e) { }   // ook als de instaptoets direct vanaf de voorpagina start: geen sitemenu/kop
   app().innerHTML = '<div class="wrap"><div class="rij" style="margin-bottom:12px"><button class="terug" id="stop">← Stoppen</button><div><span class="eyebrow">' + esc(set.naam) + '</span><h1 style="font-size:26px">' + titel + '</h1></div><span class="sp"></span><div class="voortgang" id="vg"></div></div><div class="veld"><div id="spkaart"></div><div class="paneel" id="pv"></div></div></div>';
-  KAART = new Kaart($('#spkaart'), g); KAART.zet(set.vb, true); KAART.toon(set.items, context(g, set));
+  KAART = new Kaart($('#spkaart'), g); KAART.zet(KAART.startKader(set.vb, set.items), true); KAART.toon(set.items, context(g, set));
   $('#stop').onclick = () => { if (R && R.klok) clearInterval(R.klok); R = null; terugNaarSet(g, set); };
 }
 function terugNaarSet(g, set) { if (set.week) go('home'); else if (set.ov) go('set', 'ov', set.ov.id); else go('set', g.id, set.id); }
