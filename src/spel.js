@@ -34,7 +34,7 @@ function volgende() {
   if (R.i >= R.qs.length) return rondeEinde();
   const id = R.qs[R.i]; R.id = id; R.vorm = R.m === 'oef' ? vorm(id) : R.m === 'start' ? (R.i % 3 === 2 ? 'aan' : 'ben') : R.m;   // instaptoets: nooit drie keer meerkeuze, elke derde vraag aanwijzen op de kaart
   if (R.m === 'oef' && R.vorm === 'schr' && leesSteun() && Math.random() < 0.5) R.vorm = 'aan';   // dyslexiemodus: minder typen
-  R.kop = R.m === 'oef' && R.vorm !== 'ben' && stap(id) >= 2 && Math.random() < 0.35 ? kopVorm(id) : null;   // koppelvraag: land en hoofdstad, plaats en provincie
+  R.kop = R.m === 'oef' && R.vorm !== 'ben' && !/^nl-0/.test(R.set.id) && stap(id) >= 2 && Math.random() < 0.35 ? kopVorm(id) : null;   // koppelvraag: land en hoofdstad, plaats en provincie
   if (R.kop) { const it = R.g.items[id], doel = /^hv|^vh/.test(R.kop) ? it.hv : it.in; if (R.qs.indexOf(doel) >= 0) R.kop = null; }   // geen tweeling: de hoofdstad of provincie zelf zit al in deze ronde
   // nooit meer dan 2 meerkeuze achter elkaar (vaste regel): na twee keer Benoemen wordt het een aanwijsvraag; is de plek nog nieuw, dan licht hij eerst even op
   // "Zet de plek op de kaart" ook in Slim oefenen: bij plekken die het kind al kent (stap 2 of hoger) 1 op de 5 aanwijsvragen
@@ -82,7 +82,7 @@ function antwoord(goed, uitleg, spel) {
   pv.appendChild(b); if (!spel) b.focus();
   if (typeof meldKnop === 'function') meldKnop(pv, b);
   const fz = it.tip ? ' ' + it.tip : '';   // Voorlezen aan: ook de feitzin die op het scherm staat (kwaliteitsronde 14-12: alles voorlezen)
-  if (goed) zeg(metLw(it, true) + '.' + fz); else zeg('Dit is ' + metLw(it) + '.' + fz);
+  if (goed) zeg(metLw(it, true) + '.' + fz); else zeg(ww(it, 'Dit is ', 'Dit zijn ') + metLw(it) + '.' + fz);
   kleurNu(); KAART.doel(R.id); KAART.labels([{ id: R.id, tekst: it.n }]);
   if (!goed && R.poging === 0 && R.m === 'oef' && !R.kop) noodrem(R.id, m);
   if (!goed && R.poging === 0 && typeof filmNaFout === 'function') { const fk = filmNaFout(); if (fk) m.insertAdjacentHTML('beforeend', fk); }
@@ -111,8 +111,8 @@ function vraagAanwijzen(id, opt) {
   zeg(opt.zeg || 'Wijs ' + vraagNaam(it, R.g) + ' aan.');
   KAART.opTik = p => {
     if (R.klaar) return; if (zoomBijDicht(p, id)) return; const raak = KAART.raak(p, R.set.items, id); KAART.tikStip(p);
-    if (raak === id) { R.klaar = true; KAART.flits(id, true); antwoord(true, 'Dat is ' + esc(metLw(it)) + '.'); }
-    else { R.klaar = true; if (raak) KAART.flits(raak, false); KAART.puls(id); antwoord(false, raak ? 'Dat is ' + esc(metLw(R.g.items[raak])) + '. ' + esc(metLw(it, true)) + ' is oranje gemaakt.' : esc(metLw(it, true)) + ' is oranje gemaakt.'); }
+    if (raak === id) { R.klaar = true; KAART.flits(id, true); antwoord(true, ww(it, 'Dat is ', 'Dat zijn ') + esc(metLw(it)) + '.'); }
+    else { R.klaar = true; if (raak) KAART.flits(raak, false); KAART.puls(id); antwoord(false, raak ? ww(R.g.items[raak], 'Dat is ', 'Dat zijn ') + esc(metLw(R.g.items[raak])) + '. ' + esc(metLw(it, true)) + ww(it, ' is', ' zijn') + ' oranje gemaakt.' : esc(metLw(it, true)) + ww(it, ' is', ' zijn') + ' oranje gemaakt.'); }
   };
   R.klaar = false;
 }
@@ -127,12 +127,12 @@ function zoomBijDicht(p, id) {
 // aanwijzen met hulp: een nieuwe plek licht eerst 2 seconden op met zijn naam, dan verdwijnt hij en wijst het kind hem zelf aan
 function aanwijzenMetHulp(id) {
   const it = R.g.items[id]; R.klaar = true; KAART.opTik = null; KAART.doel(id); KAART.puls(id); KAART.labels([{ id, tekst: it.n }]);
-  $('#pv').innerHTML = '<div class="kaart"><div class="vraag">Kijk goed: dit is <b>' + esc(metLw(it)) + '</b>.</div><p class="zacht klein" style="margin:8px 0 0">Zo meteen wijs je de plek zelf aan.</p></div>';
+  $('#pv').innerHTML = '<div class="kaart"><div class="vraag">Kijk goed: ' + ww(it, 'dit is', 'dit zijn') + ' <b>' + esc(metLw(it)) + '</b>.</div><p class="zacht klein" style="margin:8px 0 0">Zo meteen wijs je de plek zelf aan.</p></div>';
   const beurt = R; setTimeout(() => { if (R !== beurt || R.id !== id) return; KAART.doel(null); KAART.puls(null); KAART.labels([]); kleurNu(); vraagAanwijzen(id); }, 2200);
 }
 // soort binnen een categorie, zodat de foute antwoorden van dezelfde soort zijn (rivier bij rivier, eiland bij eiland)
 const SOORT_EILAND = /eiland|^(Texel|Vlieland|Terschelling|Ameland|Schiermonnikoog|Groot-Brittannië|Sicilië|Sardinië|Corsica|Kreta|Mallorca|Balearen|Faeröer|Hebriden|Gotland|Lofoten|Azoren|Madeira|Cycladen|Rhodos|Nova Zembla|Seeland|Madagaskar|Borneo|Nieuw-Guinea|Sumatra|Java|Tasmanië|Antillen|Vuurland)$/;
-const SOORT_SCHIER = /chiereiland|^(Balkan|Jutland|Krim|Kola|Peloponnesos|Anatolië|Kamtsjatka|Indochina|Yucatán|Alaska \(gebied\)|Hoorn van Afrika)$/;
+const SOORT_SCHIER = /chiereiland|^(Balkan|Bretagne|Jutland|Krim|Kola|Peloponnesos|Anatolië|Kamtsjatka|Indochina|Yucatán|Alaska \(gebied\)|Hoorn van Afrika)$/;
 const SOORT_BERG = /[Gg]ebergte|Alpen|bergen|Hoogland|Massief|^(Pyreneeën|Karpaten|Apennijnen|Oeral|Kaukasus|Ardennen|Vogezen|Jura|Harz|Tatra|Pindus|Himalaya|Andes|Rocky Mountains|Appalachen|Tiensjan|Hindoekoesj)$/;
 const SOORT_WOESTIJN = /woestijn|^(Sahara|Gobi|Kalahari|Namib|Atacama)$/;
 function soortVan(it) {
@@ -141,7 +141,7 @@ function soortVan(it) {
   if (/^kon:/.test(it.id || '')) return 'koninkrijk';   // Aruba, Curaçao, Sint Maarten, Bonaire, Sint Eustatius, Saba
   if (/^eerste:/.test(it.id || '')) return it.c === 'land' ? 'buurland' : /eilanden$/.test(n) ? 'eilandgroep' : 'richting';   // Mijn eerste kaart (groep 4)
   if (it.c === 'gebied') return it.v === 'lijn' ? 'dijk' : SOORT_SCHIER.test(n) ? 'schiereiland' : SOORT_EILAND.test(n) ? 'eiland' : SOORT_BERG.test(n) ? 'gebergte' : SOORT_WOESTIJN.test(n) ? 'woestijn' : 'streek';
-  if (it.c === 'zee') return /Oceaan|IJszee/.test(n) ? 'oceaan' : /meer|Meer|Meren|^(Vänern|Vättern|Loch Ness)$/.test(n) ? 'meer' : /^(Straat |Bosporus)/.test(n) ? 'zeestraat' : 'zee';
+  if (it.c === 'zee') return /Oceaan|IJszee/.test(n) ? 'oceaan' : /meer|Meer|Meren|^(Vänern|Vättern|Loch Ness)$/.test(n) ? 'meer' : /^(Straat |Bosporus|Skagerrak|Kattegat)/.test(n) ? 'zeestraat' : 'zee';
   if (it.c === 'deel') return /Oceaan|IJszee/.test(n) ? 'oceaan' : 'werelddeel';
   if (it.c === 'water') return /kanaal|Waterweg/i.test(n) ? 'kanaal' : 'rivier';
   return it.c;
@@ -163,7 +163,11 @@ function soortWoord(it) {
   if (/eilanden$/.test(it.n)) return 'eilanden';
   return { werelddeel: 'werelddeel', oceaan: 'oceaan', rivier: 'rivier', kanaal: 'kanaal', zee: 'zee', meer: 'meer', zeestraat: 'zeestraat', eiland: 'eiland', schiereiland: 'schiereiland', gebergte: 'gebergte', woestijn: 'woestijn', dijk: 'dijk', streek: 'gebied' }[soortVan(it)] || '';
 }
-function soortNaam(it) { const w = soortWoord(it); return w ? w.charAt(0).toUpperCase() + w.slice(1) : (CATNAAM[it.c] || ''); }
+function soortNaam(it) {
+  let w = soortWoord(it);
+  if (w === 'stad') w = 'plaats';   // ook dorpen als Giethoorn en Volendam
+  if (w === 'hoofdstad' && R.set && /^nl-0/.test(R.set.id) && it.id !== 'plaats:nl:amsterdam') w = 'plaats';   // groep 4 leert alleen: Amsterdam is de hoofdstad
+  return w ? w.charAt(0).toUpperCase() + w.slice(1) : (CATNAAM[it.c] || ''); }
 // Twee plekken met dezelfde naam (de provincie en de stad Groningen, de staat en de stad Washington): zeg welke je bedoelt.
 function vraagNaam(it, g) {
   const dubbel = Object.keys(g.items).some(x => x !== it.id && g.items[x].n === it.n);
@@ -179,6 +183,8 @@ function opties(id) {
   const alle = Object.keys(I);
   const afst = x => { const p = plekVan(I[x]); return (p[0] - x0) ** 2 + (p[1] - y0) ** 2; };
   const dichtbij = (lijst, n) => lijst.sort((a, b) => afst(a) - afst(b)).slice(0, n);
+  // groep 4 (Mijn eerste kaart): alleen plekken die het kind in deze set leert, ook als ze van een andere soort zijn
+  if (/^nl-0/.test(R.set.id)) return schud([id].concat(schud(R.set.items.filter(mag)).slice(0, 3)));
   // 1. zelfde soort uit deze set, aangevuld met dezelfde soort uit het hele gebied
   let pool = R.set.items.filter(x => mag(x) && soortVan(I[x]) === soort);
   if (pool.length < 6) pool = pool.concat(dichtbij(alle.filter(x => mag(x) && soortVan(I[x]) === soort && pool.indexOf(x) < 0), 6 - pool.length));
@@ -192,12 +198,12 @@ function vraagBenoemen(id) {
   const op = opties(id); R.opts = op;
   $('#pv').innerHTML = '<div class="kaart"><div class="vraag">Hoe heet de oranje plek?</div><p class="zacht klein" style="margin:8px 0 12px">' + esc(soortNaam(it)) + '</p><div class="opties">' + op.map(o => '<button class="optie" data-o="' + esc(o) + '">' + esc(R.g.items[o].n) + '</button>').join('') + '</div></div>';
   // Voorlezen aan (standaard in groep 3-4, of zelf gekozen): vraag en antwoorden voorlezen, met de Aoede-stem.
-  zeg('Hoe heet de oranje plek? ' + [...document.querySelectorAll('[data-o]')].map(b => 'Is het ' + b.textContent.trim() + '?').join(' '));   // elke keuze een eigen zin: zo kan de stem ze vooraf inlezen (tools/stem-zinnen.js)
+  zeg('Hoe heet de oranje plek? ' + [...document.querySelectorAll('[data-o]')].map(b => { const o = R.g.items[b.dataset.o]; return ww(o, 'Is het ', 'Zijn het ') + metLw(o) + '?'; }).join(' '));   // elke keuze een eigen zin: zo kan de stem ze vooraf inlezen (tools/stem-zinnen.js)
   document.querySelectorAll('[data-o]').forEach(b => b.onclick = () => {
     if (R.klaar) return; R.klaar = true; const goed = b.dataset.o === id;
     if (R.m === 'start') { R.gegeven = R.gegeven || {}; R.gegeven[R.i] = R.g.items[b.dataset.o].n; b.classList.add('gekozen'); return antwoord(goed, ''); }
     b.classList.add(goed ? 'goed' : 'fout'); if (!goed) document.querySelector('[data-o="' + CSS.escape(id) + '"]').classList.add('goed');
-    antwoord(goed, goed ? '' : 'Het is ' + esc(metLw(it)) + '.');
+    antwoord(goed, goed ? '' : ww(it, 'Het is ', 'Het zijn ') + esc(metLw(it)) + '.');
   });
   R.klaar = false;
 }
@@ -516,7 +522,7 @@ function waaromAanwijzen(id) {
     const goed = raak === id; KAART.flits(goed ? id : raak, goed); if (!goed) KAART.puls(id);
     KAART.doel(id); KAART.labels([{ id, tekst: it.n }]); piep(goed ? 'goed' : 'tik');
     const m = document.createElement('div'); m.className = 'melding ' + (goed ? 'goed' : 'fout');
-    m.innerHTML = goed ? '<b>Goed!</b> Dat is ' + esc(metLw(it)) + '.' : (raak ? 'Dat is ' + esc(metLw(R.g.items[raak])) + '. ' : '') + esc(metLw(it, true)) + ' is oranje gemaakt.';
+    m.innerHTML = goed ? '<b>Goed!</b> ' + ww(it, 'Dat is ', 'Dat zijn ') + esc(metLw(it)) + '.' : (raak ? ww(R.g.items[raak], 'Dat is ', 'Dat zijn ') + esc(metLw(R.g.items[raak])) + '. ' : '') + esc(metLw(it, true)) + ww(it, ' is', ' zijn') + ' oranje gemaakt.';
     $('#pv').appendChild(m); zeg(m.textContent);
     setTimeout(() => { if (R && R.m === 'waarom' && R.id === id) waaromVraag(id); }, goed ? 900 : 2200);
   };
@@ -547,8 +553,8 @@ if (typeof document !== 'undefined') document.addEventListener('keydown', e => {
 function vraagZet(id) {
   const it = R.g.items[id], ctx = context(R.g, R.set);   // landen en provincies blijven als grijze achtergrond staan, ook de gevraagde: geen gat dat het antwoord verraadt
   KAART.toon([], ctx); KAART.kleur(() => 'neutraal'); KAART.labels([]); KAART.wisExtra();
-  $('#pv').innerHTML = '<div class="kaart"><div class="vraag">Waar ligt <b>' + esc(vraagNaam(it, R.g)) + '</b>?</div><p class="zacht klein" style="margin:8px 0 0">' + esc(soortNaam(it)) + '. De kaart is leeg: tik zelf op de plek. Je kunt in- en uitzoomen.</p></div>';
-  zeg('Waar ligt ' + vraagNaam(it, R.g) + '? Tik op de kaart.');
+  $('#pv').innerHTML = '<div class="kaart"><div class="vraag">' + ww(it, 'Waar ligt', 'Waar liggen') + ' <b>' + esc(vraagNaam(it, R.g)) + '</b>?</div><p class="zacht klein" style="margin:8px 0 0">' + esc(soortNaam(it)) + '. De kaart is leeg: tik zelf op de plek. Je kunt in- en uitzoomen.</p></div>';
+  zeg(ww(it, 'Waar ligt ', 'Waar liggen ') + vraagNaam(it, R.g) + '? Tik op de kaart.');
   R.klaar = false;
   KAART.opTik = p => {
     if (R.klaar) return; R.klaar = true; KAART.opTik = null;
@@ -556,7 +562,7 @@ function vraagZet(id) {
     KAART.toon([id], ctx); KAART.flits(id, goed); if (!goed) KAART.puls(id);   // puls eerst: die maakt de extra laag leeg
     const q = it.v === 'punt' ? it.p : it.lp; if (!goed) el('line', { x1: p[0], y1: p[1], x2: q[0], y2: q[1], class: 'zetlijn', 'stroke-width': 2.5 * u, 'stroke-dasharray': (6 * u) + ' ' + (4 * u) }, KAART.lExtra);
     KAART.tikStip(p);
-    antwoord(goed, goed ? 'Precies goed: daar ligt ' + esc(metLw(it)) + '.' : bijna ? 'Je zat er dichtbij. ' + esc(metLw(it, true)) + ' ligt een stukje verderop, bij het oranje.' : esc(metLw(it, true)) + ' ligt bij het oranje. De stippellijn wijst van jouw tik naar de goede plek.');
+    antwoord(goed, goed ? 'Precies goed: daar ' + ww(it, 'ligt ', 'liggen ') + esc(metLw(it)) + '.' : bijna ? 'Je zat er dichtbij. ' + esc(metLw(it, true)) + ww(it, ' ligt', ' liggen') + ' een stukje verderop, bij het oranje.' : esc(metLw(it, true)) + ww(it, ' ligt', ' liggen') + ' bij het oranje. De stippellijn wijst van jouw tik naar de goede plek.');
   };
 }
 /* ===== Topo van de week: één korte gemengde ronde per week met plekken die het kind al kent (afwisselen en herhalen, geen toets) ===== */

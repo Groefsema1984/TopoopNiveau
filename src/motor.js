@@ -146,7 +146,16 @@ function spelTip(inv, naam, kl) {
 }
 // wat het kind typte, met de letters die te veel of anders waren doorgestreept
 function jijTip(inv, naam) { return spelTip(naam, String(inv).trim(), 'spelteveel'); }
-function metLw(it, hoofd) { const s = (it.lw ? it.lw + ' ' : '') + it.n; return hoofd ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+// Naam in een zin: met lidwoord ("de Donau"), en een deel tussen haakjes wordt gewone taal ("het eiland Ierland", "de provincie Namen").
+function metLw(it, hoofd) {
+  let n = it.n, lw = it.lw;
+  const m = /^(.*) \((eiland|schiereiland|gebied|provincie|deelstaat|België)\)$/.exec(n);
+  if (m) { if (m[2] === 'België') n = m[1] + ' in België'; else { n = m[2] + ' ' + m[1]; lw = /^(provincie|deelstaat)$/.test(m[2]) ? 'de' : 'het'; } }
+  if (/^landschap:/.test(it.id || '')) n = n.charAt(0).toLowerCase() + n.slice(1);   // soortnaam midden in een zin: "Wijs de duinen aan."
+  const s = (lw ? lw + ' ' : '') + n; return hoofd ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+}
+// Werkwoord dat past bij de naam: "De Alpen zijn oranje gemaakt", "Waar liggen de Waddeneilanden?"
+function ww(it, enk, mv) { return it && it.mv ? mv : enk; }
 let STEM = null, AC = null;
 function kiesStem() { try { const v = speechSynthesis.getVoices(); STEM = v.find(x => /^nl[-_]NL/i.test(x.lang)) || v.find(x => /^nl/i.test(x.lang)) || null; } catch (e) { } }
 try { speechSynthesis.onvoiceschanged = kiesStem; kiesStem(); } catch (e) { }

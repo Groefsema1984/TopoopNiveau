@@ -38,7 +38,7 @@ WAAROM = [
      'a': 'Het land is daar heel smal, dus schepen hoeven niet om Zuid-Amerika heen te varen.',
      'f': ['Er lag al een rivier die van de ene oceaan naar de andere stroomde.',
            'In Panama is de grond zo zacht dat graven er heel makkelijk ging.'],
-     'u': 'Panama ligt tussen de Atlantische en de Grote Oceaan. Zonder het Panamakanaal moet een schip helemaal om de zuidpunt van Zuid-Amerika heen. Met het kanaal scheelt dat duizenden kilometers.'},
+     'u': 'Panama ligt tussen de Atlantische Oceaan en de Stille Oceaan. Zonder het Panamakanaal moet een schip helemaal om de zuidpunt van Zuid-Amerika heen. Met het kanaal scheelt dat duizenden kilometers.'},
     {'id': 'land:JPN',
      'v': 'In Japan zijn heel vaak aardbevingen. Hoe komt dat?',
      'a': 'Japan ligt op een plek waar een paar aardplaten tegen en onder elkaar schuiven.',

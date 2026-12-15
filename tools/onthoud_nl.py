@@ -19,7 +19,7 @@ ONTHOUD = {
              'De Noordoostpolder ligt in Flevoland. Zeeuws-Vlaanderen ligt onder de Westerschelde, West-Friesland rond Hoorn.',
     'nl-3d': 'Van boven naar beneden: eerst de Waddenzee achter de eilanden. Dan de Afsluitdijk, het IJsselmeer en het Markermeer. '
              'In Zeeland ligt de Oosterschelde boven en de Westerschelde onder.',
-    'nl-3e': 'De Rijn komt bij Lobith ons land in. Daarna splitst hij zich in de Waal, de Neder-Rijn en de IJssel. '
+    'nl-3e': 'De Rijn komt bij Lobith ons land in. Daarna splitst hij zich in de Waal, de Nederrijn en de IJssel. '
              'De IJssel stroomt naar het noorden, de Waal naar het westen. De Maas komt uit het zuiden, door Limburg. '
              'Het Noordzeekanaal brengt schepen van Amsterdam naar zee. De Nieuwe Waterweg doet dat voor Rotterdam.',
     'nl-3g': 'Loop in gedachten van de kust naar het oosten. Eerst de duinen. Dan klei en veen in het lage westen en noorden. '

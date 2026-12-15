@@ -179,7 +179,7 @@ FEIT = {
     'Biddinghuizen': 'Hier ligt pretpark Walibi.',
     'Marknesse': 'Een dorp in de Noordoostpolder.',
     # Drenthe
-    'Emmen': 'De grootste stad van Drenthe, met dierenpark Wildlands.',
+    'Emmen': 'De grootste gemeente van Drenthe, met dierenpark Wildlands.',
     'Hoogeveen': 'Ontstaan als dorp waar turf werd gestoken.',
     'Meppel': 'Ligt in het zuidwesten van Drenthe.',
     'Coevorden': 'De oudste stad van Drenthe, met een vesting.',

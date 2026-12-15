@@ -10,12 +10,48 @@ NAAM_ID = {
     'land:CHN': 'China',
 }
 
+# Lidwoord (lw) voor plekken die het in een zin nodig hebben: "Wijs de Donau aan", "Dit is het Bodenmeer".
+# Alleen als de bouw zelf nog geen lidwoord gaf. Namen zonder lidwoord (Sicilië, Loch Ness, Vänern) staan er niet in.
+_DE = """Oostzee; Middellandse Zee; Zwarte Zee; Kaspische Zee; Noorse Zee; Golf van Biskaje; Ierse Zee; Adriatische Zee; Egeïsche Zee;
+Tyrreense Zee; Ionische Zee; Witte Zee; Botnische Golf; Finse Golf; Zee van Azov; Ligurische Zee; Straat van Gibraltar; Bosporus;
+Atlantische Oceaan; Noordelijke IJszee; Stille Oceaan; Indische Oceaan; Zuidelijke Oceaan; Caribische Zee; Golf van Mexico; Rode Zee;
+Perzische Golf; Arabische Zee; Golf van Bengalen; Zuid-Chinese Zee; Japanse Zee; Beringzee; Hudsonbaai; Golf van Guinee; Tasmanzee;
+Koraalzee; Gele Zee; Oost-Chinese Zee; Grote Meren;
+Schelde; Seine; Loire; Rhône; Garonne; Donau; Elbe; Oder; Weichsel; Theems; Po; Taag; Ebro; Douro; Dnjepr; Wolga; Don; Dnjestr; Moezel;
+Main; Tiber; Weser; Shannon; Nijl; Amazone; Mississippi; Missouri; Jangtsekiang; Gele Rivier; Ganges; Indus; Kongo; Niger; Zambezi;
+Mekong; Ob; Jenisej; Lena; Murray; Paraná; Orinoco; Sint-Laurensrivier; Colorado; Rio Grande; Eufraat; Tigris; Yukon; Amoer; Brahmaputra;
+Alpen; Pyreneeën; Karpaten; Apennijnen; Oeral; Kaukasus; Dinarische Alpen; Ardennen; Vogezen; Jura; Harz; Schotse Hooglanden; Tatra;
+Pindus; Himalaya; Andes; Rocky Mountains; Appalachen; Drakensbergen; Tiensjan; Hindoekoesj; Zuidelijke Alpen;
+Sahara; Gobi; Kalahari; Namib; Arabische woestijn; Atacama; Grote Victoriawoestijn; Tharwoestijn; Sahel; Pampa; Great Plains; Poesta;
+Donaudelta; Rivièra; Balkan; Krim; Peloponnesos; Hoorn van Afrika; Balearen; Faeröer; Shetlandeilanden; Orkney-eilanden; Hebriden;
+Lofoten; Azoren; Cycladen; Hawaï-eilanden; Antillen;
+Verenigde Staten; Filipijnen; Verenigde Arabische Emiraten; Centraal-Afrikaanse Republiek; Dominicaanse Republiek; Bahama's; Maldiven;
+Seychellen; Comoren; Marshalleilanden; Salomonseilanden; Westelijke Sahara"""
+_HET = """Kattegat; Skagerrak; Kanaal; Bodenmeer; Meer van Genève; Gardameer; Comomeer; Ladogameer; Onegameer; Balatonmeer; Peipusmeer;
+Saimaameer; Victoriameer; Tanganyikameer; Malawimeer; Baikalmeer; Titicacameer; Tsjaadmeer; Aralmeer; Grote Berenmeer;
+Scandinavisch Hoogland; Balkangebergte; Ertsgebergte; Centraal Massief; Cantabrisch Gebergte; Atlasgebergte;
+Groot Australisch Scheidingsgebergte; Hoogland van Tibet; Ethiopisch Hoogland; Amazonegebied; Congobekken; Iberisch Schiereiland;
+Scandinavisch Schiereiland; Arabisch Schiereiland; Verenigd Koninkrijk; Brussels Hoofdstedelijk Gewest"""
+LW = {n.strip(): 'de' for n in _DE.split(';')}
+LW.update({n.strip(): 'het' for n in _HET.split(';')})
+# Meervoud: "De Alpen zijn oranje gemaakt", "Dit zijn de Waddeneilanden".
+MV = set(n.strip() for n in """Waddeneilanden; Duinen; Hogere zandgronden; Grote Meren; Alpen; Pyreneeën; Karpaten; Apennijnen; Dinarische Alpen;
+Ardennen; Vogezen; Schotse Hooglanden; Rocky Mountains; Appalachen; Drakensbergen; Zuidelijke Alpen; Great Plains; Balearen; Faeröer;
+Shetlandeilanden; Orkney-eilanden; Hebriden; Lofoten; Azoren; Cycladen; Hawaï-eilanden; Antillen; Verenigde Staten; Filipijnen;
+Verenigde Arabische Emiraten; Bahama's; Maldiven; Seychellen; Comoren; Marshalleilanden; Salomonseilanden""".split(';'))
+# Hernoemen op naam (lidwoord uit de naam halen); de oude vorm blijft goed bij typen
+NAAM_NAAM = {'Het Kanaal': 'Kanaal'}
+
+# Zeeën die een deel zijn van een grotere zee: de grote zee is dan geen 'fout' antwoord (Oostzee bij de Botnische Golf).
+OV_NAAM = {'Oostzee': ['Botnische Golf', 'Finse Golf'], 'Noordzee': ['Waddenzee'],
+           'Middellandse Zee': ['Ligurische Zee', 'Tyrreense Zee', 'Adriatische Zee', 'Ionische Zee', 'Egeïsche Zee']}
+
 # naam -> andere schrijfwijzen die ook goed zijn bij typen (hoofdletters, accenten, streepjes en spaties maken al niet uit,
 # en een deel tussen haakjes mag je weglaten)
 ALT = {
     # Nederland
     "'s-Hertogenbosch": ['Den Bosch'], 'Den Haag': ["'s-Gravenhage"], 'Friesland': ['Fryslân'], 'Biesbosch': ['Biesbos'],
-    'Neder-Rijn': ['Nederrijn'], 'Amsterdam-Rijnkanaal': ['Amsterdam-Rijn-kanaal'], 'West-Friesland': ['Westfriesland'],
+    'Nederrijn': ['Neder-Rijn'], 'Amsterdam-Rijnkanaal': ['Amsterdam-Rijn-kanaal'], 'West-Friesland': ['Westfriesland'],
     'Zaandam': ['Zaanstad'], 'Den Burg': ['Den Burg (Texel)'],
     # landen
     'Belarus': ['Wit-Rusland'], 'Moldavië': ['Moldova'], 'Myanmar': ['Birma', 'Burma'], 'Eswatini': ['Swaziland'],
@@ -72,6 +108,15 @@ def afwerken(items, lagen):
         if i in items:
             items[i]['n'] = n
     for it in items.values():
+        if it['n'] in NAAM_NAAM:
+            oud = it['n']
+            it['n'] = NAAM_NAAM[oud]
+            it['alt'] = [a for a in (it.get('alt') or []) if a != it['n']] + [oud]
+        if not it.get('lw') and it['n'] in LW and it.get('c') not in ('plaats', 'hoofdstad'):
+            it['lw'] = LW[it['n']]
+        if it['n'] in MV:
+            it['mv'] = 1
+    for it in items.values():
         extra = [a for a in ALT.get(it['n'], []) if a not in (it.get('alt') or [])]
         if extra:
             it['alt'] = (it.get('alt') or []) + extra
@@ -97,6 +142,15 @@ def afwerken(items, lagen):
                         continue
                     if p.intersection(q).area > 0.25 * min(p.area, q.area):
                         ov.setdefault(ids[a], set()).add(ids[b]); ov.setdefault(ids[b], set()).add(ids[a])
+    op_naam = {}
+    for i, it in items.items():
+        op_naam.setdefault(it['n'], []).append(i)
+    for groot, delen in OV_NAAM.items():
+        for g in op_naam.get(groot, []):
+            for d in delen:
+                for i in op_naam.get(d, []):
+                    if i != g:
+                        ov.setdefault(g, set()).add(i); ov.setdefault(i, set()).add(g)
     for i, s in ov.items():
-        items[i]['ov'] = sorted(s)
+        items[i]['ov'] = sorted(set(items[i].get('ov') or []) | s)
     return ov

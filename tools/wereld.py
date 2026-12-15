@@ -42,7 +42,7 @@ landen['RUS']['g'], landen['UKR']['g'] = bouw.krim_bij_oekraine(landen['RUS']['g
 from feiten_eu import LAND as FEIT_LAND, HOOFDSTAD as FEIT_HFD   # Europese landen en hoofdsteden: zelfde zin als op de Europakaart
 from feiten_wereld import LAND as FEIT_WERELD, STAAT as FEIT_STAAT
 TIPS = {'RUS': 'Het grootste land ter wereld, in Europa én Azië.', 'CAN': 'Het op een na grootste land ter wereld.', 'CHN': 'Het land met de Chinese Muur.',
-        'BRA': 'Het grootste land van Zuid-Amerika, met het Amazonegebied.', 'AUS': 'Een land dat ook een heel werelddeel vult.', 'EGY': 'Het land van de piramides en de Nijl.',
+        'BRA': 'Het grootste land van Zuid-Amerika, met het Amazonegebied.', 'AUS': 'Het grootste land van Oceanië. Het is ook een heel continent.', 'EGY': 'Het land van de piramides en de Nijl.',
         'SUR': 'Hier spreken ze ook Nederlands.', 'IND': 'Een driehoek die in de Indische Oceaan steekt.', 'GRL': 'Het grootste eiland ter wereld, hoort bij Denemarken.',
         'ABW': 'Een land binnen het Koninkrijk der Nederlanden, net als Curaçao en Sint Maarten. Geen lid van de Verenigde Naties.',
         'CUW': 'Een land binnen het Koninkrijk der Nederlanden, net als Aruba en Sint Maarten. Geen lid van de Verenigde Naties.',
@@ -160,7 +160,7 @@ RIV = [('nijl', 'Nijl', ['Nile', 'White Nile', 'Albert Nile', 'Victoria Nile', '
        ('ob', 'Ob', ['Ob'], None, box(60, 45, 90, 70)), ('jenisej', 'Jenisej', ['Yenisey'], None, None), ('lena', 'Lena', ['Lena'], None, box(100, 50, 135, 75)),
        ('murray', 'Murray', ['Murray'], None, box(135, -40, 155, -25)), ('parana', 'Paraná', ['Paraná'], None, None), ('orinoco', 'Orinoco', ['Orinoco'], None, None),
        ('sint-laurens', 'Sint-Laurensrivier', ['St. Lawrence'], None, None), ('colorado', 'Colorado', ['Colorado'], 'Stroomt door de Grand Canyon.', box(-120, 30, -100, 45)),
-       ('rio-grande', 'Rio Grande', ['Rio Grande'], 'De grens tussen de Verenigde Staten en Mexico.', box(-110, 24, -95, 40)), ('eufraat', 'Eufraat', ['Euphrates'], None, None),
+       ('rio-grande', 'Rio Grande', ['Rio Grande'], 'Vormt een deel van de grens tussen de Verenigde Staten en Mexico.', box(-110, 24, -95, 40)), ('eufraat', 'Eufraat', ['Euphrates'], None, None),
        ('tigris', 'Tigris', ['Tigris'], None, None), ('donau', 'Donau', ['Danube', 'Donau'], None, None), ('wolga', 'Wolga', ['Volga'], None, None), ('rijn', 'Rijn', ['Rhine', 'Rhein', 'Rhin'], None, None),
        ('yukon', 'Yukon', ['Yukon'], None, None), ('amoer', 'Amoer', ['Amur', 'Heilong Jiang'], None, None), ('brahmaputra', 'Brahmaputra', ['Brahmaputra', 'Yarlung'], None, None)]
 riv_ids = []
@@ -179,7 +179,7 @@ ZEE = [('middellandse-zee', 'Middellandse Zee', ['Mediterranean Sea']), ('caribi
        ('oostzee', 'Oostzee', ['Baltic Sea']), ('hudsonbaai', 'Hudsonbaai', ['Hudson Bay']), ('golf-van-guinee', 'Golf van Guinee', ['Gulf of Guinea']), ('tasmanzee', 'Tasmanzee', ['Tasman Sea']),
        ('koraalzee', 'Koraalzee', ['Coral Sea'], 'Hier ligt het Groot Barrièrerif.'), ('gele-zee', 'Gele Zee', ['Yellow Sea']), ('oost-chinese-zee', 'Oost-Chinese Zee', ['East China Sea'])]
 zee_ids = [gb.poly('zee:' + z[0], z[1], 'zee', bouw.zee_geom(z[2]), 0.4, tip=z[3] if len(z) > 3 else None) for z in ZEE]
-MEER = [('grote-meren', 'Grote Meren', ['Lake Superior', 'Lake Michigan', 'Lake Huron', 'Lake Erie', 'Lake Ontario'], 'Vijf grote meren op de grens van de VS en Canada.'),
+MEER = [('grote-meren', 'Grote Meren', ['Lake Superior', 'Lake Michigan', 'Lake Huron', 'Lake Erie', 'Lake Ontario'], 'Vijf grote meren tussen de VS en Canada. Vier liggen op de grens.'),
         ('victoriameer', 'Victoriameer', ['Lake Victoria'], 'Het grootste meer van Afrika.'), ('tanganyikameer', 'Tanganyikameer', ['Lake Tanganyika']), ('malawimeer', 'Malawimeer', ['Lake Malawi']),
         ('baikalmeer', 'Baikalmeer', ['Lake Baikal'], 'Het diepste meer ter wereld.'), ('titicacameer', 'Titicacameer', ['Lago Titicaca']), ('tsjaadmeer', 'Tsjaadmeer', ['Lake Chad']),
         ('aralmeer', 'Aralmeer', ['North Aral Sea', 'South Aral Sea'], 'Een meer dat steeds kleiner wordt.'), ('grote-berenmeer', 'Grote Berenmeer', ['Great Bear Lake'])]
