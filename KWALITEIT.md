@@ -1,5 +1,7 @@
 # Kwaliteit van de inhoud
 
+> **Kwaliteitspoort (vaste regel Sander 15-12):** nieuw materiaal moet voldoen aan de normen in `/mnt/project-files/onderwijskwaliteit/KWALITEITSNORMEN-NIEUW.md` (gedeelde projectmap). Nieuw werk gaat pas live na een groene keuring door thread 16 (Onderwijskwaliteit); daarna volgt pas de kaart voor Sander. De monitor meet alle vakken elke maandag om 05:05.
+
 Kwaliteit staat op één. Elke vraag, elk antwoord, elke uitleg en elke knop moet kloppen: inhoudelijk, didactisch en in correct Nederlands (bij Engels: correct Brits Engels). Dit document geldt voor elke Op Niveau-app, nu en in de toekomst. Een nieuwe app krijgt deze map en dit bestand vanaf de eerste versie.
 
 ## 1. Automatische taalcheck (bij elke wijziging)
