@@ -162,10 +162,13 @@ try { speechSynthesis.onvoiceschanged = kiesStem; kiesStem(); } catch (e) { }
 // voorlezen alleen met de stem Aoede (aoede.js, via de server van Op Niveau); NOOIT de computerstem (vaste regel Sander 12-12).
 // alleenApparaat: tekst met iets persoonlijks gaat nooit naar de server, en wordt dus niet voorgelezen.
 // Voorlezen staat standaard UIT (Sander 12-12: "ik kan zelf lezen"); aan met de knop Voorlezen bovenin of de dyslexiemodus.
-function zeg(t, alleenApparaat) { if (!S.voorlees || alleenApparaat) return;
+// Uitspraak voor de stem (op het scherm blijft de gewone naam): Sander koos 15-12 "Sertogenbosch".
+const UITSPRAAK = [[/'s-Hertogenbosch/g, 'Sertogenbosch']];
+function uitspraak(t) { return UITSPRAAK.reduce((s, [r, v]) => s.replace(r, v), String(t)); }
+function zeg(t, alleenApparaat) { if (!S.voorlees || alleenApparaat) return; t = uitspraak(t);
   if (typeof aoedeLees === 'function') aoedeLees([{ taal: 'nl', t }], { tempo: .92, aoedeTempo: 1, stem: () => STEM }); }
 // knop "Lees voor": leest altijd voor, ook als Voorlezen uit staat (het kind kiest er zelf voor)
-function zegNu(t) { if (typeof aoedeLees === 'function') aoedeLees([{ taal: 'nl', t }], { tempo: .92, aoedeTempo: 1, stem: () => STEM }); }
+function zegNu(t) { t = uitspraak(t); if (typeof aoedeLees === 'function') aoedeLees([{ taal: 'nl', t }], { tempo: .92, aoedeTempo: 1, stem: () => STEM }); }
 function piep(s) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const t = AC.currentTime, n = s === 'goed' ? [660, 990] : s === 'ster' ? [523, 659, 784, 1047] : s === 'tik' ? [880] : [300, 220]; n.forEach((f, i) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = s === 'fout' ? 'triangle' : 'sine'; o.frequency.value = f; g.gain.setValueAtTime(.0001, t + i * .08); g.gain.exponentialRampToValueAtTime(.14, t + i * .08 + .02); g.gain.exponentialRampToValueAtTime(.0001, t + i * .08 + .2); o.connect(g); g.connect(AC.destination); o.start(t + i * .08); o.stop(t + i * .08 + .22); }); } catch (e) { } }
 function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2400); }
 const $ = s => document.querySelector(s);

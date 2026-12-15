@@ -13,8 +13,8 @@ const pak = naam => {   // function naam(...) { ... } of const NAAM = ...; uit d
   return bron.slice(i, j + 1);
 };
 const CATS = eval(bron.match(/const CATS = (\[[\s\S]*?\n\]);/)[1]);
-const F = new Function('CATS', ['const CATNAAM = Object.fromEntries(CATS);', ...['SOORT_EILAND', 'SOORT_SCHIER', 'SOORT_BERG', 'SOORT_WOESTIJN', 'metLw', 'ww', 'soortVan', 'soortWoord', 'vraagNaam'].map(pak),
-  'return { metLw, ww, soortWoord, vraagNaam };'].join('\n'))(CATS);
+const F = new Function('CATS', ['const CATNAAM = Object.fromEntries(CATS);', ...['SOORT_EILAND', 'SOORT_SCHIER', 'SOORT_BERG', 'SOORT_WOESTIJN', 'UITSPRAAK', 'uitspraak', 'metLw', 'ww', 'soortVan', 'soortWoord', 'vraagNaam'].map(pak),
+  'return { uitspraak, metLw, ww, soortWoord, vraagNaam };'].join('\n'))(CATS);
 const motor = fs.readFileSync(path.join(root, 'src', 'motor.js'), 'utf8');
 const RICHT = eval(motor.match(/const GROEP_RICHTLIJN = (\[[\s\S]*?\]\]);/)[1]);
 const groepVan = id => { const r = (RICHT.find(([re]) => re.test(id)) || [0, 'brugklas'])[1], m = r.match(/\d+/); return m ? +m[0] : 9; };
@@ -22,7 +22,7 @@ const lees = f => { let d; new Function('TOPO_DATA', fs.readFileSync(path.join(r
 // zelfde splitsing als aoedeZinnen in src/aoede.js; aoedeUrl slaat zinnen over van meer dan 300 tekens of zonder letter/cijfer
 const zinnen = t => String(t).replace(/([.!?])\s+/g, '$1\n').split('\n').map(z => z.trim()).filter(z => z && z.length <= 300 && /[A-Za-zÀ-ÿ0-9]/.test(z));
 const tel = new Map();
-const voeg = (t, groep) => zinnen(t).forEach(z => { const o = tel.get(z); if (o) { o.n++; o.groep = Math.min(o.groep, groep); } else tel.set(z, { n: 1, groep }); });
+const voeg = (t, groep) => zinnen(F.uitspraak(t)).forEach(z => { const o = tel.get(z); if (o) { o.n++; o.groep = Math.min(o.groep, groep); } else tel.set(z, { n: 1, groep }); });
 let laagsteGroep = 9;
 for (const f of ['nl', 'eu', 'wereld']) {
   const d = lees(f), I = d.items, groepItem = {};
