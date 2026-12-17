@@ -1,4 +1,4 @@
-const BOUW = '6faa0fd84b';
+const BOUW = '9626602721';
 // ===== Op Niveau-app (App Store en Google Play) · © 2026 Op Niveau =====
 // De winkel-app zet "OpNiveauApp" in de user-agent. Dan: geen uitleg over het beginscherm, geen betaalknoppen (inStoreApp),
 // een knop terug naar alle vakken, en na het koppelen terug naar op-niveau.nl (zo koppelt één link alle vakken achter elkaar).
@@ -484,12 +484,21 @@ function klank(s) {
 }
 function naamAfstand(x, naam) { return Math.min(lev(x, norm(naam)), lev(x, norm(zonderHaakjes(naam))), lev(klank(x), klank(naam)), lev(klank(x), klank(zonderHaakjes(naam)))); }
 function spelRuimte(naam) { const L = klank(zonderHaakjes(naam)).length; return L >= 4 ? Math.max(1, Math.floor(L / 4)) : L >= 3 && norm(naam).length >= 4 ? 1 : 0; }
-// Een lidwoord voor de naam mag ("de Noordzee", "het IJsselmeer"): eerst zonder lidwoord proberen als het anders niet goed is.
+// Een lidwoord voor de naam mag ("de Noordzee", "het IJsselmeer"), en ook de vorm van de knop en de stem
+// ("het eiland Ierland", "de provincie Antwerpen", "Luxemburg in België"). Eerst kijken we naar wat er staat
+// (zo blijft "De Bilt" of "Den Haag" goed), daarna zonder lidwoord en soortwoord; het beste oordeel telt (checkronde 17-12).
+function zonderLw(inv, it) {
+  let s = String(inv).trim().replace(/^(de|het|een|'t)\s+/i, '');
+  const m = it && /^(.*) \((eiland|schiereiland|gebied|provincie|deelstaat|België)\)$/.exec(it.n);
+  if (m && m[2] === 'België') s = s.replace(/\s+in\s+belgi[eë]$/i, '');
+  else if (m) s = s.replace(new RegExp('^' + m[2] + '\\s+', 'i'), '');
+  return s;
+}
 function keur(inv, it, g) {
   const r = keurNaam(inv, it, g); if (r === 'goed' || r === 'leeg') return r;
-  const z = String(inv).replace(/^\s*(de|het|'t)\s+/i, '');
-  if (z !== String(inv) && z.trim()) { const r2 = keurNaam(z, it, g); if (r2 === 'goed' || r2 === 'bijna') return r2; }
-  return r;
+  const z = zonderLw(inv, it); if (z === String(inv).trim() || !z) return r;
+  const r2 = keurNaam(z, it, g), rang = ['leeg', 'fout', 'bijna', 'goed'];
+  return rang.indexOf(r2) > rang.indexOf(r) ? r2 : r;
 }
 function keurNaam(inv, it, g) {
   const x = norm(zonderHaakjes(inv)); if (!x) return 'leeg';
@@ -503,7 +512,7 @@ function keurNaam(inv, it, g) {
   return 'bijna';
 }
 // de schrijfwijze die het meest lijkt op wat het kind typte (bij Kief: Kiev, niet Kyiv)
-function besteNaam(inv, it) { inv = String(inv).replace(/^\s*(de|het|'t)\s+/i, ''); const x = norm(zonderHaakjes(inv)); let b = it.n, bd = Infinity; for (const n of [it.n].concat(it.alt || [])) { const d = naamAfstand(x, n); if (d < bd) { bd = d; b = n; } } return zonderHaakjes(b); }
+function besteNaam(inv, it) { inv = zonderLw(inv, it); const x = norm(zonderHaakjes(inv)); let b = it.n, bd = Infinity; for (const n of [it.n].concat(it.alt || [])) { const d = naamAfstand(x, n); if (d < bd) { bd = d; b = n; } } return zonderHaakjes(b); }
 // spellingstip: de letters die het kind anders schreef, krijgen een kleur
 function spelTip(inv, naam, kl) {
   const a = Array.from(naam), b = Array.from(String(inv)); const k = c => norm(c) || c.toLowerCase();
@@ -1207,7 +1216,7 @@ function volgende() {
 // Alleen bij plekken die het kind al kent, en altijd aanwijzen of typen: nooit meerkeuze.
 function kopVorm(id) {
   const I = R.g.items, it = I[id];
-  if (it.hv && I[it.hv]) return ['hv-aan', 'hv-schr', 'vh-schr'][Math.floor(Math.random() * 3)];
+  if (it.hv && I[it.hv]) { const v = /^nl-4-/.test(R.set.id) ? ['hv-aan', 'hv-schr'] : ['hv-aan', 'hv-schr', 'vh-schr']; return v[Math.floor(Math.random() * v.length)]; }   // in een provinciese set is de provincie altijd de setnaam
   if (it.in && I[it.in] && it.c === 'plaats' && !/^nl-4-/.test(R.set.id)) return 'in-schr';   // in een provinciese set is het antwoord altijd de setnaam
   return null;
 }
@@ -1325,7 +1334,7 @@ function soortNaam(it) {
 const HET_WOORD = /^(land|eiland|eilanden|schiereiland|gebied|gebergte|hoogland|meer|kanaal|werelddeel|landschap|gewest)$/;
 function vraagNaam(it, g) {
   const dubbel = Object.keys(g.items).some(x => x !== it.id && g.items[x].n === it.n);
-  const w = soortWoord(it);
+  const w = soortWoord(it) === 'hoofdstad' ? 'stad' : soortWoord(it);   // 'de stad Luxemburg', niet 'de hoofdstad Luxemburg'
   return dubbel && w ? (HET_WOORD.test(w) ? 'het ' : 'de ') + w + ' ' + it.n : metLw(it);
 }
 function plekVan(it) { return it.v === 'punt' ? it.p : it.lp; }
@@ -1348,8 +1357,8 @@ function opties(id) {
   if (kies.length < 3 && soort !== 'buurland') kies = kies.concat(dichtbij(alle.filter(x => mag(x) && I[x].c === it.c && kies.indexOf(x) < 0), 3 - kies.length));
   return schud([id].concat(kies));
 }
-// Op een knop: de naam zonder technische haakjes ("Ierland (eiland)" -> "Eiland Ierland"), landschap met kleine letter blijft hoofdletter op de knop
-function knopNaam(it) { return /\(/.test(it.n) ? metLw(it, true).replace(/^(De|Het) /, '').replace(/^./, c => c.toUpperCase()) : it.n; }
+// Op een knop: de naam zonder technische haakjes ("Ierland (eiland)" -> "het eiland Ierland"); landschappen houden hun hoofdletter op de knop
+function knopNaam(it) { return /\(/.test(it.n) ? metLw(it) : it.n; }   // zelfde vorm als de stem: 'het eiland Sri Lanka', 'de provincie Antwerpen'
 // Voorgelezen keuze: "Is het de Noordzee?", "Zijn het de Alpen?", "Is dit het Verenigd Koninkrijk?" (geen 'het het')
 function keuzeZin(o) { const l = metLw(o); return (o.mv ? 'Zijn het ' : /^het /.test(l) ? 'Is dit ' : 'Is het ') + l + '?'; }
 function vraagBenoemen(id) {
@@ -1376,7 +1385,7 @@ function vraagSchrijven(id, opt) {
     if (R.klaar) return; const kIt = R.kop && it.kalt ? Object.assign({}, it, { alt: (it.alt || []).concat(it.kalt) }) : it;   // koppelvraag: Engeland bij Londen, Kaapstad bij Zuid-Afrika
     const k = opgeven ? 'fout' : keur(inv.value, kIt, R.g); if (k === 'leeg') { inv.focus(); return; }
     R.klaar = true; inv.disabled = true; const goed = k === 'goed' || k === 'bijna'; inv.classList.add(goed ? 'goed' : 'fout');
-    if (k === 'bijna') { const naam = besteNaam(inv.value, it); return antwoord(true, 'Je weet de plek. Let op de spelling: jij schreef ' + jijTip(inv.value, naam) + ', het is <b>' + spelTip(inv.value, naam) + '</b>.', naam); }
+    if (k === 'bijna') { const naam = besteNaam(inv.value, it), kaal = zonderLw(inv.value, it); return antwoord(true, 'Je weet de plek. Let op de spelling: jij schreef ' + jijTip(kaal, naam) + ', het is <b>' + spelTip(kaal, naam) + '</b>.', naam); }
     antwoord(goed, goed ? '' : 'Het is <b>' + esc(it.n) + '</b>.');
   };
   $('#ok').onclick = () => ok(false); $('#weet').onclick = () => ok(true); inv.addEventListener('keydown', e => { if (e.key === 'Enter') ok(false); });
@@ -1388,7 +1397,7 @@ function rondeEinde() {
   KAART.doel(null); KAART.wisExtra(); KAART.labels([]); kleurNu();
   const fout = [...new Set(R.fout)];
   $('#pv').innerHTML = '<div class="kaart"><span class="eyebrow">Ronde klaar</span><h2 style="font-size:32px;margin:6px 0">' + pct + '% goed</h2><p>+' + R.pt + ' punten.' + (R.m === 'waarom' ? ' Lees bij een foute vraag de uitleg nog eens.' : ' Je kent nu ' + pctGekend(R.set.items) + '% van ' + esc(R.set.naam) + '.') + '</p>' + (R.m === 'waarom' ? '' : balk(R.set.items)) +
-    (fout.length ? '<p class="klein" style="margin:12px 0 6px">Nog even oefenen:</p><div class="lijst">' + fout.map(i => '<span>' + esc(R.g.items[i].n) + '</span>').join('') + '</div>' : '') +
+    (fout.length ? '<p class="klein" style="margin:12px 0 6px">Nog even oefenen:</p><div class="lijst">' + fout.map(i => '<span>' + esc(knopNaam(R.g.items[i])) + '</span>').join('') + '</div>' : '') +
     '<div class="rij" style="margin-top:14px"><button class="knop" id="nog">Nog een ronde</button><button class="knop zacht" id="kies">Ander spel</button></div></div>';
   $('#nog').onclick = () => startSpel(R.g, R.set, R.m); $('#kies').onclick = () => terugNaarSet(R.g, R.set);
   zeg(pct >= 80 ? 'Super gedaan!' : 'Goed geoefend!'); sterFeest();
@@ -1463,7 +1472,7 @@ function sterFeest(klaar) {
 function ontdekken() {
   const g = R.g, set = R.set; const gezien = new Set();
   $('#pv').innerHTML = '<div class="kaart"><div class="vraag">Tik op een plek.</div><p class="zacht klein" style="margin:8px 0 0">Je hoort en ziet hoe hij heet. Ontdek alle ' + set.items.length + ' plekken.</p></div><div class="kaart" id="info" hidden></div><div class="kaart"><span class="eyebrow">Ontdekt</span><div class="lijst" id="ontd" style="margin-top:8px"></div></div>';
-  const lijst = () => { $('#ontd').innerHTML = set.items.map(i => '<span class="' + (gezien.has(i) ? 'ok' : '') + '">' + (gezien.has(i) ? esc(g.items[i].n) : '?') + '</span>').join(''); };
+  const lijst = () => { $('#ontd').innerHTML = set.items.map(i => '<span class="' + (gezien.has(i) ? 'ok' : '') + '">' + (gezien.has(i) ? esc(knopNaam(g.items[i])) : '?') + '</span>').join(''); };
   lijst();
   KAART.opTik = p => {
     const id = KAART.raak(p, set.items); if (!id) return; const it = g.items[id]; piep('tik'); zeg(metLw(it, true));
@@ -1499,7 +1508,7 @@ function puzzel() {
   const g = R.g, set = R.set; const ids = schud(set.items).slice(0, Math.min(10, set.items.length)); R.qs = ids; const goed = new Set(); let fouten = 0;
   KAART.labels(ids.map((id, i) => ({ id, tekst: '•' })));
   const teken = () => {
-    $('#pv').innerHTML = '<div class="kaart"><div class="vraag">Sleep elke naam naar de goede plek.</div><p class="zacht klein" style="margin:8px 0 12px">' + goed.size + ' van de ' + ids.length + ' goed</p><div class="chips">' + ids.filter(i => !goed.has(i)).map(i => '<button class="sleep" data-s="' + esc(i) + '">' + esc(g.items[i].n) + '</button>').join('') + '</div></div>';
+    $('#pv').innerHTML = '<div class="kaart"><div class="vraag">Sleep elke naam naar de goede plek.</div><p class="zacht klein" style="margin:8px 0 12px">' + goed.size + ' van de ' + ids.length + ' goed</p><div class="chips">' + ids.filter(i => !goed.has(i)).map(i => '<button class="sleep" data-s="' + esc(i) + '">' + esc(knopNaam(g.items[i])) + '</button>').join('') + '</div></div>';
     document.querySelectorAll('[data-s]').forEach(c => c.addEventListener('pointerdown', e => sleep(e, c)));
     if (goed.size === ids.length) {
       const pct = Math.round(100 * ids.length / (ids.length + fouten)); const k = set.id + ':puz'; S.best[k] = Math.max(S.best[k] || 0, pct); rondeKlaar(); bewaar();
@@ -1561,8 +1570,8 @@ function toetsUitslag(eerste) {
   if (eerste) for (const id of fout) KAART.flits(id, false);
   const jij = i => R.ant[i] ? ' <span class="zacht">(jij: ' + esc(R.ant[i]) + ')</span>' : '';
   $('#pv').innerHTML = '<div class="kaart"><span class="eyebrow">Toets klaar</span><div class="rij" style="margin:6px 0"><span style="font:800 52px var(--kop);color:var(--knop)">' + cijfer.toFixed(1).replace('.', ',') + '</span><div><h2>' + goed + ' van de ' + n + ' goed</h2><p class="zacht klein" style="margin:0">' + (gehaald ? 'Gehaald! Je krijgt een stempel.' : 'Bij 80% goed heb je hem gehaald.') + '</p></div></div>' +
-    (spel.length ? '<p class="klein" style="margin:10px 0 6px">Goed, want je weet de plek. Maar let op de spelling:</p><div class="lijst">' + spel.map(i => { const nm = besteNaam(R.ant[i], R.g.items[i]); return '<span class="ok">' + spelTip(R.ant[i], nm) + ' <span class="zacht">(jij: ' + jijTip(R.ant[i], nm) + ')</span></span>'; }).join('') + '</div>' : '') +
-    (fout.length ? '<p class="klein" style="margin:10px 0 6px">Deze waren fout:</p><div class="lijst">' + fout.map(i => '<span>' + esc(R.g.items[i].n) + jij(i) + '</span>').join('') + '</div>' : !spel.length ? '<div class="melding goed" style="margin-top:10px">Alles goed. Jij bent klaar voor de toets!</div>' : '') +
+    (spel.length ? '<p class="klein" style="margin:10px 0 6px">Goed, want je weet de plek. Maar let op de spelling:</p><div class="lijst">' + spel.map(i => { const nm = besteNaam(R.ant[i], R.g.items[i]), kaal = zonderLw(R.ant[i], R.g.items[i]); return '<span class="ok">' + spelTip(kaal, nm) + ' <span class="zacht">(jij: ' + jijTip(kaal, nm) + ')</span></span>'; }).join('') + '</div>' : '') +
+    (fout.length ? '<p class="klein" style="margin:10px 0 6px">Deze waren fout:</p><div class="lijst">' + fout.map(i => '<span>' + esc(knopNaam(R.g.items[i])) + jij(i) + '</span>').join('') + '</div>' : !spel.length ? '<div class="melding goed" style="margin-top:10px">Alles goed. Jij bent klaar voor de toets!</div>' : '') +
     '<div class="rij" style="margin-top:14px">' + (spel.length && !geoefend ? '<button class="knop" id="sp">Oefen de spelling</button>' : '') + (fout.length ? '<button class="knop' + (spel.length && !geoefend ? ' zacht' : '') + '" id="fo">Oefen je fouten</button>' : '') + '<button class="knop zacht" id="kies">Terug</button></div></div>';
   if (eerste) zeg('Je hebt ' + goed + ' van de ' + n + ' goed. Een ' + String(cijfer).replace('.', ' komma ') + '.' + (spel.length ? ' Let nog even op de spelling.' : ''));
   if ($('#sp')) $('#sp').onclick = () => spelRonde(0);
@@ -1574,7 +1583,7 @@ function spelRonde(i) {
   const spel = R.uit.spel; if (i >= spel.length) { R.uit.geoefend = true; toast('Spelling geoefend!'); return toetsUitslag(false); }
   const id = spel[i], it = R.g.items[id], naam = besteNaam(R.ant[id], it);
   KAART.doel(id); KAART.puls(id); KAART.labels([]);
-  $('#pv').innerHTML = '<div class="kaart"><span class="eyebrow">Spelling ' + (i + 1) + ' van ' + spel.length + '</span><div class="vraag" style="margin-top:6px">Jij schreef: <b>' + jijTip(R.ant[id], naam) + '</b></div><p style="margin:8px 0 0">Zo schrijf je het: <b>' + spelTip(R.ant[id], naam) + '</b></p><div id="sv"></div><button class="knop" id="vd" hidden>' + (i + 1 < spel.length ? 'Volgende' : 'Klaar') + '</button></div>';
+  $('#pv').innerHTML = '<div class="kaart"><span class="eyebrow">Spelling ' + (i + 1) + ' van ' + spel.length + '</span><div class="vraag" style="margin-top:6px">Jij schreef: <b>' + jijTip(zonderLw(R.ant[id], R.g.items[id]), naam) + '</b></div><p style="margin:8px 0 0">Zo schrijf je het: <b>' + spelTip(zonderLw(R.ant[id], R.g.items[id]), naam) + '</b></p><div id="sv"></div><button class="knop" id="vd" hidden>' + (i + 1 < spel.length ? 'Volgende' : 'Klaar') + '</button></div>';
   spelOefening($('#sv'), naam, () => { const b = $('#vd'); b.hidden = false; b.focus(); });
   $('#vd').onclick = () => spelRonde(i + 1);
 }

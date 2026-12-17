@@ -328,7 +328,7 @@ FEIT = {
     'eiland:indochina': 'Het schiereiland van Vietnam, Laos, Cambodja en Thailand.',
     'eiland:florida': 'Een schiereiland tussen de Atlantische Oceaan en de Golf van Mexico.',
     'eiland:yucatan': 'Een schiereiland in Mexico met oude steden van de Maya’s.',
-    'eiland:alaska-gebied': 'Een groot, koud schiereiland in het noordwesten van Noord-Amerika.',
+    'eiland:alaska-gebied': 'Een groot, koud gebied in het noordwesten van Noord-Amerika.',
     'eiland:hoorn-van-afrika': 'Het puntige oosten van Afrika, bij Somalië.',
     # ---------- deelstaten van Duitsland ----------
     'regio:de:saksen': 'Een deelstaat in het oosten, met de steden Dresden en Leipzig.',

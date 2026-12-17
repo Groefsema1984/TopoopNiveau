@@ -276,7 +276,7 @@ lagen = [
     {'nr': 5, 'naam': 'Dieper per land', 'sets': [
         gb.set_('eu-5-de-staten', 'Duitsland: deelstaten', deel['DEU'], 'De 16 deelstaten van Duitsland.'),
         gb.set_('eu-5-de', 'Duitsland: steden', dieper['DEU'], 'De bekende steden van Duitsland.'),
-        gb.set_('eu-5-be-prov', 'België: provincies', deel['BEL'], 'De provincies van België en het Brussels Gewest.'),
+        gb.set_('eu-5-be-prov', 'België: provincies en Brussel', deel['BEL'], 'De provincies van België en het Brussels Gewest.'),
         gb.set_('eu-5-be', 'België: steden', dieper['BEL'], 'De bekende steden van België.'),
         gb.set_('eu-5-fr', 'Frankrijk: steden', dieper['FRA'], 'De bekende steden van Frankrijk.'),
         gb.set_('eu-5-gb', 'Verenigd Koninkrijk: steden', dieper['GBR'], 'Steden in Engeland, Schotland, Wales en Noord-Ierland.'),

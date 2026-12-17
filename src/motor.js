@@ -118,12 +118,21 @@ function klank(s) {
 }
 function naamAfstand(x, naam) { return Math.min(lev(x, norm(naam)), lev(x, norm(zonderHaakjes(naam))), lev(klank(x), klank(naam)), lev(klank(x), klank(zonderHaakjes(naam)))); }
 function spelRuimte(naam) { const L = klank(zonderHaakjes(naam)).length; return L >= 4 ? Math.max(1, Math.floor(L / 4)) : L >= 3 && norm(naam).length >= 4 ? 1 : 0; }
-// Een lidwoord voor de naam mag ("de Noordzee", "het IJsselmeer"): eerst zonder lidwoord proberen als het anders niet goed is.
+// Een lidwoord voor de naam mag ("de Noordzee", "het IJsselmeer"), en ook de vorm van de knop en de stem
+// ("het eiland Ierland", "de provincie Antwerpen", "Luxemburg in België"). Eerst kijken we naar wat er staat
+// (zo blijft "De Bilt" of "Den Haag" goed), daarna zonder lidwoord en soortwoord; het beste oordeel telt (checkronde 17-12).
+function zonderLw(inv, it) {
+  let s = String(inv).trim().replace(/^(de|het|een|'t)\s+/i, '');
+  const m = it && /^(.*) \((eiland|schiereiland|gebied|provincie|deelstaat|België)\)$/.exec(it.n);
+  if (m && m[2] === 'België') s = s.replace(/\s+in\s+belgi[eë]$/i, '');
+  else if (m) s = s.replace(new RegExp('^' + m[2] + '\\s+', 'i'), '');
+  return s;
+}
 function keur(inv, it, g) {
   const r = keurNaam(inv, it, g); if (r === 'goed' || r === 'leeg') return r;
-  const z = String(inv).replace(/^\s*(de|het|'t)\s+/i, '');
-  if (z !== String(inv) && z.trim()) { const r2 = keurNaam(z, it, g); if (r2 === 'goed' || r2 === 'bijna') return r2; }
-  return r;
+  const z = zonderLw(inv, it); if (z === String(inv).trim() || !z) return r;
+  const r2 = keurNaam(z, it, g), rang = ['leeg', 'fout', 'bijna', 'goed'];
+  return rang.indexOf(r2) > rang.indexOf(r) ? r2 : r;
 }
 function keurNaam(inv, it, g) {
   const x = norm(zonderHaakjes(inv)); if (!x) return 'leeg';
@@ -137,7 +146,7 @@ function keurNaam(inv, it, g) {
   return 'bijna';
 }
 // de schrijfwijze die het meest lijkt op wat het kind typte (bij Kief: Kiev, niet Kyiv)
-function besteNaam(inv, it) { inv = String(inv).replace(/^\s*(de|het|'t)\s+/i, ''); const x = norm(zonderHaakjes(inv)); let b = it.n, bd = Infinity; for (const n of [it.n].concat(it.alt || [])) { const d = naamAfstand(x, n); if (d < bd) { bd = d; b = n; } } return zonderHaakjes(b); }
+function besteNaam(inv, it) { inv = zonderLw(inv, it); const x = norm(zonderHaakjes(inv)); let b = it.n, bd = Infinity; for (const n of [it.n].concat(it.alt || [])) { const d = naamAfstand(x, n); if (d < bd) { bd = d; b = n; } } return zonderHaakjes(b); }
 // spellingstip: de letters die het kind anders schreef, krijgen een kleur
 function spelTip(inv, naam, kl) {
   const a = Array.from(naam), b = Array.from(String(inv)); const k = c => norm(c) || c.toLowerCase();

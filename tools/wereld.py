@@ -150,7 +150,7 @@ EIL = [('groenland-eiland', 'Groenland (eiland)', 'GREENLAND'), ('madagaskar', '
        ('sumatra', 'Sumatra', 'SUMATRA'), ('java', 'Java', 'JAVA'), ('sri-lanka-eiland', 'Sri Lanka (eiland)', 'SRI LANKA'), ('tasmanie', 'Tasmanië', 'TASMANIA'),
        ('hawaii', 'Hawaï-eilanden', 'HAWAIIAN ISLANDS'), ('caraiben', 'Antillen', ['GREATER ANTILLES', 'LESSER ANTILLES']), ('vuurland', 'Vuurland', 'TIERRA DEL FUEGO'),
        ('baffineiland', 'Baffineiland', 'BAFFIN ISLAND'), ('arabisch-schiereiland', 'Arabisch Schiereiland', 'ARABIAN PENINSULA'), ('kamtsjatka', 'Kamtsjatka', 'KAMCHATKA PENINSULA'),
-       ('indochina', 'Indochina', 'INDOCHINA PENINSULA'), ('florida', 'Florida (schiereiland)', 'FLORIDA'), ('yucatan', 'Yucatán', 'PEN. DE YUCATÁN'), ('alaska-gebied', 'Alaska (schiereiland)', 'ALASKA'),
+       ('indochina', 'Indochina', 'INDOCHINA PENINSULA'), ('florida', 'Florida (schiereiland)', 'FLORIDA'), ('yucatan', 'Yucatán', 'PEN. DE YUCATÁN'), ('alaska-gebied', 'Alaska (gebied)', 'ALASKA'),
        ('hoorn-van-afrika', 'Hoorn van Afrika', 'SOMALI PENINSULA')]
 eil_ids = [regio('eiland:' + e[0], e[1], e[2]) for e in EIL]
 

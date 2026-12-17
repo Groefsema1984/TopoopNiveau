@@ -11,7 +11,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Taalcheck (spelling en grammatica met LanguageTool, zie KWALITEIT.md)
+      - name: LanguageTool-cache (voor de taalcheck, zie KWALITEIT.md)
         uses: actions/cache@v4
         with:
           path: tools/taalcheck/lt

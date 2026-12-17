@@ -40,7 +40,7 @@ Ardennen; Vogezen; Schotse Hooglanden; Rocky Mountains; Appalachen; Drakensberge
 Shetlandeilanden; Orkney-eilanden; Hebriden; Lofoten; Azoren; Cycladen; Hawaï-eilanden; Antillen; Verenigde Staten; Filipijnen;
 Verenigde Arabische Emiraten; Bahama's; Maldiven; Seychellen; Comoren; Marshalleilanden; Salomonseilanden""".split(';'))
 # Hernoemen op naam (lidwoord uit de naam halen); de oude vorm blijft goed bij typen
-NAAM_NAAM = {'Het Kanaal': 'Kanaal', 'Alaska (gebied)': 'Alaska (schiereiland)'}
+NAAM_NAAM = {'Het Kanaal': 'Kanaal'}
 # Landen en staten krijgen alleen een lidwoord als de naam het echt heeft (niet: de Niger, de Colorado; dat zijn rivieren)
 LAND_LW = set(n.strip() for n in """Verenigde Staten; Filipijnen; Verenigde Arabische Emiraten; Centraal-Afrikaanse Republiek; Dominicaanse Republiek;
 Bahama's; Maldiven; Seychellen; Comoren; Marshalleilanden; Salomonseilanden; Westelijke Sahara; Verenigd Koninkrijk; Brussels Hoofdstedelijk Gewest""".split(';'))

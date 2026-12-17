@@ -1,7 +1,7 @@
 // Test de oefenmotor: beheersing, herhalen, adaptief kiezen en het nakijken van getypte namen.
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
 const code = fs.readFileSync(path.join(__dirname, '..', 'src', 'motor.js'), 'utf8') +
-  '\n;globalThis.T = { get S() { return S; }, stap, noteer, toetsGoed, isDue, pctGekend, pctGevuld, kiesRonde, keur, norm, besteNaam, spelTip, jijTip, vorm, DAG, ovHerhaalBeurt, ovAfgerond };';
+  '\n;globalThis.T = { get S() { return S; }, stap, noteer, toetsGoed, isDue, pctGekend, pctGevuld, kiesRonde, keur, zonderLw, norm, besteNaam, spelTip, jijTip, vorm, DAG, ovHerhaalBeurt, ovAfgerond };';
 const opslag = {};
 const ctx = { BOUW: 'test', gezinEvent() { }, gezinVuil() { }, sync() { }, console, Math, Date, JSON, Object, Set, String, Array, Promise, setTimeout: () => 0,
   localStorage: { getItem: k => opslag[k] || null, setItem: (k, v) => { opslag[k] = v; } },
@@ -38,6 +38,14 @@ const it = { n: "'s-Hertogenbosch", alt: ['Den Bosch'] };
 ok(T.keur('den bosch', it) === 'goed', 'andere naam telt goed');
 ok(T.keur('s hertogenbosch', it) === 'goed', 'leestekens maken niet uit');
 ok(T.keur('Kyiv', { n: 'Kyiv' }) === 'goed', 'y en ij');
+ok(T.keur('het eiland Ierland', { n: 'Ierland (eiland)' }) === 'goed', 'vorm van knop en stem telt goed');
+ok(T.keur('Provincie Antwerpen', { n: 'Antwerpen (provincie)' }) === 'goed', 'soortwoord ervoor telt goed');
+ok(T.keur('Luxemburg in België', { n: 'Luxemburg (België)' }) === 'goed', 'in België erachter telt goed');
+ok(T.keur('eiland Ierland', { n: 'Ierland' }) === 'fout', 'soortwoord alleen weg als het bij de plek hoort');
+ok(T.keur('een Noordzee', { n: 'Noordzee' }) === 'goed', 'lidwoord een ervoor mag');
+ok(T.zonderLw('de Noordzeee', { n: 'Noordzee' }) === 'Noordzeee', 'spellingstip zonder lidwoord');
+ok(!/^de/i.test(T.jijTip(T.zonderLw('de Noordzeee', { n: 'Noordzee' }), 'Noordzee').replace(/<[^>]+>/g, '')), 'lidwoord niet aangestreept in jijTip');
+ok(T.besteNaam('de Noordzeee', { n: 'Noordzee' }) === 'Noordzee', 'besteNaam zonder lidwoord');
 ok(T.keur('Grooningen', { n: 'Groningen' }) === 'bijna', 'kleine tikfout is bijna');
 ok(T.keur('Zwolle', { n: 'Groningen' }) === 'fout', 'andere plaats is fout');
 // checkronde 17-12: een lidwoord voor de naam mag
