@@ -34,7 +34,7 @@ WAAROM = [
            'Op de bergen wordt elke nacht sneeuw gemaakt door één grote fabriek in Zwitserland.'],
      'u': 'Elke honderd meter hoger wordt het ruim een halve graad kouder. Op de hoge toppen ligt zelfs in de zomer sneeuw.'},
     {'id': 'plaats:it:venetie',
-     'v': 'Venetië heeft grachten in plaats van straten. Waarom is de stad zo gebouwd?',
+     'v': 'In Venetië ga je vaak met een boot over de grachten. Waarom is de stad zo gebouwd?',
      'a': 'De stad ligt op eilandjes in een lagune, een ondiep stuk zee achter de kust.',
      'f': ['De mensen wilden geen auto’s in de stad en hebben alle straten weggegraven.',
            'Er ligt een grote rivier dwars door de stad die elk jaar overstroomt.'],
