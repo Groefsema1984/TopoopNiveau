@@ -1,4 +1,4 @@
-const BOUW = '5afec667c0';
+const BOUW = 'cc14e8ee2b';
 // ===== Op Niveau-app (App Store en Google Play) · © 2026 Op Niveau =====
 // De winkel-app zet "OpNiveauApp" in de user-agent. Dan: geen uitleg over het beginscherm, geen betaalknoppen (inStoreApp),
 // een knop terug naar alle vakken, en na het koppelen terug naar op-niveau.nl (zo koppelt één link alle vakken achter elkaar).
@@ -484,7 +484,15 @@ function klank(s) {
 }
 function naamAfstand(x, naam) { return Math.min(lev(x, norm(naam)), lev(x, norm(zonderHaakjes(naam))), lev(klank(x), klank(naam)), lev(klank(x), klank(zonderHaakjes(naam)))); }
 function spelRuimte(naam) { const L = klank(zonderHaakjes(naam)).length; return L >= 4 ? Math.max(1, Math.floor(L / 4)) : L >= 3 && norm(naam).length >= 4 ? 1 : 0; }
+// checkronde 17-12: een lidwoord ervoor mag ("de Noordzee", "het IJsselmeer"). Eerst kijken we naar wat er staat
+// (zo blijft "De Bilt" of "Den Haag" gewoon goed), daarna zonder het lidwoord; het beste oordeel telt.
 function keur(inv, it, g) {
+  const r = keurNaam(inv, it, g); if (r === 'goed') return r;
+  const m = String(inv).trim().match(/^(?:de|het|een|'t)\s+(\S.*)$/i); if (!m) return r;
+  const r2 = keurNaam(m[1], it, g); const rang = ['leeg', 'fout', 'bijna', 'goed'];
+  return rang.indexOf(r2) > rang.indexOf(r) ? r2 : r;
+}
+function keurNaam(inv, it, g) {
   const x = norm(zonderHaakjes(inv)); if (!x) return 'leeg';
   const namen = [it.n].concat(it.alt || []); const opties = namen.map(norm).concat(namen.map(n => norm(zonderHaakjes(n))));
   if (opties.indexOf(x) >= 0) return 'goed';
