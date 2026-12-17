@@ -12,7 +12,7 @@ NAAM_ID = {
 
 # Lidwoord (lw) voor plekken die het in een zin nodig hebben: "Wijs de Donau aan", "Dit is het Bodenmeer".
 # Alleen als de bouw zelf nog geen lidwoord gaf. Namen zonder lidwoord (Sicilië, Loch Ness, Vänern) staan er niet in.
-_DE = """Oostzee; Middellandse Zee; Zwarte Zee; Kaspische Zee; Noorse Zee; Golf van Biskaje; Ierse Zee; Adriatische Zee; Egeïsche Zee;
+_DE = """Noordzee; Waddenzee; Rijn; Maas; Oostzee; Middellandse Zee; Zwarte Zee; Kaspische Zee; Noorse Zee; Golf van Biskaje; Ierse Zee; Adriatische Zee; Egeïsche Zee;
 Tyrreense Zee; Ionische Zee; Witte Zee; Botnische Golf; Finse Golf; Zee van Azov; Ligurische Zee; Straat van Gibraltar; Bosporus;
 Atlantische Oceaan; Noordelijke IJszee; Stille Oceaan; Indische Oceaan; Zuidelijke Oceaan; Caribische Zee; Golf van Mexico; Rode Zee;
 Perzische Golf; Arabische Zee; Golf van Bengalen; Zuid-Chinese Zee; Japanse Zee; Beringzee; Hudsonbaai; Golf van Guinee; Tasmanzee;
@@ -40,10 +40,15 @@ Ardennen; Vogezen; Schotse Hooglanden; Rocky Mountains; Appalachen; Drakensberge
 Shetlandeilanden; Orkney-eilanden; Hebriden; Lofoten; Azoren; Cycladen; Hawaï-eilanden; Antillen; Verenigde Staten; Filipijnen;
 Verenigde Arabische Emiraten; Bahama's; Maldiven; Seychellen; Comoren; Marshalleilanden; Salomonseilanden""".split(';'))
 # Hernoemen op naam (lidwoord uit de naam halen); de oude vorm blijft goed bij typen
-NAAM_NAAM = {'Het Kanaal': 'Kanaal'}
+NAAM_NAAM = {'Het Kanaal': 'Kanaal', 'Alaska (gebied)': 'Alaska (schiereiland)'}
+# Landen en staten krijgen alleen een lidwoord als de naam het echt heeft (niet: de Niger, de Colorado; dat zijn rivieren)
+LAND_LW = set(n.strip() for n in """Verenigde Staten; Filipijnen; Verenigde Arabische Emiraten; Centraal-Afrikaanse Republiek; Dominicaanse Republiek;
+Bahama's; Maldiven; Seychellen; Comoren; Marshalleilanden; Salomonseilanden; Westelijke Sahara; Verenigd Koninkrijk; Brussels Hoofdstedelijk Gewest""".split(';'))
+# Extra goede antwoorden alleen bij een koppelvraag (Van welk land is Londen de hoofdstad? Wat is de hoofdstad van Zuid-Afrika?)
+KOPPEL_ALT = {'Verenigd Koninkrijk': ['Engeland', 'Groot-Brittannië'], 'Pretoria': ['Kaapstad', 'Bloemfontein']}
 
 # Zeeën die een deel zijn van een grotere zee: de grote zee is dan geen 'fout' antwoord (Oostzee bij de Botnische Golf).
-OV_NAAM = {'Oostzee': ['Botnische Golf', 'Finse Golf'], 'Noordzee': ['Waddenzee'],
+OV_NAAM = {'Balearen': ['Mallorca'], 'Oostzee': ['Botnische Golf', 'Finse Golf'], 'Noordzee': ['Waddenzee'],
            'Middellandse Zee': ['Ligurische Zee', 'Tyrreense Zee', 'Adriatische Zee', 'Ionische Zee', 'Egeïsche Zee']}
 
 # naam -> andere schrijfwijzen die ook goed zijn bij typen (hoofdletters, accenten, streepjes en spaties maken al niet uit,
@@ -62,7 +67,7 @@ ALT = {
     'Bosnië en Herzegovina': ['Bosnië-Herzegovina', 'Bosnië'], 'Kirgizië': ['Kirgizstan'], 'Bahama\'s': ['Bahama-eilanden', 'Bahamas'],
     'Sao Tomé en Principe': ['São Tomé en Príncipe'], 'Papoea-Nieuw-Guinea': ['Papua-Nieuw-Guinea'],
     # hoofdsteden en steden
-    'Kyiv': ['Kiev'], 'Peking': ['Beijing'], 'Tokio': ['Tokyo'], 'Mexico-Stad': ['Mexico City'], 'Guatemala-Stad': ['Guatemala'],
+    'Kyiv': ['Kiev'], 'Peking': ['Beijing'], 'Tokio': ['Tokyo'], 'Mexico-Stad': ['Mexico City', 'Mexico'], 'Guatemala-Stad': ['Guatemala'],
     'Panama-Stad': ['Panama'], 'Sao Tomé': ['São Tomé'], 'Brasilia': ['Brasília'], 'Bogota': ['Bogotá'], 'Reykjavik': ['Reykjavík'],
     'Chisinau': ['Chişinău', 'Kisjinev'], 'Washington': ['Washington D.C.', 'Washington DC'], 'Seoel': ['Seoul'], 'Manilla': ['Manila'],
     'Caïro': ['Cairo'], 'Riyad': ['Riyadh', 'Riaad'], 'Teheran': ['Tehran'], 'Bagdad': ['Baghdad'], 'Beiroet': ['Beirut'],
@@ -112,10 +117,17 @@ def afwerken(items, lagen):
             oud = it['n']
             it['n'] = NAAM_NAAM[oud]
             it['alt'] = [a for a in (it.get('alt') or []) if a != it['n']] + [oud]
-        if not it.get('lw') and it['n'] in LW and it.get('c') not in ('plaats', 'hoofdstad'):
+        if it['n'] in KOPPEL_ALT:
+            it['kalt'] = KOPPEL_ALT[it['n']]
+        if not it.get('lw') and it['n'] in LW and it.get('c') not in ('plaats', 'hoofdstad') and (it.get('c') not in ('land', 'regio') or it['n'] in LAND_LW):
             it['lw'] = LW[it['n']]
         if it['n'] in MV:
             it['mv'] = 1
+    # 'Hoofdstad van Maldiven.' -> 'Hoofdstad van de Maldiven.'
+    for it in items.values():
+        h = items.get(it.get('hv') or '')
+        if it.get('c') == 'hoofdstad' and h and h.get('lw') and (it.get('tip') or '').startswith('Hoofdstad van ' + h['n'] + '.'):
+            it['tip'] = 'Hoofdstad van ' + h['lw'] + ' ' + it['tip'][len('Hoofdstad van '):]
     for it in items.values():
         extra = [a for a in ALT.get(it['n'], []) if a not in (it.get('alt') or [])]
         if extra:

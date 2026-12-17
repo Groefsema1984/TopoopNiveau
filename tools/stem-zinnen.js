@@ -13,8 +13,8 @@ const pak = naam => {   // function naam(...) { ... } of const NAAM = ...; uit d
   return bron.slice(i, j + 1);
 };
 const CATS = eval(bron.match(/const CATS = (\[[\s\S]*?\n\]);/)[1]);
-const F = new Function('CATS', ['const CATNAAM = Object.fromEntries(CATS);', ...['SOORT_EILAND', 'SOORT_SCHIER', 'SOORT_BERG', 'SOORT_WOESTIJN', 'UITSPRAAK', 'uitspraak', 'metLw', 'ww', 'soortVan', 'soortWoord', 'vraagNaam'].map(pak),
-  'return { uitspraak, metLw, ww, soortWoord, vraagNaam };'].join('\n'))(CATS);
+const F = new Function('CATS', ['const CATNAAM = Object.fromEntries(CATS);', ...['SOORT_EILAND', 'SOORT_SCHIER', 'SOORT_BERG', 'SOORT_WOESTIJN', 'UITSPRAAK', 'uitspraak', 'metLw', 'ww', 'soortVan', 'soortWoord', 'HET_WOORD', 'vraagNaam', 'keuzeZin'].map(pak),
+  'return { uitspraak, metLw, ww, soortWoord, vraagNaam, keuzeZin };'].join('\n'))(CATS);
 const motor = fs.readFileSync(path.join(root, 'src', 'motor.js'), 'utf8');
 const RICHT = eval(motor.match(/const GROEP_RICHTLIJN = (\[[\s\S]*?\]\]);/)[1]);
 const groepVan = id => { const r = (RICHT.find(([re]) => re.test(id)) || [0, 'brugklas'])[1], m = r.match(/\d+/); return m ? +m[0] : 9; };
@@ -45,17 +45,17 @@ for (const f of ['nl', 'eu', 'wereld']) {
     const vn = F.vraagNaam(it, g), lw = F.metLw(it), LW = F.metLw(it, true), tip = it.tip || '';
     voeg(it.n, gr); voeg(it.n + '.', gr); voeg(LW, gr); voeg(LW + '.', gr); voeg(tip, gr);           // ontdekken, puzzel, spelling, antwoord + feitzin
     voeg(F.ww(it, 'Dit is ', 'Dit zijn ') + lw + '.', gr); voeg(F.ww(it, 'Dat is ', 'Dat zijn ') + lw + '.', gr); voeg(LW + F.ww(it, ' is', ' zijn') + ' oranje gemaakt.', gr);
-    voeg('Wijs ' + vn + ' aan.', gr); voeg(F.ww(it, 'Waar ligt ', 'Waar liggen ') + vn + '?', gr); voeg(F.ww(it, 'Is het ', 'Zijn het ') + lw + '?', gr);
+    voeg('Wijs ' + vn + ' aan.', gr); voeg(F.ww(it, 'Waar ligt ', 'Waar liggen ') + vn + '?', gr); voeg(F.keuzeZin(it), gr);
     if (it.hv && I[it.hv]) {   // koppelvragen hoofdstad <-> provincie of land
-      const h = F.metLw(I[it.hv]), wat = F.soortWoord(I[it.hv]) === 'provincie' ? 'provincie' : 'land';
+      const h = F.vraagNaam(I[it.hv], g), wat = F.soortWoord(I[it.hv]) === 'provincie' ? 'provincie' : 'land';
       voeg('Wijs de hoofdstad van ' + h + ' aan.', gr); voeg('Wat is de hoofdstad van ' + h + '?', gr);
-      voeg('Van welk' + (wat === 'land' ? ' ' : 'e ') + wat + ' is ' + lw + ' de hoofdstad?', gr);
+      voeg('Van welk' + (wat === 'land' ? ' ' : 'e ') + wat + ' is ' + vn + ' de hoofdstad?', gr);
     }
-    if (it.in && I[it.in]) voeg('In welke provincie ligt ' + lw + '?', gr);
+    if (it.in && I[it.in]) voeg('In welke provincie ligt ' + vn + '?', gr);
   }
 }
 const G = laagsteGroep;
-for (const z of ['Hoe heet de oranje plek?', 'Typ de naam van de oranje plek.', 'Tik op de kaart.', 'Goed!', 'Super gedaan!', 'Goed geoefend!', 'Nieuwe topo-ster!', 'Let nog even op de spelling.']) voeg(z, G);
+for (const z of ['Hoe heet de oranje plek?', 'Welke windrichting is oranje?', 'Typ de naam van de oranje plek.', 'Typ de windrichting die oranje is.', 'Tik op de kaart.', 'Goed!', 'Super gedaan!', 'Goed geoefend!', 'Nieuwe topo-ster!', 'Let nog even op de spelling.']) voeg(z, G);
 for (let n = 1; n <= 30; n++) for (let goed = 0; goed <= n; goed++) {   // toets (max 30 plekken) en instaptoets: "Je hebt 7 van de 10 goed. Een 7 komma 3."
   const cijfer = Math.round((1 + 9 * goed / n) * 10) / 10;
   voeg('Je hebt ' + goed + ' van de ' + n + ' goed.', G); voeg('Een ' + String(cijfer).replace('.', ' komma ') + '.', G);

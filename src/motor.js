@@ -118,7 +118,14 @@ function klank(s) {
 }
 function naamAfstand(x, naam) { return Math.min(lev(x, norm(naam)), lev(x, norm(zonderHaakjes(naam))), lev(klank(x), klank(naam)), lev(klank(x), klank(zonderHaakjes(naam)))); }
 function spelRuimte(naam) { const L = klank(zonderHaakjes(naam)).length; return L >= 4 ? Math.max(1, Math.floor(L / 4)) : L >= 3 && norm(naam).length >= 4 ? 1 : 0; }
+// Een lidwoord voor de naam mag ("de Noordzee", "het IJsselmeer"): eerst zonder lidwoord proberen als het anders niet goed is.
 function keur(inv, it, g) {
+  const r = keurNaam(inv, it, g); if (r === 'goed' || r === 'leeg') return r;
+  const z = String(inv).replace(/^\s*(de|het|'t)\s+/i, '');
+  if (z !== String(inv) && z.trim()) { const r2 = keurNaam(z, it, g); if (r2 === 'goed' || r2 === 'bijna') return r2; }
+  return r;
+}
+function keurNaam(inv, it, g) {
   const x = norm(zonderHaakjes(inv)); if (!x) return 'leeg';
   const namen = [it.n].concat(it.alt || []); const opties = namen.map(norm).concat(namen.map(n => norm(zonderHaakjes(n))));
   if (opties.indexOf(x) >= 0) return 'goed';
@@ -130,7 +137,7 @@ function keur(inv, it, g) {
   return 'bijna';
 }
 // de schrijfwijze die het meest lijkt op wat het kind typte (bij Kief: Kiev, niet Kyiv)
-function besteNaam(inv, it) { const x = norm(zonderHaakjes(inv)); let b = it.n, bd = Infinity; for (const n of [it.n].concat(it.alt || [])) { const d = naamAfstand(x, n); if (d < bd) { bd = d; b = n; } } return zonderHaakjes(b); }
+function besteNaam(inv, it) { inv = String(inv).replace(/^\s*(de|het|'t)\s+/i, ''); const x = norm(zonderHaakjes(inv)); let b = it.n, bd = Infinity; for (const n of [it.n].concat(it.alt || [])) { const d = naamAfstand(x, n); if (d < bd) { bd = d; b = n; } } return zonderHaakjes(b); }
 // spellingstip: de letters die het kind anders schreef, krijgen een kleur
 function spelTip(inv, naam, kl) {
   const a = Array.from(naam), b = Array.from(String(inv)); const k = c => norm(c) || c.toLowerCase();
@@ -163,7 +170,7 @@ try { speechSynthesis.onvoiceschanged = kiesStem; kiesStem(); } catch (e) { }
 // alleenApparaat: tekst met iets persoonlijks gaat nooit naar de server, en wordt dus niet voorgelezen.
 // Voorlezen staat standaard UIT (Sander 12-12: "ik kan zelf lezen"); aan met de knop Voorlezen bovenin of de dyslexiemodus.
 // Uitspraak voor de stem (op het scherm blijft de gewone naam): Sander koos 15-12 "Sertogenbosch".
-const UITSPRAAK = [[/'s-Hertogenbosch/g, 'Sertogenbosch']];
+const UITSPRAAK = [[/'s-Hertogenbosch/g, 'Sertogenbosch'], [/(\d)\.(\d{3})\b/g, '$1$2']];   // 2.700 -> 2700, zodat de stem geen 'punt' zegt
 function uitspraak(t) { return UITSPRAAK.reduce((s, [r, v]) => s.replace(r, v), String(t)); }
 function zeg(t, alleenApparaat) { if (!S.voorlees || alleenApparaat) return; t = uitspraak(t);
   if (typeof aoedeLees === 'function') aoedeLees([{ taal: 'nl', t }], { tempo: .92, aoedeTempo: 1, stem: () => STEM }); }

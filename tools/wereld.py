@@ -39,6 +39,9 @@ for f in geo.laad('ne_50m_admin_0_countries'):
         landen[doel]['g'] = landen[doel]['g'].union(shape(f['geometry']).buffer(0))
 
 landen['RUS']['g'], landen['UKR']['g'] = bouw.krim_bij_oekraine(landen['RUS']['g'], landen['UKR']['g'])
+# hoofdsteden waarover discussie is: kort en neutraal uitleggen (checkronde 17-12)
+HFD_UITLEG = {'ISR': 'Dat zegt Israël zelf. Veel landen, ook Nederland, hebben hun ambassade in Tel Aviv.',
+              'ZAF': 'Zuid-Afrika heeft drie hoofdsteden: ook Kaapstad en Bloemfontein. In Topo vragen we Pretoria.'}
 from feiten_eu import LAND as FEIT_LAND, HOOFDSTAD as FEIT_HFD   # Europese landen en hoofdsteden: zelfde zin als op de Europakaart
 from feiten_wereld import LAND as FEIT_WERELD, STAAT as FEIT_STAAT
 TIPS = {'RUS': 'Het grootste land ter wereld, in Europa én Azië.', 'CAN': 'Het op een na grootste land ter wereld.', 'CHN': 'Het land met de Chinese Muur.',
@@ -98,7 +101,7 @@ hfd_id = {}
 for a3 in landen:
     if a3 in H:
         nl, lon, lat, eng, _ = H[a3]
-        hfd_id[a3] = gb.punt(stad_id(nl, a3), nl, 'hoofdstad', lon, lat, hv=land_id[a3], tip='Hoofdstad van ' + met_lw(gb.items[land_id[a3]]['n']) + '.' + (' Volgens de grondwet; de regering zit in La Paz. Ook La Paz rekenen we goed.' if a3 == 'BOL' else ' ' + FEIT_HFD[a3] if a3 in FEIT_HFD else ''))
+        hfd_id[a3] = gb.punt(stad_id(nl, a3), nl, 'hoofdstad', lon, lat, hv=land_id[a3], tip='Hoofdstad van ' + met_lw(gb.items[land_id[a3]]['n']) + '.' + (' Volgens de grondwet; de regering zit in La Paz. Ook La Paz rekenen we goed.' if a3 == 'BOL' else ' ' + HFD_UITLEG[a3] if a3 in HFD_UITLEG else ' ' + FEIT_HFD[a3] if a3 in FEIT_HFD else ''))
 
 BEKEND = ['NLD', 'BEL', 'DEU', 'FRA', 'GBR', 'ESP', 'ITA', 'RUS', 'TUR', 'USA', 'CAN', 'MEX', 'BRA', 'ARG', 'SUR', 'CHN', 'IND', 'JPN', 'IDN', 'AUS',
           'NZL', 'EGY', 'MAR', 'ZAF', 'NGA', 'KEN', 'SAU', 'GRL', 'THA', 'PER']
@@ -147,7 +150,7 @@ EIL = [('groenland-eiland', 'Groenland (eiland)', 'GREENLAND'), ('madagaskar', '
        ('sumatra', 'Sumatra', 'SUMATRA'), ('java', 'Java', 'JAVA'), ('sri-lanka-eiland', 'Sri Lanka (eiland)', 'SRI LANKA'), ('tasmanie', 'Tasmanië', 'TASMANIA'),
        ('hawaii', 'Hawaï-eilanden', 'HAWAIIAN ISLANDS'), ('caraiben', 'Antillen', ['GREATER ANTILLES', 'LESSER ANTILLES']), ('vuurland', 'Vuurland', 'TIERRA DEL FUEGO'),
        ('baffineiland', 'Baffineiland', 'BAFFIN ISLAND'), ('arabisch-schiereiland', 'Arabisch Schiereiland', 'ARABIAN PENINSULA'), ('kamtsjatka', 'Kamtsjatka', 'KAMCHATKA PENINSULA'),
-       ('indochina', 'Indochina', 'INDOCHINA PENINSULA'), ('florida', 'Florida (schiereiland)', 'FLORIDA'), ('yucatan', 'Yucatán', 'PEN. DE YUCATÁN'), ('alaska-gebied', 'Alaska (gebied)', 'ALASKA'),
+       ('indochina', 'Indochina', 'INDOCHINA PENINSULA'), ('florida', 'Florida (schiereiland)', 'FLORIDA'), ('yucatan', 'Yucatán', 'PEN. DE YUCATÁN'), ('alaska-gebied', 'Alaska (schiereiland)', 'ALASKA'),
        ('hoorn-van-afrika', 'Hoorn van Afrika', 'SOMALI PENINSULA')]
 eil_ids = [regio('eiland:' + e[0], e[1], e[2]) for e in EIL]
 

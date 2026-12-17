@@ -40,6 +40,12 @@ ok(T.keur('s hertogenbosch', it) === 'goed', 'leestekens maken niet uit');
 ok(T.keur('Kyiv', { n: 'Kyiv' }) === 'goed', 'y en ij');
 ok(T.keur('Grooningen', { n: 'Groningen' }) === 'bijna', 'kleine tikfout is bijna');
 ok(T.keur('Zwolle', { n: 'Groningen' }) === 'fout', 'andere plaats is fout');
+// checkronde 17-12: een lidwoord voor de naam mag
+ok(T.keur('de Noordzee', { n: 'Noordzee' }) === 'goed', 'de Noordzee telt goed');
+ok(T.keur('het IJsselmeer', { n: 'IJsselmeer' }) === 'goed', 'het IJsselmeer telt goed');
+ok(T.keur('de Noordzeee', { n: 'Noordzee' }) === 'bijna', 'lidwoord met tikfout is bijna');
+ok(T.keur('Den Haag', { n: 'Den Haag' }) === 'goed', 'Den Haag blijft goed');
+ok(T.keur('de Waddenzee', { n: 'Noordzee' }) === 'fout', 'ander water met lidwoord blijft fout');
 ok(T.keur('Mönchen', { n: 'München' }) !== 'goed', 'geen valse goedkeuring');
 ok(T.keur('Ierland', { n: 'Ierland (eiland)' }) === 'goed', 'deel tussen haakjes mag weg');
 ok(T.keur('Ierland (eiland)', { n: 'Ierland (eiland)' }) === 'goed', 'met haakjes mag ook');

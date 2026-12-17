@@ -16,7 +16,7 @@ FEIT = {
     'plaats:fr:marseille': 'De grootste haven van Frankrijk, aan de Middellandse Zee.',
     'plaats:fr:lyon': 'Hier komen de Rhône en de Saône samen.',
     'plaats:it:napels': 'Ligt aan een baai, vlak bij de vulkaan de Vesuvius.',
-    'plaats:it:venetie': 'Een stad op het water, met grachten in plaats van straten.',
+    'plaats:it:venetie': 'Een stad op het water. Je gaat er vaak met een boot over de grachten.',
     'plaats:it:florence': 'Een stad vol kunst, aan de rivier de Arno.',
     'plaats:it:turijn': 'Een stad in het noorden waar veel auto’s worden gemaakt.',
     'plaats:pt:porto': 'Een havenstad aan de Douro, bekend om de portwijn.',
@@ -328,7 +328,7 @@ FEIT = {
     'eiland:indochina': 'Het schiereiland van Vietnam, Laos, Cambodja en Thailand.',
     'eiland:florida': 'Een schiereiland tussen de Atlantische Oceaan en de Golf van Mexico.',
     'eiland:yucatan': 'Een schiereiland in Mexico met oude steden van de Maya’s.',
-    'eiland:alaska-gebied': 'Het grote, koude noordwesten van Noord-Amerika.',
+    'eiland:alaska-gebied': 'Een groot, koud schiereiland in het noordwesten van Noord-Amerika.',
     'eiland:hoorn-van-afrika': 'Het puntige oosten van Afrika, bij Somalië.',
     # ---------- deelstaten van Duitsland ----------
     'regio:de:saksen': 'Een deelstaat in het oosten, met de steden Dresden en Leipzig.',
@@ -356,7 +356,7 @@ FEIT = {
     'regio:be:oost-vlaanderen': 'Een Vlaamse provincie met de stad Gent.',
     'regio:be:provincie-antwerpen': 'Een Vlaamse provincie met de grootste haven van België.',
     'regio:be:limburg-belgie': 'Een Vlaamse provincie die grenst aan Nederlands Limburg.',
-    'regio:be:brussels-hoofdstedelijk-gewest': 'De hoofdstad van België, met Nederlands en Frans als talen.',
+    'regio:be:brussels-hoofdstedelijk-gewest': 'Een gewest, geen provincie. Hier ligt Brussel, de hoofdstad van België.',
     'regio:be:vlaams-brabant': 'Een Vlaamse provincie rondom Brussel.',
     'regio:be:waals-brabant': 'De kleinste Waalse provincie, ten zuiden van Brussel.',
 }
