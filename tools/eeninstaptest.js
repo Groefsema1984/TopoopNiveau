@@ -12,7 +12,7 @@ const poort = +process.argv[2] || 8797;
     await p.goto(`http://127.0.0.1:${poort}/index.html${q}`); await p.waitForTimeout(1500);
     const r = await p.evaluate(() => ({ groep: S.groep, keuze: !!document.querySelector('[data-groep]') }));
     r.fouten = e; await p.close(); return r; };
-  for (const g of [4, 6, 8, 10]) {
+  for (const g of [3, 4, 6, 8, 10]) {
     const r = await kijk(`?schil=1&groep=${g}&test=1`);
     ok(!r.keuze && r.groep === Math.min(9, g) && !r.fouten.length, `instaptoets groep/klas ${g}: geen keuzescherm (groep ${r.groep}${r.fouten.length ? ', ' + r.fouten[0] : ''})`);
   }
