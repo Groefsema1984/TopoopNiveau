@@ -34,6 +34,7 @@ jobs:
           node tests/motor.test.js
           node tests/lengte.test.js
           node tools/kerndoelen.js && git diff --exit-code kerndoelen src/kerndoelen-topo.js
+          node tools/dekking.js --check
           python3 src/build.py && git add -A -N && git diff --exit-code --stat -- index.html sw.js 'app.*.js' data/lijst.json   # bouwcheck: app-bundel klopt met src/
       - name: Rooktest (hele app in een echte browser, ronde 5)
         run: |

@@ -218,6 +218,7 @@ for eng in VS_STEDEN:
 vs_kader = gb.kader([i for i in staat_ids if gb.items[i]['n'] not in ('Alaska', 'Hawaï')], 0.06)
 
 from waarom_wereld import WAAROM as WAAROM_W   # dubbelcheck 14-12
+from gradennet_wereld import GRADENNET   # grote ronde 22-12: gradennet en tijdzones (brugklas)
 # ---------- lagen ----------
 VB = gb.vb
 # Cyprus en Turkije liggen (grotendeels) in Azië, maar horen op school ook bij Europa: ze staan in beide lijsten
@@ -226,7 +227,9 @@ DEELSET = [('Europe', 'Europa'), ('Asia', 'Azië'), ('Africa', 'Afrika'), ('Nort
 gb.lagen = [
     {'nr': 1, 'naam': 'Werelddelen en oceanen', 'sets': [
         gb.set_('w-1-delen', 'De werelddelen', deel_ids, 'Europa, Azië, Afrika, Noord-Amerika, Zuid-Amerika, Oceanië en Antarctica.', VB),
-        gb.set_('w-1-oceanen', 'De oceanen', oceaan_ids, 'De vijf oceanen van de wereld.', VB)]},
+        gb.set_('w-1-oceanen', 'De oceanen', oceaan_ids, 'De vijf oceanen van de wereld.', VB),
+        dict(gb.set_('w-1-gradennet', 'Gradennet en tijdzones', [w['id'] for w in GRADENNET], 'Evenaar, breedte- en lengtegraden, halfronden en de tijd op andere plekken.', VB),
+             waarom=GRADENNET, vraagsoort='kaart')]},
     {'nr': 2, 'naam': 'Landen', 'sets': [gb.set_('w-2-bekend', 'Bekende landen', [land_id[a] for a in BEKEND], 'Dertig landen die je overal tegenkomt.', VB)] +
         [gb.set_('w-2-' + slug(nl), 'Landen van ' + nl, [land_id[a] for a in per_deel[k]], 'Alle landen van ' + nl + '.') for k, nl in DEELSET]},
     {'nr': 3, 'naam': 'Hoofdsteden en wereldsteden', 'sets': [gb.set_('w-3-bekend', 'Bekende hoofdsteden', [hfd_id[a] for a in BEKENDE_HFD if a in hfd_id], 'Dertig hoofdsteden om mee te beginnen.', VB),

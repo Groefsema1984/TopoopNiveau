@@ -366,6 +366,15 @@
    "groep": "groep 7-8",
    "naam": "Europa: Rivieren"
   },
+  "eu-3-waarom": {
+   "kd": [
+    "PO-26A",
+    "PO-26B"
+   ],
+   "ref": "",
+   "groep": "groep 7-8",
+   "naam": "Europa: Waarom is het zo?"
+  },
   "eu-4-bergen": {
    "kd": [
     "PO-26A"
@@ -398,6 +407,14 @@
    "ref": "",
    "groep": "groep 8",
    "naam": "Europa: Waarom ligt het daar?"
+  },
+  "eu-4-kaart": {
+   "kd": [
+    "PO-26A"
+   ],
+   "ref": "",
+   "groep": "groep 7-8",
+   "naam": "Europa: Kaart lezen in Europa"
   },
   "eu-5-de-staten": {
    "kd": [
@@ -478,6 +495,15 @@
    "ref": "",
    "groep": "groep 6",
    "naam": "De wereld: De oceanen"
+  },
+  "w-1-gradennet": {
+   "kd": [
+    "VO-25A",
+    "VO-25B"
+   ],
+   "ref": "",
+   "groep": "brugklas",
+   "naam": "De wereld: Gradennet en tijdzones"
   },
   "w-2-bekend": {
    "kd": [

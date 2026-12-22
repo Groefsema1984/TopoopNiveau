@@ -48,7 +48,7 @@ Bahama's; Maldiven; Seychellen; Comoren; Marshalleilanden; Salomonseilanden; Wes
 KOPPEL_ALT = {'Verenigd Koninkrijk': ['Engeland', 'Groot-Brittannië'], 'Pretoria': ['Kaapstad', 'Bloemfontein']}
 
 # Zeeën die een deel zijn van een grotere zee: de grote zee is dan geen 'fout' antwoord (Oostzee bij de Botnische Golf).
-OV_NAAM = {'Balearen': ['Mallorca'], 'Oostzee': ['Botnische Golf', 'Finse Golf'], 'Noordzee': ['Waddenzee'],
+OV_NAAM = {'Balearen': ['Mallorca'], 'Randstad': ['Gooi'], 'Oostzee': ['Botnische Golf', 'Finse Golf'], 'Noordzee': ['Waddenzee'],
            'Middellandse Zee': ['Ligurische Zee', 'Tyrreense Zee', 'Adriatische Zee', 'Ionische Zee', 'Egeïsche Zee']}
 
 # naam -> andere schrijfwijzen die ook goed zijn bij typen (hoofdletters, accenten, streepjes en spaties maken al niet uit,

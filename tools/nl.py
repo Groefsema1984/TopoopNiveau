@@ -102,6 +102,7 @@ for naam, (lat, lon, prov) in HOOFDSTEDEN.items():
 CAT = {1: 'gebied', 2: 'gebied', 3: 'zee', 4: 'water', 5: 'water', 6: 'gebied'}
 NOORDZEE = Polygon(pl([[2.2, 51.35], [3.35, 51.38], [3.55, 51.62], [4.0, 51.98], [4.5, 52.45], [4.7, 52.95], [5.0, 53.25], [5.6, 53.5], [6.4, 53.55], [7.3, 53.72], [7.6, 54.2], [2.2, 54.2]]))
 cito = {}
+GEOM = {}
 for it in TTI:
     g = it['g']; naam = it['naam']; cat = CAT[it['b']]
     if it['id'] in ('o', 'p'):
@@ -133,6 +134,50 @@ for it in TTI:
         lijn_item(id_, naam, cat, geom, **kw)
     items[id_]['blok'] = it['b']
     cito.setdefault(it['b'], []).append(id_)
+    GEOM[id_] = geom if g['t'] != 'noordzee' else None
+
+# ---------- laag 3: bekende namen die nog ontbraken (grote ronde 22-12, punt 2) ----------
+# Streken en wateren uit veel lijsten van groep 6-8. Vormen: Betuwe = tussen Waal en Nederrijn/Lek, van het
+# Pannerdensch Kanaal tot de Diefdijk; Zuid-Limburg = Limburg onder Sittard-Geleen (COROP-gebied); Gooi en Peel
+# naar de gemeenten die erbij horen; wateren naar de oevers op de topografische kaart (Kadaster BRT, PDOK).
+def _wad(ll):
+    return Polygon(pl(ll)).buffer(0)
+_riv = unary_union([GEOM[i] for i in ('nl:waal', 'nl:nederrijn', 'nl:lek', 'nl:rijn') if GEOM.get(i) is not None])
+_bet_kader = _wad([[5.14, 51.78], [6.07, 51.78], [6.07, 52.03], [5.14, 52.03]])
+_bet_rest = _bet_kader.difference(_riv.buffer(0.6))
+_bet = [p for p in getattr(_bet_rest, 'geoms', [_bet_rest]) if p.contains(Point(*P(5.60, 51.915)))]
+assert _bet, 'Betuwe: rivieren snijden het kader niet in stukken'
+EXTRA_NL = [
+    # id, naam, categorie, vorm, lidwoord, blok (2 = streek, 3 = water, 4 = rivier), tip
+    ('nl:betuwe', 'Betuwe', 'gebied', _bet[0], 'de', 2, 'Tussen de Waal en de Nederrijn, in Gelderland. Bekend om de fruitbomen.'),
+    ('nl:gooi', 'Gooi', 'gebied', _wad([[5.06, 52.29], [5.12, 52.31], [5.20, 52.32], [5.28, 52.30], [5.29, 52.25], [5.24, 52.20], [5.18, 52.18], [5.12, 52.19], [5.08, 52.24]]).intersection(prov_geom['Noord-Holland']),
+     'het', 2, 'Een bosrijke streek rond Hilversum, in het zuidoosten van Noord-Holland.'),
+    ('nl:peel', 'Peel', 'gebied', _wad([[5.62, 51.62], [5.85, 51.62], [6.00, 51.53], [5.97, 51.38], [5.86, 51.30], [5.70, 51.33], [5.62, 51.45]]).intersection(land),
+     'de', 2, 'Vroeger was het een groot veengebied. Het ligt in Noord-Brabant en Limburg.'),
+    ('nl:zuid-limburg', 'Zuid-Limburg', 'gebied', prov_geom['Limburg'].intersection(_wad([[5.5, 50.70], [6.3, 50.70], [6.3, 51.06], [5.5, 51.06]])),
+     None, 2, 'Het heuvelachtige zuiden van Limburg, rond Maastricht en Heerlen.'),
+    ('nl:haringvliet', 'Haringvliet', 'zee', _wad([[4.04, 51.845], [4.13, 51.84], [4.25, 51.805], [4.35, 51.765], [4.43, 51.735], [4.43, 51.705], [4.30, 51.718], [4.18, 51.757], [4.08, 51.80], [4.03, 51.82]]),
+     'het', 3, 'Een breed water tussen Voorne-Putten en Goeree-Overflakkee, met een grote dam.'),
+    ('nl:hollands-diep', 'Hollands Diep', 'zee', _wad([[4.43, 51.735], [4.55, 51.728], [4.65, 51.722], [4.73, 51.72], [4.73, 51.703], [4.62, 51.695], [4.50, 51.69], [4.43, 51.705]]),
+     'het', 3, 'Het water bij Moerdijk, tussen Zuid-Holland en Noord-Brabant.'),
+    ('nl:grevelingen', 'Grevelingen', 'zee', _wad([[3.84, 51.775], [3.95, 51.77], [4.05, 51.75], [4.12, 51.725], [4.17, 51.695], [4.13, 51.672], [4.03, 51.69], [3.93, 51.71], [3.84, 51.735]]),
+     'de', 3, 'Een zoutwatermeer tussen Goeree-Overflakkee en Schouwen-Duiveland.'),
+    ('nl:veluwemeer', 'Veluwemeer', 'zee', LineString(pl([[5.655, 52.365], [5.70, 52.39], [5.75, 52.415], [5.80, 52.44], [5.835, 52.46]])).buffer(2.2),
+     'het', 3, 'Een smal meer tussen Flevoland en de Veluwe, bij Elburg.'),
+]
+for id_, naam, cat, geom, lw, blok, tip in EXTRA_NL:
+    poly_item(id_, naam, cat, geom, tip=tip, lw=lw)
+    items[id_]['blok'] = blok
+    cito.setdefault(blok, []).append(id_)
+# de Overijsselse Vecht (Natural Earth): door Overijssel naar het Zwarte Water
+_ne = json.load(open(os.path.join(HIER, 'bron', 'ne_10m_rivers_europe.geojson')))
+_vecht = [shape(f['geometry']).intersection(box(6.13, 52.3, 7.5, 52.8)) for f in _ne['features'] if f['properties'].get('name') == 'Vecht' and shape(f['geometry']).bounds[2] > 6]   # tot de samenvloeiing met het Zwarte Water, ten noorden van Zwolle
+assert _vecht, 'Vecht niet gevonden in Natural Earth'
+from shapely.ops import transform as _tf
+_vg = _tf(lambda x, y, z=None: P(x, y), unary_union(_vecht)).intersection(land.buffer(1))
+lijn_item('nl:vecht', 'Vecht', 'water', _vg, tip='De Vecht stroomt uit Duitsland door Overijssel naar het Zwarte Water. Utrecht heeft ook een Vecht.', lw='de', alt=['Overijsselse Vecht'])
+items['nl:vecht']['blok'] = 4
+cito.setdefault(4, []).append('nl:vecht')
 
 # ---------- laag 3 en 4: plaatsen ----------
 alle_plaatsen = {}

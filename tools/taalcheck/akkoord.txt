@@ -21,6 +21,8 @@ MORFOLOGIK_RULE_NL_NL | Dyslexiemodus | > Dyslexiemodus (extra leessteun)
 MORFOLOGIK_RULE_NL_NL | Dyslexiemodus | Dyslexiemodus staat
 MORFOLOGIK_RULE_NL_NL | Egeische | Egeische Zee
 MORFOLOGIK_RULE_NL_NL | Garonne | Een stad aan de Garonne, bekend om de wijn.
+MORFOLOGIK_RULE_NL_NL | Gradennet | De wereld: Gradennet en tijdzones
+MORFOLOGIK_RULE_NL_NL | Gradennet | Gradennet en tijdzones
 MORFOLOGIK_RULE_NL_NL | Hindelooper | Ligt in Friesland. Bekend om het beschilderde Hindelooper houtwerk.
 MORFOLOGIK_RULE_NL_NL | Kameroenberg | Hier ligt de Kameroenberg, een vulkaan.
 MORFOLOGIK_RULE_NL_NL | Karelsbrug | Hoofdstad van Tsjechië. Bekend om de Karelsbrug over de Moldau.
@@ -42,9 +44,11 @@ MORFOLOGIK_RULE_NL_NL | Topo-overhoring | Topo-overhoring van school oefenen: zo
 MORFOLOGIK_RULE_NL_NL | Topo-overhoring | Zo werkt Topo › Topo-overhoring oefenen
 MORFOLOGIK_RULE_NL_NL | Topotoets | Topotoets op school? Oefen precies wat er op het werkblad staat
 MORFOLOGIK_RULE_NL_NL | Topotoets | Topotoets · groep 4 tot en met de brugklas
+MORFOLOGIK_RULE_NL_NL | Topotoets | Zo werkt Topo op Niveau · Provincies en hoofdsteden oefenen · Topografie Nederland oefenen · Topografie Europa oefenen · Topotoets oefenen
 MORFOLOGIK_RULE_NL_NL | Tyrrheense | Tyrrheense Zee
 MORFOLOGIK_RULE_NL_NL | Verde | Cabo Verde
 MORFOLOGIK_RULE_NL_NL | Vitosja | Hoofdstad van Bulgarije. Ligt aan de voet van de berg Vitosja.
+MORFOLOGIK_RULE_NL_NL | Vänern | Zweden heeft heel veel meren, zoals Vänern. Hoe zijn die ontstaan?
 MORFOLOGIK_RULE_NL_NL | Wildlands | Ligt in Drenthe. De grootste gemeente van Drenthe, met dierenpark Wildlands.
 MORFOLOGIK_RULE_NL_NL | Wildlands | Ligt in Drenthe. De grootste stad van Drenthe, met dierenpark Wildlands.
 MORFOLOGIK_RULE_NL_NL | Wolderwijd | Ligt in Flevoland, aan het Wolderwijd.
@@ -59,6 +63,7 @@ MORFOLOGIK_RULE_NL_NL | kaartpuzzel | Verder zijn er koppelvragen, zoals "In wel
 MORFOLOGIK_RULE_NL_NL | kaartpuzzel | Zijn er ook spelletjes? Ja. Naast het gewone oefenen zijn er zeven spelvormen, zoals een kaartpuzzel en een snelheidsrace van een minuut.
 MORFOLOGIK_RULE_NL_NL | schiere | TV-TAS: de S van Schiermonnikoog, het laatste eiland in het rijtje, het verst naar het oosten. De naam komt van monniken in grijze (schiere) pijen.
 MORFOLOGIK_RULE_NL_NL | schiere | TV-TAS: de S van Schiermonnikoog. Het ligt het verst naar het oosten. De naam komt van monniken in grijze (schiere) pijen.
+MORFOLOGIK_RULE_NL_NL | topo-overhoring | De topo-overhoring van school: zet de plekken van school klaar en oefen precies die.
 MORFOLOGIK_RULE_NL_NL | topo-overhoring | Oefen precies de topo-overhoring van school: vink aan wat op het werkblad staat, voeg plekken toe en kies de toetsdatum. Uw kind oefent op een echte kaart. Prob
 MORFOLOGIK_RULE_NL_NL | topo-overhoring | Topo oefenen op een echte kaart: provincies, Europa en de wereld, groep 4 tot en met de brugklas. Zet de topo-overhoring van school klaar. 7 dagen gratis.
 MORFOLOGIK_RULE_NL_NL | topo-overhoring | Topo-overhoring oefenenZet de topo-overhoring van school klaar

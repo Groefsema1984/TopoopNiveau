@@ -491,3 +491,7 @@ body.filmopen{overflow:hidden}
 .filmrij{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .filmtegel{display:flex;flex-direction:column;gap:6px;text-align:left;background:#fff;border:1px solid var(--lijn);border-radius:10px;padding:6px;cursor:pointer;font:inherit}
 .filmtegel img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;background:#e8ecf4}.filmtegel small{display:block;color:var(--goed)}
+
+/* Kleine tekst minstens 4,5:1 contrast (WCAG 1.4.3, adviesrapport 22-12) */
+.vpslimey{color:#A8520F}
+.vpin .eyebrow{color:#7D5700}
