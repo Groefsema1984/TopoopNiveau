@@ -253,6 +253,7 @@ for f in geo.laad('ne_10m_admin_1_states_provinces'):
         deel[a3].append(gb.poly('regio:%s:%s' % (bouw.iso2(a3), slug(nl)), nl, 'land', shape(f['geometry']).buffer(0), 0.3, punt_als_klein=1.5))
 
 from waarom_eu import WAAROM as WAAROM_EU   # ronde 5
+from kaartlezen_eu import KAARTLEZEN_EU   # grote ronde 22-12: kaartvaardighedenlijn groep 7-8
 # ---------- lagen ----------
 vb = VB
 land_regio = lambda r: [land_id[a] for a in REGIO[r]]
@@ -272,7 +273,9 @@ lagen = [
         gb.set_('eu-4-bergen', 'Gebergtes', [i for i in berg_ids if i], 'Van de Alpen tot de Oeral.'),
         gb.set_('eu-4-eilanden', 'Eilanden', [i for i in eiland_ids if i], 'Grote en bekende eilanden.'),
         gb.set_('eu-4-gebieden', 'Schiereilanden en streken', [i for i in schier_ids if i], 'Schiereilanden, vlaktes en streken.'),
-        dict(gb.set_('eu-4-waarom', 'Waarom ligt het daar?', [w['id'] for w in WAAROM_EU], 'Waarom heeft Noorwegen fjorden? En waarom ligt Venetië in het water?', vb), waarom=WAAROM_EU)]},
+        dict(gb.set_('eu-4-waarom', 'Waarom ligt het daar?', [w['id'] for w in WAAROM_EU], 'Waarom heeft Noorwegen fjorden? En waarom ligt Venetië in het water?', vb), waarom=WAAROM_EU),
+        dict(gb.set_('eu-4-kaart', 'Kaart lezen in Europa', [w['id'] for w in KAARTLEZEN_EU], 'Windrichting, schaal, legenda, soorten kaarten en het register van de atlas.', vb),
+             waarom=[{k: w[k] for k in ('id', 'v', 'a', 'f', 'u', 'van') if k in w} for w in KAARTLEZEN_EU], vraagsoort='kaart')]},
     {'nr': 5, 'naam': 'Dieper per land', 'sets': [
         gb.set_('eu-5-de-staten', 'Duitsland: deelstaten', deel['DEU'], 'De 16 deelstaten van Duitsland.'),
         gb.set_('eu-5-de', 'Duitsland: steden', dieper['DEU'], 'De bekende steden van Duitsland.'),

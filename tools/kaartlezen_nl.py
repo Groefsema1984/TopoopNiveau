@@ -70,6 +70,23 @@ KAARTLEZEN = [
      'v': 'Op een hoogtekaart is Zuid-Limburg bruin en het westen van Nederland groen. Wat laat die kleur zien?',
      'a': 'hoe hoog het land ligt', 'f': ['hoeveel mensen er wonen', 'hoe warm het er is'],
      'u': 'Op een hoogtekaart is laag land groen. Hoog land is geel en bruin. In Zuid-Limburg liggen de heuvels.'},
+    # ---- grote ronde 22-12: meer legenda en schaal (groep 5-6) ----
+    {'id': 'prov:gelderland',
+     'v': 'Tussen Utrecht en Gelderland staat een stippellijn. Wat is dat?',
+     'a': 'een grens', 'f': ['een weg', 'een rivier'],
+     'u': 'Een grens is op de kaart vaak een stippellijn. Een rivier is blauw. In de legenda zie je het.'},
+    {'id': 'nl:ijsselmeer',
+     'v': 'Het IJsselmeer is blauw op de kaart. Wat betekent blauw bijna altijd?',
+     'a': 'water', 'f': ['bos', 'een stad'],
+     'u': 'Zee, meren en rivieren zijn blauw op bijna elke kaart. Bos is meestal groen.'},
+    {'id': 'plaats:nl:leeuwarden',
+     'v': 'Op de kaart is 1 centimeter 10 kilometer. Van Leeuwarden naar Groningen meet je 5 centimeter. Hoe ver is dat?',
+     'a': 'ongeveer 50 kilometer', 'f': ['ongeveer 15 kilometer', 'ongeveer 500 kilometer'],
+     'u': 'Elke centimeter is 10 kilometer. 5 keer 10 is 50. Niet 5 plus 10 doen.'},
+    {'id': 'plaats:nl:zwolle',
+     'v': 'Op de kaart bij Zwolle staat een pijl met een N. Waar wijst die pijl naar?',
+     'a': 'naar het noorden', 'f': ['naar het zuiden', 'naar de grootste stad'],
+     'u': 'De N staat voor noord. Zo weet je hoe de kaart ligt. Meestal wijst de pijl naar boven.'},
 ]
 
 # echte coördinaten (breedte, lengte) om de windrichtingen na te rekenen
