@@ -1,4 +1,4 @@
-const BOUW = '688e564b37';
+const BOUW = 'b4637849c8';
 // ===== Op Niveau-app (App Store en Google Play) · © 2026 Op Niveau =====
 // De winkel-app zet "OpNiveauApp" in de user-agent. Dan: geen uitleg over het beginscherm, geen betaalknoppen (inStoreApp),
 // een knop terug naar alle vakken, en na het koppelen terug naar op-niveau.nl (zo koppelt één link alle vakken achter elkaar).
@@ -1309,7 +1309,7 @@ function soortVan(it) {
   if (/^kon:/.test(it.id || '')) return 'koninkrijk';   // Aruba, Curaçao, Sint Maarten, Bonaire, Sint Eustatius, Saba
   if (/^eerste:/.test(it.id || '')) return it.c === 'land' ? 'buurland' : /eilanden$/.test(n) ? 'eilandgroep' : 'richting';   // Mijn eerste kaart (groep 4)
   if (it.c === 'gebied') return it.v === 'lijn' ? 'dijk' : SOORT_SCHIER.test(n) ? 'schiereiland' : SOORT_EILAND.test(n) ? 'eiland' : SOORT_BERG.test(n) ? 'gebergte' : SOORT_WOESTIJN.test(n) ? 'woestijn' : 'streek';
-  if (it.c === 'zee') return /Oceaan|IJszee/.test(n) ? 'oceaan' : /meer|Meer|Meren|^(Vänern|Vättern|Loch Ness)$/.test(n) ? 'meer' : /^(Straat |Bosporus|Skagerrak|Kattegat)/.test(n) ? 'zeestraat' : 'zee';
+  if (it.c === 'zee') return /Oceaan|IJszee/.test(n) ? 'oceaan' : /meer|Meer|Meren|^(Vänern|Vättern|Loch Ness|Grevelingen)$/.test(n) ? 'meer' : /^(Straat |Bosporus|Skagerrak|Kattegat)/.test(n) ? 'zeestraat' : 'zee';
   if (it.c === 'deel') return /Oceaan|IJszee/.test(n) ? 'oceaan' : 'werelddeel';
   if (it.c === 'water') return /kanaal|Waterweg/i.test(n) ? 'kanaal' : 'rivier';
   return it.c;
@@ -1327,7 +1327,7 @@ function soortWoord(it) {
   if (it.c === 'land') return 'land';
   if (it.c === 'hoofdstad') return 'hoofdstad';
   if (it.c === 'plaats') return 'stad';
-  if (it.c === 'zee' && /schelde$/i.test(it.n)) return 'zeearm';
+  if (it.c === 'zee' && /schelde$|^(Haringvliet|Hollands Diep)$/i.test(it.n)) return 'zeearm';
   if (/^eerste:(noorden|oosten|zuiden|westen)$/.test(id)) return 'windrichting';
   if (/eilanden$/.test(it.n) || (it.mv && SOORT_EILAND.test(it.n)) || /^(Vuurland|Antillen)$/.test(it.n)) return 'eilanden';
   if (it.n === 'Grote Meren') return 'meren';

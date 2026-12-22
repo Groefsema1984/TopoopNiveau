@@ -16,12 +16,16 @@ ONTHOUD = {
     'nl-3b': 'Onthoud de volgorde van west naar oost met de beginletters: TV-TAS. '
              'Texel is het grootste eiland en ligt vlak bij Den Helder.',
     'nl-3c': 'Koppel elke streek aan een provincie. De Veluwe en de Achterhoek liggen in Gelderland. Twente ligt in Overijssel. '
-             'De Noordoostpolder ligt in Flevoland. Zeeuws-Vlaanderen ligt onder de Westerschelde, West-Friesland rond Hoorn.',
+             'De Noordoostpolder ligt in Flevoland. Zeeuws-Vlaanderen ligt onder de Westerschelde, West-Friesland rond Hoorn. '
+             'De Betuwe ligt tussen de rivieren. Het Gooi ligt rond Hilversum, de Peel bij Helmond. Zuid-Limburg heeft heuvels.',
     'nl-3d': 'Van boven naar beneden: eerst de Waddenzee achter de eilanden. Dan de Afsluitdijk, het IJsselmeer en het Markermeer. '
-             'In Zeeland ligt de Oosterschelde boven en de Westerschelde onder.',
+             'In Zeeland ligt de Oosterschelde boven en de Westerschelde onder. '
+             'Daarboven liggen de Grevelingen en het Haringvliet. Het Hollands Diep ligt bij Moerdijk. '
+             'Het Veluwemeer ligt tussen Flevoland en de Veluwe.',
     'nl-3e': 'De Rijn komt bij Lobith ons land in. Daarna splitst hij zich in de Waal, de Nederrijn en de IJssel. '
              'De IJssel stroomt naar het noorden, de Waal naar het westen. De Maas komt uit het zuiden, door Limburg. '
-             'Het Noordzeekanaal brengt schepen van Amsterdam naar zee. De Nieuwe Waterweg doet dat voor Rotterdam.',
+             'Het Noordzeekanaal brengt schepen van Amsterdam naar zee. De Nieuwe Waterweg doet dat voor Rotterdam. '
+             'De Vecht stroomt door Overijssel en komt bij Zwolle uit.',
     'nl-3g': 'Loop in gedachten van de kust naar het oosten. Eerst de duinen. Dan klei en veen in het lage westen en noorden. '
              'In het midden liggen de rivieren, in het oosten en zuiden zand. Heuvels zijn er alleen in het zuiden van Limburg.',
     'nl-3h': 'Elke plek ligt daar met een reden. Kijk wat er vlakbij ligt: een rivier, de zee, een dijk of hoge grond.',
