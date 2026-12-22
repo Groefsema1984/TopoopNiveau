@@ -253,6 +253,7 @@ for f in geo.laad('ne_10m_admin_1_states_provinces'):
         deel[a3].append(gb.poly('regio:%s:%s' % (bouw.iso2(a3), slug(nl)), nl, 'land', shape(f['geometry']).buffer(0), 0.3, punt_als_klein=1.5))
 
 from waarom_eu import WAAROM as WAAROM_EU   # ronde 5
+from waarom_eu_water import WAAROM as WAAROM_EU3   # grote ronde 22-12: waarom bij steden en water
 from kaartlezen_eu import KAARTLEZEN_EU   # grote ronde 22-12: kaartvaardighedenlijn groep 7-8
 # ---------- lagen ----------
 vb = VB
@@ -268,7 +269,8 @@ lagen = [
         gb.set_('eu-3-steden', 'Grote steden', grote_ids, 'Bekende steden die geen hoofdstad van een land zijn.'),
         gb.set_('eu-3-zeeen', 'Zeeën en oceanen', zee_ids, 'Oceanen, zeeën, golven en zeestraten rond Europa.', vb),
         gb.set_('eu-3-meren', 'Meren', meer_ids, 'De bekendste meren van Europa.'),
-        gb.set_('eu-3-rivieren', 'Rivieren', riv_ids, 'De grote rivieren van Europa.')]},
+        gb.set_('eu-3-rivieren', 'Rivieren', riv_ids, 'De grote rivieren van Europa.'),
+        dict(gb.set_('eu-3-waarom', 'Waarom ligt het daar?', [w['id'] for w in WAAROM_EU3], 'Waarom is Antwerpen een haven? En waarom heeft Sint-Petersburg zoveel bruggen?', vb), waarom=WAAROM_EU3)]},
     {'nr': 4, 'naam': 'Gebergtes en gebieden', 'sets': [
         gb.set_('eu-4-bergen', 'Gebergtes', [i for i in berg_ids if i], 'Van de Alpen tot de Oeral.'),
         gb.set_('eu-4-eilanden', 'Eilanden', [i for i in eiland_ids if i], 'Grote en bekende eilanden.'),

@@ -366,6 +366,15 @@
    "groep": "groep 7-8",
    "naam": "Europa: Rivieren"
   },
+  "eu-3-waarom": {
+   "kd": [
+    "PO-26A",
+    "PO-26B"
+   ],
+   "ref": "",
+   "groep": "groep 7-8",
+   "naam": "Europa: Waarom ligt het daar?"
+  },
   "eu-4-bergen": {
    "kd": [
     "PO-26A"
@@ -489,7 +498,8 @@
   },
   "w-1-gradennet": {
    "kd": [
-    "VO-25A"
+    "VO-25A",
+    "VO-25B"
    ],
    "ref": "",
    "groep": "brugklas",

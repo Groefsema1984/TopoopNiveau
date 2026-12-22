@@ -15,7 +15,7 @@ Topografie hoort bij het leergebied mens en maatschappij (aardrijkskunde). Bron:
 
 ## Onderdelen
 
-In totaal 1228 plekken om te oefenen, 85 onderdelen en 76 vragen bij "Waarom ligt het daar?" en "Kaart lezen".
+In totaal 1228 plekken om te oefenen, 86 onderdelen en 86 vragen bij "Waarom ligt het daar?" en "Kaart lezen".
 
 | Gebied | Onderdeel | Omvang | Richtlijn | Kerndoel |
 |---|---|---|---|---|
@@ -64,6 +64,7 @@ In totaal 1228 plekken om te oefenen, 85 onderdelen en 76 vragen bij "Waarom lig
 | Europa | Steden en water: Zeeën en oceanen | 25 plekken | groep 7-8 | PO-26A |
 | Europa | Steden en water: Meren | 12 plekken | groep 7-8 | PO-26A |
 | Europa | Steden en water: Rivieren | 25 plekken | groep 7-8 | PO-26A |
+| Europa | Steden en water: Waarom ligt het daar? | 10 vragen | groep 7-8 | PO-26A, PO-26B |
 | Europa | Gebergtes en gebieden: Gebergtes | 19 plekken | groep 7-8 | PO-26A |
 | Europa | Gebergtes en gebieden: Eilanden | 20 plekken | groep 7-8 | PO-26A |
 | Europa | Gebergtes en gebieden: Schiereilanden en streken | 15 plekken | groep 7-8 | PO-26A |
@@ -79,7 +80,7 @@ In totaal 1228 plekken om te oefenen, 85 onderdelen en 76 vragen bij "Waarom lig
 | Europa | Dieper per land: Italië: steden | 12 plekken | brugklas | VO-25A |
 | De wereld | Werelddelen en oceanen: De werelddelen | 7 plekken | groep 6 | PO-26A |
 | De wereld | Werelddelen en oceanen: De oceanen | 5 plekken | groep 6 | PO-26A |
-| De wereld | Werelddelen en oceanen: Gradennet en tijdzones | 12 vragen | brugklas | VO-25A |
+| De wereld | Werelddelen en oceanen: Gradennet en tijdzones | 12 vragen | brugklas | VO-25A, VO-25B |
 | De wereld | Landen: Bekende landen | 30 plekken | groep 8 | PO-26A |
 | De wereld | Landen: Landen van Europa | 47 plekken | brugklas | VO-25A |
 | De wereld | Landen: Landen van Azië | 49 plekken | brugklas | VO-25A |

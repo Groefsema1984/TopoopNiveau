@@ -51,6 +51,7 @@ ONTHOUD = {
                      'Kreta bij Griekenland.',
     'eu-4-gebieden': 'Spanje en Portugal vormen het Iberisch Schiereiland, Noorwegen en Zweden het Scandinavisch Schiereiland. '
                      'Jutland is het vasteland van Denemarken.',
+    'eu-3-waarom': 'Steden groeien waar water is: aan zee, aan een rivier of waar twee rivieren samenkomen. Daar kunnen schepen komen.',
     'eu-4-kaart': 'Boven is noord: Nooit Oorlog Zonder Wapens. Achter in de atlas staat het register. Daar vind je de bladzijde en het vak.',
     'eu-4-waarom': 'Elke plek ligt daar met een reden: water, hoogte, ijs of warmte. Kijk bij elke vraag wat er in de buurt ligt.',
     # ---------- Europa: per land ----------
