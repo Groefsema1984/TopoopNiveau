@@ -1,4 +1,4 @@
-const BOUW = '688e564b37';
+const BOUW = '24360d9daa';
 // ===== Op Niveau-app (App Store en Google Play) · © 2026 Op Niveau =====
 // De winkel-app zet "OpNiveauApp" in de user-agent. Dan: geen uitleg over het beginscherm, geen betaalknoppen (inStoreApp),
 // een knop terug naar alle vakken, en na het koppelen terug naar op-niveau.nl (zo koppelt één link alle vakken achter elkaar).
@@ -2453,6 +2453,8 @@ function topoGroepKiezen() {
   SCHERM = 'spel'; document.body.dataset.scherm = 'spel'; try { profiel(); band(''); } catch (e) { }
   // Groep al gekozen in de app (OPN_GROEP 3-14, zie opnapp.js): die knop staat dan klaar
   const vk = globalThis.OPN_GROEP ? Math.min(9, OPN_GROEP) : 0;
+  // Eén instap: de groep komt uit de app, dus niet opnieuw vragen
+  if (vk >= 3) { S.groep = vk; bewaar(); startInstap(DATA.nl, Math.max(2, vk - 2)); return; }
   const knop = (g, t) => '<button class="knop' + (g === vk ? '' : ' zacht') + '" type="button" data-groep="' + g + '">' + t + '</button>';
   app().innerHTML = '<div class="wrap smal"><div class="kaart"><span class="eyebrow">Instaptoets</span><h1 style="font-size:26px;margin:6px 0 12px">In welke groep zit je?</h1>' +
     '<p class="klein zacht">Dan krijg je alleen vragen die bij jouw groep passen.</p><div class="rij" style="flex-wrap:wrap;gap:10px;margin-top:12px">' +
