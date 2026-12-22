@@ -26,12 +26,16 @@ const poort = +process.argv[2] || 8797;
     ok(intro && woorden(intro.t) <= 8, `groep ${g}: uitleg hooguit 8 woorden per zin (${intro ? woorden(intro.t) : '-'})`);
     await p.click('#instapBegin'); await p.waitForTimeout(600);
     const lagen = await p.evaluate(() => [...new Set(R.qs.map(id => R.laagVan[id]))]);
-    if (g === 3) ok(lagen.length === 1 && lagen[0] === 0 && (await p.evaluate(() => R.qs.length)) >= 5, `groep 3: alleen vragen uit Mijn eerste kaart (lagen ${lagen.join(',')})`);
+    if (g === 3) ok(lagen.length === 1 && lagen[0] === 0 && (await p.evaluate(() => R.qs.length)) === 6, `groep 3: alleen vragen uit Mijn eerste kaart (lagen ${lagen.join(',')})`);
     else ok(lagen.every(l => l <= 1), `groep 4: alleen Mijn eerste kaart en Provincies (lagen ${lagen.join(',')})`);
     // uitslag: alles fout beantwoorden en kijken naar de zinnen
     const uit = await p.evaluate(async () => { R.res = R.qs.map((_, i) => i % 2 === 0); R.gegeven = {}; R.i = R.qs.length; instapEinde(); await new Promise(r => setTimeout(r, 50));
       const k = document.querySelector('#pv .instapjong'); return k ? [...k.querySelectorAll(':scope > h2, :scope > p, .foutenlijst > p')].map(x => x.textContent).join('. ') : null });
     ok(uit && woorden(uit) <= 8, `groep ${g}: uitslag hooguit 8 woorden per zin (${uit ? woorden(uit) : 'geen korte uitslag'})`);
+    // het scherm daarna (gratis instaptoets klaar): ook kort, zonder niveaugetal, met Lees voor
+    const na = await p.evaluate(async () => { opnTestDicht(); await new Promise(r => setTimeout(r, 50)); const el = document.getElementById('app') || document.body;
+      return { t: [...el.querySelectorAll('h2,p')].filter(x => !/Voor ouders/.test(x.textContent)).map(x => x.textContent).join('. '), lees: !!document.getElementById('opnTestLees'), niveau: /niveau \d/i.test(el.textContent) } });
+    ok(na.lees && !na.niveau && woorden(na.t) <= 8, `groep ${g}: scherm na de instaptoets kort, met Lees voor, zonder niveaugetal (${woorden(na.t)} woorden)`);
     ok(!e.length, `groep ${g}: geen scriptfouten${e.length ? ' (' + e[0] + ')' : ''}`);
     await p.close();
   }
