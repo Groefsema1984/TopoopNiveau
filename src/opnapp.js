@@ -87,7 +87,7 @@ function opnTestDicht() {
       '<button type="button" id="opnTestKoppel" style="font:700 16px system-ui,sans-serif;min-height:48px;border-radius:12px;border:0;background:#F28C28;color:#0C1D48;cursor:pointer">Ik heb een koppelcode</button>' +
       '<a id="opnTestTerug" href="' + esc2(opnStartUrl()) + '" style="font:700 16px/48px system-ui,sans-serif;min-height:48px;border-radius:12px;border:2px solid #0C1D48;color:#0C1D48;text-decoration:none">← Alle vakken</a></div>' +
       '<p style="margin:14px 0 0;font-size:15px;color:#4A5578">Deze toets doe je één keer.</p></div></div>';
-    const lees = () => { try { if (typeof zegNu === 'function') zegNu(kop + ' ' + zin); else if (typeof aoedeLees === 'function') aoedeLees([{ taal: 'nl', t: kop + ' ' + zin }]); } catch (e) { } };
+    const lees = () => { const t = kop + ' ' + zin; try { if (typeof zegNu === 'function') zegNu(t); else if (typeof aoedeLees === 'function') aoedeLees([{ taal: 'nl', t }]); else if (typeof speelStukken === 'function') speelStukken([{ taal: 'nl', t }]); } catch (e) { } };
     const l = document.getElementById('opnTestLees'); if (l) l.onclick = lees; setTimeout(lees, 500);
     const k = document.getElementById('opnTestKoppel'); if (k) k.onclick = () => { if (typeof go === 'function') go('gezinKoppel'); };
     const a = document.getElementById('opnAlle'); if (a) a.hidden = true;
