@@ -51,6 +51,8 @@ ONTHOUD = {
                      'Kreta bij Griekenland.',
     'eu-4-gebieden': 'Spanje en Portugal vormen het Iberisch Schiereiland, Noorwegen en Zweden het Scandinavisch Schiereiland. '
                      'Jutland is het vasteland van Denemarken.',
+    'eu-3-waarom': 'Steden groeien waar water is: aan zee, aan een rivier of waar twee rivieren samenkomen. Daar kunnen schepen komen.',
+    'eu-4-kaart': 'Boven is noord: Nooit Oorlog Zonder Wapens. Achter in de atlas staat het register. Daar vind je de bladzijde en het vak.',
     'eu-4-waarom': 'Elke plek ligt daar met een reden: water, hoogte, ijs of warmte. Kijk bij elke vraag wat er in de buurt ligt.',
     # ---------- Europa: per land ----------
     'eu-5-de-staten': 'Beieren is de grootste deelstaat, in het zuidoosten. Sleeswijk-Holstein ligt helemaal bovenaan. '
@@ -110,6 +112,7 @@ ONTHOUD = {
     'w-4-gebieden': 'De Sahara is de grootste hete woestijn, in het noorden van Afrika. '
                     'Het Amazonegebied is een groot regenwoud in Zuid-Amerika.',
     'w-4-eilanden': 'Groenland is het grootste eiland van de wereld. Madagaskar ligt bij Afrika, Borneo en Sumatra in Azië.',
+    'w-1-gradennet': 'Breedte is noord of zuid van de evenaar. Lengte is oost of west van de nulmeridiaan. Naar het oosten wordt het later.',
     'w-4-waarom': 'Denk bij elke plek aan drie dingen. Ligt het bij de evenaar of de pool? Is het hoog of laag? Ligt er water in de buurt?',
     'w-5-staten': 'Alaska is de grootste staat en ligt linksboven, naast Canada. Hawaï bestaat uit eilanden in de Stille Oceaan. '
                   'Californië ligt aan de westkust, Florida in het zuidoosten.',
