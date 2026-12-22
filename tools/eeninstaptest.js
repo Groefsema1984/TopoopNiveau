@@ -16,8 +16,27 @@ const poort = +process.argv[2] || 8797;
     const r = await kijk(`?schil=1&groep=${g}&test=1`);
     ok(!r.keuze && r.groep === Math.min(9, g) && !r.fouten.length, `instaptoets groep/klas ${g}: geen keuzescherm (groep ${r.groep}${r.fouten.length ? ', ' + r.fouten[0] : ''})`);
   }
+  // groep 3 en 4: korte uitleg (hooguit 8 woorden per zin) met een voorleesknop; groep 3 alleen Mijn eerste kaart
+  const woorden = t => Math.max(...t.split(/[.!?]+/).map(z => z.trim().split(/\s+/).filter(Boolean).length));
+  for (const g of [3, 4]) {
+    const p = await b.newPage(); const e = []; p.on('pageerror', x => e.push(x.message));
+    await p.goto(`http://127.0.0.1:${poort}/index.html?schil=1&groep=${g}&test=1`); await p.waitForTimeout(1500);
+    const intro = await p.evaluate(() => { const k = document.querySelector('.instapjong'); return k ? { t: [...k.querySelectorAll('p,h1')].map(x => x.textContent).join('. '), lees: !!k.querySelector('#instapLees'), begin: !!k.querySelector('#instapBegin') } : null });
+    ok(intro && intro.lees && intro.begin, `groep ${g}: korte uitleg met Begin en Lees voor`);
+    ok(intro && woorden(intro.t) <= 8, `groep ${g}: uitleg hooguit 8 woorden per zin (${intro ? woorden(intro.t) : '-'})`);
+    await p.click('#instapBegin'); await p.waitForTimeout(600);
+    const lagen = await p.evaluate(() => [...new Set(R.qs.map(id => R.laagVan[id]))]);
+    if (g === 3) ok(lagen.length === 1 && lagen[0] === 0 && (await p.evaluate(() => R.qs.length)) >= 5, `groep 3: alleen vragen uit Mijn eerste kaart (lagen ${lagen.join(',')})`);
+    else ok(lagen.every(l => l <= 1), `groep 4: alleen Mijn eerste kaart en Provincies (lagen ${lagen.join(',')})`);
+    // uitslag: alles fout beantwoorden en kijken naar de zinnen
+    const uit = await p.evaluate(async () => { R.res = R.qs.map((_, i) => i % 2 === 0); R.gegeven = {}; R.i = R.qs.length; instapEinde(); await new Promise(r => setTimeout(r, 50));
+      const k = document.querySelector('#pv .instapjong'); return k ? [...k.querySelectorAll(':scope > h2, :scope > p, .foutenlijst > p')].map(x => x.textContent).join('. ') : null });
+    ok(uit && woorden(uit) <= 8, `groep ${g}: uitslag hooguit 8 woorden per zin (${uit ? woorden(uit) : 'geen korte uitslag'})`);
+    ok(!e.length, `groep ${g}: geen scriptfouten${e.length ? ' (' + e[0] + ')' : ''}`);
+    await p.close();
+  }
   const r = await kijk('?schil=1&test=1');
   ok(r.keuze, 'zonder groep uit de app blijft het keuzescherm');
   await b.close(); if (srv) srv.kill();
-  console.log(fout ? fout + ' fout(en)' : 'Eén instap werkt'); process.exit(fout ? 1 : 0);
+  console.log(fout ? fout + ' fout(en)' : 'Eén instap en de instaptoets voor groep 3-4 werken'); process.exit(fout ? 1 : 0);
 })();
