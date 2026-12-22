@@ -21,6 +21,8 @@ MORFOLOGIK_RULE_NL_NL | Dyslexiemodus | > Dyslexiemodus (extra leessteun)
 MORFOLOGIK_RULE_NL_NL | Dyslexiemodus | Dyslexiemodus staat
 MORFOLOGIK_RULE_NL_NL | Egeische | Egeische Zee
 MORFOLOGIK_RULE_NL_NL | Garonne | Een stad aan de Garonne, bekend om de wijn.
+MORFOLOGIK_RULE_NL_NL | Gradennet | De wereld: Gradennet en tijdzones
+MORFOLOGIK_RULE_NL_NL | Gradennet | Gradennet en tijdzones
 MORFOLOGIK_RULE_NL_NL | Hindelooper | Ligt in Friesland. Bekend om het beschilderde Hindelooper houtwerk.
 MORFOLOGIK_RULE_NL_NL | Kameroenberg | Hier ligt de Kameroenberg, een vulkaan.
 MORFOLOGIK_RULE_NL_NL | Karelsbrug | Hoofdstad van Tsjechië. Bekend om de Karelsbrug over de Moldau.
@@ -46,6 +48,7 @@ MORFOLOGIK_RULE_NL_NL | Topotoets | Zo werkt Topo op Niveau · Provincies en hoo
 MORFOLOGIK_RULE_NL_NL | Tyrrheense | Tyrrheense Zee
 MORFOLOGIK_RULE_NL_NL | Verde | Cabo Verde
 MORFOLOGIK_RULE_NL_NL | Vitosja | Hoofdstad van Bulgarije. Ligt aan de voet van de berg Vitosja.
+MORFOLOGIK_RULE_NL_NL | Vänern | Zweden heeft heel veel meren, zoals Vänern. Hoe zijn die ontstaan?
 MORFOLOGIK_RULE_NL_NL | Wildlands | Ligt in Drenthe. De grootste gemeente van Drenthe, met dierenpark Wildlands.
 MORFOLOGIK_RULE_NL_NL | Wildlands | Ligt in Drenthe. De grootste stad van Drenthe, met dierenpark Wildlands.
 MORFOLOGIK_RULE_NL_NL | Wolderwijd | Ligt in Flevoland, aan het Wolderwijd.
