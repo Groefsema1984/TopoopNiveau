@@ -43,7 +43,7 @@ ${rijen.join('\n')}
 
 - **Instaptoets** per gebied: drie plekken per laag (benoemen). De eerste laag met minder dan 2 van de 3 goed is het startpunt; "Aanbevolen" slaat de lagen daarvoor over.
 - **Slim oefenen**: hooguit 4 nieuwe plekken tegelijk; de vraagvorm groeit mee (eerst benoemen uit 4 namen, dan aanwijzen, dan zelf schrijven), nooit meer dan 2 keer meerkeuze achter elkaar. Gekende plekken komen terug na ${HERHAAL.map(dagen).join(', ')}.
-- **Waarom ligt het daar?** en **Kaart lezen**: eerst de plek aanwijzen, dan één meerkeuzevraag met uitleg bij elke keuze.
+- **Waarom ligt het daar?** en **Kaart lezen**: eerst de plek aanwijzen, dan één meerkeuzevraag met uitleg.
 - **Toets** per onderdeel: nummers op de kaart, het kind typt de namen; bij 80% goed een stempel.
 - **Klopt deze vraag niet?** onder elke uitkomst: komt in het maandrapport (KWALITEIT.md, punt 5).
 `;

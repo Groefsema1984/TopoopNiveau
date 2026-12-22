@@ -25,7 +25,7 @@ ONTHOUD = {
     'nl-3e': 'De Rijn komt bij Lobith ons land in. Daarna splitst hij zich in de Waal, de Nederrijn en de IJssel. '
              'De IJssel stroomt naar het noorden, de Waal naar het westen. De Maas komt uit het zuiden, door Limburg. '
              'Het Noordzeekanaal brengt schepen van Amsterdam naar zee. De Nieuwe Waterweg doet dat voor Rotterdam. '
-             'De Vecht stroomt door Overijssel en komt bij Zwolle uit.',
+             'De Vecht stroomt door Overijssel naar het Zwarte Water.',
     'nl-3g': 'Loop in gedachten van de kust naar het oosten. Eerst de duinen. Dan klei en veen in het lage westen en noorden. '
              'In het midden liggen de rivieren, in het oosten en zuiden zand. Heuvels zijn er alleen in het zuiden van Limburg.',
     'nl-3h': 'Elke plek ligt daar met een reden. Kijk wat er vlakbij ligt: een rivier, de zee, een dijk of hoge grond.',

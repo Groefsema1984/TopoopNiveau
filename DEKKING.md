@@ -64,7 +64,7 @@ In totaal 1228 plekken om te oefenen, 86 onderdelen en 86 vragen bij "Waarom lig
 | Europa | Steden en water: Zeeën en oceanen | 25 plekken | groep 7-8 | PO-26A |
 | Europa | Steden en water: Meren | 12 plekken | groep 7-8 | PO-26A |
 | Europa | Steden en water: Rivieren | 25 plekken | groep 7-8 | PO-26A |
-| Europa | Steden en water: Waarom ligt het daar? | 10 vragen | groep 7-8 | PO-26A, PO-26B |
+| Europa | Steden en water: Waarom is het zo? | 10 vragen | groep 7-8 | PO-26A, PO-26B |
 | Europa | Gebergtes en gebieden: Gebergtes | 19 plekken | groep 7-8 | PO-26A |
 | Europa | Gebergtes en gebieden: Eilanden | 20 plekken | groep 7-8 | PO-26A |
 | Europa | Gebergtes en gebieden: Schiereilanden en streken | 15 plekken | groep 7-8 | PO-26A |
@@ -110,6 +110,6 @@ In totaal 1228 plekken om te oefenen, 86 onderdelen en 86 vragen bij "Waarom lig
 
 - **Instaptoets** per gebied: drie plekken per laag (benoemen). De eerste laag met minder dan 2 van de 3 goed is het startpunt; "Aanbevolen" slaat de lagen daarvoor over.
 - **Slim oefenen**: hooguit 4 nieuwe plekken tegelijk; de vraagvorm groeit mee (eerst benoemen uit 4 namen, dan aanwijzen, dan zelf schrijven), nooit meer dan 2 keer meerkeuze achter elkaar. Gekende plekken komen terug na 2 dagen, 1 week, 2 weken, 1 maand, 2 maanden.
-- **Waarom ligt het daar?** en **Kaart lezen**: eerst de plek aanwijzen, dan één meerkeuzevraag met uitleg bij elke keuze.
+- **Waarom ligt het daar?** en **Kaart lezen**: eerst de plek aanwijzen, dan één meerkeuzevraag met uitleg.
 - **Toets** per onderdeel: nummers op de kaart, het kind typt de namen; bij 80% goed een stempel.
 - **Klopt deze vraag niet?** onder elke uitkomst: komt in het maandrapport (KWALITEIT.md, punt 5).

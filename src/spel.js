@@ -141,7 +141,8 @@ function soortVan(it) {
   if (/^kon:/.test(it.id || '')) return 'koninkrijk';   // Aruba, Curaçao, Sint Maarten, Bonaire, Sint Eustatius, Saba
   if (/^eerste:/.test(it.id || '')) return it.c === 'land' ? 'buurland' : /eilanden$/.test(n) ? 'eilandgroep' : 'richting';   // Mijn eerste kaart (groep 4)
   if (it.c === 'gebied') return it.v === 'lijn' ? 'dijk' : SOORT_SCHIER.test(n) ? 'schiereiland' : SOORT_EILAND.test(n) ? 'eiland' : SOORT_BERG.test(n) ? 'gebergte' : SOORT_WOESTIJN.test(n) ? 'woestijn' : 'streek';
-  if (it.c === 'zee') return /Oceaan|IJszee/.test(n) ? 'oceaan' : /meer|Meer|Meren|^(Vänern|Vättern|Loch Ness|Grevelingen)$/.test(n) ? 'meer' : /^(Straat |Bosporus|Skagerrak|Kattegat)/.test(n) ? 'zeestraat' : 'zee';
+  if (it.c === 'zee' && /^(Oosterschelde|Westerschelde|Haringvliet|Hollands Diep|Grevelingen)$/.test(n)) return 'deltawater';   // Deltawateren zijn elkaars foute antwoord
+  if (it.c === 'zee') return /Oceaan|IJszee/.test(n) ? 'oceaan' : /meer|Meer|Meren|^(Vänern|Vättern|Loch Ness)$/.test(n) ? 'meer' : /^(Straat |Bosporus|Skagerrak|Kattegat)/.test(n) ? 'zeestraat' : 'zee';
   if (it.c === 'deel') return /Oceaan|IJszee/.test(n) ? 'oceaan' : 'werelddeel';
   if (it.c === 'water') return /kanaal|Waterweg/i.test(n) ? 'kanaal' : 'rivier';
   return it.c;
@@ -159,10 +160,12 @@ function soortWoord(it) {
   if (it.c === 'land') return 'land';
   if (it.c === 'hoofdstad') return 'hoofdstad';
   if (it.c === 'plaats') return 'stad';
-  if (it.c === 'zee' && /schelde$|^(Haringvliet|Hollands Diep)$/i.test(it.n)) return 'zeearm';
+  if (it.c === 'zee' && /schelde$/i.test(it.n)) return 'zeearm';
+  if (it.c === 'zee' && /^(Haringvliet|Hollands Diep)$/.test(it.n)) return 'water';   // afgesloten zeearm en riviermond: geen zeearm meer
   if (/^eerste:(noorden|oosten|zuiden|westen)$/.test(id)) return 'windrichting';
   if (/eilanden$/.test(it.n) || (it.mv && SOORT_EILAND.test(it.n)) || /^(Vuurland|Antillen)$/.test(it.n)) return 'eilanden';
   if (it.n === 'Grote Meren') return 'meren';
+  if (it.n === 'Grevelingen') return 'meer';
   if (/Hoogland/.test(it.n) && !/Scandinavisch|Schotse/.test(it.n)) return 'hoogland';
   return { werelddeel: 'werelddeel', oceaan: 'oceaan', rivier: 'rivier', kanaal: 'kanaal', zee: 'zee', meer: 'meer', zeestraat: 'zeestraat', eiland: 'eiland', schiereiland: 'schiereiland', gebergte: 'gebergte', woestijn: 'woestijn', dijk: 'dijk', streek: 'gebied' }[soortVan(it)] || '';
 }

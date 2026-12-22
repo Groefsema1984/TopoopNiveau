@@ -38,9 +38,9 @@ KAARTLEZEN_EU = [
      'u': 'Deel 500 door 50: dat is 10. Op de kaart meet je dus 10 centimeter.'},
     # ---- legenda ----
     {'id': 'plaats:de:hamburg',
-     'v': 'In de legenda staat: een rood vierkantje is een hoofdstad. Welke Duitse stad krijgt dat teken?',
-     'a': 'Berlijn', 'f': ['Hamburg', 'München'],
-     'u': 'Berlijn is de hoofdstad van Duitsland. Hamburg en München zijn grote steden, maar geen hoofdstad.'},
+     'v': 'Volgens de legenda is een groot rondje een stad met meer dan 1 miljoen inwoners. Hamburg heeft een groot rondje. Wat weet je nu?',
+     'a': 'Er wonen meer dan 1 miljoen mensen.', 'f': ['Het is de hoofdstad van Duitsland.', 'De stad ligt hoger dan 1.000 meter.'],
+     'u': 'De legenda vertelt wat een teken betekent. Hier gaat het rondje over het aantal inwoners. Hamburg heeft er bijna 2 miljoen.'},
     {'id': 'gebied:poesta',
      'v': 'Op een natuurkundige kaart is de Poesta in Hongarije groen. Wat laat dat groen zien?',
      'a': 'Het land ligt laag.', 'f': ['Er groeit veel bos.', 'Er wonen veel mensen.'],

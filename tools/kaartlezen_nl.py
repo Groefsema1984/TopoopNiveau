@@ -72,7 +72,7 @@ KAARTLEZEN = [
      'u': 'Op een hoogtekaart is laag land groen. Hoog land is geel en bruin. In Zuid-Limburg liggen de heuvels.'},
     # ---- grote ronde 22-12: meer legenda en schaal (groep 5-6) ----
     {'id': 'prov:gelderland',
-     'v': 'Tussen Utrecht en Gelderland staat een stippellijn. Wat is dat?',
+     'v': 'Op een kaart staat tussen de provincies Utrecht en Gelderland een stippellijn. Wat is dat?',
      'a': 'een grens', 'f': ['een weg', 'een rivier'],
      'u': 'Een grens is op de kaart vaak een stippellijn. Een rivier is blauw. In de legenda zie je het.'},
     {'id': 'nl:ijsselmeer',
@@ -84,7 +84,7 @@ KAARTLEZEN = [
      'a': 'ongeveer 50 kilometer', 'f': ['ongeveer 15 kilometer', 'ongeveer 500 kilometer'],
      'u': 'Elke centimeter is 10 kilometer. 5 keer 10 is 50. Niet 5 plus 10 doen.'},
     {'id': 'plaats:nl:zwolle',
-     'v': 'Op de kaart bij Zwolle staat een pijl met een N. Waar wijst die pijl naar?',
+     'v': 'Op de kaart staat een pijl met een N erbij. Waar wijst die pijl naar?',
      'a': 'naar het noorden', 'f': ['naar het zuiden', 'naar de grootste stad'],
      'u': 'De N staat voor noord. Zo weet je hoe de kaart ligt. Meestal wijst de pijl naar boven.'},
 ]

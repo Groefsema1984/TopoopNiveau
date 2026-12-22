@@ -153,7 +153,7 @@ EXTRA_NL = [
     ('nl:gooi', 'Gooi', 'gebied', _wad([[5.06, 52.29], [5.12, 52.31], [5.20, 52.32], [5.28, 52.30], [5.29, 52.25], [5.24, 52.20], [5.18, 52.18], [5.12, 52.19], [5.08, 52.24]]).intersection(prov_geom['Noord-Holland']),
      'het', 2, 'Een bosrijke streek rond Hilversum, in het zuidoosten van Noord-Holland.'),
     ('nl:peel', 'Peel', 'gebied', _wad([[5.62, 51.62], [5.85, 51.62], [6.00, 51.53], [5.97, 51.38], [5.86, 51.30], [5.70, 51.33], [5.62, 51.45]]).intersection(land),
-     'de', 2, 'Een vroeger veengebied, tussen Noord-Brabant en Limburg.'),
+     'de', 2, 'Vroeger was het een groot veengebied. Het ligt in Noord-Brabant en Limburg.'),
     ('nl:zuid-limburg', 'Zuid-Limburg', 'gebied', prov_geom['Limburg'].intersection(_wad([[5.5, 50.70], [6.3, 50.70], [6.3, 51.06], [5.5, 51.06]])),
      None, 2, 'Het heuvelachtige zuiden van Limburg, rond Maastricht en Heerlen.'),
     ('nl:haringvliet', 'Haringvliet', 'zee', _wad([[4.04, 51.845], [4.13, 51.84], [4.25, 51.805], [4.35, 51.765], [4.43, 51.735], [4.43, 51.705], [4.30, 51.718], [4.18, 51.757], [4.08, 51.80], [4.03, 51.82]]),
@@ -171,11 +171,11 @@ for id_, naam, cat, geom, lw, blok, tip in EXTRA_NL:
     cito.setdefault(blok, []).append(id_)
 # de Overijsselse Vecht (Natural Earth): door Overijssel naar het Zwarte Water
 _ne = json.load(open(os.path.join(HIER, 'bron', 'ne_10m_rivers_europe.geojson')))
-_vecht = [shape(f['geometry']) for f in _ne['features'] if f['properties'].get('name') == 'Vecht' and shape(f['geometry']).bounds[2] > 6]
+_vecht = [shape(f['geometry']).intersection(box(6.09, 52.3, 7.5, 52.8)) for f in _ne['features'] if f['properties'].get('name') == 'Vecht' and shape(f['geometry']).bounds[2] > 6]   # tot de samenvloeiing met het Zwarte Water, ten noorden van Zwolle
 assert _vecht, 'Vecht niet gevonden in Natural Earth'
 from shapely.ops import transform as _tf
 _vg = _tf(lambda x, y, z=None: P(x, y), unary_union(_vecht)).intersection(land.buffer(1))
-lijn_item('nl:vecht', 'Vecht', 'water', _vg, tip='Stroomt uit Duitsland door Overijssel naar het Zwarte Water. Utrecht heeft ook een Vecht.', lw='de', alt=['Overijsselse Vecht'])
+lijn_item('nl:vecht', 'Vecht', 'water', _vg, tip='De Vecht stroomt uit Duitsland door Overijssel naar het Zwarte Water. Utrecht heeft ook een Vecht.', lw='de', alt=['Overijsselse Vecht'])
 items['nl:vecht']['blok'] = 4
 cito.setdefault(4, []).append('nl:vecht')
 
