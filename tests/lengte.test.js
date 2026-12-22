@@ -1,7 +1,8 @@
 // Lengtecheck (vaste regel Onderwijskwaliteit, 11-12): bij meerkeuze mag het goede antwoord per leerdoel (set) hooguit 40% van de keren
 // opvallend het langste zijn. Maat van thread 16: alleen keuzes van 12 tekens of meer tellen; "opvallend" = het goede antwoord is als enige
 // minstens 25% langer dan de langste foute keuze. Topo heeft twee soorten meerkeuze:
-// 1. "Waarom ligt het daar?": vaste zinnen, hier exact gemeten (ook: goede antwoord gewoon het langst, ter info).
+// 1. Waarom- en kaartvragen: vaste zinnen, hier exact gemeten. Strenger sinds 22-12 (keuring 16): het goede antwoord mag ook
+//    hooguit 40% van de keren gewoon het langst zijn, niet alleen opvallend het langst.
 // 2. Benoemen: drie foute plaatsnamen van dezelfde soort. Gemeten met 400 trekkingen per set uit de set zelf (schatting).
 const path = require('path');
 const GRENS = 0.40, ZIN = 12, MARGE = 1.25;
@@ -12,8 +13,8 @@ for (const f of ['nl', 'eu', 'wereld']) {
   for (const l of d.lagen) for (const s of l.sets) {
     if (s.waarom) {
       const n = s.waarom.length, c = s.waarom.filter(w => cue(w.a, w.f)).length, lang = s.waarom.filter(w => w.f.every(x => w.a.length > x.length)).length;
-      const ok = c / n <= GRENS; if (!ok) fout++;
-      console.log((ok ? 'goed ' : 'FOUT ') + s.id + ' waarom: opvallend langst ' + c + '/' + n + ' (gewoon langst ' + lang + '/' + n + ')');
+      const ok = c / n <= GRENS && lang / n <= GRENS; if (!ok) fout++;
+      console.log((ok ? 'goed ' : 'FOUT ') + s.id + ' waarom: opvallend langst ' + c + '/' + n + ', gewoon langst ' + lang + '/' + n);
     }
     const namen = s.items.map(i => d.items[i] && d.items[i].n).filter(Boolean);
     if (namen.length >= 4) {
