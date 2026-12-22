@@ -522,6 +522,10 @@ body.filmopen{overflow:hidden}
 .filmtegel{display:flex;flex-direction:column;gap:6px;text-align:left;background:#fff;border:1px solid var(--lijn);border-radius:10px;padding:6px;cursor:pointer;font:inherit}
 .filmtegel img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;background:#e8ecf4}.filmtegel small{display:block;color:var(--goed)}
 
+/* Kleine tekst minstens 4,5:1 contrast (WCAG 1.4.3, adviesrapport 22-12) */
+.vpslimey{color:#A8520F}
+.vpin .eyebrow{color:#7D5700}
+
 </style>
 </head>
 <body>
@@ -549,7 +553,7 @@ body.filmopen{overflow:hidden}
 </header>
 <div id="app"></div>
 <footer class="onder"><svg class="draad" aria-hidden="true"><use href="#draad"/></svg><div class="in"><span class="wm"><img src="huisstijl/logo/woordmerk-algemeen-licht.svg" alt="Op Niveau"></span><span>© 2026 Op Niveau</span><nav class="voetlinks" aria-label="Voettekst"><a href="https://op-niveau.nl/prijzen.html">Prijzen</a><a href="https://op-niveau.nl/contact.html">Contact</a><a href="https://op-niveau.nl/privacy.html">Privacy</a><a href="https://op-niveau.nl/voorwaarden.html">Voorwaarden</a></nav><span data-sociaal></span></div></footer>
-<script src="app.688e564b37.js"></script>
+<script src="app.104acd6194.js"></script>
 <script>
 start();
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)) window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
