@@ -171,7 +171,7 @@ for id_, naam, cat, geom, lw, blok, tip in EXTRA_NL:
     cito.setdefault(blok, []).append(id_)
 # de Overijsselse Vecht (Natural Earth): door Overijssel naar het Zwarte Water
 _ne = json.load(open(os.path.join(HIER, 'bron', 'ne_10m_rivers_europe.geojson')))
-_vecht = [shape(f['geometry']).intersection(box(6.09, 52.3, 7.5, 52.8)) for f in _ne['features'] if f['properties'].get('name') == 'Vecht' and shape(f['geometry']).bounds[2] > 6]   # tot de samenvloeiing met het Zwarte Water, ten noorden van Zwolle
+_vecht = [shape(f['geometry']).intersection(box(6.13, 52.3, 7.5, 52.8)) for f in _ne['features'] if f['properties'].get('name') == 'Vecht' and shape(f['geometry']).bounds[2] > 6]   # tot de samenvloeiing met het Zwarte Water, ten noorden van Zwolle
 assert _vecht, 'Vecht niet gevonden in Natural Earth'
 from shapely.ops import transform as _tf
 _vg = _tf(lambda x, y, z=None: P(x, y), unary_union(_vecht)).intersection(land.buffer(1))

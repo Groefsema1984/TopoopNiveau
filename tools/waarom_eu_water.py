@@ -18,7 +18,7 @@ WAAROM = [
      'u': 'In een beschutte baai liggen schepen veilig voor storm. Vlak bij de Rhône kon je ook het binnenland in.'},
     {'id': 'zee:straat-van-gibraltar',
      'v': 'Door de Straat van Gibraltar varen elke dag heel veel schepen. Waarom?',
-     'a': 'Het is de weg naar de oceaan.', 'f': ['Het water is daar het warmst van Europa.', 'Het is de kortste weg naar Italië.'],
+     'a': 'Het is de weg naar de oceaan.', 'f': ['Het water is daar het warmst van Europa.', 'Er ligt een brug tussen Spanje en Afrika.'],
      'u': 'Wie van de Middellandse Zee naar de Atlantische Oceaan wil, moet hierdoor. Er is geen andere zeeweg.'},
     {'id': 'plaats:tr:istanbul',
      'v': 'Istanbul ligt in twee werelddelen. Hoe kan dat?',

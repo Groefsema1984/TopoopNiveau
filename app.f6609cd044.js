@@ -1,4 +1,4 @@
-const BOUW = 'b6540848df';
+const BOUW = 'f6609cd044';
 // ===== Op Niveau-app (App Store en Google Play) · © 2026 Op Niveau =====
 // De winkel-app zet "OpNiveauApp" in de user-agent. Dan: geen uitleg over het beginscherm, geen betaalknoppen (inStoreApp),
 // een knop terug naar alle vakken, en na het koppelen terug naar op-niveau.nl (zo koppelt één link alle vakken achter elkaar).
@@ -1328,12 +1328,11 @@ function soortWoord(it) {
   if (it.c === 'land') return 'land';
   if (it.c === 'hoofdstad') return 'hoofdstad';
   if (it.c === 'plaats') return 'stad';
+  if (it.c === 'zee' && /^(Oosterschelde|Westerschelde|Haringvliet|Hollands Diep|Grevelingen)$/.test(it.n)) return 'water';   // Deltawateren: één neutraal woord, anders verklapt het label het antwoord
   if (it.c === 'zee' && /schelde$/i.test(it.n)) return 'zeearm';
-  if (it.c === 'zee' && /^(Haringvliet|Hollands Diep)$/.test(it.n)) return 'water';   // afgesloten zeearm en riviermond: geen zeearm meer
   if (/^eerste:(noorden|oosten|zuiden|westen)$/.test(id)) return 'windrichting';
   if (/eilanden$/.test(it.n) || (it.mv && SOORT_EILAND.test(it.n)) || /^(Vuurland|Antillen)$/.test(it.n)) return 'eilanden';
   if (it.n === 'Grote Meren') return 'meren';
-  if (it.n === 'Grevelingen') return 'meer';
   if (/Hoogland/.test(it.n) && !/Scandinavisch|Schotse/.test(it.n)) return 'hoogland';
   return { werelddeel: 'werelddeel', oceaan: 'oceaan', rivier: 'rivier', kanaal: 'kanaal', zee: 'zee', meer: 'meer', zeestraat: 'zeestraat', eiland: 'eiland', schiereiland: 'schiereiland', gebergte: 'gebergte', woestijn: 'woestijn', dijk: 'dijk', streek: 'gebied' }[soortVan(it)] || '';
 }
