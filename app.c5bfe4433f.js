@@ -1,4 +1,4 @@
-const BOUW = 'd0c548f203';
+const BOUW = 'c5bfe4433f';
 // ===== Op Niveau-app (App Store en Google Play) · © 2026 Op Niveau =====
 // De winkel-app zet "OpNiveauApp" in de user-agent. Dan: geen uitleg over het beginscherm, geen betaalknoppen (inStoreApp),
 // een knop terug naar alle vakken, en na het koppelen terug naar op-niveau.nl (zo koppelt één link alle vakken achter elkaar).
@@ -435,23 +435,30 @@ function vandaag(t) { const d = t ? new Date(t) : new Date(); return d.getFullYe
 // ---------- beheersing per plek ----------
 // 0 nieuw · 1 bezig · 2 gekend (2x achter elkaar goed) · 3 beheerst (na een paar dagen nog goed, of goed in de toets)
 const HERHAAL = [2, 7, 14, 30, 60]; // 2 dagen, 1 week, 2 weken, 1 maand, 2 maanden (zelfde als Rekenen en Taal)
-function wst(id) { return S.w[id] || (S.w[id] = { g: 0, f: 0, r: 0 }); }
-function stap(id) { const x = S.w[id]; if (!x || (!x.g && !x.f)) return 0; if (x.b) return 3; if (x.r >= 2) return 2; return 1; }
+// Mijn eigen omgeving (keuring 23-12, privacy): tijdens een eigen ronde gaat de voortgang naar een eigen localStorage-sleutel,
+// niet naar S.w, en er gaan geen antwoord-events naar de ouderomgeving. Zo is de woonplaats niet terug te rekenen uit de sync.
+let EIGEN = false, _eigenW = null;
+const EIGEN_W_SLEUTEL = 'topo-eigen-voortgang';
+function eigenW() { if (!_eigenW) { try { _eigenW = JSON.parse(localStorage.getItem(EIGEN_W_SLEUTEL) || '{}') || {}; } catch (e) { _eigenW = {}; } } return _eigenW; }
+function eigenBewaarW() { try { localStorage.setItem(EIGEN_W_SLEUTEL, JSON.stringify(eigenW())); } catch (e) { } }
+function wst(id) { if (EIGEN) { const W = eigenW(); return W[id] || (W[id] = S.w[id] ? Object.assign({}, S.w[id]) : { g: 0, f: 0, r: 0 }); } return S.w[id] || (S.w[id] = { g: 0, f: 0, r: 0 }); }
+function wLees(id) { return (EIGEN && eigenW()[id]) || S.w[id]; }
+function stap(id) { const x = wLees(id); if (!x || (!x.g && !x.f)) return 0; if (x.b) return 3; if (x.r >= 2) return 2; return 1; }
 function noteer(id, goed) {
   const x = wst(id), nu = Date.now(); x.t = nu;
-  gezinEvent({ t: 'antw', id, goed: !!goed });
+  if (EIGEN) setTimeout(eigenBewaarW, 0); else gezinEvent({ t: 'antw', id, goed: !!goed });
   if (!goed) { x.f++; x.r = 0; x.b = false; x.k = 0; x.h = 0; x.due = 0; return; }
   x.g++; x.r++;
   if (x.r >= 2 && !x.k) { x.k = nu; x.h = 0; x.due = nu + HERHAAL[0] * DAG; }
   else if (x.k && x.due && nu >= x.due) { x.h = (x.h || 0) + 1; x.b = true; x.due = nu + HERHAAL[Math.min(x.h, HERHAAL.length - 1)] * DAG; }
 }
-function toetsGoed(id) { gezinEvent({ t: 'toets', id, goed: true }); const x = wst(id); x.g++; x.r = Math.max(x.r, 2); x.b = true; x.k = x.k || Date.now(); x.h = Math.max(x.h || 0, 1); x.due = Date.now() + HERHAAL[1] * DAG; }
+function toetsGoed(id) { if (EIGEN) setTimeout(eigenBewaarW, 0); else gezinEvent({ t: 'toets', id, goed: true }); const x = wst(id); x.g++; x.r = Math.max(x.r, 2); x.b = true; x.k = x.k || Date.now(); x.h = Math.max(x.h || 0, 1); x.due = Date.now() + HERHAAL[1] * DAG; }
 // Na de toetsdatum komt een overhoring van school nog twee keer terug: na 1 week en na 1 maand (herhaald ophalen, gewoon oefenen, geen extra toets)
 const OV_HERHAAL = [{ k: 'w', van: 7, tot: 29, tekst: 'Een week geleden had je deze overhoring.' }, { k: 'm', van: 30, tot: 60, tekst: 'Een maand geleden had je deze overhoring.' }];
 function dagenNaToets(o, d) { return o.datum ? Math.round((new Date((d || vandaag()) + 'T12:00') - new Date(o.datum + 'T12:00')) / DAG) : null; }
 function ovHerhaalBeurt(o, d) { const n = dagenNaToets(o, d); if (n == null || n < 1) return null; const her = S.ovher || {}; return OV_HERHAAL.find(b => n >= b.van && n <= b.tot && !her[o.id + ':' + b.k]) || null; }
 function ovAfgerond(o, d) { const n = dagenNaToets(o, d); if (n == null || n < 1) return false; const her = S.ovher || {}; return n > 60 || !!her[o.id + ':m']; }
-function isDue(id) { const x = S.w[id]; return !!(x && x.k && x.due && Date.now() >= x.due); }
+function isDue(id) { const x = wLees(id); return !!(x && x.k && x.due && Date.now() >= x.due); }
 function telling(ids) { const t = [0, 0, 0, 0]; const gezien = new Set(); for (const id of ids) { if (gezien.has(id)) continue; gezien.add(id); t[stap(id)]++; } t.n = gezien.size; return t; }
 function pctGekend(ids) { const t = telling(ids); return t.n ? Math.round(100 * (t[2] + t[3]) / t.n) : 0; }
 function pctGevuld(ids) { const t = telling(ids); return t.n ? Math.round(100 * (t[3] + t[2] * 0.75 + t[1] * 0.25) / t.n) : 0; }
@@ -474,7 +481,7 @@ function punten(n) { if (n <= 0) return; S.pt += n; S.meter += n; while (S.meter
 function rondeKlaar() { const d = vandaag(); S.dag[d] = (S.dag[d] || 0) + 1; if (S.dag[d] >= 3 && !S.missie[d]) { S.missie[d] = true; punten(30); setTimeout(() => toast('Dagmissie volbracht: +30 punten!'), 300); } bewaar(); sync(); }
 
 // ---------- adaptief kiezen ----------
-function gewicht(id) { const s = stap(id); if (s === 0) return 3; if (s === 1) return S.w[id].r === 0 && S.w[id].f ? 7 : 5; if (s === 2) return isDue(id) ? 5 : 1.2; return isDue(id) ? 4 : 0.4; }
+function gewicht(id) { const s = stap(id); if (s === 0) return 3; if (s === 1) return wLees(id).r === 0 && wLees(id).f ? 7 : 5; if (s === 2) return isDue(id) ? 5 : 1.2; return isDue(id) ? 4 : 0.4; }
 // foutenbank: geparkeerde plekken (noodrem) komen pas na 2 dagen terug, en dan als eerste
 function geparkeerd(id) { return !!(S.park && S.park[id] && Date.now() < S.park[id]); }
 function kiesRonde(ids, n) {
@@ -502,7 +509,7 @@ function kiesRonde2(ids, n) {
   return uit;
 }
 // vraagvorm past bij hoe goed het kind de plek al kent
-function vorm(id) { const x = S.w[id]; const s = stap(id); if (s === 0) return 'ben'; if (s === 1) return x.r >= 1 ? 'aan' : (x.f > x.g ? 'ben' : 'aan'); return Math.random() < 0.6 ? 'schr' : 'aan'; }
+function vorm(id) { const x = wLees(id); const s = stap(id); if (s === 0) return 'ben'; if (s === 1) return x.r >= 1 ? 'aan' : (x.f > x.g ? 'ben' : 'aan'); return Math.random() < 0.6 ? 'schr' : 'aan'; }
 
 // ---------- hulpjes ----------
 function schud(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -821,7 +828,7 @@ class Kaart {
 /* ===== Schermen ===== */
 let SCHERM = 'home', R = null, KAART = null;
 function ster(vul) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l2.9 6.6 7.2.7-5.4 4.8 1.6 7.1L12 17.3 5.7 21l1.6-7.1L1.9 9.1l7.2-.7z" fill="' + (vul ? 'var(--goud)' : 'none') + '" stroke="' + (vul ? '#a8800f' : '#c8c4ba') + '" stroke-width="1.6" stroke-linejoin="round"/></svg>'; }
-function go(s, a, b) { s = gezinBlok(s); SCHERM = s; try { aoedeStop(); } catch (e) { } if (R && R.klok) clearInterval(R.klok); window.scrollTo(0, 0); document.body.dataset.scherm = s; profiel(); band(''); ({ voorpagina: schVoorpagina, welkom: schWelkom, home: schHome, gebied: schGebied, set: schSet, ouder: schOuder, niveaus: schNiveaus, account: schAccount, docent: schDocent, gezinKoppel: schGezinKoppel, gezinGesloten: schGezinGesloten, installeren: schInstalleren })[s](a, b); opnKnop(s); }
+function go(s, a, b) { s = gezinBlok(s); SCHERM = s; EIGEN = s === 'set' && a === 'eigen'; try { aoedeStop(); } catch (e) { } if (R && R.klok) clearInterval(R.klok); window.scrollTo(0, 0); document.body.dataset.scherm = s; profiel(); band(''); ({ voorpagina: schVoorpagina, welkom: schWelkom, home: schHome, gebied: schGebied, set: schSet, ouder: schOuder, niveaus: schNiveaus, account: schAccount, docent: schDocent, gezinKoppel: schGezinKoppel, gezinGesloten: schGezinGesloten, installeren: schInstalleren })[s](a, b); opnKnop(s); }
 function profiel() {
   const p = $('#profiel'); if (!p) return;
   const m = $('#menu');
@@ -1215,6 +1222,7 @@ function vgBalk() { const v = $('#vg'); if (!v || !R.qs) return; v.innerHTML = R
 function kleurNu() { KAART.kleur(id => R.m === 'toets' || R.m === 'start' ? 'neutraal' : stap(id)); }
 
 function startSpel(g, set, m) {
+  EIGEN = !!set.eigen;
   const ids = set.items.slice();
   const titel = { waarom: set.vraagsoort === 'kaart' ? 'Kaart lezen' : 'Waarom ligt het daar?', zet: 'Zet de plek op de kaart', oef: 'Slim oefenen', ont: 'Ontdekken', aan: 'Aanwijzen', ben: 'Benoemen', schr: 'Schrijven', puz: 'Kaartpuzzel', race: 'Snelheidsrace' }[m];
   R = { g, set, m, i: 0, res: [], pt: 0, fout: [], start: Date.now() };
@@ -1288,7 +1296,7 @@ function antwoord(goed, uitleg, spel) {
 // en eerst een plek die het kind al goed kent.
 function noodrem(id, melding) {
   R.ft = R.ft || {}; R.ft[id] = (R.ft[id] || 0) + 1; if (R.ft[id] < 2) return;
-  S.park = S.park || {}; S.park[id] = Date.now() + 2 * DAG; bewaar();
+  if (!EIGEN) { S.park = S.park || {}; S.park[id] = Date.now() + 2 * DAG; bewaar(); }   // eigen omgeving: geen plek-id in de foutenbank (die gaat mee met de sync)
   const rest = R.qs.slice(R.i + 1).filter(x => x !== id);
   const bekend = R.set.items.filter(x => x !== id && stap(x) >= 2 && !geparkeerd(x) && R.qs.indexOf(x) < 0);   // geen tweeling
   if (bekend.length) rest.unshift(schud(bekend)[0]);
@@ -1585,6 +1593,7 @@ function puzzel() {
 
 // ---- afsluitende toets ----
 function startToets(g, set) {
+  EIGEN = !!set.eigen;
   const ids = schud(set.items).slice(0, Math.min(30, set.items.length));
   R = { g, set, m: 'toets', qs: ids, i: 0, res: [], ant: {}, start: Date.now() };
   spelScherm(g, set, 'Toets'); KAART.kleur(() => 'neutraal');
@@ -1839,7 +1848,7 @@ function eigenItems(id) {
   const g = DATA.nl, I = g.items, it = I[id]; if (!it) return [];
   const naast = (filter, n, max) => Object.keys(I).filter(k => k !== id && filter(I[k], k)).map(k => [k, eigenAfstand(it.p, I[k])]).filter(x => !max || x[1] <= max).sort((a, b) => a[1] - b[1]).slice(0, n).map(x => x[0]);
   const items = [id];
-  if (it.in && I[it.in] && I[it.in].n !== it.n) items.push(it.in);   // je eigen provincie (niet bij Utrecht en Groningen: geen twee keer dezelfde naam in één set)
+  if (it.in && I[it.in] && I[it.in].n !== it.n) items.push(it.in);   // je eigen provincie (niet als de plaats zelf zo heet, zoals Utrecht en Groningen; de buurplaatsen kunnen de provincie wel hebben, de app noemt dan 'de stad Utrecht')
   items.push(...naast(x => x.c === 'plaats' || x.c === 'hoofdstad', EIGEN_PLAATSEN));
   items.push(...naast(x => x.c === 'water' || (x.c === 'zee' && x.v === 'poly'), EIGEN_WATER, EIGEN_DICHTBIJ));
   items.push(...naast((x, k) => x.c === 'gebied' && x.v === 'poly' && !/^eerste:/.test(k), EIGEN_GEBIED, EIGEN_DICHTBIJ));
@@ -1859,7 +1868,7 @@ function eigenKaart() {
   const id = eigenPlek();
   if (!id) return '<div class="kaart"><h3 class="kaartkop">Mijn eigen omgeving</h3><p style="margin:0 0 10px">Kies je eigen plaats, of een plaats dichtbij. Dan oefen je de plekken in je buurt.</p>' +
     '<label class="klein" for="eigenkies">Jouw plaats</label><select id="eigenkies" class="invoer" style="margin:6px 0 10px"><option value="">Kies een plaats</option>' + eigenKeuzes().map(k => '<option value="' + esc(k) + '">' + esc(DATA.nl.items[k].n) + '</option>').join('') + '</select>' +
-    '<p class="klein zacht" style="margin:0">Je plaats blijft alleen op dit apparaat. Hij gaat niet naar de ouderomgeving.</p></div>';
+    '<p class="klein zacht" style="margin:0">Je plaats en wat je hier oefent, blijven alleen op dit apparaat. Ze gaan niet naar de ouderomgeving.</p></div>';
   const r = eigenRonde();
   return '<div class="kaart"><h3 class="kaartkop">Mijn eigen omgeving</h3><p style="margin:0 0 10px">' + r.set.items.length + ' plekken rond ' + esc(DATA.nl.items[id].n) + ' · ' + pctGekend(r.set.items) + '% gekend</p>' +
     '<div class="rij"><button class="knop" id="eigenstart">Oefenen</button><button class="knop zacht" id="eigenanders">Andere plaats</button></div></div>';
@@ -1893,7 +1902,7 @@ function meldVerstuur(e) {
   else meldAnoniem(e);
 }
 function meldKnop(pv, voor) {
-  if (!meldKan() || !R || !R.id) return;
+  if (!meldKan() || !R || !R.id || (R.set && R.set.eigen)) return;   // eigen omgeving: geen melding met plek en buurplaatsen
   const v = document.createElement('div'); v.id = 'meldVak'; v.style.marginTop = '10px';
   v.innerHTML = '<button type="button" class="knop zacht klein" id="meldOpen">Klopt deze vraag niet?</button>';
   pv.insertBefore(v, voor || null); $('#meldOpen').onclick = meldOpen;

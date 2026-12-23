@@ -19,6 +19,7 @@ function vgBalk() { const v = $('#vg'); if (!v || !R.qs) return; v.innerHTML = R
 function kleurNu() { KAART.kleur(id => R.m === 'toets' || R.m === 'start' ? 'neutraal' : stap(id)); }
 
 function startSpel(g, set, m) {
+  EIGEN = !!set.eigen;
   const ids = set.items.slice();
   const titel = { waarom: set.vraagsoort === 'kaart' ? 'Kaart lezen' : 'Waarom ligt het daar?', zet: 'Zet de plek op de kaart', oef: 'Slim oefenen', ont: 'Ontdekken', aan: 'Aanwijzen', ben: 'Benoemen', schr: 'Schrijven', puz: 'Kaartpuzzel', race: 'Snelheidsrace' }[m];
   R = { g, set, m, i: 0, res: [], pt: 0, fout: [], start: Date.now() };
@@ -92,7 +93,7 @@ function antwoord(goed, uitleg, spel) {
 // en eerst een plek die het kind al goed kent.
 function noodrem(id, melding) {
   R.ft = R.ft || {}; R.ft[id] = (R.ft[id] || 0) + 1; if (R.ft[id] < 2) return;
-  S.park = S.park || {}; S.park[id] = Date.now() + 2 * DAG; bewaar();
+  if (!EIGEN) { S.park = S.park || {}; S.park[id] = Date.now() + 2 * DAG; bewaar(); }   // eigen omgeving: geen plek-id in de foutenbank (die gaat mee met de sync)
   const rest = R.qs.slice(R.i + 1).filter(x => x !== id);
   const bekend = R.set.items.filter(x => x !== id && stap(x) >= 2 && !geparkeerd(x) && R.qs.indexOf(x) < 0);   // geen tweeling
   if (bekend.length) rest.unshift(schud(bekend)[0]);
@@ -389,6 +390,7 @@ function puzzel() {
 
 // ---- afsluitende toets ----
 function startToets(g, set) {
+  EIGEN = !!set.eigen;
   const ids = schud(set.items).slice(0, Math.min(30, set.items.length));
   R = { g, set, m: 'toets', qs: ids, i: 0, res: [], ant: {}, start: Date.now() };
   spelScherm(g, set, 'Toets'); KAART.kleur(() => 'neutraal');

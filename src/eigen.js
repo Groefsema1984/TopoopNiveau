@@ -21,7 +21,7 @@ function eigenItems(id) {
   const g = DATA.nl, I = g.items, it = I[id]; if (!it) return [];
   const naast = (filter, n, max) => Object.keys(I).filter(k => k !== id && filter(I[k], k)).map(k => [k, eigenAfstand(it.p, I[k])]).filter(x => !max || x[1] <= max).sort((a, b) => a[1] - b[1]).slice(0, n).map(x => x[0]);
   const items = [id];
-  if (it.in && I[it.in] && I[it.in].n !== it.n) items.push(it.in);   // je eigen provincie (niet bij Utrecht en Groningen: geen twee keer dezelfde naam in één set)
+  if (it.in && I[it.in] && I[it.in].n !== it.n) items.push(it.in);   // je eigen provincie (niet als de plaats zelf zo heet, zoals Utrecht en Groningen; de buurplaatsen kunnen de provincie wel hebben, de app noemt dan 'de stad Utrecht')
   items.push(...naast(x => x.c === 'plaats' || x.c === 'hoofdstad', EIGEN_PLAATSEN));
   items.push(...naast(x => x.c === 'water' || (x.c === 'zee' && x.v === 'poly'), EIGEN_WATER, EIGEN_DICHTBIJ));
   items.push(...naast((x, k) => x.c === 'gebied' && x.v === 'poly' && !/^eerste:/.test(k), EIGEN_GEBIED, EIGEN_DICHTBIJ));
@@ -41,7 +41,7 @@ function eigenKaart() {
   const id = eigenPlek();
   if (!id) return '<div class="kaart"><h3 class="kaartkop">Mijn eigen omgeving</h3><p style="margin:0 0 10px">Kies je eigen plaats, of een plaats dichtbij. Dan oefen je de plekken in je buurt.</p>' +
     '<label class="klein" for="eigenkies">Jouw plaats</label><select id="eigenkies" class="invoer" style="margin:6px 0 10px"><option value="">Kies een plaats</option>' + eigenKeuzes().map(k => '<option value="' + esc(k) + '">' + esc(DATA.nl.items[k].n) + '</option>').join('') + '</select>' +
-    '<p class="klein zacht" style="margin:0">Je plaats blijft alleen op dit apparaat. Hij gaat niet naar de ouderomgeving.</p></div>';
+    '<p class="klein zacht" style="margin:0">Je plaats en wat je hier oefent, blijven alleen op dit apparaat. Ze gaan niet naar de ouderomgeving.</p></div>';
   const r = eigenRonde();
   return '<div class="kaart"><h3 class="kaartkop">Mijn eigen omgeving</h3><p style="margin:0 0 10px">' + r.set.items.length + ' plekken rond ' + esc(DATA.nl.items[id].n) + ' · ' + pctGekend(r.set.items) + '% gekend</p>' +
     '<div class="rij"><button class="knop" id="eigenstart">Oefenen</button><button class="knop zacht" id="eigenanders">Andere plaats</button></div></div>';

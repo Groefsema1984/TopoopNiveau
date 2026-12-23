@@ -19,11 +19,15 @@ const POORT = 8795, root = path.join(__dirname, '..');
     assert.equal(st.scherm, 'set'); assert.equal(st.kop, 'Mijn eigen omgeving'); assert.equal(st.lokaal, 'plaats:nl:alkmaar');
     for (const id of ['plaats:nl:alkmaar', 'prov:noord-holland', 'plaats:nl:heerhugowaard']) assert(st.items.includes(id), 'in de set: ' + id);
     assert(st.items.length >= 10 && st.items.length <= 14, 'aantal plekken ' + st.items.length);
+    // doe alsof de app gekoppeld is, zodat antwoorden normaal in de outbox naar de ouderomgeving zouden gaan
+    const wVoor = await p.evaluate(() => { S.gezin = { id: 'test', code: 'test' }; localStorage.removeItem(GEZIN_SLEUTEL_OUTBOX); return Object.keys(S.w).length; });
     // een ronde Slim oefenen met goede antwoorden
     await p.click('[data-spel=oef]'); await p.waitForTimeout(300);
+    let meldknop = false;
     for (let k = 0; k < 40; k++) {
       for (let w = 0; w < 50 && await p.evaluate(() => !!(R && R.hulp && typeof KAART.opTik !== 'function')); w++) await p.waitForTimeout(100);
       const klaar = await p.evaluate(() => !(R && R.qs && R.i < R.qs.length)); if (klaar) break;
+      if (await p.$('#meldOpen')) meldknop = true;
       await p.evaluate(() => { const id = R.id, it = R.g.items[id];
         if (R.kop || R.vorm === 'schr') { const i = document.querySelector('#inv'); if (i) { i.value = R.kop && /^hv/.test(R.kop) ? R.g.items[it.hv].n : R.kop && /^vh/.test(R.kop) ? it.n : it.n; document.querySelector('#ok').click(); return; } }
         if (R.vorm === 'ben') { const o = [...document.querySelectorAll('.optie')].find(x => x.dataset.o === id); if (o) { o.click(); return; } }
@@ -31,15 +35,25 @@ const POORT = 8795, root = path.join(__dirname, '..');
       await p.waitForTimeout(150);
       const v = await p.$('#verder'); if (v) await v.click().catch(() => {}); await p.waitForTimeout(150);
     }
-    // de plaats gaat niet mee met de sync naar de ouderomgeving
-    // (de voortgang per plek telt wel mee, net als bij elke andere set: die plekken oefent elk kind)
-    const sync = await p.evaluate(() => { const o = teVersturen(); return { tekst: JSON.stringify(o), los: Object.entries(o).filter(([k, v]) => typeof v === 'string' && /alkmaar/i.test(v)).map(x => x[0]) }; });
-    assert(!sync.tekst.includes('topo-eigen-plek') && !/Alkmaar/.test(sync.tekst.replace(/"[^"]*":/g, '')), 'plaatsnaam niet in de sync-staat');
-    assert.deepEqual(sync.los, [], 'geen los veld met de plaats in de sync-staat');
+    // de plaats en de buurplaatsen gaan niet mee met de sync, de outbox of de foutenbank (zoek diep en hoofdletterongevoelig)
+    const lek = await p.evaluate(ids => {
+      const namen = ids.map(i => DATA.nl.items[i].n.toLowerCase()).concat(ids.map(i => i.toLowerCase()), ['topo-eigen-plek']);
+      const zoek = (o, pad, uit) => { if (o == null) return; if (typeof o === 'string') { const l = o.toLowerCase(); for (const n of namen) if (l.includes(n)) uit.push(pad + ': ' + n); return; }
+        if (typeof o === 'object') for (const [k, v] of Object.entries(o)) { const kl = k.toLowerCase(); for (const n of namen) if (kl === n || kl.includes(n)) uit.push(pad + '.' + k); zoek(v, pad + '.' + k, uit); } };
+      const uit = []; const st = teVersturen(); delete st.naam;
+      zoek(st, 'staat', uit); zoek(outbox(), 'outbox', uit);
+      return { uit, outbox: outbox().length, eigenW: Object.keys(JSON.parse(localStorage.getItem('topo-eigen-voortgang') || '{}')).length };
+    }, st.items.filter(i => i !== 'prov:noord-holland'));
+    assert.deepEqual(lek.uit, [], 'geen plaats of buurplaats in sync, outbox of foutenbank');
+    assert.equal(lek.outbox, 0, 'geen antwoord-events in de outbox tijdens een eigen ronde');
+    assert(lek.eigenW > 0, 'de voortgang staat in de eigen sleutel op het apparaat');
+    assert.equal(await p.evaluate(() => Object.keys(S.w).length), wVoor, 'S.w blijft onveranderd');
+    assert(!meldknop, 'geen meldknop in een eigen ronde');
+    await p.evaluate(() => { delete S.gezin; });
     await p.evaluate(() => go('home')); await p.waitForTimeout(300);
     assert(await p.$('#eigenstart'), 'na kiezen: knop Oefenen'); await p.click('#eigenanders'); await p.waitForTimeout(300);
     assert.equal(await p.evaluate(() => localStorage.getItem('topo-eigen-plek')), null, 'andere plaats kiezen wist de oude');
     assert.deepEqual(fouten, [], 'geen JavaScript-fouten');
-    console.log('eigen omgeving: ' + st.items.length + ' plekken rond Alkmaar, plaats alleen op het apparaat');
+    console.log('eigen omgeving: ' + st.items.length + ' plekken rond Alkmaar; plaats en voortgang alleen op het apparaat, geen events, geen meldknop');
   } catch (e) { console.error(e.message); process.exitCode = 1; } finally { await b.close(); srv.kill(); }
 })();

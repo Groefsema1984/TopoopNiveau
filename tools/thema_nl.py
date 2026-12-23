@@ -9,11 +9,11 @@
 # - Zuid-Holland is de provincie met de meeste inwoners per km² (CBS, ruim 1.400); Drenthe hoort bij de dunst bevolkte (ongeveer 190).
 #   Utrecht is de kleinste provincie (landoppervlak), Drenthe niet.
 # - Noordoostpolder: vooral akkerbouw (o.a. aardappels, uien, tulpen). Randstad: veel bebouwing (Amsterdam, Rotterdam, Den Haag, Utrecht).
-# - Veengrond die droog wordt gemaakt, klinkt in en verteert: de bodem zakt (bodemdaling Groene Hart).
-# - Zandgrond houdt weinig water vast: in droge zomers is droogte daar een probleem.
+# - Zeeklei langs de Waddenzee: vruchtbaar, akkerbouw. IJsselmeer zoet sinds de Afsluitdijk (1932), gevoed door de IJssel.
+# - Drenthe ongeveer 200 inwoners per km² (CBS 2025: ca. 195).
+# - Zandgrond houdt weinig water vast: regen zakt snel weg.
 # - Zonneschijn (KNMI): langs de kust en op de Wadden schijnt de zon het vaakst; De Kooy (Den Helder) hoort bij de zonnigste stations.
 # - Wind: aan de kust en op zee waait het het hardst; daar staan de grote windparken (o.a. bij de Eemshaven, op de Noordzee).
-# - Rivierengebied: oeverwallen langs de rivier zijn hoger en zandiger dan de komgronden; daar staan de oude dorpen.
 THEMA = [
     # ---- hoogtekaart ----
     {'id': 'prov:flevoland',
@@ -22,7 +22,7 @@ THEMA = [
      'u': 'Flevoland was vroeger zee. Mensen pompten het droog. Daarom ligt het land onder zeeniveau.'},
     {'id': 'nl:zuid-limburg',
      'v': 'Op de hoogtekaart is Zuid-Limburg donkerbruin. Daar ligt het hoogste punt van Nederland. Waar precies?',
-     'a': 'bij Vaals', 'f': ['bij Venlo', 'bij Weert'],
+     'a': 'bij Vaals', 'f': ['bij Sittard', 'bij Maastricht'],
      'u': 'De Vaalserberg bij Vaals is 322 meter hoog. Het is het hoogste punt van Nederland.'},
     {'id': 'nl:veluwe',
      'v': 'Op de hoogtekaart is de Veluwe lichtbruin. Wat zegt die kleur?',
@@ -32,19 +32,19 @@ THEMA = [
      'v': 'Vlak bij Rotterdam ligt het laagste punt van Nederland. Hoe diep ligt dat ongeveer?',
      'a': 'bijna 7 meter onder zeeniveau', 'f': ['bijna 70 meter onder zeeniveau', 'precies op zeeniveau'],
      'u': 'In de Zuidplaspolder ligt het land ongeveer 6,7 meter onder zeeniveau. Dijken en gemalen houden het droog.'},
-    {'id': 'landschap:rivieren',
-     'v': 'Op een hoogtekaart liggen de oevers langs de rivier iets hoger dan het land ernaast. Waar bouwden mensen vroeger hun dorpen?',
-     'a': 'op de hogere oevers', 'f': ['in het lage land ernaast', 'midden in de rivier'],
-     'u': 'Bij hoogwater bleven de hogere oevers droog. Daarom staan de oude dorpen in het rivierengebied daar.'},
+    {'id': 'nl:ijsselmeer',
+     'v': 'Op een kaart van zout en zoet water is het IJsselmeer zoet. De Waddenzee is zout. Hoe komt dat?',
+     'a': 'De Afsluitdijk houdt het zoute zeewater tegen.', 'f': ['In het IJsselmeer valt veel meer regen dan op zee.', 'Het IJsselmeer is veel dieper dan de zee.'],
+     'u': 'Sinds 1932 ligt de Afsluitdijk er. De IJssel brengt zoet water, en zo werd het meer langzaam zoet.'},
     # ---- bevolkingskaart ----
     {'id': 'prov:zuid-holland',
      'v': 'Op een kaart van de bevolking is Zuid-Holland het donkerst. Wat betekent dat?',
-     'a': 'Daar wonen de meeste mensen per km².', 'f': ['Daar is de provincie het grootst van Nederland.', 'Daar ligt het hoogste land van Nederland.'],
+     'a': 'Daar wonen de meeste mensen per vierkante kilometer.', 'f': ['Daar is de provincie het grootst van Nederland.', 'Daar ligt het hoogste land van Nederland.'],
      'u': 'Hoe donkerder, hoe meer mensen er op een stukje land wonen. In Zuid-Holland wonen veel mensen dicht op elkaar.'},
     {'id': 'prov:drenthe',
-     'v': 'Op dezelfde kaart is Drenthe heel licht. Wat weet je over Drenthe?',
-     'a': 'Er wonen weinig mensen per km².', 'f': ['Het is de kleinste provincie van Nederland.', 'Er liggen de meeste grote steden.'],
-     'u': 'Licht betekent: weinig mensen op een stukje land. Drenthe heeft veel bos, heide en akkers.'},
+     'v': 'Op een kaart van de bevolking is Drenthe licht. Hoeveel mensen wonen daar ongeveer per vierkante kilometer?',
+     'a': 'ongeveer 200', 'f': ['ongeveer 2.000', 'ongeveer 20.000'],
+     'u': 'In Drenthe wonen ongeveer 200 mensen per vierkante kilometer. In Zuid-Holland zijn dat er ruim 1.400.'},
     # ---- landgebruik ----
     {'id': 'nl:noordoostpolder',
      'v': 'Op een kaart van landgebruik is de Noordoostpolder bijna helemaal geel. Geel is akkerbouw. Wat zie je daar vooral?',
@@ -52,16 +52,16 @@ THEMA = [
      'u': 'De Noordoostpolder is drooggelegd voor de landbouw. Op de vruchtbare klei groeien aardappels, uien en tulpen.'},
     {'id': 'nl:randstad',
      'v': 'Op een kaart van landgebruik is de Randstad voor een groot deel rood. In de legenda staat: rood is bebouwing. Wat klopt?',
-     'a': 'Er staan veel huizen en gebouwen.', 'f': ['Er groeien veel bossen en heide.', 'Er ligt veel water en moeras.'],
+     'a': 'Er staan veel huizen en gebouwen.', 'f': ['Er groeien veel bossen en veel heide.', 'Er ligt veel water en moeras.'],
      'u': 'In de Randstad liggen grote steden dicht bij elkaar. Een thematische kaart laat zien wat er op het land is.'},
     # ---- bodemkaart ----
-    {'id': 'landschap:laagveen',
-     'v': 'Op een bodemkaart is het Groene Hart bruin: dat is veen. Wat gebeurt er met veen als het droog wordt?',
-     'a': 'Het zakt langzaam in.', 'f': ['Het wordt steeds hoger.', 'Het wordt hard als steen.'],
-     'u': 'Droog veen krimpt en vergaat. Daardoor zakt de grond in het Groene Hart elk jaar een beetje.'},
+    {'id': 'landschap:zeeklei',
+     'v': 'Op een bodemkaart is het land langs de Waddenzee blauwgroen: dat is zeeklei. Waarom houden boeren van die grond?',
+     'a': 'Er groeien goede gewassen op.', 'f': ['Er groeit nooit onkruid op.', 'Je hoeft er nooit te ploegen.'],
+     'u': 'Zeeklei is door de zee afgezet. Er zit veel voedsel in voor planten, zoals tarwe en aardappels.'},
     {'id': 'landschap:zand',
-     'v': 'Op een bodemkaart is het oosten van Nederland vaak geel: dat is zand. Wat is daar in een droge zomer een probleem?',
-     'a': 'De grond wordt erg droog.', 'f': ['Het land overstroomt snel.', 'De grond wordt erg nat.'],
+     'v': 'Op een bodemkaart is het oosten van Nederland vaak geel: dat is zand. Wat gebeurt er met regen op zandgrond?',
+     'a': 'Die zakt snel weg in de grond.', 'f': ['Die blijft lang op het land staan.', 'Die maakt de grond keihard.'],
      'u': 'Regen zakt snel weg in zand. In een droge zomer is er dan weinig water voor planten en boeren.'},
     # ---- klimaat ----
     {'id': 'plaats:nl:den-helder',
@@ -69,9 +69,9 @@ THEMA = [
      'a': 'Den Helder', 'f': ['Arnhem', 'Enschede'],
      'u': 'Boven zee ontstaan minder wolken dan boven land. Daarom schijnt de zon aan de kust het vaakst.'},
     {'id': 'plaats:nl:delfzijl',
-     'v': 'Op een windkaart waait het het hardst langs de kust en boven zee. Waar staan daarom veel windmolens?',
-     'a': 'langs de kust en op zee', 'f': ['midden in de grote bossen', 'in de binnenstad van Utrecht'],
-     'u': 'Waar het hard waait, maken windmolens veel stroom. Bij Delfzijl en de Eemshaven staan er veel.'},
+     'v': 'Op een windkaart is het gebied boven zee donkerblauw: daar waait het het hardst. Waar bouwt Nederland grote windparken?',
+     'a': 'in de Noordzee, voor de kust', 'f': ['midden in de bossen op de Veluwe', 'in de heuvels van Zuid-Limburg'],
+     'u': 'Waar het hard waait, maken windmolens veel stroom. Ook bij Delfzijl en de Eemshaven staan er veel.'},
 ]
 assert len(THEMA) == 13
 _langst = sum(len(w['a']) > max(len(f) for f in w['f']) for w in THEMA)

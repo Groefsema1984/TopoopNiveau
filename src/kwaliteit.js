@@ -21,7 +21,7 @@ function meldVerstuur(e) {
   else meldAnoniem(e);
 }
 function meldKnop(pv, voor) {
-  if (!meldKan() || !R || !R.id) return;
+  if (!meldKan() || !R || !R.id || (R.set && R.set.eigen)) return;   // eigen omgeving: geen melding met plek en buurplaatsen
   const v = document.createElement('div'); v.id = 'meldVak'; v.style.marginTop = '10px';
   v.innerHTML = '<button type="button" class="knop zacht klein" id="meldOpen">Klopt deze vraag niet?</button>';
   pv.insertBefore(v, voor || null); $('#meldOpen').onclick = meldOpen;
