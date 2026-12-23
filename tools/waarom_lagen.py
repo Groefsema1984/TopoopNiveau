@@ -6,7 +6,7 @@
 # Feiten (nagekeken 23-12-2026, algemene naslag: Bosatlas, CBS, Wikipedia NL). Herzien vóór 1-1-2028.
 # nl-1: Flevoland drooggelegd en op tekentafel ingericht (provincie 1986); Zeeland: delta van Schelde, Maas en Rijn; Fries naast
 #       Nederlands officiële taal; Vaalserberg 322 m; bodemdaling/bevingen door gaswinning Groningen; Utrechtse Heuvelrug = stuwwal
-#       uit de voorlaatste ijstijd; poldermolens Noord-Holland; Het Loo jachtslot van Willem III (Veluwe); hunebedden ca. 5.000 jaar oud, van zwerfkeien; kassen Westland.
+#       uit de voorlaatste ijstijd; poldermolens Noord-Holland; Het Loo jachtslot van stadhouder Willem III (1684-1686, Veluwe); hunebedden ca. 5.000 jaar oud, van zwerfkeien; kassen Westland.
 # nl-2: Middelburg handelsstad (VOC-kamer Zeeland); Lelystad naar ir. Cornelis Lely; Tweede Kamer in Den Haag; Maastricht van
 #       Latijn Traiectum ad Mosam; Leeuwarden ontstaan op terpen; Slag om Arnhem 1944 (John Frostbrug); Zwolle Hanzestad;
 #       Haarlem op een strandwal; 's-Hertogenbosch vesting met moerassen (beleg 1629); Domtoren 112 m, hoogste kerktoren.
@@ -49,8 +49,8 @@ LAGEN = {
           'Onder Groningen zat veel aardgas. Door het oppompen zakt de grond. Daardoor beeft hij soms.'),
         W('prov:utrecht', 'In Utrecht ligt een lange rij heuvels. Hoe is die ontstaan?', 'Het ijs duwde het zand omhoog.', 'Mensen hebben het zand opgeschept.', 'De zee spoelde zand aan.',
           'Lang geleden lag hier dik ijs. Dat ijs duwde zand op tot heuvels.'),
-        W('prov:gelderland', 'In Gelderland staat paleis Het Loo. Waarom bouwde een koning het daar?', 'Hij jaagde graag in de bossen.', 'Daar was het altijd zomer.', 'Daar woonde de rest van zijn familie.',
-          'Koning Willem de Derde jaagde graag. Op de Veluwe was veel wild.'),
+        W('prov:gelderland', 'In Gelderland staat paleis Het Loo. Waarom bouwde een prins het daar?', 'Hij jaagde graag in de bossen.', 'Daar was het altijd zomer.', 'Daar woonde de rest van zijn familie.',
+          'Prins Willem de Derde jaagde graag. Op de Veluwe was veel wild.'),
         W('prov:drenthe', 'In Drenthe staan hunebedden. Wat zijn dat?', 'graven van grote stenen', 'oude kerken van hout', 'dijken van klei',
           'Hunebedden zijn meer dan 5.000 jaar oud. Ze zijn van grote stenen uit de ijstijd.'),
         W('prov:zuid-holland', 'In Zuid-Holland staan heel veel kassen. Waarom?', 'In een kas groeit groente het hele jaar.', 'Kassen houden de zee tegen.', 'In de kassen wonen de boeren.',
@@ -89,7 +89,7 @@ LAGEN = {
           'Philips begon in 1891 met gloeilampen. Veel mensen kwamen in Eindhoven werken.'),
         W('plaats:nl:enschede', 'Enschede had vroeger veel fabrieken. Wat maakten die?', 'stoffen van katoen', 'schepen van staal', 'kaas en boter',
           'In Twente stonden veel textielfabrieken. Ze weefden stoffen van katoen.'),
-        W('plaats:nl:zaandam', 'Langs de Zaan stonden vroeger honderden molens. Waarom?', 'Ze zaagden hout en maalden met windkracht.', 'Ze pompten olie uit de grond.', 'Ze hielden de wind uit de stad tegen.',
+        W('plaats:nl:zaandam', 'Langs de Zaan stonden vroeger honderden molens. Waarom?', 'Ze zaagden hout en maalden met windkracht.', 'Ze maakten stroom voor de fabrieken.', 'Ze hielden de wind uit de stad tegen.',
           'Met windkracht zaagden de molens hout voor schepen. Andere molens maakten olie of verf.'),
         W('plaats:nl:vlissingen', 'Bij Vlissingen stappen loodsen aan boord van grote schepen. Waarom?', 'Zij kennen de lastige vaargeul op de Westerschelde.', 'Zij controleren of iedereen aan boord een paspoort heeft.', 'Zij brengen vers eten voor de reis.',
           'De Westerschelde heeft zandbanken en sterke stroming. Een loods helpt het schip veilig naar de haven.'),
@@ -117,7 +117,7 @@ LAGEN = {
           'Met een boot kwam je het snelst bij andere eilanden. Zo werden de Grieken goede zeevaarders.'),
         W('land:LUX', 'Luxemburg is klein, maar heel rijk. Waardoor vooral?', 'Er zijn veel banken en bedrijven.', 'Er wordt veel olie gevonden.', 'Er ligt een grote zeehaven aan de oceaan.',
           'Veel banken en bedrijven hebben een kantoor in Luxemburg. Daar werken veel mensen.'),
-        W('plaats:be:luik', 'In België heet de stad Luik op de borden Liège. Waarom?', 'In Luik spreken de mensen Frans.', 'De stad is twee keer gebouwd.', 'Liège is een oude naam uit Italië.',
+        W('plaats:be:luik', 'In de stad Luik zelf staat op de borden Liège. Waarom?', 'In Luik spreken de mensen Frans.', 'De stad is twee keer gebouwd.', 'Liège is een oude naam uit Italië.',
           'Luik ligt in Wallonië, waar de mensen Frans spreken. Liège is de echte naam. Luik is de Nederlandse naam ervoor.'),
         W('land:RUS', 'Rusland heeft elf tijdzones. Waarom zoveel?', 'Het land is van west naar oost heel breed.', 'In Rusland draait de aarde sneller.', 'Elke stad kiest zelf de tijd.',
           'Rusland is ongeveer 9.000 kilometer breed. Als het in het oosten ochtend is, is het in Moskou nog avond.'),
@@ -153,7 +153,7 @@ LAGEN = {
           'Met steenkool stookten fabrieken hun ovens. Zo werd het Ruhrgebied een groot industriegebied.'),
         W('plaats:be:gent', 'Gent ligt waar de Schelde en de Leie samenkomen. Waarom werd Gent groot?', 'Over de rivieren kon je handel drijven.', 'Er lag een grote goudmijn vlak bij de stad.', 'Er woonde vroeger de paus van Rome met zijn hof.',
           'In de middeleeuwen was Gent een rijke stad. Schepen brachten wol. In Gent weefden ze daar laken van.'),
-        W('plaats:ch:geneve', 'In Genève zitten veel organisaties waar landen samen praten, zoals de Verenigde Naties. Waarom juist in Zwitserland?', 'Zwitserland kiest in een oorlog geen kant.', 'Zwitserland is het grootste land van Europa.', 'In Zwitserland spreekt iedereen Engels.',
+        W('plaats:ch:geneve', 'In Genève zitten veel organisaties waar landen samen praten, zoals een groot kantoor van de Verenigde Naties. Waarom juist in Zwitserland?', 'Zwitserland kiest in een oorlog geen kant.', 'Zwitserland is het grootste land van Europa.', 'In Zwitserland spreekt iedereen Engels.',
           'Zwitserland is neutraal. Daarom voelen landen zich er veilig om samen te praten.'),
         W('plaats:fr:toulouse', 'Een Airbus uit Toulouse heeft onderdelen uit Frankrijk, Duitsland, Spanje en Groot-Brittannië. Waarom werken die landen samen?', 'Alleen samen konden ze op tegen Boeing uit Amerika.', 'Geen enkel land in Europa heeft genoeg ijzer.', 'Vliegtuigen mogen alleen door vier landen gebouwd worden.',
           'Een groot vliegtuig maken kost heel veel geld. Samen werden de Europese landen sterk genoeg om Boeing bij te houden.'),
@@ -175,15 +175,15 @@ LAGEN = {
           'Miljoenen jaren lang konden de dieren daar niet weg. Zo ontstonden er dieren die nergens anders leven.'),
         W('land:CAN', 'Canada is heel groot. Toch wonen de meeste mensen vlak bij het zuiden. Waarom?', 'In het noorden is het erg koud.', 'In het zuiden staan meer bergen.', 'In het noorden mag niemand wonen.',
           'Hoe verder naar het noorden, hoe kouder. Daar is veel bos, ijs en toendra.'),
-        W('land:SUR', 'In het binnenland van Suriname zijn bijna geen wegen. Hoe reizen mensen daar?', 'met een boot over de rivieren', 'met de trein door het bos', 'op ski’s over de sneeuw',
-          'Het binnenland is bijna helemaal regenwoud. De rivieren zijn daar de wegen.'),
+        W('land:SUR', 'In het binnenland van Suriname zijn bijna geen wegen. Waarom?', 'Het is bijna helemaal dicht regenwoud.', 'Er wonen daar helemaal geen mensen.', 'De grond is te hard om in te graven.',
+          'Door het dichte regenwoud is een weg aanleggen heel lastig. Mensen reizen daar met een boot over de rivieren.'),
         W('land:CHN', 'In China staat een heel lange muur. Waarom is die gebouwd?', 'om vijanden uit het noorden tegen te houden', 'om het water van de grote rivieren tegen te houden', 'om de grens met India op de kaart te tekenen',
           'De Chinese Muur is duizenden kilometers lang. Er is meer dan 2.000 jaar aan gebouwd.'),
         W('land:NPL', 'In Nepal ligt de Mount Everest. Wat is daar bijzonder aan?', 'Het is de hoogste berg van de hele wereld.', 'Het is de grootste vulkaan van de wereld.', 'Het is de warmste berg van de wereld.',
           'De Mount Everest is bijna 8.850 meter hoog. Hij ligt in de Himalaya, op de grens met China.'),
         W('land:IDN', 'In Indonesië is het het hele jaar warm. Hoe komt dat?', 'Het land ligt op de evenaar.', 'Er liggen veel vulkanen.', 'Het zeewater is er altijd kokend heet.',
           'Bij de evenaar staat de zon het hele jaar hoog. Daarom is het er altijd warm.'),
-        W('land:JPN', 'In Japan eten mensen heel veel vis. Waarom?', 'Japan bestaat uit eilanden met overal zee.', 'In Japan mag je geen koeien houden.', 'Vis is het enige eten dat in Japan te koop is.',
+        W('land:JPN', 'In Japan eten mensen heel veel vis. Waarom?', 'Japan bestaat uit eilanden met overal zee.', 'In Japan groeit geen gras voor koeien.', 'Vis is het enige eten dat in Japan te koop is.',
           'Bijna niemand in Japan woont ver van de zee. Vissers vangen er al eeuwen veel vis.'),
         W('land:USA', 'In de Verenigde Staten wonen mensen uit de hele wereld. Hoe komt dat?', 'Veel mensen trokken er vroeger heen voor werk.', 'Iedereen moest er van de koning wonen.', 'Het land ligt precies in het midden van de wereld.',
           'Miljoenen mensen uit Europa, Azië en Latijns-Amerika kwamen naar de Verenigde Staten. Velen zochten werk of een beter leven.'),
