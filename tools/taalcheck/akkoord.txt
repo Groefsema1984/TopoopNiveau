@@ -24,6 +24,7 @@ MORFOLOGIK_RULE_NL_NL | Garonne | Een stad aan de Garonne, bekend om de wijn.
 MORFOLOGIK_RULE_NL_NL | Gradennet | De wereld: Gradennet en tijdzones
 MORFOLOGIK_RULE_NL_NL | Gradennet | Gradennet en tijdzones
 MORFOLOGIK_RULE_NL_NL | Hindelooper | Ligt in Friesland. Bekend om het beschilderde Hindelooper houtwerk.
+MORFOLOGIK_RULE_NL_NL | Hooverdam | De Hooverdam houdt water van de Colorado tegen. Zo ontstond Lake Mead.
 MORFOLOGIK_RULE_NL_NL | Hooverdam | De Hooverdam houdt water van de Colorado tegen. Zo ontstond het Lake Mead.
 MORFOLOGIK_RULE_NL_NL | Hooverdam | De Hooverdam houdt water van de Colorado tegen. Zo ontstond het meer Lake Mead.
 MORFOLOGIK_RULE_NL_NL | Kameroenberg | Hier ligt de Kameroenberg, een vulkaan.
@@ -34,10 +35,12 @@ MORFOLOGIK_RULE_NL_NL | Karelsbrug | Ruim 400 jaar was de Karelsbrug de enige br
 MORFOLOGIK_RULE_NL_NL | Karelsbrug | de Karelsbrug
 MORFOLOGIK_RULE_NL_NL | Kielerkanaal | Een Duitse havenstad aan de Oostzee. Hier begint het Kielerkanaal naar de Noordzee.
 MORFOLOGIK_RULE_NL_NL | Koera | Hoofdstad van Georgië. Ligt aan de rivier de Koera.
+MORFOLOGIK_RULE_NL_NL | Liège | In België heet de stad Luik op de borden Liège. Waarom?
 MORFOLOGIK_RULE_NL_NL | Liège | In België spreken mensen Nederlands of Frans. Waarom heeft Luik ook de naam Liège?
 MORFOLOGIK_RULE_NL_NL | Liège | In Wallonië spreken ze Frans. Daar heet de stad Liège. In het Nederlands zeggen we Luik.
 MORFOLOGIK_RULE_NL_NL | Liège | Liège is de Franse naam.
 MORFOLOGIK_RULE_NL_NL | Liège | Liège is een oude naam uit Italië.
+MORFOLOGIK_RULE_NL_NL | Liège | Luik ligt in Wallonië, waar de mensen Frans spreken. Liège is de echte naam. Luik is de Nederlandse naam ervoor.
 MORFOLOGIK_RULE_NL_NL | Ljouwert | Leeuwarden heet in het Fries Ljouwert. Waarom heeft de stad twee namen?
 MORFOLOGIK_RULE_NL_NL | Massif | Massif Central
 MORFOLOGIK_RULE_NL_NL | Menkemaborg | Ligt in Groningen. Hier staat de Menkemaborg, een oud landhuis met een gracht.
