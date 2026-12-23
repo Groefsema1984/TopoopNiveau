@@ -1,4 +1,4 @@
-const BOUW = '0a9a965d19';
+const BOUW = 'ba21b90b38';
 // ===== Op Niveau-app (App Store en Google Play) · © 2026 Op Niveau =====
 // De winkel-app zet "OpNiveauApp" in de user-agent. Dan: geen uitleg over het beginscherm, geen betaalknoppen (inStoreApp),
 // een knop terug naar alle vakken, en na het koppelen terug naar op-niveau.nl (zo koppelt één link alle vakken achter elkaar).
@@ -77,6 +77,33 @@ function opnTestDicht() {
   const u = opnTestUitslag() || {}, naam = OPN_VAK.naam || '', wat = OPN_VAK.test.wat || 'instaptoets', el = document.getElementById('app') || document.body;
   const esc2 = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const delen = (u.delen || []).map(([d, n]) => '<li style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:6px 0;border-bottom:1px solid rgba(12,29,72,.1)"><span>' + esc2(d) + '</span><b>' + (typeof n === 'number' ? 'niveau ' + n : esc2(n || '–')) + '</b></li>').join('');
+  // groep 3-4: korte zinnen (hooguit 8 woorden), geen niveaugetal, en de stem leest het voor (keuring 16, 22-12)
+  const gr = (() => { try { const g = Number(globalThis.OPN_GROEP || 0); if (g) return g; const k = typeof S !== 'undefined' && S ? String(S.groep || S.klas || '') : ''; return /^(groep )?[3-8]$/i.test(k.trim()) ? Number(k.replace(/\D/g, '')) : 0; } catch (e) { return 0; } })();
+  if (gr >= 3 && gr <= 4) {
+    // net klaar (minder dan 10 minuten geleden): "Goed gedaan" en vanzelf voorlezen; later terug: "al gedaan" en wachten op de knop
+    const vers = !!(u.t && Date.now() - u.t < 10 * 60 * 1000);
+    const kop = vers ? 'Goed gedaan, je bent klaar!' : 'Deze toets heb je al gedaan.', zin = 'Wil je verder oefenen? Vraag thuis of op school om hulp.', slot = 'Deze toets doe je één keer.';
+    el.innerHTML = '<div style="max-width:560px;margin:28px auto 90px;padding:0 16px"><div style="background:#fff;border:1px solid rgba(12,29,72,.12);border-radius:18px;padding:24px 20px;text-align:center;box-shadow:0 6px 24px rgba(12,29,72,.08);color:#0C1D48;font-size:20px">' +
+      '<h2 id="opnTestKop" tabindex="-1" style="margin:6px 0 14px">' + kop + '</h2><p style="margin:0 0 6px">' + zin + '</p>' +
+      (OPN_APP ? '' : '<p style="margin:0 0 6px;font-size:15px;color:#4A5578">Voor ouders: op <a href="https://op-niveau.nl/" style="color:#0C1D48;font-weight:700">op-niveau.nl</a> kunt u alle vakken 7 dagen gratis proberen.</p>') +
+      '<div style="display:flex;flex-direction:column;gap:10px;margin-top:16px"><button type="button" id="opnTestLees" style="font:700 16px system-ui,sans-serif;min-height:48px;border-radius:12px;border:' + (vers ? '2px solid #0C1D48;background:#fff' : '0;background:#F28C28') + ';color:#0C1D48;cursor:pointer"><span aria-hidden="true">🔊 </span>Lees voor</button>' +
+      '<button type="button" id="opnTestKoppel" style="font:700 16px system-ui,sans-serif;min-height:48px;border-radius:12px;border:' + (vers ? '0;background:#F28C28' : '2px solid #0C1D48;background:#fff') + ';color:#0C1D48;cursor:pointer">Ik heb een koppelcode</button>' +
+      '<a id="opnTestTerug" href="' + esc2(opnStartUrl()) + '" style="font:700 16px/48px system-ui,sans-serif;min-height:48px;border-radius:12px;border:2px solid #0C1D48;color:#0C1D48;text-decoration:none"><span aria-hidden="true">← </span>Alle vakken</a></div>' +
+      '<p style="margin:14px 0 0;font-size:15px;color:#4A5578">' + slot + '</p></div></div>';
+    // voorlezen met de eigen stem en het eigen tempo van het vak
+    const lees = () => { const t = kop + ' ' + zin + ' ' + slot; try {
+      if (typeof zegNu === 'function') zegNu(t);
+      else if (typeof speelStukken === 'function') speelStukken([{ taal: 'nl', t }]);
+      else if (typeof aoedeLees === 'function') aoedeLees([{ taal: 'nl', t }], typeof roosTempo === 'function' ? { aoedeTempo: roosTempo() } : {});
+    } catch (e) { } };
+    clearTimeout(globalThis.OPN_JONG_TIMER);
+    const l = document.getElementById('opnTestLees'); if (l) l.onclick = () => { clearTimeout(globalThis.OPN_JONG_TIMER); lees(); };
+    if (vers && !globalThis.OPN_JONG_GELEZEN) globalThis.OPN_JONG_TIMER = setTimeout(() => { globalThis.OPN_JONG_GELEZEN = true; lees(); }, 500);   // hooguit één keer per bezoek vanzelf
+    const k = document.getElementById('opnTestKoppel'); if (k) k.onclick = () => { clearTimeout(globalThis.OPN_JONG_TIMER); if (typeof go === 'function') go('gezinKoppel'); };
+    const a = document.getElementById('opnAlle'); if (a) a.hidden = true;
+    window.scrollTo(0, 0); try { document.getElementById('opnTestKop').focus({ preventScroll: true }); } catch (e) { }
+    return;
+  }
   el.innerHTML = '<div style="max-width:560px;margin:28px auto 90px;padding:0 16px"><div style="background:#fff;border:1px solid rgba(12,29,72,.12);border-radius:18px;padding:24px 20px;text-align:center;box-shadow:0 6px 24px rgba(12,29,72,.08);color:#0C1D48">' +
     '<div style="font:700 12px/1 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#C8651A">Gratis ' + wat + '</div>' +
     '<h2 style="margin:10px 0 14px">' + (u.t ? 'Je ' + wat + ' voor ' + esc2(naam) + ' is klaar!' : 'Je hebt de ' + wat + ' voor ' + esc2(naam) + ' al gedaan') + '</h2>' +
@@ -1519,7 +1546,7 @@ function startInstap(g, maxNiv) {
   const lagen = maxNiv ? g.lagen.filter((l, i) => i === 0 || nivLaag(l) <= maxNiv) : g.lagen;
   for (const l of lagen) {
     const ids = [...new Set([].concat(...l.sets.filter(s => !setDicht(g, s)).map(s => s.items)))].filter(id => !(id in laagVan));
-    for (const id of schud(ids).slice(0, 3)) { qs.push(id); laagVan[id] = l.nr; }
+    for (const id of schud(ids).slice(0, lagen.length === 1 ? 6 : 3)) { qs.push(id); laagVan[id] = l.nr; }   // groep 3: één laag, dan zes plekken
   }
   const set = { id: 'start-' + g.id, naam: 'Instaptoets ' + g.naam, items: qs.slice(), vb: g.vb };
   R = { g, set, m: 'start', i: 0, res: [], pt: 0, fout: [], start: Date.now(), qs, laagVan };
@@ -1541,6 +1568,16 @@ function instapEinde() {
   if (typeof opnKnop === 'function') opnKnop('spel');   // gratis instaptoets in de app: uitslag bewaren (opnapp.js)
   KAART.doel(null); KAART.wisExtra(); KAART.labels([]); KAART.kleur(id => stap(id));
   const naam = (g.lagen.find(l => l.nr === laag) || {}).naam || '';
+  // groep 3-4: korte zinnen (hooguit 8 woorden), vanzelf voorgelezen
+  if (S.groep >= 3 && S.groep <= 4 && R.m === 'start') {
+    const goedN = R.res.filter(Boolean).length;
+    const zinnen = ['Goed gedaan!', 'Je had er ' + goedN + ' van de ' + R.qs.length + ' goed.', 'Je begint bij: ' + naam + '.'];
+    $('#pv').innerHTML = '<div class="kaart instapjong"><span class="eyebrow">Instaptoets klaar</span>' + zinnen.map((z, i) => i ? '<p style="font-size:20px;margin:6px 0">' + esc(z) + '</p>' : '<h2 style="font-size:28px;margin:6px 0">' + esc(z) + '</h2>').join('') +
+      foutenLijst(true) + '<div class="rij" style="margin-top:14px"><button class="knop" id="kies">Naar de kaart</button></div></div>';
+    koppelFoutenLijst(); $('#kies').onclick = () => go('gebied', g.id);
+    setTimeout(() => { try { if (document.querySelector('.instapjong')) zegNu(zinnen.join(' ')); } catch (e) { } }, 500);
+    return;
+  }
   $('#pv').innerHTML = '<div class="kaart"><span class="eyebrow">Instaptoets klaar</span><h2 style="font-size:28px;margin:6px 0">Begin bij: ' + esc(naam) + '</h2>' +
     '<div class="cats" style="margin:10px 0">' + lagen.map(l => '<div class="cat"><b>' + esc(l.naam) + '</b><span>' + per[l.nr][0] + ' van ' + per[l.nr][1] + ' goed</span></div>').join('') + '</div>' +
     '<p class="klein zacht">' + (zwak && zwak === lagen[0] ? 'Je begint bij het begin. Zo leer je de kaart stap voor stap.' : zwak ? 'Wat je al kent, hoef je niet opnieuw te leren. Bij "Aanbevolen" zie je waar je kunt beginnen.' : 'Je kent van elk onderdeel al veel. Oefen verder bij het laatste onderdeel.') + '</p>' +
@@ -1551,10 +1588,10 @@ function instapEinde() {
 }
 // Leer van je fouten: na de instaptoets elke foute plek openklikken (zo werkt het in alle vakken van Op Niveau).
 // Open je er een, dan licht die plek op de kaart op met de naam erbij.
-function foutenLijst() {
+function foutenLijst(jong) {
   const fout = R.qs.map((id, i) => ({ id, i })).filter(x => !R.res[x.i]);
   if (!fout.length) return '';
-  return '<div class="foutenlijst"><h3>Leer van je fouten</h3><p class="klein zacht">Tik op een vraag. Je ziet dan je antwoord, het goede antwoord en waar de plek op de kaart ligt.</p>' +
+  return '<div class="foutenlijst"><h3>Leer van je fouten</h3><p class="klein zacht">' + (jong ? 'Tik op een vraag. Dan zie je het goede antwoord.' : 'Tik op een vraag. Je ziet dan je antwoord, het goede antwoord en waar de plek op de kaart ligt.') + '</p>' +
     fout.map((x, n) => { const it = R.g.items[x.id];
       return '<details class="fout-open" data-id="' + esc(x.id) + '"><summary><span class="foutnr">' + (n + 1) + '</span>Hoe heet deze plek? <span class="zacht">(' + esc(soortNaam(it)) + ')</span></summary>' +
         '<p>Jouw antwoord: <b class="fout-jij">' + esc((R.gegeven || {})[x.i] || '–') + '</b></p><p>Goed antwoord: <b class="fout-goed">' + esc(metLw(it, true)) + '</b></p>' +
@@ -2546,17 +2583,32 @@ function opnDossierVak() {
 }
 
 // Instaptoets in de app: eerst de groep kiezen (zoals in de andere vakken). De toets vraagt dan geen lagen die pas
-// in een hogere groep aan bod komen. Groep 3 begint bij groep 4 (Mijn eerste kaart); middelbare school = alles.
+// in een hogere groep aan bod komen. Groep 3 krijgt alleen Mijn eerste kaart (laag 0), groep 4 ook Provincies;
+// middelbare school = alles. Groep 3 en 4 zien eerst een korte uitleg die vanzelf wordt voorgelezen (grote ronde 22-12).
+const TOPO_INTRO_JONG = ['We kijken wat je al kent.', 'Tik op het goede antwoord.', 'Weet je het niet? Gok maar.', 'Fout is niet erg.'];
+function topoInstapStart(g) {
+  const maxNiv = g <= 3 ? 1 : Math.max(2, g - 2);
+  if (g > 4) { startInstap(DATA.nl, maxNiv); return; }
+  SCHERM = 'spel'; document.body.dataset.scherm = 'spel';
+  app().innerHTML = '<div class="wrap smal"><div class="kaart instapjong"><span class="eyebrow">Instaptoets</span><h1 style="font-size:26px;margin:6px 0 12px">Wat ken je al?</h1>' +
+    TOPO_INTRO_JONG.map(z => '<p style="font-size:20px;margin:6px 0">' + esc(z) + '</p>').join('') +
+    '<div class="rij" style="flex-wrap:wrap;gap:10px;margin-top:14px"><button class="knop" type="button" id="instapBegin">Begin</button><button class="knop zacht" type="button" id="instapLees">🔊 Lees voor</button></div></div></div>';
+  const lees = () => { try { zegNu(TOPO_INTRO_JONG.join(' ')); } catch (e) { } };
+  $('#instapLees').onclick = lees; $('#instapBegin').onclick = () => { try { if (typeof aoedeStop === 'function') aoedeStop(); } catch (e) { } startInstap(DATA.nl, maxNiv); };
+  setTimeout(() => { if (document.querySelector('.instapjong')) lees(); }, 500);
+}
 function topoGroepKiezen() {
   SCHERM = 'spel'; document.body.dataset.scherm = 'spel'; try { profiel(); band(''); } catch (e) { }
   // Groep al gekozen in de app (OPN_GROEP 3-14, zie opnapp.js): die knop staat dan klaar
   const vk = globalThis.OPN_GROEP ? Math.min(9, OPN_GROEP) : 0;
+  // Eén instap: de groep komt uit de app, dus niet opnieuw vragen
+  if (vk >= 3) { S.groep = vk; bewaar(); topoInstapStart(vk); return; }
   const knop = (g, t) => '<button class="knop' + (g === vk ? '' : ' zacht') + '" type="button" data-groep="' + g + '">' + t + '</button>';
   app().innerHTML = '<div class="wrap smal"><div class="kaart"><span class="eyebrow">Instaptoets</span><h1 style="font-size:26px;margin:6px 0 12px">In welke groep zit je?</h1>' +
     '<p class="klein zacht">Dan krijg je alleen vragen die bij jouw groep passen.</p><div class="rij" style="flex-wrap:wrap;gap:10px;margin-top:12px">' +
     [3, 4, 5, 6, 7, 8].map(g => knop(g, 'Groep ' + g)).join('') + knop(9, 'Middelbare school') + '</div></div></div>';
   app().querySelectorAll('[data-groep]').forEach(b => b.onclick = () => {
-    const g = +b.dataset.groep; S.groep = g; bewaar(); startInstap(DATA.nl, Math.max(2, g - 2));
+    const g = +b.dataset.groep; S.groep = g; bewaar(); topoInstapStart(g);
   });
   const klaar = app().querySelector('[data-groep="' + vk + '"]'); if (klaar) klaar.focus();
 }
