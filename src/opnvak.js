@@ -58,17 +58,32 @@ function opnDossierVak() {
 }
 
 // Instaptoets in de app: eerst de groep kiezen (zoals in de andere vakken). De toets vraagt dan geen lagen die pas
-// in een hogere groep aan bod komen. Groep 3 begint bij groep 4 (Mijn eerste kaart); middelbare school = alles.
+// in een hogere groep aan bod komen. Groep 3 krijgt alleen Mijn eerste kaart (laag 0), groep 4 ook Provincies;
+// middelbare school = alles. Groep 3 en 4 zien eerst een korte uitleg die vanzelf wordt voorgelezen (grote ronde 22-12).
+const TOPO_INTRO_JONG = ['We kijken wat je al kent.', 'Tik op het goede antwoord.', 'Weet je het niet? Gok maar.', 'Fout is niet erg.'];
+function topoInstapStart(g) {
+  const maxNiv = g <= 3 ? 1 : Math.max(2, g - 2);
+  if (g > 4) { startInstap(DATA.nl, maxNiv); return; }
+  SCHERM = 'spel'; document.body.dataset.scherm = 'spel';
+  app().innerHTML = '<div class="wrap smal"><div class="kaart instapjong"><span class="eyebrow">Instaptoets</span><h1 style="font-size:26px;margin:6px 0 12px">Wat ken je al?</h1>' +
+    TOPO_INTRO_JONG.map(z => '<p style="font-size:20px;margin:6px 0">' + esc(z) + '</p>').join('') +
+    '<div class="rij" style="flex-wrap:wrap;gap:10px;margin-top:14px"><button class="knop" type="button" id="instapBegin">Begin</button><button class="knop zacht" type="button" id="instapLees">🔊 Lees voor</button></div></div></div>';
+  const lees = () => { try { zegNu(TOPO_INTRO_JONG.join(' ')); } catch (e) { } };
+  $('#instapLees').onclick = lees; $('#instapBegin').onclick = () => { try { if (typeof aoedeStop === 'function') aoedeStop(); } catch (e) { } startInstap(DATA.nl, maxNiv); };
+  setTimeout(() => { if (document.querySelector('.instapjong')) lees(); }, 500);
+}
 function topoGroepKiezen() {
   SCHERM = 'spel'; document.body.dataset.scherm = 'spel'; try { profiel(); band(''); } catch (e) { }
   // Groep al gekozen in de app (OPN_GROEP 3-14, zie opnapp.js): die knop staat dan klaar
   const vk = globalThis.OPN_GROEP ? Math.min(9, OPN_GROEP) : 0;
+  // Eén instap: de groep komt uit de app, dus niet opnieuw vragen
+  if (vk >= 3) { S.groep = vk; bewaar(); topoInstapStart(vk); return; }
   const knop = (g, t) => '<button class="knop' + (g === vk ? '' : ' zacht') + '" type="button" data-groep="' + g + '">' + t + '</button>';
   app().innerHTML = '<div class="wrap smal"><div class="kaart"><span class="eyebrow">Instaptoets</span><h1 style="font-size:26px;margin:6px 0 12px">In welke groep zit je?</h1>' +
     '<p class="klein zacht">Dan krijg je alleen vragen die bij jouw groep passen.</p><div class="rij" style="flex-wrap:wrap;gap:10px;margin-top:12px">' +
     [3, 4, 5, 6, 7, 8].map(g => knop(g, 'Groep ' + g)).join('') + knop(9, 'Middelbare school') + '</div></div></div>';
   app().querySelectorAll('[data-groep]').forEach(b => b.onclick = () => {
-    const g = +b.dataset.groep; S.groep = g; bewaar(); startInstap(DATA.nl, Math.max(2, g - 2));
+    const g = +b.dataset.groep; S.groep = g; bewaar(); topoInstapStart(g);
   });
   const klaar = app().querySelector('[data-groep="' + vk + '"]'); if (klaar) klaar.focus();
 }
