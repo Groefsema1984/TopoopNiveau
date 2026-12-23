@@ -347,6 +347,8 @@ lagen = [
     {'nr': 4, 'naam': 'Plaatsen per provincie', 'sets': [
         set_('nl-4-' + slug(p), p, alle_plaatsen[p], None, 'De bekende plaatsen in ' + p + '.') for p in PLAATSEN]},
 ]
+from waarom_lagen import voeg_toe   # grote ronde 23-12: waaromvragen in elke laag
+voeg_toe(lagen, 'nl', lambda sid, n, ids, u: set_(sid, n, ids, heel, u))
 
 import namen
 namen.afwerken(items, lagen)

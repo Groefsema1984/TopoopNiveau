@@ -291,5 +291,7 @@ lagen = [
         gb.set_('eu-5-es', 'Spanje: steden', dieper['ESP'], 'De bekende steden van Spanje.'),
         gb.set_('eu-5-it', 'Italië: steden', dieper['ITA'], 'De bekende steden van Italië.')]},
 ]
+from waarom_lagen import voeg_toe   # grote ronde 23-12: waaromvragen in elke laag
+voeg_toe(lagen, 'eu', lambda sid, n, ids, u: gb.set_(sid, n, ids, u, vb))
 gb.lagen = lagen
 gb.schrijf()

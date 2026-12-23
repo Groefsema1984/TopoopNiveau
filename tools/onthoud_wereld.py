@@ -54,6 +54,9 @@ ONTHOUD = {
     'eu-3-waarom': 'Steden groeien waar water is: aan zee, aan een rivier of waar twee rivieren samenkomen. Daar kunnen schepen komen.',
     'eu-4-kaart': 'Boven is noord: Nooit Oorlog Zonder Wapens. Achter in de atlas staat het register. Daar vind je de bladzijde en het vak.',
     'eu-4-thema': 'Op een hoogtekaart is groen laag en bruin hoog. Hoe donkerder de kleur, hoe meer ervan. Kijk eerst in de legenda.',
+    'eu-1-waarom': 'Kijk waar een land ligt: aan zee, in de bergen of midden in Europa.',
+    'eu-2-waarom': 'Een hoofdstad ligt vaak aan water of in het midden van het land. Zo kon je haar goed bereiken.',
+    'eu-5-waarom': 'Steden worden groot door wat er in de buurt is: kolen, een rivier, een haven of goede grond.',
     'eu-4-waarom': 'Elke plek ligt daar met een reden: water, hoogte, ijs of warmte. Kijk bij elke vraag wat er in de buurt ligt.',
     # ---------- Europa: per land ----------
     'eu-5-de-staten': 'Beieren is de grootste deelstaat, in het zuidoosten. Sleeswijk-Holstein ligt helemaal bovenaan. '
@@ -114,6 +117,9 @@ ONTHOUD = {
                     'Het Amazonegebied is een groot regenwoud in Zuid-Amerika.',
     'w-4-eilanden': 'Groenland is het grootste eiland van de wereld. Madagaskar ligt bij Afrika, Borneo en Sumatra in Azië.',
     'w-1-gradennet': 'Breedte is noord of zuid van de evenaar. Lengte is oost of west van de nulmeridiaan. Naar het oosten wordt het later.',
+    'w-2-waarom': 'Welke taal een land spreekt, komt vaak door wie er vroeger de baas was.',
+    'w-3-waarom': 'Een hoofdstad is niet altijd de grootste stad. Soms koos een land bewust een plek in het midden.',
+    'w-5-waarom': 'Elke staat van de VS heeft iets eigens: zon, olie, auto’s, vulkanen of een diepe kloof.',
     'w-4-waarom': 'Denk bij elke plek aan drie dingen. Ligt het bij de evenaar of de pool? Is het hoog of laag? Ligt er water in de buurt?',
     'w-5-staten': 'Alaska is de grootste staat en ligt linksboven, naast Canada. Hawaï bestaat uit eilanden in de Stille Oceaan. '
                   'Californië ligt aan de westkust, Florida in het zuidoosten.',

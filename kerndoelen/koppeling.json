@@ -28,6 +28,15 @@
    "groep": "groep 4-5",
    "naam": "Nederland: De 12 provincies"
   },
+  "nl-1-waarom": {
+   "kd": [
+    "PO-26A",
+    "PO-26B"
+   ],
+   "ref": "",
+   "groep": "groep 4-5",
+   "naam": "Nederland: Waarom is het zo?"
+  },
   "nl-2": {
    "kd": [
     "PO-26A"
@@ -35,6 +44,15 @@
    "ref": "",
    "groep": "groep 5",
    "naam": "Nederland: Provinciehoofdsteden"
+  },
+  "nl-2-waarom": {
+   "kd": [
+    "PO-26A",
+    "PO-26B"
+   ],
+   "ref": "",
+   "groep": "groep 5",
+   "naam": "Nederland: Waarom is het zo?"
   },
   "nl-3a": {
    "kd": [
@@ -215,6 +233,15 @@
    "groep": "groep 7-8",
    "naam": "Nederland: Groningen"
   },
+  "nl-4-waarom": {
+   "kd": [
+    "PO-26A",
+    "PO-26B"
+   ],
+   "ref": "",
+   "groep": "groep 7-8",
+   "naam": "Nederland: Waarom is het zo?"
+  },
   "eu-1-buren": {
    "kd": [
     "PO-26A"
@@ -279,6 +306,15 @@
    "groep": "groep 7",
    "naam": "Europa: Alle landen van Europa"
   },
+  "eu-1-waarom": {
+   "kd": [
+    "PO-26A",
+    "PO-26B"
+   ],
+   "ref": "",
+   "groep": "groep 7",
+   "naam": "Europa: Waarom is het zo?"
+  },
   "eu-2-buren": {
    "kd": [
     "PO-26A"
@@ -342,6 +378,15 @@
    "ref": "",
    "groep": "groep 7",
    "naam": "Europa: Alle hoofdsteden van Europa"
+  },
+  "eu-2-waarom": {
+   "kd": [
+    "PO-26A",
+    "PO-26B"
+   ],
+   "ref": "",
+   "groep": "groep 7",
+   "naam": "Europa: Waarom is het zo?"
   },
   "eu-3-steden": {
    "kd": [
@@ -498,6 +543,15 @@
    "groep": "brugklas",
    "naam": "Europa: Italië: steden"
   },
+  "eu-5-waarom": {
+   "kd": [
+    "VO-25A",
+    "VO-25B"
+   ],
+   "ref": "",
+   "groep": "brugklas",
+   "naam": "Europa: Waarom is het zo?"
+  },
   "w-1-delen": {
    "kd": [
     "PO-26A"
@@ -579,6 +633,15 @@
    "groep": "brugklas",
    "naam": "De wereld: Landen van Oceanië"
   },
+  "w-2-waarom": {
+   "kd": [
+    "VO-25A",
+    "VO-25B"
+   ],
+   "ref": "",
+   "groep": "brugklas",
+   "naam": "De wereld: Waarom is het zo?"
+  },
   "w-3-bekend": {
    "kd": [
     "PO-26A"
@@ -642,6 +705,15 @@
    "ref": "",
    "groep": "brugklas",
    "naam": "De wereld: Hoofdsteden van Oceanië"
+  },
+  "w-3-waarom": {
+   "kd": [
+    "VO-25A",
+    "VO-25B"
+   ],
+   "ref": "",
+   "groep": "brugklas",
+   "naam": "De wereld: Waarom is het zo?"
   },
   "w-4-rivieren": {
    "kd": [
@@ -715,6 +787,15 @@
    "ref": "",
    "groep": "brugklas",
    "naam": "De wereld: Steden in de VS"
+  },
+  "w-5-waarom": {
+   "kd": [
+    "VO-25A",
+    "VO-25B"
+   ],
+   "ref": "",
+   "groep": "brugklas",
+   "naam": "De wereld: Waarom is het zo?"
   }
  },
  "kerndoelen": {

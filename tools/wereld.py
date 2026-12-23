@@ -247,4 +247,6 @@ gb.lagen = [
         gb.set_('w-5-staten', 'De 50 staten', staat_ids, 'Alle staten van de Verenigde Staten.', vs_kader),
         gb.set_('w-5-steden', 'Steden in de VS', vs_ids, 'De bekende steden van de Verenigde Staten.', vs_kader)]},
 ]
+from waarom_lagen import voeg_toe   # grote ronde 23-12: waaromvragen in elke laag
+voeg_toe(gb.lagen, 'w', lambda sid, n, ids, u: gb.set_(sid, n, ids, u))
 gb.schrijf()
