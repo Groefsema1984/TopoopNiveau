@@ -14,7 +14,7 @@ function spelScherm(g, set, titel) {
   KAART = new Kaart($('#spkaart'), g); KAART.zet(KAART.startKader(set.vb, set.items), true); KAART.toon(set.items, context(g, set));
   $('#stop').onclick = () => { if (R && R.klok) clearInterval(R.klok); R = null; terugNaarSet(g, set); };
 }
-function terugNaarSet(g, set) { if (set.week || set.vrij) go('home'); else if (set.ov) go('set', 'ov', set.ov.id); else go('set', g.id, set.id); }
+function terugNaarSet(g, set) { if (set.week || set.vrij) go('home'); else if (set.eigen) go('set', 'eigen', ''); else if (set.ov) go('set', 'ov', set.ov.id); else go('set', g.id, set.id); }
 function vgBalk() { const v = $('#vg'); if (!v || !R.qs) return; v.innerHTML = R.qs.map((_, i) => '<i class="' + (i < R.res.length ? (R.res[i] ? 'ok' : 'x') : i === R.i ? 'nu' : '') + '"></i>').join(''); }
 function kleurNu() { KAART.kleur(id => R.m === 'toets' || R.m === 'start' ? 'neutraal' : stap(id)); }
 

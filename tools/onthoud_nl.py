@@ -31,6 +31,7 @@ ONTHOUD = {
     'nl-3h': 'Elke plek ligt daar met een reden. Kijk wat er vlakbij ligt: een rivier, de zee, een dijk of hoge grond.',
     'nl-3k': 'Boven op de kaart is noord. Draai met de klok mee: Nooit Oorlog Zonder Wapens. '
              'Bij de schaal doe je keer. Is 1 centimeter 10 kilometer? Dan is 3 centimeter 30 kilometer.',
+    'nl-3l': 'Een thematische kaart gaat over één ding: hoogte, mensen, bodem of weer. Kijk altijd eerst in de legenda.',
     'nl-3f': 'Aruba, Curaçao en Bonaire liggen vlak bij Venezuela: dat zijn de ABC-eilanden. '
              'Sint Maarten, Saba en Sint Eustatius liggen verder naar het noorden.',
     'nl-4-noord-holland': 'Begin bij Amsterdam en Haarlem. Langs de kust liggen Zandvoort, IJmuiden, Castricum en helemaal bovenaan Den Helder. '

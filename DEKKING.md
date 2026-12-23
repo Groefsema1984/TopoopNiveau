@@ -15,7 +15,7 @@ Topografie hoort bij het leergebied mens en maatschappij (aardrijkskunde). Bron:
 
 ## Onderdelen
 
-In totaal 1228 plekken om te oefenen, 86 onderdelen en 86 vragen bij "Waarom ligt het daar?" en "Kaart lezen".
+In totaal 1228 plekken om te oefenen, 88 onderdelen en 109 vragen bij "Waarom ligt het daar?" en "Kaart lezen".
 
 | Gebied | Onderdeel | Omvang | Richtlijn | Kerndoel |
 |---|---|---|---|---|
@@ -31,6 +31,7 @@ In totaal 1228 plekken om te oefenen, 86 onderdelen en 86 vragen bij "Waarom lig
 | Nederland | Basistopo groep 8: Landschappen van Nederland (Duinen, Zeekleigebied, Laagveengebied, Rivierengebied, Hogere zandgronden, Heuvelland) | 6 plekken | groep 6-8 | PO-26A, PO-26B |
 | Nederland | Basistopo groep 8: Waarom ligt het daar? | 10 vragen | groep 7-8 | PO-26A, PO-26B |
 | Nederland | Basistopo groep 8: Kaart lezen | 19 vragen | groep 5-6 | PO-26A |
+| Nederland | Basistopo groep 8: Thematische kaarten | 13 vragen | groep 7-8 | PO-26A, PO-26B |
 | Nederland | Basistopo groep 8: Het Koninkrijk der Nederlanden (Aruba, Curaçao, Sint Maarten, Bonaire, Sint Eustatius, Saba) | 6 plekken | groep 6-8 | PO-26A |
 | Nederland | Plaatsen per provincie: Noord-Holland | 24 plekken | groep 7-8 | PO-26A |
 | Nederland | Plaatsen per provincie: Zuid-Holland | 23 plekken | groep 7-8 | PO-26A |
@@ -70,6 +71,7 @@ In totaal 1228 plekken om te oefenen, 86 onderdelen en 86 vragen bij "Waarom lig
 | Europa | Gebergtes en gebieden: Schiereilanden en streken | 15 plekken | groep 7-8 | PO-26A |
 | Europa | Gebergtes en gebieden: Waarom ligt het daar? | 10 vragen | groep 8 | PO-26A, PO-26B |
 | Europa | Gebergtes en gebieden: Kaart lezen in Europa | 15 vragen | groep 7-8 | PO-26A |
+| Europa | Gebergtes en gebieden: Thematische kaarten van Europa | 10 vragen | groep 7-8 | PO-26A, PO-26B |
 | Europa | Dieper per land: Duitsland: deelstaten | 16 plekken | brugklas | VO-25A |
 | Europa | Dieper per land: Duitsland: steden | 20 plekken | brugklas | VO-25A |
 | Europa | Dieper per land: België: provincies en Brussel | 11 plekken | brugklas | VO-25A |

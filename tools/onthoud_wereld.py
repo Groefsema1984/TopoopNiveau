@@ -53,6 +53,7 @@ ONTHOUD = {
                      'Jutland is het vasteland van Denemarken.',
     'eu-3-waarom': 'Steden groeien waar water is: aan zee, aan een rivier of waar twee rivieren samenkomen. Daar kunnen schepen komen.',
     'eu-4-kaart': 'Boven is noord: Nooit Oorlog Zonder Wapens. Achter in de atlas staat het register. Daar vind je de bladzijde en het vak.',
+    'eu-4-thema': 'Op een hoogtekaart is groen laag en bruin hoog. Hoe donkerder de kleur, hoe meer ervan. Kijk eerst in de legenda.',
     'eu-4-waarom': 'Elke plek ligt daar met een reden: water, hoogte, ijs of warmte. Kijk bij elke vraag wat er in de buurt ligt.',
     # ---------- Europa: per land ----------
     'eu-5-de-staten': 'Beieren is de grootste deelstaat, in het zuidoosten. Sleeswijk-Holstein ligt helemaal bovenaan. '

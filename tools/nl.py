@@ -237,6 +237,7 @@ def geoms(ids):
 
 from waarom_nl import WAAROM
 from kaartlezen_nl import KAARTLEZEN   # ronde 7
+from thema_nl import THEMA as THEMA_NL   # grote ronde 23-12: thematische kaarten
 
 
 def set_(id_, naam, ids, kader=None, uitleg=''):
@@ -337,6 +338,9 @@ lagen = [
         dict(set_('nl-3k', 'Kaart lezen', [w['id'] for w in KAARTLEZEN], heel,
                   'Windrichting, schaal en legenda, bij echte plekken in Nederland.'),
              waarom=[dict({k: w[k] for k in ('id', 'v', 'a', 'f', 'u')}, **({'van': 'plaats:nl:' + w['van']} if 'van' in w else {})) for w in KAARTLEZEN], vraagsoort='kaart'),
+        dict(set_('nl-3l', 'Thematische kaarten', [w['id'] for w in THEMA_NL], heel,
+                  'Hoogte, bevolking, landgebruik, bodem en klimaat: wat vertelt een kaart over een thema?'),
+             waarom=[{k: w[k] for k in ('id', 'v', 'a', 'f', 'u')} for w in THEMA_NL], vraagsoort='kaart'),
         set_('nl-3f', 'Het Koninkrijk der Nederlanden', kon_ids, kon_kader,
              'Vier landen: Nederland, Aruba, Curaçao en Sint Maarten. Bonaire, Sint Eustatius en Saba horen bij Nederland.'),
     ]},

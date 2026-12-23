@@ -102,6 +102,15 @@
    "groep": "groep 5-6",
    "naam": "Nederland: Kaart lezen"
   },
+  "nl-3l": {
+   "kd": [
+    "PO-26A",
+    "PO-26B"
+   ],
+   "ref": "",
+   "groep": "groep 7-8",
+   "naam": "Nederland: Thematische kaarten"
+  },
   "nl-3f": {
    "kd": [
     "PO-26A"
@@ -415,6 +424,15 @@
    "ref": "",
    "groep": "groep 7-8",
    "naam": "Europa: Kaart lezen in Europa"
+  },
+  "eu-4-thema": {
+   "kd": [
+    "PO-26A",
+    "PO-26B"
+   ],
+   "ref": "",
+   "groep": "groep 7-8",
+   "naam": "Europa: Thematische kaarten van Europa"
   },
   "eu-5-de-staten": {
    "kd": [
