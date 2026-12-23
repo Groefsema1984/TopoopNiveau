@@ -158,7 +158,7 @@ svg .ks{vector-effect:non-scaling-stroke}
 .lbl.nr{font:800 14px var(--kop);fill:#8a4a0a}
 .tikstip{fill:var(--ink);opacity:.55}
 .puls{fill:none;stroke:#0C1D48;stroke-width:4;animation:puls 1.2s ease-out infinite;vector-effect:non-scaling-stroke}   /* donkere ring: de vraagplek is ook zonder kleur te zien (kleurenblind, WCAG 1.4.1) */
-@keyframes puls{from{opacity:1;stroke-width:5}to{opacity:0;stroke-width:1}}
+@keyframes puls{from{stroke-width:7}to{stroke-width:4}}   /* de ring blijft altijd zichtbaar (contrast >= 3:1), alleen de dikte gaat op en neer */
 
 /* spelpaneel */
 .veld{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(300px,1fr);gap:18px;align-items:start}
