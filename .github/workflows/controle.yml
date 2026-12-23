@@ -45,6 +45,10 @@ jobs:
           node tests/winkelapp.test.js
           node tests/films.test.js
           node tests/voorlees.test.js
+      - name: Eén instap (groep uit de app niet opnieuw vragen)
+        run: node tools/eeninstaptest.js
+      - name: Scherm na de instaptoets kort voor groep 3-4
+        run: node tools/vervolgjongtest.js
       - name: Slimme Start begint elke dag opnieuw (geen klokje van gisteren)
         run: node tools/slimdagtest.js
       - name: Lanceercheck (donkere telefoon, geen naamvraag, koppellink twee keer)

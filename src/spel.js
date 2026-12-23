@@ -255,7 +255,7 @@ function startInstap(g, maxNiv) {
   const lagen = maxNiv ? g.lagen.filter((l, i) => i === 0 || nivLaag(l) <= maxNiv) : g.lagen;
   for (const l of lagen) {
     const ids = [...new Set([].concat(...l.sets.filter(s => !setDicht(g, s)).map(s => s.items)))].filter(id => !(id in laagVan));
-    for (const id of schud(ids).slice(0, 3)) { qs.push(id); laagVan[id] = l.nr; }
+    for (const id of schud(ids).slice(0, lagen.length === 1 ? 6 : 3)) { qs.push(id); laagVan[id] = l.nr; }   // groep 3: één laag, dan zes plekken
   }
   const set = { id: 'start-' + g.id, naam: 'Instaptoets ' + g.naam, items: qs.slice(), vb: g.vb };
   R = { g, set, m: 'start', i: 0, res: [], pt: 0, fout: [], start: Date.now(), qs, laagVan };
@@ -277,6 +277,16 @@ function instapEinde() {
   if (typeof opnKnop === 'function') opnKnop('spel');   // gratis instaptoets in de app: uitslag bewaren (opnapp.js)
   KAART.doel(null); KAART.wisExtra(); KAART.labels([]); KAART.kleur(id => stap(id));
   const naam = (g.lagen.find(l => l.nr === laag) || {}).naam || '';
+  // groep 3-4: korte zinnen (hooguit 8 woorden), vanzelf voorgelezen
+  if (S.groep >= 3 && S.groep <= 4 && R.m === 'start') {
+    const goedN = R.res.filter(Boolean).length;
+    const zinnen = ['Goed gedaan!', 'Je had er ' + goedN + ' van de ' + R.qs.length + ' goed.', 'Je begint bij: ' + naam + '.'];
+    $('#pv').innerHTML = '<div class="kaart instapjong"><span class="eyebrow">Instaptoets klaar</span>' + zinnen.map((z, i) => i ? '<p style="font-size:20px;margin:6px 0">' + esc(z) + '</p>' : '<h2 style="font-size:28px;margin:6px 0">' + esc(z) + '</h2>').join('') +
+      foutenLijst(true) + '<div class="rij" style="margin-top:14px"><button class="knop" id="kies">Naar de kaart</button></div></div>';
+    koppelFoutenLijst(); $('#kies').onclick = () => go('gebied', g.id);
+    setTimeout(() => { try { if (document.querySelector('.instapjong')) zegNu(zinnen.join(' ')); } catch (e) { } }, 500);
+    return;
+  }
   $('#pv').innerHTML = '<div class="kaart"><span class="eyebrow">Instaptoets klaar</span><h2 style="font-size:28px;margin:6px 0">Begin bij: ' + esc(naam) + '</h2>' +
     '<div class="cats" style="margin:10px 0">' + lagen.map(l => '<div class="cat"><b>' + esc(l.naam) + '</b><span>' + per[l.nr][0] + ' van ' + per[l.nr][1] + ' goed</span></div>').join('') + '</div>' +
     '<p class="klein zacht">' + (zwak && zwak === lagen[0] ? 'Je begint bij het begin. Zo leer je de kaart stap voor stap.' : zwak ? 'Wat je al kent, hoef je niet opnieuw te leren. Bij "Aanbevolen" zie je waar je kunt beginnen.' : 'Je kent van elk onderdeel al veel. Oefen verder bij het laatste onderdeel.') + '</p>' +
@@ -287,10 +297,10 @@ function instapEinde() {
 }
 // Leer van je fouten: na de instaptoets elke foute plek openklikken (zo werkt het in alle vakken van Op Niveau).
 // Open je er een, dan licht die plek op de kaart op met de naam erbij.
-function foutenLijst() {
+function foutenLijst(jong) {
   const fout = R.qs.map((id, i) => ({ id, i })).filter(x => !R.res[x.i]);
   if (!fout.length) return '';
-  return '<div class="foutenlijst"><h3>Leer van je fouten</h3><p class="klein zacht">Tik op een vraag. Je ziet dan je antwoord, het goede antwoord en waar de plek op de kaart ligt.</p>' +
+  return '<div class="foutenlijst"><h3>Leer van je fouten</h3><p class="klein zacht">' + (jong ? 'Tik op een vraag. Dan zie je het goede antwoord.' : 'Tik op een vraag. Je ziet dan je antwoord, het goede antwoord en waar de plek op de kaart ligt.') + '</p>' +
     fout.map((x, n) => { const it = R.g.items[x.id];
       return '<details class="fout-open" data-id="' + esc(x.id) + '"><summary><span class="foutnr">' + (n + 1) + '</span>Hoe heet deze plek? <span class="zacht">(' + esc(soortNaam(it)) + ')</span></summary>' +
         '<p>Jouw antwoord: <b class="fout-jij">' + esc((R.gegeven || {})[x.i] || '–') + '</b></p><p>Goed antwoord: <b class="fout-goed">' + esc(metLw(it, true)) + '</b></p>' +
