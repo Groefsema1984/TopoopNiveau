@@ -65,12 +65,12 @@ THEMA = [
      'u': 'Regen zakt snel weg in zand. In een droge zomer is er dan weinig water voor planten en boeren.'},
     # ---- klimaat ----
     {'id': 'plaats:nl:den-helder',
-     'v': 'Op een kaart met zonuren is de kust bij Den Helder het lichtst. Wat betekent dat?',
-     'a': 'Aan de kust schijnt de zon het vaakst.', 'f': ['Aan de kust regent het het vaakst.', 'Aan de kust wonen de meeste mensen.'],
+     'v': 'Op een kaart met zonuren betekent licht: veel zon. De kust bij Den Helder is het lichtst. Wat weet je nu?',
+     'a': 'Aan de kust schijnt de zon het vaakst.', 'f': ['Aan de kust schijnt de zon het minst.', 'In het oosten is de zon het vaakst.'],
      'u': 'Boven zee ontstaan minder wolken dan boven land. Daarom schijnt de zon aan de kust het vaakst.'},
     {'id': 'nl:noordzee',
-     'v': 'Op een windkaart is de zee voor de kust donkerblauw. Wat betekent dat?',
-     'a': 'Daar waait het het hardst.', 'f': ['Daar is het water het diepst.', 'Daar valt in de winter de meeste regen.'],
+     'v': 'Op een windkaart betekent donkerblauw: harde wind. De zee voor de kust is donkerblauw. Wat weet je nu?',
+     'a': 'Boven zee waait het het hardst.', 'f': ['Boven zee waait het het zachtst.', 'In de bossen waait het het hardst.'],
      'u': 'Waar het hard waait, maken windmolens veel stroom. Daarom bouwt Nederland grote windparken op zee.'},
 ]
 assert len(THEMA) == 13
