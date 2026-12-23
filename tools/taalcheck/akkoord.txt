@@ -25,6 +25,7 @@ MORFOLOGIK_RULE_NL_NL | Gradennet | De wereld: Gradennet en tijdzones
 MORFOLOGIK_RULE_NL_NL | Gradennet | Gradennet en tijdzones
 MORFOLOGIK_RULE_NL_NL | Hindelooper | Ligt in Friesland. Bekend om het beschilderde Hindelooper houtwerk.
 MORFOLOGIK_RULE_NL_NL | Hooverdam | De Hooverdam houdt water van de Colorado tegen. Zo ontstond het Lake Mead.
+MORFOLOGIK_RULE_NL_NL | Hooverdam | De Hooverdam houdt water van de Colorado tegen. Zo ontstond het meer Lake Mead.
 MORFOLOGIK_RULE_NL_NL | Kameroenberg | Hier ligt de Kameroenberg, een vulkaan.
 MORFOLOGIK_RULE_NL_NL | Karelsbrug | De Karelsbrug gaat over de rivier de Moldau. De Erasmusbrug staat in Rotterdam, Tower Bridge in Londen.
 MORFOLOGIK_RULE_NL_NL | Karelsbrug | Hoofdstad van Tsjechië. Bekend om de Karelsbrug over de Moldau.
