@@ -55,7 +55,7 @@ KAARTLEZEN = [
      'u': 'Nederland is van boven naar onder ongeveer 300 kilometer lang. Groningen ligt bijna bovenaan en Maastricht helemaal onderaan.'},
     {'id': 'plaats:nl:haarlem',
      'v': 'Je wilt weten in welke straat het station van Haarlem ligt. Welke kaart pak je?',
-     'a': 'een plattegrond van Haarlem', 'f': ['een kaart van Europa', 'een kaart van de wereld'],
+     'a': 'een plattegrond van de stad', 'f': ['een kaart van Europa', 'een kaart van de wereld'],
      'u': 'Een kaart van een klein stuk laat veel details zien. Op een plattegrond van één stad staan zelfs de straten.'},
     # ---- legenda ----
     {'id': 'nl:ijssel',

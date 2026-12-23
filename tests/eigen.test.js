@@ -35,6 +35,11 @@ const POORT = 8795, root = path.join(__dirname, '..');
       await p.waitForTimeout(150);
       const v = await p.$('#verder'); if (v) await v.click().catch(() => {}); await p.waitForTimeout(150);
     }
+    // noodrem in een eigen ronde: twee keer fout op dezelfde plek mag geen plek-id in de foutenbank (S.park) zetten
+    await p.evaluate(() => { const r = eigenRonde(); startSpel(r.g, r.set, 'oef'); const id = R.qs[0]; R.ft = {}; const d = document.createElement('div'); noodrem(id, d); noodrem(id, d); });
+    // de afsluitende toets in een eigen ronde: alles goed ingevuld, geen toets-events naar de outbox
+    await p.evaluate(() => { const r = eigenRonde(); startToets(r.g, r.set); for (const id of R.qs) R.ant[id] = R.g.items[id].n; toetsEinde(); });
+    await p.waitForTimeout(300);
     // de plaats en de buurplaatsen gaan niet mee met de sync, de outbox of de foutenbank (zoek diep en hoofdletterongevoelig)
     const lek = await p.evaluate(ids => {
       const namen = ids.map(i => DATA.nl.items[i].n.toLowerCase()).concat(ids.map(i => i.toLowerCase()), ['topo-eigen-plek']);
@@ -42,16 +47,19 @@ const POORT = 8795, root = path.join(__dirname, '..');
         if (typeof o === 'object') for (const [k, v] of Object.entries(o)) { const kl = k.toLowerCase(); for (const n of namen) if (kl === n || kl.includes(n)) uit.push(pad + '.' + k); zoek(v, pad + '.' + k, uit); } };
       const uit = []; const st = teVersturen(); delete st.naam;
       zoek(st, 'staat', uit); zoek(outbox(), 'outbox', uit);
-      return { uit, outbox: outbox().length, eigenW: Object.keys(JSON.parse(localStorage.getItem('topo-eigen-voortgang') || '{}')).length };
+      return { uit, park: Object.keys(S.park || {}).length, outbox: outbox().length, eigenW: Object.keys(JSON.parse(localStorage.getItem('topo-eigen-voortgang') || '{}')).length };
     }, st.items.filter(i => i !== 'prov:noord-holland'));
     assert.deepEqual(lek.uit, [], 'geen plaats of buurplaats in sync, outbox of foutenbank');
+    assert.equal(lek.park, 0, 'de noodrem zet in een eigen ronde niets in de foutenbank');
     assert.equal(lek.outbox, 0, 'geen antwoord-events in de outbox tijdens een eigen ronde');
     assert(lek.eigenW > 0, 'de voortgang staat in de eigen sleutel op het apparaat');
     assert.equal(await p.evaluate(() => Object.keys(S.w).length), wVoor, 'S.w blijft onveranderd');
     assert(!meldknop, 'geen meldknop in een eigen ronde');
     await p.evaluate(() => { delete S.gezin; });
     await p.evaluate(() => go('home')); await p.waitForTimeout(300);
-    assert(await p.$('#eigenstart'), 'na kiezen: knop Oefenen'); await p.click('#eigenanders'); await p.waitForTimeout(300);
+    assert(await p.$('#eigenstart'), 'na kiezen: knop Oefenen');
+    const pct = await p.evaluate(() => +((document.body.textContent.match(/plekken rond [^·]+· (\d+)% gekend/) || [])[1]));
+    assert(pct > 0, 'het beginscherm toont de eigen voortgang (' + pct + '% gekend)'); await p.click('#eigenanders'); await p.waitForTimeout(300);
     assert.equal(await p.evaluate(() => localStorage.getItem('topo-eigen-plek')), null, 'andere plaats kiezen wist de oude');
     assert.deepEqual(fouten, [], 'geen JavaScript-fouten');
     console.log('eigen omgeving: ' + st.items.length + ' plekken rond Alkmaar; plaats en voortgang alleen op het apparaat, geen events, geen meldknop');

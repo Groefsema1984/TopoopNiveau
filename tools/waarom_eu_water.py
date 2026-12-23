@@ -10,7 +10,7 @@
 WAAROM = [
     {'id': 'plaats:be:antwerpen',
      'v': 'De Westerschelde wordt steeds weer dieper gemaakt. Waarom?',
-     'a': 'Zodat grote schepen Antwerpen halen.', 'f': ['Zodat er meer vis in het water komt.', 'Zodat de dijken minder hoog hoeven.'],
+     'a': 'Zodat grote zeeschepen de haven halen.', 'f': ['Zodat er meer vis in het water komt.', 'Zodat de dijken minder hoog hoeven.'],
      'u': 'Zeeschepen worden steeds groter. Ze varen over de Westerschelde ongeveer 80 kilometer het land in, tot Antwerpen.'},
     {'id': 'plaats:fr:marseille',
      'v': 'Marseille is al meer dan 2.000 jaar een havenstad. Waarom juist daar?',

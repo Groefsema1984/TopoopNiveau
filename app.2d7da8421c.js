@@ -1,4 +1,4 @@
-const BOUW = '1cbef413b7';
+const BOUW = '2d7da8421c';
 // ===== Op Niveau-app (App Store en Google Play) · © 2026 Op Niveau =====
 // De winkel-app zet "OpNiveauApp" in de user-agent. Dan: geen uitleg over het beginscherm, geen betaalknoppen (inStoreApp),
 // een knop terug naar alle vakken, en na het koppelen terug naar op-niveau.nl (zo koppelt één link alle vakken achter elkaar).
@@ -1698,7 +1698,7 @@ function schOuder(stapje) {
   $('#oopsl').onclick = () => { if (!gekozen.size) { toast('Kies eerst plekken'); return; } const naam = $('#onaam').value.trim() || 'Overhoring van school'; S.overhoringen.push({ id: 'o' + Date.now().toString(36), naam: naam.slice(0, 60), datum: $('#odatum').value || '', gebied: og.value, items: [...gekozen], u: Date.now() }); bewaar(); toast('Klaargezet voor ' + S.naam); schOuder(); };
   document.querySelectorAll('[data-wis]').forEach(b => b.onclick = () => { const o = S.overhoringen.find(x => x.id === b.dataset.wis); if (o.klaar) Object.assign(o, { weg: true, items: [] }); else o.klaar = true; o.u = Date.now(); bewaar(); schOuder(); });
   document.querySelectorAll('[data-dicht]').forEach(c => c.onchange = () => { if (c.checked) delete S.dicht[c.dataset.dicht]; else S.dicht[c.dataset.dicht] = true; bewaar(); });
-  $('#r1').onclick = () => { $('#rs').innerHTML = '<p><b>Weet je het zeker?</b> Dit kan niet ongedaan worden.</p><div class="rij"><button class="knop klein" id="r2">Ja, alles wissen</button><button class="knop klein zacht" id="r0">Nee</button></div>'; $('#r0').onclick = () => schOuder(); $('#r2').onclick = () => { const pin = S.pin; S = nieuweToestand(); S.pin = pin; bewaar(); OUDER_OPEN = false; go('home'); }; };
+  $('#r1').onclick = () => { $('#rs').innerHTML = '<p><b>Weet je het zeker?</b> Dit kan niet ongedaan worden.</p><div class="rij"><button class="knop klein" id="r2">Ja, alles wissen</button><button class="knop klein zacht" id="r0">Nee</button></div>'; $('#r0').onclick = () => schOuder(); $('#r2').onclick = () => { const pin = S.pin; S = nieuweToestand(); S.pin = pin; bewaar(); try { localStorage.removeItem(EIGEN_SLEUTEL); localStorage.removeItem(EIGEN_W_SLEUTEL); } catch (e) {} _eigenW = null; OUDER_OPEN = false; go('home'); }; };
 }
 function pinScherm() {
   const nieuw = !S.pin;
@@ -1863,6 +1863,8 @@ function eigenKeuzes() {
   const I = DATA.nl.items;
   return Object.keys(I).filter(k => I[k].c === 'plaats' || I[k].c === 'hoofdstad').sort((a, b) => I[a].n.localeCompare(I[b].n, 'nl'));
 }
+// percentage op het beginscherm uit de eigen voortgang (topo-eigen-voortgang), niet uit S.w
+function eigenPct(ids) { const oud = EIGEN; EIGEN = true; try { return pctGekend(ids); } finally { EIGEN = oud; } }
 function eigenKaart() {
   if (!DATA.nl || S.dicht.nl) return '';
   const id = eigenPlek();
@@ -1870,7 +1872,7 @@ function eigenKaart() {
     '<label class="klein" for="eigenkies">Jouw plaats</label><select id="eigenkies" class="invoer" style="margin:6px 0 10px"><option value="">Kies een plaats</option>' + eigenKeuzes().map(k => '<option value="' + esc(k) + '">' + esc(DATA.nl.items[k].n) + '</option>').join('') + '</select>' +
     '<p class="klein zacht" style="margin:0">Je plaats en wat je hier oefent, blijven alleen op dit apparaat. Ze gaan niet naar de ouderomgeving.</p></div>';
   const r = eigenRonde();
-  return '<div class="kaart"><h3 class="kaartkop">Mijn eigen omgeving</h3><p style="margin:0 0 10px">' + r.set.items.length + ' plekken rond ' + esc(DATA.nl.items[id].n) + ' · ' + pctGekend(r.set.items) + '% gekend</p>' +
+  return '<div class="kaart"><h3 class="kaartkop">Mijn eigen omgeving</h3><p style="margin:0 0 10px">' + r.set.items.length + ' plekken rond ' + esc(DATA.nl.items[id].n) + ' · ' + eigenPct(r.set.items) + '% gekend</p>' +
     '<div class="rij"><button class="knop" id="eigenstart">Oefenen</button><button class="knop zacht" id="eigenanders">Andere plaats</button></div></div>';
 }
 function eigenKoppel() {

@@ -36,6 +36,8 @@ function eigenKeuzes() {
   const I = DATA.nl.items;
   return Object.keys(I).filter(k => I[k].c === 'plaats' || I[k].c === 'hoofdstad').sort((a, b) => I[a].n.localeCompare(I[b].n, 'nl'));
 }
+// percentage op het beginscherm uit de eigen voortgang (topo-eigen-voortgang), niet uit S.w
+function eigenPct(ids) { const oud = EIGEN; EIGEN = true; try { return pctGekend(ids); } finally { EIGEN = oud; } }
 function eigenKaart() {
   if (!DATA.nl || S.dicht.nl) return '';
   const id = eigenPlek();
@@ -43,7 +45,7 @@ function eigenKaart() {
     '<label class="klein" for="eigenkies">Jouw plaats</label><select id="eigenkies" class="invoer" style="margin:6px 0 10px"><option value="">Kies een plaats</option>' + eigenKeuzes().map(k => '<option value="' + esc(k) + '">' + esc(DATA.nl.items[k].n) + '</option>').join('') + '</select>' +
     '<p class="klein zacht" style="margin:0">Je plaats en wat je hier oefent, blijven alleen op dit apparaat. Ze gaan niet naar de ouderomgeving.</p></div>';
   const r = eigenRonde();
-  return '<div class="kaart"><h3 class="kaartkop">Mijn eigen omgeving</h3><p style="margin:0 0 10px">' + r.set.items.length + ' plekken rond ' + esc(DATA.nl.items[id].n) + ' · ' + pctGekend(r.set.items) + '% gekend</p>' +
+  return '<div class="kaart"><h3 class="kaartkop">Mijn eigen omgeving</h3><p style="margin:0 0 10px">' + r.set.items.length + ' plekken rond ' + esc(DATA.nl.items[id].n) + ' · ' + eigenPct(r.set.items) + '% gekend</p>' +
     '<div class="rij"><button class="knop" id="eigenstart">Oefenen</button><button class="knop zacht" id="eigenanders">Andere plaats</button></div></div>';
 }
 function eigenKoppel() {

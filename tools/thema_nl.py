@@ -49,15 +49,15 @@ THEMA = [
     {'id': 'nl:noordoostpolder',
      'v': 'Op een kaart van landgebruik is de Noordoostpolder bijna helemaal geel. Geel is akkerbouw. Wat zie je daar vooral?',
      'a': 'akkers met aardappels en uien', 'f': ['bossen met hoge dennenbomen', 'huizen, wegen en fabrieken'],
-     'u': 'De Noordoostpolder is drooggelegd voor de landbouw. Op de vruchtbare klei groeien aardappels, uien en tulpen.'},
+     'u': 'De Noordoostpolder is drooggelegd voor de landbouw. In de polder groeien aardappels, uien en tulpen.'},
     {'id': 'nl:randstad',
      'v': 'Op een kaart van landgebruik is de Randstad voor een groot deel rood. In de legenda staat: rood is bebouwing. Wat klopt?',
      'a': 'Er staan veel huizen en gebouwen.', 'f': ['Er groeien veel bossen en veel heide.', 'Er ligt veel water en moeras.'],
      'u': 'In de Randstad liggen grote steden dicht bij elkaar. Een thematische kaart laat zien wat er op het land is.'},
     # ---- bodemkaart ----
     {'id': 'landschap:zeeklei',
-     'v': 'Op een bodemkaart is het land langs de Waddenzee blauwgroen: dat is zeeklei. Waarom houden boeren van die grond?',
-     'a': 'Er groeien goede gewassen op.', 'f': ['Er groeit nooit onkruid op.', 'Je hoeft er nooit te ploegen.'],
+     'v': 'Op een bodemkaart is het land langs de Waddenzee lichtgroen: dat is zeeklei. Waarom houden boeren van die grond?',
+     'a': 'Er groeien goede gewassen op.', 'f': ['Het is de lichtste grond om te ploegen.', 'Er is geen mest nodig, ook niet na honderd jaar.'],
      'u': 'Zeeklei is door de zee afgezet. Er zit veel voedsel in voor planten, zoals tarwe en aardappels.'},
     {'id': 'landschap:zand',
      'v': 'Op een bodemkaart is het oosten van Nederland vaak geel: dat is zand. Wat gebeurt er met regen op zandgrond?',
@@ -65,13 +65,13 @@ THEMA = [
      'u': 'Regen zakt snel weg in zand. In een droge zomer is er dan weinig water voor planten en boeren.'},
     # ---- klimaat ----
     {'id': 'plaats:nl:den-helder',
-     'v': 'Op een kaart met zonuren is de kust het lichtst. Daar schijnt de zon het vaakst. Welke plaats krijgt de meeste zon?',
-     'a': 'Den Helder', 'f': ['Arnhem', 'Enschede'],
+     'v': 'Op een kaart met zonuren is de kust bij Den Helder het lichtst. Wat betekent dat?',
+     'a': 'Aan de kust schijnt de zon het vaakst.', 'f': ['Aan de kust regent het het vaakst.', 'Aan de kust wonen de meeste mensen.'],
      'u': 'Boven zee ontstaan minder wolken dan boven land. Daarom schijnt de zon aan de kust het vaakst.'},
-    {'id': 'plaats:nl:delfzijl',
-     'v': 'Op een windkaart is het gebied boven zee donkerblauw: daar waait het het hardst. Waar bouwt Nederland grote windparken?',
-     'a': 'in de Noordzee, voor de kust', 'f': ['midden in de bossen op de Veluwe', 'in de heuvels van Zuid-Limburg'],
-     'u': 'Waar het hard waait, maken windmolens veel stroom. Ook bij Delfzijl en de Eemshaven staan er veel.'},
+    {'id': 'nl:noordzee',
+     'v': 'Op een windkaart is de zee voor de kust donkerblauw. Wat betekent dat?',
+     'a': 'Daar waait het het hardst.', 'f': ['Daar is het water het diepst.', 'Daar valt in de winter de meeste regen.'],
+     'u': 'Waar het hard waait, maken windmolens veel stroom. Daarom bouwt Nederland grote windparken op zee.'},
 ]
 assert len(THEMA) == 13
 _langst = sum(len(w['a']) > max(len(f) for f in w['f']) for w in THEMA)

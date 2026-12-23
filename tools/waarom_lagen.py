@@ -226,7 +226,7 @@ LAGEN = {
         W('plaats:us:detroit', 'Detroit heet Motor City. Waarom?', 'Er werden veel auto\u2019s gebouwd.', 'Er rijden de snelste treinen van Amerika.', 'Er staan de meeste motoren te koop.',
           'Henry Ford bouwde in Detroit auto\u2019s aan de lopende band. Daarna kwamen er meer autofabrieken.'),
         W('plaats:us:las-vegas', 'Las Vegas ligt in de woestijn. Waar komt het water vandaan?', 'uit een groot stuwmeer in de Colorado', 'uit de zee naast de stad', 'uit regen die er elke dag valt',
-          'De Hooverdam houdt water van de Colorado tegen. Zo ontstond het Lake Mead.'),
+          'De Hooverdam houdt water van de Colorado tegen. Zo ontstond het meer Lake Mead.'),
         W('plaats:us:new-orleans', 'Bij een orkaan loopt New Orleans soms onder water. Hoe kan dat?', 'Grote delen van de stad liggen lager dan het water.', 'De stad ligt hoog in de bergen.', 'Er zijn helemaal geen dijken.',
           'New Orleans ligt aan de Mississippi, niet ver van de monding in de Golf van Mexico. Bij orkaan Katrina in 2005 braken de dijken.'),
         W('regio:us:arizona', 'In Arizona ligt de Grand Canyon. Hoe is die ontstaan?', 'Een rivier sleet miljoenen jaren de rotsen uit.', 'Een grote meteoriet sloeg er een diep gat in de grond.', 'Mensen groeven hem uit voor een kanaal.',
