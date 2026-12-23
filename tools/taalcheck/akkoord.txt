@@ -28,9 +28,15 @@ MORFOLOGIK_RULE_NL_NL | Hooverdam | De Hooverdam houdt water van de Colorado teg
 MORFOLOGIK_RULE_NL_NL | Kameroenberg | Hier ligt de Kameroenberg, een vulkaan.
 MORFOLOGIK_RULE_NL_NL | Karelsbrug | De Karelsbrug gaat over de rivier de Moldau. De Erasmusbrug staat in Rotterdam, Tower Bridge in Londen.
 MORFOLOGIK_RULE_NL_NL | Karelsbrug | Hoofdstad van Tsjechië. Bekend om de Karelsbrug over de Moldau.
+MORFOLOGIK_RULE_NL_NL | Karelsbrug | In Praag staat de Karelsbrug. Waarom was die brug vroeger zo belangrijk?
+MORFOLOGIK_RULE_NL_NL | Karelsbrug | Ruim 400 jaar was de Karelsbrug de enige brug over de Moldau in Praag. Alle handel moest eroverheen.
 MORFOLOGIK_RULE_NL_NL | Karelsbrug | de Karelsbrug
 MORFOLOGIK_RULE_NL_NL | Kielerkanaal | Een Duitse havenstad aan de Oostzee. Hier begint het Kielerkanaal naar de Noordzee.
 MORFOLOGIK_RULE_NL_NL | Koera | Hoofdstad van Georgië. Ligt aan de rivier de Koera.
+MORFOLOGIK_RULE_NL_NL | Liège | In België spreken mensen Nederlands of Frans. Waarom heeft Luik ook de naam Liège?
+MORFOLOGIK_RULE_NL_NL | Liège | In Wallonië spreken ze Frans. Daar heet de stad Liège. In het Nederlands zeggen we Luik.
+MORFOLOGIK_RULE_NL_NL | Liège | Liège is de Franse naam.
+MORFOLOGIK_RULE_NL_NL | Liège | Liège is een oude naam uit Italië.
 MORFOLOGIK_RULE_NL_NL | Ljouwert | Leeuwarden heet in het Fries Ljouwert. Waarom heeft de stad twee namen?
 MORFOLOGIK_RULE_NL_NL | Massif | Massif Central
 MORFOLOGIK_RULE_NL_NL | Menkemaborg | Ligt in Groningen. Hier staat de Menkemaborg, een oud landhuis met een gracht.
@@ -39,6 +45,7 @@ MORFOLOGIK_RULE_NL_NL | Novaja | Novaja Zemlja
 MORFOLOGIK_RULE_NL_NL | Ontwikkelaarsmodus | Ontwikkelaarsmodus aan op dit apparaat.
 MORFOLOGIK_RULE_NL_NL | Oslofjord | Een fjord is een diepe inham van de zee. De Oslofjord is ongeveer 100 kilometer lang.
 MORFOLOGIK_RULE_NL_NL | Pompeji | Bij een uitbarsting viel er een dikke laag as op Pompeji. Nu kun je de oude stad bekijken.
+MORFOLOGIK_RULE_NL_NL | Pompeji | Vulkaanas maakt de grond rijk. Daar groeien druiven, tomaten en citroenen goed. In het jaar 79 begroef de Vesuvius de stad Pompeji.
 MORFOLOGIK_RULE_NL_NL | Príncipe | São Tomé en Príncipe
 MORFOLOGIK_RULE_NL_NL | Rolduc | Ligt in Limburg, op de grens met Duitsland. Hier staat de oude abdij Rolduc.
 MORFOLOGIK_RULE_NL_NL | Sahrawi’s | Een omstreden gebied in de woestijn: Marokko en de Sahrawi’s willen het allebei.

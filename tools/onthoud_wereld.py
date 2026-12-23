@@ -117,9 +117,9 @@ ONTHOUD = {
                     'Het Amazonegebied is een groot regenwoud in Zuid-Amerika.',
     'w-4-eilanden': 'Groenland is het grootste eiland van de wereld. Madagaskar ligt bij Afrika, Borneo en Sumatra in Azië.',
     'w-1-gradennet': 'Breedte is noord of zuid van de evenaar. Lengte is oost of west van de nulmeridiaan. Naar het oosten wordt het later.',
-    'w-2-waarom': 'Welke taal een land spreekt, komt vaak door wie er vroeger de baas was.',
+    'w-2-waarom': 'Kijk naar wie er vroeger de baas was, en naar water en klimaat. Dat verklaart veel.',
     'w-3-waarom': 'Een hoofdstad is niet altijd de grootste stad. Soms koos een land bewust een plek in het midden.',
-    'w-5-waarom': 'Elke staat van de VS heeft iets eigens: zon, olie, auto’s, vulkanen of een diepe kloof.',
+    'w-5-waarom': 'Elke staat van de Verenigde Staten heeft iets eigens: zon, olie, auto’s, vulkanen of een diepe kloof.',
     'w-4-waarom': 'Denk bij elke plek aan drie dingen. Ligt het bij de evenaar of de pool? Is het hoog of laag? Ligt er water in de buurt?',
     'w-5-staten': 'Alaska is de grootste staat en ligt linksboven, naast Canada. Hawaï bestaat uit eilanden in de Stille Oceaan. '
                   'Californië ligt aan de westkust, Florida in het zuidoosten.',
