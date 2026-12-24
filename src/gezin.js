@@ -46,8 +46,9 @@ const gezinAan = () => !!GEZIN.url;
 const gezinUrl = () => GEZIN.url.replace(/\/$/, '') + '/functions/v1/app?app=' + GEZIN.app;
 function gezinToegang() { if (!S.gezin) return true; const t = S.toegang; return !t || (t.ok !== false && (!t.tot || Date.now() < t.tot)); }
 // dicht: zonder koppeling (en zonder master-code) alleen de voorpagina en het koppelscherm
-const gezinDicht = () => gezinAan() && !S.gezin && !S.opnTest && !(typeof gsMaster === 'function' && gsMaster());   // opnTest: gratis instaptoets in de app (opnapp.js)
-function gezinBlok(naam) {
+const gezinDicht = () => gezinAan() && !S.gezin && !S.opnTest && !(typeof gsMaster === 'function' && gsMaster()) && !(typeof klasToegang === 'function' && klasToegang());   // opnTest: gratis instaptoets in de app (opnapp.js)
+function gezinBlok(naam, a, b) {
+  if (typeof klasModus === 'function' && klasModus() && !S.opnTest) return ktScherm(naam, a, b);   // klastoegang: alleen de overhoring van school
   if (gezinDicht()) return ['voorpagina', 'gezinKoppel', 'installeren', 'docent'].includes(naam) ? naam : 'voorpagina';   // docent: klascode maken kan zonder account
   if (naam === 'voorpagina' && S.naam) return 'home';
   return S.gezin && !gezinToegang() && !['gezinGesloten', 'gezinKoppel', 'welkom', 'installeren'].includes(naam) ? 'gezinGesloten' : naam;
@@ -134,7 +135,7 @@ function gezinBeginschermUitleg() {
 function schGezinKoppel() {
   const ios = gezinEerstBeginscherm();
   band('Ouderaccount', 'Koppel dit apparaat', 'Met de koppelcode van je ouder bewaar je je voortgang veilig, ook op andere apparaten.');
-  app().innerHTML = '<div class="wrap"><div class="welkom kaart"><span class="eyebrow">Koppelen</span><h2>Typ de koppelcode</h2>' + (ios ? gezinBeginschermUitleg() + '<p class="zacht">Liever gewoon hier in de browser oefenen? Dat kan ook: koppel dan hieronder.</p>' : ((GEZIN_KOPPEL || GEZIN_SLEUTEL) ? '<p class="zacht">Even geduld, we koppelen dit apparaat…</p>' : '<p class="zacht">Je ouder maakt de code op op-niveau.nl.</p>')) +
+  app().innerHTML = '<div class="wrap"><div class="welkom kaart"><span class="eyebrow">Koppelen</span><h2>Typ de koppelcode</h2><p class="klein zacht" style="margin:0 0 8px">Heb je een klascode van school? Die heeft 6 tekens. Typ hem ook hier.</p>' + (ios ? gezinBeginschermUitleg() + '<p class="zacht">Liever gewoon hier in de browser oefenen? Dat kan ook: koppel dan hieronder.</p>' : ((GEZIN_KOPPEL || GEZIN_SLEUTEL) ? '<p class="zacht">Even geduld, we koppelen dit apparaat…</p>' : '<p class="zacht">Je ouder maakt de code op op-niveau.nl.</p>')) +
     '<input class="invoer" id="gzCode" data-code="2" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-EFGH" maxlength="30" style="font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase" value="' + esc(GEZIN_KOPPEL) + '">' +
     '<div class="rij" style="margin-top:12px"><button class="knop' + (ios ? ' zacht' : '') + '" id="gzStart">' + (ios ? 'Toch hier in de browser koppelen' : 'Koppelen') + '</button><button class="terug" id="gzTerug">← Terug</button></div><div id="gzMelding"></div>' +
     (OPN_APP ? '<p class="klein zacht" style="margin-top:8px">Bent u de ouder? Een koppelcode maakt u in uw account op op-niveau.nl.</p></div></div>'
@@ -142,12 +143,19 @@ function schGezinKoppel() {
   const doe = async () => {
     const b = $('#gzStart'); b.disabled = true; $('#gzMelding').innerHTML = '';
     const code = $('#gzCode').value;
+    if (code.replace(/[^A-Za-z0-9]/g, '').length === 6 && typeof klasToegangHalen === 'function') {   // klascode van school (klastoegang)
+      try { await klasToegangHalen(code); toast('De overhoring staat klaar'); go(S.naam ? 'home' : 'welkom'); }
+      catch (e) { $('#gzMelding').innerHTML = '<div class="melding fout">' + esc(e.message) + '</div>'; b.disabled = false; }
+      return;
+    }
     if (code.replace(/[^A-Za-z0-9]/g, '').length !== 8 && typeof gsMasterIn === 'function' && await gsMasterIn(code)) { toast('Ontwikkelaarsmodus aan op dit apparaat.'); go(S.naam ? 'home' : 'welkom'); return; }
     try { await gezinKoppel(code); if (opnNaKoppelen()) return; toast('Gekoppeld! Welkom, ' + S.naam + '.'); go('home'); }
     catch (e) { if (navigator.onLine !== false) gezinKoekjeWeg(); $('#gzMelding').innerHTML = '<div class="melding fout">' + esc(e.status === 429 ? 'Te vaak geprobeerd. Wacht een kwartiertje.' : e.message || 'Deze koppelcode klopt niet.') + '</div>'; b.disabled = false; }
   };
   $('#gzStart').onclick = doe; $('#gzCode').addEventListener('keydown', e => { if (e.key === 'Enter') doe(); });
   const t = $('#gzTerug'); if (t) t.onclick = () => go(S.naam ? 'home' : 'voorpagina');
+  const kl = new URLSearchParams(location.search).get('klas');   // link met klascode (?klas=CODE) op een apparaat zonder account
+  if (kl && !$('#gzCode').value) { $('#gzCode').value = klCode(kl); history.replaceState(null, '', location.pathname); setTimeout(doe, 60); return; }
   // koppellink op een laptop, Android of in de app op het beginscherm: meteen koppelen, niets typen
   if (((GEZIN_KOPPEL && $('#gzCode').value) || GEZIN_SLEUTEL) && !ios && (!S.gezin || gezinOntkoppeld())) setTimeout(doe, 60);
 }

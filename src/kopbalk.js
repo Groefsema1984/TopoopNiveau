@@ -110,8 +110,8 @@ function schAccount() {
 // ---------- Docent: nog geen schoolversie van Topo ----------
 function schDocent() {
   band('Voor leerkrachten', 'Docent', 'Topo op Niveau op school.');
-  app().innerHTML = '<div class="wrap" style="max-width:980px">' + klascodeMaken() + '<div class="kaart" style="margin-top:16px"><h3 class="kaartkop">Docentenomgeving</h3><p style="margin:0 0 12px">Een docentenomgeving met klassen en voortgang komt er later, net als bij Rekenen op Niveau. Met een klascode kunt u nu al de plekken van een overhoring met uw klas delen.</p><p class="klein zacht" style="margin:0 0 14px">Wilt u Topo op Niveau op school gebruiken of meedoen met een proef? Op op-niveau.nl leest u meer over Op Niveau voor scholen.</p><a class="knop klein" href="https://op-niveau.nl/scholen.html" target="_blank" rel="noopener">Op Niveau voor scholen</a></div>' + kerndoelenKaart() + '</div>';
-  klascodeMakenKoppel();
+  app().innerHTML = '<div class="wrap" style="max-width:980px">' + klascodeMaken() + klasToegangDicht() + '<div class="kaart" style="margin-top:16px"><h3 class="kaartkop">Docentenomgeving</h3><p style="margin:0 0 12px">Een docentenomgeving met klassen en voortgang komt er later, net als bij Rekenen op Niveau. Met een klascode kunt u nu al de plekken van een overhoring met uw klas delen.</p><p class="klein zacht" style="margin:0 0 14px">Wilt u Topo op Niveau op school gebruiken of meedoen met een proef? Op op-niveau.nl leest u meer over Op Niveau voor scholen.</p><a class="knop klein" href="https://op-niveau.nl/scholen.html" target="_blank" rel="noopener">Op Niveau voor scholen</a></div>' + kerndoelenKaart() + '</div>';
+  klascodeMakenKoppel(); klasToegangDichtKoppel();
 }
 
 // kerndoelen per set (ronde 4): uit src/kerndoelen-topo.js, zelfde koppeling als kerndoelen/koppeling.json

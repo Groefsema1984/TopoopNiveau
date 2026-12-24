@@ -48,6 +48,7 @@ jobs:
           node tests/films.test.js
           node tests/voorlees.test.js
           node tests/eigen.test.js
+          node tests/klastoegang.test.js
       - name: Eén instap (groep uit de app niet opnieuw vragen)
         run: node tools/eeninstaptest.js
       - name: Scherm na de instaptoets kort voor groep 3-4

@@ -517,7 +517,8 @@ function start() {
   window.addEventListener('hashchange', () => { if (location.hash === '#docent' && DATA.nl) go('docent'); });
   const gz = gezinStart();
   try { filmsLaden(); } catch (e) { }
-  Promise.all(GEBIEDEN.map(G => laadGebied(G.id).catch(() => null))).then(() => go(gz || (location.hash === '#installeren' ? 'installeren' : location.hash === '#docent' ? 'docent' : gezinDicht() ? 'voorpagina' : S.naam ? 'home' : 'welkom')));
+  const klasLink = new URLSearchParams(location.search).get('klas') && !S.gezin;   // klascode-link zonder account: naar het codeveld
+  Promise.all(GEBIEDEN.map(G => laadGebied(G.id).catch(() => null))).then(() => { go(gz || (klasLink && gezinDicht() ? 'gezinKoppel' : location.hash === '#installeren' ? 'installeren' : location.hash === '#docent' ? 'docent' : gezinDicht() ? 'voorpagina' : S.naam ? 'home' : 'welkom')); klasToegangCheck(); });
 }
 /* ===== Werkblad: blinde kaart met nummers om af te drukken (oefenmateriaal, geen toets) ===== */
 function werkblad(g, set, metAntwoord) {

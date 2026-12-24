@@ -32,6 +32,9 @@ MORFOLOGIK_RULE_NL_NL | Karelsbrug | In Praag staat de Karelsbrug. Waarom was di
 MORFOLOGIK_RULE_NL_NL | Karelsbrug | Ruim 400 jaar was de Karelsbrug de enige brug over de Moldau in Praag. Alle handel moest eroverheen.
 MORFOLOGIK_RULE_NL_NL | Karelsbrug | de Karelsbrug
 MORFOLOGIK_RULE_NL_NL | Kielerkanaal | Een Duitse havenstad aan de Oostzee. Hier begint het Kielerkanaal naar de Noordzee.
+MORFOLOGIK_RULE_NL_NL | Klastoegang | Klastoegang Klascode dichtzetten
+MORFOLOGIK_RULE_NL_NL | Klastoegang | Klastoegang staat aan. Kinderen zonder account openen Topo in de Op Niveau-app of op topoopniveau.nl, tikken op Ik heb een koppelcode en typen deze code. Ze oef
+MORFOLOGIK_RULE_NL_NL | Klastoegang | Klastoegang: kinderen zonder account mogen met deze code alleen deze plekken oefenen, tot en met de toetsdag. Kies dan ook een toetsdatum.
 MORFOLOGIK_RULE_NL_NL | Koera | Hoofdstad van Georgië. Ligt aan de rivier de Koera.
 MORFOLOGIK_RULE_NL_NL | Liège | In de stad Luik zelf staat op de borden Liège. Waarom?
 MORFOLOGIK_RULE_NL_NL | Liège | Liège is een oude naam uit Italië.
@@ -39,6 +42,7 @@ MORFOLOGIK_RULE_NL_NL | Liège | Luik ligt in Wallonië, waar de mensen Frans sp
 MORFOLOGIK_RULE_NL_NL | Massif | Massif Central
 MORFOLOGIK_RULE_NL_NL | Menkemaborg | Ligt in Groningen. Hier staat de Menkemaborg, een oud landhuis met een gracht.
 MORFOLOGIK_RULE_NL_NL | Namib | Hier ligt de Namib, een woestijn langs de zee.
+MORFOLOGIK_RULE_NL_NL | Niveau-app | Klastoegang staat aan. Kinderen zonder account openen Topo in de Op Niveau-app of op topoopniveau.nl, tikken op Ik heb een koppelcode en typen deze code. Ze oef
 MORFOLOGIK_RULE_NL_NL | Novaja | Novaja Zemlja
 MORFOLOGIK_RULE_NL_NL | Ontwikkelaarsmodus | Ontwikkelaarsmodus aan op dit apparaat.
 MORFOLOGIK_RULE_NL_NL | Oslofjord | Een fjord is een diepe inham van de zee. De Oslofjord is ongeveer 100 kilometer lang.
