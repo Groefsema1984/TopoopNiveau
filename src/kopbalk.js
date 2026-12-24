@@ -15,7 +15,7 @@ function kopBalk() {
   if (v) v.textContent = binnen ? KOP.vak : '';
   if (m) {
     const aan = KOP.bij[SCHERM] || SCHERM;
-    m.innerHTML = binnen ? KOP.menu.map(([k, t]) => '<button data-kop="' + k + '"' + (aan === k ? ' class="aan" aria-current="page"' : '') + '>' + t + '</button>').join('') +
+    m.innerHTML = binnen && !(typeof klasModus === 'function' && klasModus()) ? KOP.menu.map(([k, t]) => '<button data-kop="' + k + '"' + (aan === k ? ' class="aan" aria-current="page"' : '') + '>' + t + '</button>').join('') +
       '<button data-kop="docent" class="rechtsaf' + (aan === 'docent' ? ' aan" aria-current="page' : '') + '">Docent</button>' : '';
     m.querySelectorAll('[data-kop]').forEach(b => b.onclick = () => { if (b.dataset.kop !== 'ouder') OUDER_OPEN = false; if (R && R.klok) clearInterval(R.klok); R = null; go(b.dataset.kop); });
   }

@@ -36,6 +36,7 @@ const POORT = 8794, root = path.join(__dirname, '..'), KL = 'http://localhost:' 
     assert.equal(st.s, 'home'); assert.equal(st.ov, 1, 'alleen de overhoring'); assert.equal(st.kaarten, 0, 'geen andere kaarten');
     assert(/Topo blok 3/.test(st.tekst) && /dagen tot/.test(st.tekst), 'overhoring met aftellen');
     assert.deepEqual(Object.keys(st.lokaal).sort(), ['code', 'tot'], 'op het apparaat alleen code en einddatum');
+    assert.equal(await p.evaluate(() => document.querySelectorAll('#appmenu [data-kop]').length), 0, 'geen menu in klasmodus');
     // de rest van Topo blijft dicht
     for (const [s, a, bb] of [['gebied', 'nl'], ['ouder'], ['niveaus'], ['account'], ['set', 'nl', 'nl-1'], ['voorpagina']]) {
       await p.evaluate(([s, a, bb]) => go(s, a, bb), [s, a, bb]); assert.equal(await p.evaluate(() => SCHERM), 'home', s + ' is dicht');
