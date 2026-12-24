@@ -49,6 +49,7 @@ function gezinToegang() { if (!S.gezin) return true; const t = S.toegang; return
 const gezinDicht = () => gezinAan() && !S.gezin && !S.opnTest && !(typeof gsMaster === 'function' && gsMaster()) && !(typeof klasToegang === 'function' && klasToegang());   // opnTest: gratis instaptoets in de app (opnapp.js)
 function gezinBlok(naam, a, b) {
   if (typeof klasModus === 'function' && klasModus() && !S.opnTest) return ktScherm(naam, a, b);   // klastoegang: alleen de overhoring van school
+  if (gezinDicht() && naam === 'voorpagina' && typeof ktKlaarLees === 'function' && ktKlaarLees()) return 'klasKlaar';   // na de toets: eindscherm voor het kind
   if (gezinDicht()) return ['voorpagina', 'gezinKoppel', 'installeren', 'docent'].includes(naam) ? naam : 'voorpagina';   // docent: klascode maken kan zonder account
   if (naam === 'voorpagina' && S.naam) return 'home';
   return S.gezin && !gezinToegang() && !['gezinGesloten', 'gezinKoppel', 'welkom', 'installeren'].includes(naam) ? 'gezinGesloten' : naam;

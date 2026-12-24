@@ -495,3 +495,5 @@ body.filmopen{overflow:hidden}
 /* Kleine tekst minstens 4,5:1 contrast (WCAG 1.4.3, adviesrapport 22-12) */
 .vpslimey{color:#A8520F}
 .vpin .eyebrow{color:#7D5700}
+/* klastoegang: geen prijzen of social media voor kinderen zonder account */
+body[data-klas="1"] .voetlinks a[href*="prijzen"],body[data-klas="1"] .voetlinks a[href*="voorwaarden"],body[data-klas="1"] [data-sociaal]{display:none}

@@ -37,6 +37,8 @@ const POORT = 8794, root = path.join(__dirname, '..'), KL = 'http://localhost:' 
     assert(/Topo blok 3/.test(st.tekst) && /dagen tot/.test(st.tekst), 'overhoring met aftellen');
     assert.deepEqual(Object.keys(st.lokaal).sort(), ['code', 'tot'], 'op het apparaat alleen code en einddatum');
     assert.equal(await p.evaluate(() => document.querySelectorAll('#appmenu [data-kop]').length), 0, 'geen menu in klasmodus');
+    assert(!(await p.evaluate(() => [...document.querySelectorAll('a')].some(a => a.offsetParent && /prijzen/.test(a.getAttribute('href') || '')))), 'geen prijzen-link in klasmodus');
+    assert(/(maandag|dinsdag|woensdag|donderdag|vrijdag|zaterdag|zondag) \d+ \w+/.test(st.tekst), 'einddatum voluit');
     // de rest van Topo blijft dicht
     for (const [s, a, bb] of [['gebied', 'nl'], ['ouder'], ['niveaus'], ['account'], ['set', 'nl', 'nl-1'], ['voorpagina']]) {
       await p.evaluate(([s, a, bb]) => go(s, a, bb), [s, a, bb]); assert.equal(await p.evaluate(() => SCHERM), 'home', s + ' is dicht');
@@ -53,12 +55,18 @@ const POORT = 8794, root = path.join(__dirname, '..'), KL = 'http://localhost:' 
     open = false;
     await naar('http://localhost:' + POORT + '/'); await p.waitForTimeout(500);
     st = await p.evaluate(() => ({ s: SCHERM, lokaal: localStorage.getItem('topo-klastoegang') }));
-    assert.equal(st.lokaal, null, 'dichtgezet op de server: toegang weg'); assert.equal(st.s, 'voorpagina');
+    assert.equal(st.lokaal, null, 'dichtgezet op de server: toegang weg'); assert.equal(st.s, 'klasKlaar', 'eindscherm voor het kind');
+    assert(/Goed geoefend/.test(await p.textContent('#app')), 'eindscherm: goed geoefend');
+    assert(!(await p.evaluate(() => [...document.querySelectorAll('a')].some(a => a.offsetParent && /prijzen|aanmelden|account\.html/.test(a.getAttribute('href') || '')))), 'eindscherm: geen prijzen of aanmelden');
     // verlopen op het apparaat (ook zonder internet)
     open = true;
     await p.evaluate(() => localStorage.setItem('topo-klastoegang', JSON.stringify({ code: 'ABC234', tot: new Date(Date.now() - 1000).toISOString() })));
     await naar('http://localhost:' + POORT + '/');
-    assert.equal(await p.evaluate(() => SCHERM), 'voorpagina', 'na de toetsdag dicht');
+    assert.equal(await p.evaluate(() => SCHERM), 'klasKlaar', 'na de toetsdag dicht, met eindscherm');
+    assert(/De toets is geweest/.test(await p.textContent('#app')), 'eindscherm: de toets is geweest');
+    await p.evaluate(() => localStorage.setItem('topo-klastoegang-klaar', JSON.stringify({ w: 'geweest', t: Date.now() - 15 * 864e5 })));
+    await naar('http://localhost:' + POORT + '/');
+    assert.equal(await p.evaluate(() => SCHERM), 'voorpagina', 'na twee weken weer de gewone voorpagina');
     // link met klascode
     await naar('http://localhost:' + POORT + '/?klas=ABC234'); await p.waitForTimeout(600);
     assert(await p.evaluate(() => klasToegang()), 'link ?klas= opent de toegang');
