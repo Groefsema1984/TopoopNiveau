@@ -2,7 +2,7 @@
  "versie": "2025",
  "vak": "mens en maatschappij (aardrijkskunde, topografie)",
  "bron": "https://www.eerstekamer.nl/nonav/overig/20251121/kerndoelen_en_toelichting_mens_en_2/document",
- "toelichting": "Per set. Groep 4-8: po-kerndoel 26 (A wereldbeeld, B de aarde als leefomgeving). Brugklas: onderbouw-vo-kerndoel 25 (A, B). Mijn schoolomgeving (nl-4-omgeving-*): ook po 25C en vo 24C. Topografie heeft geen referentieniveaus.",
+ "toelichting": "Per set. Groep 4-8: po-kerndoel 26 (A wereldbeeld, B de aarde als leefomgeving). Brugklas: onderbouw-vo-kerndoel 25 (A, B). Mijn schoolomgeving (nl-4-omgeving-*): ook po 25C; ook bruikbaar als herhaling in de brugklas (geen vo-dekking). Topografie heeft geen referentieniveaus.",
  "leerdoelen": {
   "nl-0a": {
    "kd": [
@@ -149,8 +149,7 @@
    "kd": [
     "PO-26A",
     "PO-26B",
-    "PO-25C",
-    "VO-24C"
+    "PO-25C"
    ],
    "ref": "",
    "groep": "groep 7-8",
@@ -168,8 +167,7 @@
    "kd": [
     "PO-26A",
     "PO-26B",
-    "PO-25C",
-    "VO-24C"
+    "PO-25C"
    ],
    "ref": "",
    "groep": "groep 7-8",
@@ -187,8 +185,7 @@
    "kd": [
     "PO-26A",
     "PO-26B",
-    "PO-25C",
-    "VO-24C"
+    "PO-25C"
    ],
    "ref": "",
    "groep": "groep 7-8",
@@ -206,8 +203,7 @@
    "kd": [
     "PO-26A",
     "PO-26B",
-    "PO-25C",
-    "VO-24C"
+    "PO-25C"
    ],
    "ref": "",
    "groep": "groep 7-8",
@@ -225,8 +221,7 @@
    "kd": [
     "PO-26A",
     "PO-26B",
-    "PO-25C",
-    "VO-24C"
+    "PO-25C"
    ],
    "ref": "",
    "groep": "groep 7-8",
@@ -244,8 +239,7 @@
    "kd": [
     "PO-26A",
     "PO-26B",
-    "PO-25C",
-    "VO-24C"
+    "PO-25C"
    ],
    "ref": "",
    "groep": "groep 7-8",
@@ -263,8 +257,7 @@
    "kd": [
     "PO-26A",
     "PO-26B",
-    "PO-25C",
-    "VO-24C"
+    "PO-25C"
    ],
    "ref": "",
    "groep": "groep 7-8",
@@ -282,8 +275,7 @@
    "kd": [
     "PO-26A",
     "PO-26B",
-    "PO-25C",
-    "VO-24C"
+    "PO-25C"
    ],
    "ref": "",
    "groep": "groep 7-8",
@@ -301,8 +293,7 @@
    "kd": [
     "PO-26A",
     "PO-26B",
-    "PO-25C",
-    "VO-24C"
+    "PO-25C"
    ],
    "ref": "",
    "groep": "groep 7-8",
@@ -320,8 +311,7 @@
    "kd": [
     "PO-26A",
     "PO-26B",
-    "PO-25C",
-    "VO-24C"
+    "PO-25C"
    ],
    "ref": "",
    "groep": "groep 7-8",
@@ -339,8 +329,7 @@
    "kd": [
     "PO-26A",
     "PO-26B",
-    "PO-25C",
-    "VO-24C"
+    "PO-25C"
    ],
    "ref": "",
    "groep": "groep 7-8",
@@ -358,8 +347,7 @@
    "kd": [
     "PO-26A",
     "PO-26B",
-    "PO-25C",
-    "VO-24C"
+    "PO-25C"
    ],
    "ref": "",
    "groep": "groep 7-8",
@@ -935,7 +923,6 @@
   "PO-26B": "De aarde als leefomgeving: hoe mens en natuur elkaar beïnvloeden",
   "VO-25A": "Wereldbeeld: ruimtelijke patronen herkennen met kaarten en plaatsnamen",
   "VO-25B": "De aarde als leefomgeving: water, bodem, klimaat en grondstoffen",
-  "PO-25C": "De eigen schoolomgeving verkennen vanuit meerdere invalshoeken",
-  "VO-24C": "De eigen schoolomgeving onderzoeken vanuit meerdere invalshoeken"
+  "PO-25C": "De eigen schoolomgeving verkennen vanuit meerdere invalshoeken"
  }
 }

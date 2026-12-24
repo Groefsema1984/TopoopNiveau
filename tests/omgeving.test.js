@@ -29,9 +29,18 @@ const PROV = ['groningen', 'friesland', 'drenthe', 'overijssel', 'flevoland', 'g
     // een waaromronde speelt zonder fouten
     await p.evaluate(() => { const g = DATA.nl, s = g.lagen.find(l => l.nr === 4).sets.find(x => x.id === 'nl-4-omgeving-zeeland'); startSpel(g, s, 'waarom'); });
     await p.waitForTimeout(300); assert.equal(await p.evaluate(() => R.qs.length), 10, 'waaromronde met 10 vragen');
-    // de keuze staat nergens bewaard
-    const opslag = await p.evaluate(() => JSON.stringify(Object.assign({}, localStorage)) + JSON.stringify(sessionStorage));
-    assert.ok(!/omgeving=|"zeeland"|"limburg"/i.test(opslag), 'provincie niet bewaard');
+    // de keuze staat nergens bewaard: ook niet na rondes, een toets en een melding, en niet in wat de gezinssync verstuurt
+    const opslag = await p.evaluate(async () => {
+      const g = DATA.nl, s = g.lagen.find(l => l.nr === 4).sets.find(x => x.id === 'nl-4-omgeving-zeeland');
+      S.gezin = { id: 'test', code: 'test' };
+      for (const m of ['waarom', 'oef', 'aan', 'puz']) { go('set', 'nl', s.id); startSpel(g, s, m); if (m !== 'puz') { R.i = R.qs.length; rondeEinde(); } }
+      go('set', 'nl', s.id); startToets(g, s); R.ant = {}; toetsEinde();
+      go('set', 'nl', s.id); bewaar(); await new Promise(r => setTimeout(r, 300));
+      return JSON.stringify(Object.assign({}, localStorage)) + JSON.stringify(sessionStorage) + JSON.stringify(teVersturen());
+    });
+    for (const sp of ['nl-4-omgeving-', 'omgeving=', 'landschap, wonen en werken', 'Zeeland: '])
+      assert.ok(opslag.indexOf(sp) < 0, 'provincie niet bewaard of verstuurd (' + sp + ')');
+    assert.ok(opslag.indexOf('nl-4-omgeving') >= 0, 'voortgang staat wel onder de neutrale naam nl-4-omgeving');
     // onbekende provincie of geen naam: gewoon de normale start
     await p.goto('http://localhost:' + POORT + '/?omgeving=onzin'); await p.waitForTimeout(700);
     assert.equal(await p.evaluate(() => SCHERM), 'home', 'onbekende provincie: home');

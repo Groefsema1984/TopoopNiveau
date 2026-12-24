@@ -1,4 +1,4 @@
-# Mijn schoolomgeving (kerndoelen-advies 24-12, punt 6; M&M po 25C, vo 24C en po 26B): per provincie een aardrijkskundige
+# Mijn schoolomgeving (kerndoelen-advies 24-12, punt 6; M&M po 25C en po 26B; vo 24C later met een eigen brugklasset): per provincie een aardrijkskundige
 # blik op de streek die de school kiest. Landschap, water, wonen, werken en hoe mensen het gebied hebben veranderd.
 # De school kiest de provincie met de link https://topoopniveau.nl/?omgeving=<sleutel> (sleutels = OMGEVING hieronder).
 # Er wordt nooit naar de plek van een leerling gevraagd en de keuze wordt niet bewaard.
@@ -20,7 +20,7 @@
 #   Zuidlaardermarkt (paarden, oktober); Roden forensen naar Groningen; zandgrond en potstalmest; radiotelescoop Westerbork: 14 schotels.
 # Overijssel: Giethoorn vaarten door vervening; biezenmatten -> tapijtindustrie Genemuiden; Reevediep bij Kampen (2019);
 #   Nationaal Park Sallandse Heuvelrug, heide bloeit in augustus; Stork Hengelo (machines), zoutwinning Hengelo; Vecht hermeanderd;
-#   rietteelt Weerribben-Wieden; houtwallen Twente; stervormige stadsgracht Zwolle (bastions); Deventer op oeverwal IJssel.
+#   rietteelt Weerribben-Wieden; houtwallen Twente; stervormige stadsgracht Zwolle (bastions); Deventer op een rivierduin aan de IJssel; Hilversum: zenderfabriek NSF (eerste Nederlandse uitzending 1919 in Den Haag).
 # Flevoland: Almere eerste bewoners 1976, ruim 220.000 inwoners; Urk op keileem; Emmeloord centrum NOP met ringdorpen;
 #   windpark Zeewolde; Walibi en Lowlands bij Biddinghuizen; Marker Wadden (vanaf 2016, van slib); randmeren (Veluwemeer);
 #   Houtribdijk 1963-1975 voor de Markerwaard (niet aangelegd); gemalen Flevoland; provincie sinds 1986.
@@ -32,7 +32,7 @@
 #   Dorestad bij Wijk bij Duurstede (splitsing Rijn/Lek); Spakenburg vissersdorp aan de Zuiderzee; Soester Duinen stuifzand;
 #   buitenplaatsen aan de Vecht (Breukelen); werfkelders Oudegracht; Gerbrandytoren IJsselstein (zendmast);
 #   Amersfoort via de Eem naar de Zuiderzee.
-# Noord-Holland: kaasmarkt Alkmaar; Schiphol in de drooggemaakte Haarlemmermeer; radio Hilversum (NSF, jaren twintig);
+# Noord-Holland: kaasmarkt Alkmaar; Schiphol in de drooggemaakte Haarlemmermeer; zenderfabriek NSF in Hilversum (jaren twintig);
 #   Westfriese Omringdijk; strand Zandvoort; Hoogovens/Tata Steel IJmuiden-Beverwijk (1918, aanvoer per zee); toerisme Volendam;
 #   paalfunderingen Amsterdam; duininfiltratie drinkwater bij Castricum (PWN); villa's in het Gooi.
 # Zuid-Holland: molens Kinderdijk (19, werelderfgoed), bemaling in trappen; Maeslantkering 1997; bollen op zandgrond Lisse;
@@ -90,21 +90,21 @@ OMGEVING = {
           'In een nationaal park wordt de natuur extra beschermd. Vogels broeden er rustig in de duinen.'),
         W(P + 'stavoren', 'Waarom vaart er vanuit Stavoren een boot naar Enkhuizen?', 'Over het IJsselmeer is het veel korter.', 'Er is geen weg naar Noord-Holland.', 'In Stavoren is geen station.',
           'Met de boot ben je in ruim een uur in Enkhuizen. Over de weg is het veel verder.'),
-        W(P + 'leeuwarden', 'Waarom zie je rond Leeuwarden zoveel koeien in de wei?', 'Op de natte klei groeit veel gras.', 'Koeien mogen alleen in Friesland buiten.', 'Op klei groeien geen andere gewassen.',
+        W(P + 'leeuwarden', 'Waarom zie je rond Leeuwarden zoveel koeien in de wei?', 'Op de natte klei groeit veel gras.', 'Er groeit vooral graan voor de koeien.', 'Op klei groeien geen andere gewassen.',
           'Friesland heeft veel melkkoeien. Van de melk maken fabrieken kaas, boter en melkpoeder.'),
-        W('nl:ameland', 'Waarom spoelen de duinen op Ameland niet weg?', 'Mensen spuiten extra zand op het strand.', 'Een muur van beton houdt de zee tegen.', 'Er komt nooit storm.',
+        W('nl:ameland', 'Waarom spoelen de duinen op Ameland niet weg?', 'Mensen spuiten extra zand op het strand.', 'Een muur van beton houdt de zee tegen.', 'Het zand plakt vast door het zout.',
           'Schepen zuigen zand op uit zee en spuiten het op het strand. Zo blijft de kust op zijn plek.'),
     ]),
     'drenthe': ('Drenthe', [
         W(P + 'borger', 'Rond Borger liggen essen: oude akkers. Waarom legden boeren die juist daar?', 'Die grond lag hoger en bleef droog.', 'Daar stonden al veel essenbomen.', 'Daar lag de beste klei.',
           'Een es is een hoge akker bij een dorp. Boeren maakten de grond rijker met mest.'),
-        W(P + 'emmen', 'Waarom groeide Emmen na 1950 zo snel?', 'Er kwamen nieuwe fabrieken met werk.', 'Er werd goud gevonden in de grond.', 'Het werd de nieuwe hoofdstad van Drenthe.',
+        W(P + 'emmen', 'Waarom groeide Emmen na 1950 zo snel?', 'Er kwamen nieuwe fabrieken met werk.', 'Er kwam een grote zeehaven.', 'Het werd de nieuwe hoofdstad van Drenthe.',
           'Na het afgraven van het veen was er weinig werk. Een fabriek voor kunstvezels bracht veel banen.'),
         W(P + 'coevorden', 'Waarom staan er bij Coevorden pompen in het land?', 'Ze halen aardolie uit de grond.', 'Ze halen steenkool omhoog.', 'Ze pompen het zeewater weg uit de polder.',
           'Bij Schoonebeek, vlak bij Coevorden, ligt een groot olieveld. Daar werd in 1943 olie gevonden.'),
         W(P + 'dwingeloo', 'Rond Dwingeloo ligt veel heide. Hoe is die heide ooit ontstaan?', 'Mensen kapten het bos en lieten schapen grazen.', 'Een grote bosbrand kleurde de grond daarna paars.', 'De zee liet er zaadjes achter.',
           'Schapen aten de jonge boompjes op. Zo bleef er heide over. Nu houden schapen de heide open.'),
-        W(P + 'assen', 'Waarom komen er elk jaar heel veel mensen naar Assen?', 'Er is een grote motorrace.', 'Er ligt het grootste strand van Drenthe.', 'Assen is de hoofdstad van Nederland.',
+        W(P + 'assen', 'Waarom komen er elk jaar heel veel mensen naar Assen?', 'Er is een grote motorrace.', 'Er ligt het grootste strand van Drenthe.', 'Er is een groot meer om te zeilen.',
           'Die race bestaat al sinds 1925. Hotels en winkels verdienen er veel aan.'),
         W(P + 'meppel', 'Waarom zitten er in Meppel veel bedrijven voor vervoer?', 'Daar komen water, wegen en spoor samen.', 'Meppel heeft een grote luchthaven voor vracht.', 'Meppel ligt aan de Noordzee.',
           'Vanuit Meppel ga je makkelijk naar het noorden en het westen. Ook schepen varen er langs.'),
@@ -126,7 +126,7 @@ OMGEVING = {
           'Bij hoog water stroomt een deel van de IJssel door het Reevediep. Zo blijft Kampen droog.'),
         W(P + 'nijverdal', 'Waarom kleurt de Sallandse Heuvelrug bij Nijverdal in de zomer paars?', 'Dan bloeit de heide.', 'Dan verkleuren de bladeren van de bomen.', 'Dan rijpen er veel druiven.',
           'De Sallandse Heuvelrug is een nationaal park. In augustus bloeit de heide er paars.'),
-        W(P + 'hengelo', 'Waarom groeide Hengelo rond 1900 uit tot een fabrieksstad?', 'Er kwamen grote fabrieken voor machines.', 'Er werd goud gevonden diep onder de stad.', 'Er werden heel veel tulpen en bollen gekweekt.',
+        W(P + 'hengelo', 'Waarom groeide Hengelo rond 1900 uit tot een fabrieksstad?', 'Er kwamen grote fabrieken voor machines.', 'Er werd veel steenkool gevonden onder de stad.', 'Er werden heel veel tulpen en bloembollen gekweekt.',
           'Stork bouwde in Hengelo stoommachines en later andere machines. Ook kwam er een zoutfabriek.'),
         W(P + 'ommen', 'Waarom heeft de Vecht bij Ommen weer bochten gekregen?', 'Zo krijgen planten en dieren meer ruimte.', 'Zo varen zeeschepen er beter.', 'Zo stroomt het water sneller weg naar zee.',
           'Vroeger werd de Vecht recht gemaakt. Nu krijgt de rivier op veel plekken weer bochten.'),
@@ -137,7 +137,7 @@ OMGEVING = {
         W(P + 'zwolle', 'Waarom heeft de oude binnenstad van Zwolle een gracht in de vorm van een ster?', 'Zo konden soldaten de stad beter verdedigen.', 'Zo kon de zee de stad niet bereiken.', 'Zo konden schepen in de gracht makkelijker keren.',
           'De punten van de ster waren bolwerken. Van daaruit zagen soldaten de vijand van alle kanten.'),
         W(P + 'deventer', 'Waarom ligt de oude stad Deventer op een hoge oever van de IJssel?', 'Daar bleef het droog bij hoog water.', 'Daar stond vroeger een berg.', 'Daar was de rivier het diepst.',
-          'Bij hoog water liet de rivier zand op de oever achter. Zo ontstond een hoge, droge rand.'),
+          'Na de ijstijd blies de wind zand uit de rivier op de oever. Zo ontstond een hoge, droge rand.'),
     ]),
     'flevoland': ('Flevoland', [
         W(P + 'almere', 'Waarom werd Almere gebouwd?', 'De steden rond Amsterdam waren te vol.', 'Er werd olie gevonden in de nieuwe polder.', 'Er moest een zeehaven komen.',
@@ -174,23 +174,23 @@ OMGEVING = {
           'Regen zakt langzaam door dikke lagen zand. Het zand werkt als een filter.'),
         W(P + 'epe', 'Waarom staan bij Epe zoveel vakantieparken?', 'Toeristen komen voor de bossen en de heide.', 'Er ligt een groot zandstrand aan de Noordzee.', 'Er staat een groot pretpark met hoge achtbanen.',
           'Epe ligt op de rand van de Veluwe. Veel mensen komen er wandelen en fietsen.'),
-        W('nl:betuwe', 'Waarom loopt er een spoorlijn alleen voor goederen door de Betuwe?', 'Zo gaan goederen snel van Rotterdam naar Duitsland.', 'Personentreinen zijn er niet toegestaan.', 'Hij brengt fruit naar Friesland.',
+        W('nl:betuwe', 'Waarom loopt er een spoorlijn alleen voor goederen door de Betuwe?', 'Zo gaan goederen snel van Rotterdam naar Duitsland.', 'Er rijden treinen vol toeristen naar de bollen.', 'Hij brengt fruit naar Friesland.',
           'De Betuweroute is sinds 2007 open. Zo hoeven er minder vrachtwagens over de weg.'),
         W(P + 'elburg', 'Waarom lopen de straten in Elburg zo recht en netjes?', 'De stad is in één keer volgens een plan gebouwd.', 'De straten volgen de bochten van oude rivieren en beken.', 'Het waait er altijd uit één hoek.',
           'Rond 1392 werd Elburg opnieuw gebouwd. Alle straten kregen een rechte vorm binnen de muren.'),
         W('nl:waal', 'Waarom varen er zoveel vrachtschepen over de Waal?', 'Het is de kortste vaarweg van Rotterdam naar Duitsland.', 'Over de Rijn mogen geen schepen.', 'De Waal is de enige rivier met water.',
           'De Waal is de drukste rivier van Europa. Duwboten varen er met kolen, zand en containers.'),
-        W(P + 'apeldoorn', 'Waarom groeven mensen bij Apeldoorn vroeger beken, die sprengen heten?', 'Het water dreef papiermolens aan.', 'Ze moesten er het zoute zeewater mee afvoeren.', 'Ze wilden er goud in zoeken.',
+        W(P + 'apeldoorn', 'Waarom groeven mensen bij Apeldoorn vroeger beken, die sprengen heten?', 'Het water dreef papiermolens aan.', 'Ze moesten er het zoute zeewater mee afvoeren.', 'Ze wilden er vis in kweken.',
           'De sprengen brachten water uit de Veluwe naar de molens. Zo groeide Apeldoorn.'),
     ]),
     'utrecht': ('Utrecht', [
         W(P + 'woerden', 'Waarom zie je rond Woerden bijna geen akkers, maar wel koeien?', 'De natte veengrond is goed voor gras.', 'Akkers zijn daar door de gemeente niet toegestaan.', 'Op zand groeit alleen gras.',
           'Woerden ligt in het Groene Hart. Van de melk maken boeren daar kaas.'),
-        W(P + 'houten', 'Waarom fietsen mensen in Houten zo veel?', 'Auto\u2019s moeten om de wijken heen rijden.', 'Er rijden geen bussen of treinen door het dorp.', 'Fietsen is daar voor alle kinderen verplicht.',
+        W(P + 'houten', 'Waarom fietsen mensen in Houten zo veel?', 'Auto\u2019s moeten om de wijken heen rijden.', 'Er rijden geen bussen of treinen door het dorp.', 'Er is in het centrum geen plek om auto\u2019s te parkeren.',
           'In Houten gaan fietspaden recht door de wijken naar het centrum. Auto\u2019s rijden over een ringweg.'),
         W(P + 'nieuwegein', 'Waarom is Nieuwegein pas na 1970 een stad geworden?', 'Er waren huizen nodig voor mensen uit Utrecht.', 'Het land kwam toen pas droog te liggen na een dijk.', 'Er werd toen olie gevonden.',
           'Twee dorpen groeiden samen tot een nieuwe stad. Zo kwam er ruimte voor veel woningen.'),
-        W(P + 'wijk-bij-duurstede', 'Waarom was Wijk bij Duurstede vroeger een grote handelsplaats?', 'Daar splitste de Rijn, dus schepen kwamen er langs.', 'Er lag een grote zeehaven.', 'Er was een goudmijn.',
+        W(P + 'wijk-bij-duurstede', 'Waarom was Wijk bij Duurstede vroeger een grote handelsplaats?', 'Daar splitste de Rijn, dus schepen kwamen er langs.', 'Er lag een grote zeehaven.', 'Er waren veel kolenmijnen in de buurt.',
           'Meer dan 1200 jaar geleden lag hier Dorestad. Handelaars voeren er met schepen vol spullen langs.'),
         W(P + 'bunschoten', 'Waarom woonden er in Bunschoten-Spakenburg vroeger veel vissers?', 'Het dorp lag aan de Zuiderzee.', 'Er stroomde een grote rivier vol vis.', 'Er lagen viskwekerijen in de polder.',
           'Na de aanleg van de Afsluitdijk werd de zee een meer. Veel vissers zochten toen ander werk.'),
@@ -210,11 +210,11 @@ OMGEVING = {
           'Op de markt wogen dragers de kazen in de Waag. Nu komen er vooral toeristen kijken.'),
         W(P + 'hoofddorp', 'Waarom ligt Schiphol vlak bij Hoofddorp, in de Haarlemmermeer?', 'Na het droogmaken van het meer was er veel vlak land.', 'Daar waait de wind altijd uit één hoek.', 'Er lag een oude stad.',
           'De Haarlemmermeer was een groot meer. Stoomgemalen pompten het rond 1850 leeg.'),
-        W(P + 'hilversum', 'Waarom zitten er in Hilversum zoveel omroepen?', 'Daar begon vroeger de radio.', 'Het is de hoofdstad van Nederland.', 'Er wonen de meeste mensen van het land.',
+        W(P + 'hilversum', 'Waarom zitten er in Hilversum zoveel omroepen?', 'Daar stond een fabriek voor radiozenders.', 'Daar woonden vroeger de meeste muzikanten van het land.', 'Daar werd vroeger het internet uitgevonden.',
           'Rond 1920 stond in Hilversum een fabriek voor zenders. Later kwamen de omroepen naar het Mediapark.'),
         W('nl:west-friesland', 'Waarom ligt er een lange dijk om West-Friesland heen?', 'Die dijk hield vroeger de zee tegen.', 'Langs de hele dijk rijdt een oude stoomtrein.', 'Achter de dijk liggen hoge heuvels van zand.',
           'De Westfriese Omringdijk is meer dan zeshonderd jaar oud. Hij is ruim honderd kilometer lang.'),
-        W(P + 'zandvoort', 'Waarom komen er op zomerse dagen zoveel mensen naar Zandvoort?', 'Het strand ligt dicht bij Amsterdam.', 'Er is het enige strand van Nederland.', 'Er schijnt altijd de zon.',
+        W(P + 'zandvoort', 'Waarom komen er op zomerse dagen zoveel mensen naar Zandvoort?', 'Het strand ligt dicht bij Amsterdam.', 'Het is het warmste strand van Nederland.', 'Er schijnt altijd de zon.',
           'Met de trein ben je vanuit Amsterdam snel aan zee. Op warme dagen is het strand vol.'),
         W(P + 'beverwijk', 'Waarom staat er bij Beverwijk en IJmuiden een grote staalfabriek?', 'Schepen brengen er ijzererts en kolen over zee.', 'Er zit ijzer in het duinzand.', 'Er is daar geen wind.',
           'De fabriek ligt aan het begin van het Noordzeekanaal. Grote schepen kunnen er direct aanmeren.'),
@@ -238,7 +238,7 @@ OMGEVING = {
           'Rond de molens stonden veel hoge huizen en pakhuizen. Daarom moesten de molens hoog zijn om wind te vangen.'),
         W('nl:biesbos', 'Hoe is de Biesbosch ontstaan?', 'Bij een stormvloed in 1421 liep land onder water.', 'Een rivier groef er een kloof.', 'Mensen groeven er een meer.',
           'Veel dorpen verdwenen in het water. Daarna ontstonden er kreken en eilanden met riet en wilgen.'),
-        W(P + 'spijkenisse', 'Waarom wonen er in Spijkenisse veel mensen die in de haven werken?', 'De stad ligt vlak bij de haven.', 'In de haven mogen geen mensen wonen.', 'Spijkenisse heeft zelf de grootste haven.',
+        W(P + 'spijkenisse', 'Waarom wonen er in Spijkenisse veel mensen die in de haven werken?', 'De stad ligt vlak bij de haven.', 'In Spijkenisse zelf is geen werk.', 'Spijkenisse heeft zelf de grootste haven.',
           'Spijkenisse groeide na 1970 snel. De Rotterdamse haven en de fabrieken gaven veel werk.'),
         W(P + 'rotterdam', 'Waarom heeft de binnenstad van Rotterdam zoveel nieuwe, hoge gebouwen?', 'De oude stad werd in 1940 gebombardeerd.', 'Hoge gebouwen mogen nergens anders in Nederland.', 'De grond is daar extra stevig voor torens.',
           'Na de oorlog bouwde Rotterdam een nieuwe binnenstad. Daarna kwamen er steeds meer torens.'),
@@ -256,9 +256,9 @@ OMGEVING = {
           'Bij Terneuzen liggen grote zeesluizen. Schepen varen van de Westerschelde het kanaal in.'),
         W(P + 'westkapelle', 'Waarom ligt er bij Westkapelle een dijk in plaats van duinen?', 'Daar waren de duinen te zwak tegen de zee.', 'Daar groeide nooit zand.', 'Duinen zijn in Zeeland verboden.',
           'Op die plek sloeg de zee steeds stukken duin weg. Daarom bouwden mensen er al eeuwen geleden een zeedijk.'),
-        W('nl:grevelingen', 'Waarom heeft de Grevelingen bijna geen eb en vloed meer?', 'Dammen sluiten het water af van de zee.', 'Het water is daar in de winter altijd bevroren.', 'Er stroomt een rivier in.',
+        W('nl:grevelingen', 'Waarom heeft de Grevelingen bijna geen eb en vloed meer?', 'Dammen sluiten het water af van de zee.', 'Het water is daar heel erg diep.', 'Er stroomt een rivier in.',
           'De Grevelingen was een zeearm. Na de Deltawerken werd het een groot zout meer.'),
-        W('nl:westerschelde', 'Waarom ligt er geen dam in de Westerschelde?', 'Schepen moeten naar de haven van Antwerpen kunnen.', 'Daar komt nooit storm.', 'Het water is er te ondiep.',
+        W('nl:westerschelde', 'Waarom ligt er geen dam in de Westerschelde?', 'Schepen moeten naar de haven van Antwerpen kunnen.', 'Er wonen te weinig mensen langs.', 'Het water is er te ondiep.',
           'Antwerpen in België is een grote haven. De dijken langs de Westerschelde zijn daarom extra hoog en sterk.'),
         W(P + 'sluis', 'Waarom gaan er veel Belgen winkelen in Sluis?', 'Sluis ligt vlak bij de grens met België.', 'In België zijn op zaterdag geen winkels open.', 'Sluis is de grootste stad van heel Zeeland.',
           'Veel winkels in Sluis zijn ook op zondag open. Er komen veel dagjesmensen.'),
@@ -294,7 +294,7 @@ OMGEVING = {
           'De streek heet Brainport. Bedrijven en de universiteit werken er samen aan nieuwe techniek.'),
     ]),
     'limburg': ('Limburg', [
-        W(P + 'heerlen', 'Waarom groeide Heerlen rond 1900 zo snel?', 'Er werden mijnen voor steenkool geopend.', 'Er werd veel goud gevonden in de heuvels.', 'Er kwam een grote zeehaven.',
+        W(P + 'heerlen', 'Waarom groeide Heerlen rond 1900 zo snel?', 'Er werden mijnen voor steenkool geopend.', 'Er kwamen veel boeren met kassen.', 'Er kwam een grote zeehaven.',
           'Mijnwerkers kwamen uit heel Europa. Rond 1974 gingen de laatste mijnen dicht.'),
         W(P + 'geleen', 'Waarom staat er bij Geleen een grote chemische fabriek?', 'Hij begon als staatsmijn voor steenkool.', 'Er stroomt olie mee met het water van de Maas.', 'Hij maakt stroom uit zout diep uit de grond.',
           'Uit steenkool maakte het bedrijf ook kunstmest. Later werd het een groot terrein voor chemie.'),

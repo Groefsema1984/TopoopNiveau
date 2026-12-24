@@ -237,7 +237,7 @@ function vraagSchrijven(id, opt) {
 function rondeEinde() {
   if (R.m === 'start') return instapEinde();
   const goed = R.res.filter(Boolean).length, pct = Math.round(100 * goed / Math.max(1, R.res.length));
-  const k = R.set.id + ':' + R.m; S.best[k] = Math.max(S.best[k] || 0, pct); if (R.set.herh && R.set.ov) { S.ovher = S.ovher || {}; S.ovher[R.set.ov.id + ':' + R.set.herh] = vandaag(); } if (R.set.week) S.weekKlaar = R.set.week; rondeKlaar(); bewaar();
+  const k = bewaarId(R.set) + ':' + R.m; S.best[k] = Math.max(S.best[k] || 0, pct); if (R.set.herh && R.set.ov) { S.ovher = S.ovher || {}; S.ovher[R.set.ov.id + ':' + R.set.herh] = vandaag(); } if (R.set.week) S.weekKlaar = R.set.week; rondeKlaar(); bewaar();
   KAART.doel(null); KAART.wisExtra(); KAART.labels([]); kleurNu();
   const fout = [...new Set(R.fout)];
   $('#pv').innerHTML = '<div class="kaart"><span class="eyebrow">Ronde klaar</span><h2 style="font-size:32px;margin:6px 0">' + pct + '% goed</h2><p>+' + R.pt + ' punten.' + (R.m === 'waarom' ? ' Lees bij een foute vraag de uitleg nog eens.' : ' Je kent nu ' + pctGekend(R.set.items) + '% van ' + esc(R.set.naam) + '.') + '</p>' + (R.m === 'waarom' ? '' : balk(R.set.items)) +
@@ -351,7 +351,7 @@ function volgendeRace() {
   };
 }
 function raceEinde() {
-  KAART.opTik = null; if (R.klok) { clearInterval(R.klok); R.klok = null; } const alles = R.qs.length >= R.set.items.length && Date.now() < R.eind; const k = R.set.id + ':race'; const rec = R.goed > (S.best[k] || 0); S.best[k] = Math.max(S.best[k] || 0, R.goed); rondeKlaar(); bewaar(); kleurNu();
+  KAART.opTik = null; if (R.klok) { clearInterval(R.klok); R.klok = null; } const alles = R.qs.length >= R.set.items.length && Date.now() < R.eind; const k = bewaarId(R.set) + ':race'; const rec = R.goed > (S.best[k] || 0); S.best[k] = Math.max(S.best[k] || 0, R.goed); rondeKlaar(); bewaar(); kleurNu();
   $('#pv').innerHTML = '<div class="kaart"><span class="eyebrow">' + (alles ? 'Alle plekken gehad' : 'Tijd is om') + '</span><h2 style="font-size:32px;margin:6px 0">' + R.goed + ' goed' + (alles ? ' van de ' + R.qs.length : ' in ' + Math.round((R.eind - R.start) / 1000) + ' seconden') + '</h2><p>' + (rec ? 'Nieuw record!' : 'Je record is ' + S.best[k] + '.') + '</p><div class="rij"><button class="knop" id="nog">Nog een keer</button><button class="knop zacht" id="kies">Ander spel</button></div></div>';
   $('#nog').onclick = () => startSpel(R.g, R.set, 'race'); $('#kies').onclick = () => terugNaarSet(R.g, R.set); sterFeest();
 }
@@ -365,7 +365,7 @@ function puzzel() {
     $('#pv').innerHTML = '<div class="kaart"><div class="vraag">Sleep elke naam naar de goede plek.</div><p class="zacht klein" style="margin:8px 0 12px">' + goed.size + ' van de ' + ids.length + ' goed</p><div class="chips">' + ids.filter(i => !goed.has(i)).map(i => '<button class="sleep" data-s="' + esc(i) + '">' + esc(knopNaam(g.items[i])) + '</button>').join('') + '</div></div>';
     document.querySelectorAll('[data-s]').forEach(c => c.addEventListener('pointerdown', e => sleep(e, c)));
     if (goed.size === ids.length) {
-      const pct = Math.round(100 * ids.length / (ids.length + fouten)); const k = set.id + ':puz'; S.best[k] = Math.max(S.best[k] || 0, pct); rondeKlaar(); bewaar();
+      const pct = Math.round(100 * ids.length / (ids.length + fouten)); const k = bewaarId(set) + ':puz'; S.best[k] = Math.max(S.best[k] || 0, pct); rondeKlaar(); bewaar();
       $('#pv').innerHTML = '<div class="kaart"><span class="eyebrow">Puzzel klaar</span><h2 style="font-size:30px;margin:6px 0">' + pct + '% in één keer goed</h2><div class="rij"><button class="knop" id="nog">Nog een puzzel</button><button class="knop zacht" id="kies">Ander spel</button></div></div>';
       $('#nog').onclick = () => startSpel(g, set, 'puz'); $('#kies').onclick = () => terugNaarSet(g, set); sterFeest();
     }
@@ -412,7 +412,7 @@ function toetsEinde() {
   KAART.doel(null); KAART.wisExtra(); KAART.nummers(null); let goed = 0; const fout = [], spel = [];
   for (const id of R.qs) { const k = keur(R.ant[id] || '', R.g.items[id], R.g); if (k === 'goed' || k === 'bijna') { goed++; toetsGoed(id); if (k === 'bijna') spel.push(id); } else { noteer(id, false); fout.push(id); } }
   const n = R.qs.length, cijfer = Math.round((1 + 9 * goed / n) * 10) / 10, pct = Math.round(100 * goed / n), gehaald = pct >= 80;
-  S.toetsen.push({ set: R.set.id, naam: R.set.naam, datum: vandaag(), goed, van: n, cijfer }); if (gehaald) S.stempel[R.set.id] = true; punten(goed * 5); rondeKlaar(); bewaar();
+  S.toetsen.push({ set: bewaarId(R.set), naam: bewaarNaam(R.set), datum: vandaag(), goed, van: n, cijfer }); if (gehaald) S.stempel[bewaarId(R.set)] = true; punten(goed * 5); rondeKlaar(); bewaar();
   R.uit = { goed, n, cijfer, gehaald, fout, spel, geoefend: false };
   R.res = R.qs.map(id => fout.indexOf(id) < 0);
   toetsUitslag(true);
@@ -512,6 +512,10 @@ function pinScherm() {
 setInterval(() => { if (document.visibilityState === 'visible' && SCHERM === 'spel') { const d = vandaag(); S.tijd[d] = (S.tijd[d] || 0) + 15; bewaar(); } }, 15000);
 // Mijn schoolomgeving: ?omgeving=<provincie> opent de set "landschap, wonen en werken" van die provincie.
 // Alleen de provincie die de school kiest; er wordt niets bewaard of verstuurd.
+// Op welke naam bewaren we de voortgang van een set? Mijn schoolomgeving bewaart nooit de provincie (die gaat anders
+// mee met de gezinssync): alle provinciesets delen de neutrale naam 'nl-4-omgeving'.
+function bewaarId(set) { return /^nl-4-omgeving-/.test(set.id) ? 'nl-4-omgeving' : set.id; }
+function bewaarNaam(set) { return /^nl-4-omgeving-/.test(set.id) ? 'Mijn schoolomgeving' : set.naam; }
 function omgevingSet(p) {
   const sid = 'nl-4-omgeving-' + String(p || '').toLowerCase().replace(/[^a-z-]/g, '');
   return p && DATA.nl && DATA.nl.lagen.some(l => l.sets.some(s => s.id === sid)) ? sid : null;
