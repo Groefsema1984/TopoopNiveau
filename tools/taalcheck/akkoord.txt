@@ -1,5 +1,6 @@
 # Goedgekeurde taalcheck-meldingen: nagekeken, geen fout (bijv. eigennaam, vakterm of bewust foute zin in een oefening).
 # Elke regel: regel | gemarkeerd woord | tekst
+DE_WKW | De Wieden | In De Weerribben en De Wieden groeit veel riet. Rieten daken zie je in heel Nederland.
 HET_FIETS | het deel-icoon | Tik op het deel-icoon
 MORFOLOGIK_RULE_NL_NL | %gekend | %gekend van
 MORFOLOGIK_RULE_NL_NL | %van | %van de kaart gevuld
@@ -49,6 +50,8 @@ MORFOLOGIK_RULE_NL_NL | Oslofjord | Een fjord is een diepe inham van de zee. De 
 MORFOLOGIK_RULE_NL_NL | Pompeji | Bij een uitbarsting viel er een dikke laag as op Pompeji. Nu kun je de oude stad bekijken.
 MORFOLOGIK_RULE_NL_NL | Pompeji | Vulkaanas maakt de grond rijk. Daar groeien druiven, tomaten en citroenen goed. In het jaar 79 begroef de Vesuvius de stad Pompeji.
 MORFOLOGIK_RULE_NL_NL | Príncipe | São Tomé en Príncipe
+MORFOLOGIK_RULE_NL_NL | Reevediep | Bij hoog water stroomt een deel van de IJssel door het Reevediep. Zo blijft Kampen droog.
+MORFOLOGIK_RULE_NL_NL | Reevediep | Waarom is bij Kampen een nieuwe geul gegraven, het Reevediep?
 MORFOLOGIK_RULE_NL_NL | Rolduc | Ligt in Limburg, op de grens met Duitsland. Hier staat de oude abdij Rolduc.
 MORFOLOGIK_RULE_NL_NL | Sahrawi’s | Een omstreden gebied in de woestijn: Marokko en de Sahrawi’s willen het allebei.
 MORFOLOGIK_RULE_NL_NL | Sassenpoort | Hoofdstad van Overijssel. Een oude Hanzestad met de Sassenpoort.
@@ -65,12 +68,15 @@ MORFOLOGIK_RULE_NL_NL | Tyrrheense | Tyrrheense Zee
 MORFOLOGIK_RULE_NL_NL | Verde | Cabo Verde
 MORFOLOGIK_RULE_NL_NL | Vitosja | Hoofdstad van Bulgarije. Ligt aan de voet van de berg Vitosja.
 MORFOLOGIK_RULE_NL_NL | Vänern | Zweden heeft heel veel meren, zoals Vänern. Hoe zijn die ontstaan?
+MORFOLOGIK_RULE_NL_NL | Westfriese | De Westfriese Omringdijk is meer dan zeshonderd jaar oud. Hij is ruim honderd kilometer lang.
 MORFOLOGIK_RULE_NL_NL | Wildlands | Ligt in Drenthe. De grootste gemeente van Drenthe, met dierenpark Wildlands.
 MORFOLOGIK_RULE_NL_NL | Wildlands | Ligt in Drenthe. De grootste stad van Drenthe, met dierenpark Wildlands.
 MORFOLOGIK_RULE_NL_NL | Wolderwijd | Ligt in Flevoland, aan het Wolderwijd.
 MORFOLOGIK_RULE_NL_NL | Wolderwijd | Ligt in Flevoland, aan het Wolderwijd. Een jonge plaats: gebouwd vanaf 1984.
+MORFOLOGIK_RULE_NL_NL | Woudagemaal | Het Woudagemaal pompt bij veel regen water naar het IJsselmeer. Het is werelderfgoed.
 MORFOLOGIK_RULE_NL_NL | Woudagemaal | Ligt in Friesland, aan het IJsselmeer. Hier staat het Woudagemaal.
 MORFOLOGIK_RULE_NL_NL | Zemlja | Novaja Zemlja
+MORFOLOGIK_RULE_NL_NL | Zuidlaardermarkt | De Zuidlaardermarkt is elk jaar in oktober. Het is een heel oude paardenmarkt.
 MORFOLOGIK_RULE_NL_NL | Zuidoost- | Eerst Nederland en de buren, daarna West-, Noord-, Midden-, Zuid-, Zuidoost- en Oost-Europa. Tot slot alle landen door elkaar.
 MORFOLOGIK_RULE_NL_NL | d'Ivoire | Côte d'Ivoire
 MORFOLOGIK_RULE_NL_NL | geoefendbeziggekendbeheerst | nog niet geoefendbeziggekendbeheerst

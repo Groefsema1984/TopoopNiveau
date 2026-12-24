@@ -349,6 +349,8 @@ lagen = [
 ]
 from waarom_lagen import voeg_toe   # grote ronde 23-12: waaromvragen in elke laag
 voeg_toe(lagen, 'nl', lambda sid, n, ids, u: set_(sid, n, ids, heel, u))
+from waarom_omgeving import voeg_omgeving_toe   # kerndoelen-advies 24-12, punt 6: mijn schoolomgeving per provincie
+voeg_omgeving_toe(lagen, lambda sid, n, ids, u: set_(sid, n, ids, None, u))
 
 import namen
 namen.afwerken(items, lagen)

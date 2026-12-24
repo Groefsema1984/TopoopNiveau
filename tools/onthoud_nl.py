@@ -62,3 +62,7 @@ ONTHOUD = {
     'nl-4-groningen': 'Begin bij de stad Groningen. Delfzijl ligt in het noordoosten aan de Eems. '
                       'Lauwersoog ligt in het noordwesten aan de Waddenzee. Ter Apel ligt helemaal in het zuidoosten.',
 }
+# mijn schoolomgeving (waarom_omgeving.py): per provincie dezelfde denkstap
+from waarom_omgeving import OMGEVING as _OMG
+for _sl in _OMG:
+    ONTHOUD['nl-4-omgeving-' + _sl] = 'Kijk eerst naar de grond en het water. Dan snap je hoe mensen er wonen en werken.'

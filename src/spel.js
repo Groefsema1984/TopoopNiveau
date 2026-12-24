@@ -510,6 +510,12 @@ function pinScherm() {
 
 // ---------- start ----------
 setInterval(() => { if (document.visibilityState === 'visible' && SCHERM === 'spel') { const d = vandaag(); S.tijd[d] = (S.tijd[d] || 0) + 15; bewaar(); } }, 15000);
+// Mijn schoolomgeving: ?omgeving=<provincie> opent de set "landschap, wonen en werken" van die provincie.
+// Alleen de provincie die de school kiest; er wordt niets bewaard of verstuurd.
+function omgevingSet(p) {
+  const sid = 'nl-4-omgeving-' + String(p || '').toLowerCase().replace(/[^a-z-]/g, '');
+  return p && DATA.nl && DATA.nl.lagen.some(l => l.sets.some(s => s.id === sid)) ? sid : null;
+}
 function start() {
   laadToestand(); hulpstandToepassen();
   $('#logo').onclick = () => { if (gezinDicht() || !S.naam) { go('voorpagina'); return; } if (R && R.klok) clearInterval(R.klok); R = null; go('home'); };
@@ -518,7 +524,8 @@ function start() {
   const gz = gezinStart();
   try { filmsLaden(); } catch (e) { }
   const klasLink = new URLSearchParams(location.search).get('klas') && !S.gezin;   // klascode-link zonder account: naar het codeveld
-  Promise.all(GEBIEDEN.map(G => laadGebied(G.id).catch(() => null))).then(() => { go(gz || (klasLink && gezinDicht() ? 'gezinKoppel' : location.hash === '#installeren' ? 'installeren' : location.hash === '#docent' ? 'docent' : gezinDicht() ? 'voorpagina' : S.naam ? 'home' : 'welkom')); klasToegangCheck(); });
+  const omgParam = new URLSearchParams(location.search).get('omgeving');   // mijn schoolomgeving: de school kiest de provincie (?omgeving=noord-holland)
+  Promise.all(GEBIEDEN.map(G => laadGebied(G.id).catch(() => null))).then(() => { const om = omgevingSet(omgParam); if (om && !gz && S.naam && !gezinDicht() && !klasModus()) { history.replaceState(null, '', location.pathname); go('set', 'nl', om); klasToegangCheck(); return; } go(gz || (klasLink && gezinDicht() ? 'gezinKoppel' : location.hash === '#installeren' ? 'installeren' : location.hash === '#docent' ? 'docent' : gezinDicht() ? 'voorpagina' : S.naam ? 'home' : 'welkom')); klasToegangCheck(); });
 }
 /* ===== Werkblad: blinde kaart met nummers om af te drukken (oefenmateriaal, geen toets) ===== */
 function werkblad(g, set, metAntwoord) {
