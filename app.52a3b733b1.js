@@ -1,4 +1,4 @@
-const BOUW = '5b72e22338';
+const BOUW = '52a3b733b1';
 // ===== Op Niveau-app (App Store en Google Play) · © 2026 Op Niveau =====
 // De winkel-app zet "OpNiveauApp" in de user-agent. Dan: geen uitleg over het beginscherm, geen betaalknoppen (inStoreApp),
 // een knop terug naar alle vakken, en na het koppelen terug naar op-niveau.nl (zo koppelt één link alle vakken achter elkaar).
@@ -924,7 +924,7 @@ class Kaart {
 /* ===== Schermen ===== */
 let SCHERM = 'home', R = null, KAART = null;
 function ster(vul) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l2.9 6.6 7.2.7-5.4 4.8 1.6 7.1L12 17.3 5.7 21l1.6-7.1L1.9 9.1l7.2-.7z" fill="' + (vul ? 'var(--goud)' : 'none') + '" stroke="' + (vul ? '#a8800f' : '#c8c4ba') + '" stroke-width="1.6" stroke-linejoin="round"/></svg>'; }
-function go(s, a, b) { s = gezinBlok(s); SCHERM = s; EIGEN = s === 'set' && a === 'eigen'; try { aoedeStop(); } catch (e) { } if (R && R.klok) clearInterval(R.klok); window.scrollTo(0, 0); document.body.dataset.scherm = s; profiel(); band(''); ({ voorpagina: schVoorpagina, welkom: schWelkom, home: schHome, gebied: schGebied, set: schSet, ouder: schOuder, niveaus: schNiveaus, account: schAccount, docent: schDocent, gezinKoppel: schGezinKoppel, gezinGesloten: schGezinGesloten, installeren: schInstalleren })[s](a, b); opnKnop(s); }
+function go(s, a, b) { const s0 = s; s = gezinBlok(s, a, b); if (s !== s0 && s === 'home') a = b = undefined; SCHERM = s; EIGEN = s === 'set' && a === 'eigen'; try { aoedeStop(); } catch (e) { } if (R && R.klok) clearInterval(R.klok); window.scrollTo(0, 0); document.body.dataset.scherm = s; document.body.dataset.klas = (s === 'klasKlaar' || klasModus()) ? '1' : ''; profiel(); band(''); ({ voorpagina: schVoorpagina, welkom: schWelkom, home: schHome, gebied: schGebied, set: schSet, ouder: schOuder, niveaus: schNiveaus, account: schAccount, docent: schDocent, gezinKoppel: schGezinKoppel, gezinGesloten: schGezinGesloten, klasKlaar: schKlasKlaar, installeren: schInstalleren })[s](a, b); opnKnop(s); }
 function profiel() {
   const p = $('#profiel'); if (!p) return;
   const m = $('#menu');
@@ -958,6 +958,7 @@ function miniKaart(houder, g) {
 }
 function schHome() {
   if (!S.naam) { go('welkom'); return; }
+  if (klasModus()) { schKlasHome(); return; }
   badgesBijwerken();
   const d = vandaag(), gedaan = Math.min(3, S.dag[d] || 0);
   const ov = S.overhoringen.filter(o => !o.klaar && !o.weg && DATA[o.gebied] && !ovAfgerond(o, d));
@@ -1101,7 +1102,7 @@ function kopBalk() {
   if (v) v.textContent = binnen ? KOP.vak : '';
   if (m) {
     const aan = KOP.bij[SCHERM] || SCHERM;
-    m.innerHTML = binnen ? KOP.menu.map(([k, t]) => '<button data-kop="' + k + '"' + (aan === k ? ' class="aan" aria-current="page"' : '') + '>' + t + '</button>').join('') +
+    m.innerHTML = binnen && !(typeof klasModus === 'function' && klasModus()) ? KOP.menu.map(([k, t]) => '<button data-kop="' + k + '"' + (aan === k ? ' class="aan" aria-current="page"' : '') + '>' + t + '</button>').join('') +
       '<button data-kop="docent" class="rechtsaf' + (aan === 'docent' ? ' aan" aria-current="page' : '') + '">Docent</button>' : '';
     m.querySelectorAll('[data-kop]').forEach(b => b.onclick = () => { if (b.dataset.kop !== 'ouder') OUDER_OPEN = false; if (R && R.klok) clearInterval(R.klok); R = null; go(b.dataset.kop); });
   }
@@ -1196,8 +1197,8 @@ function schAccount() {
 // ---------- Docent: nog geen schoolversie van Topo ----------
 function schDocent() {
   band('Voor leerkrachten', 'Docent', 'Topo op Niveau op school.');
-  app().innerHTML = '<div class="wrap" style="max-width:980px">' + klascodeMaken() + '<div class="kaart" style="margin-top:16px"><h3 class="kaartkop">Docentenomgeving</h3><p style="margin:0 0 12px">Een docentenomgeving met klassen en voortgang komt er later, net als bij Rekenen op Niveau. Met een klascode kunt u nu al de plekken van een overhoring met uw klas delen.</p><p class="klein zacht" style="margin:0 0 14px">Wilt u Topo op Niveau op school gebruiken of meedoen met een proef? Op op-niveau.nl leest u meer over Op Niveau voor scholen.</p><a class="knop klein" href="https://op-niveau.nl/scholen.html" target="_blank" rel="noopener">Op Niveau voor scholen</a></div>' + kerndoelenKaart() + '</div>';
-  klascodeMakenKoppel();
+  app().innerHTML = '<div class="wrap" style="max-width:980px">' + klascodeMaken() + klasToegangDicht() + '<div class="kaart" style="margin-top:16px"><h3 class="kaartkop">Docentenomgeving</h3><p style="margin:0 0 12px">Een docentenomgeving met klassen en voortgang komt er later, net als bij Rekenen op Niveau. Met een klascode kunt u nu al de plekken van een overhoring met uw klas delen.</p><p class="klein zacht" style="margin:0 0 14px">Wilt u Topo op Niveau op school gebruiken of meedoen met een proef? Op op-niveau.nl leest u meer over Op Niveau voor scholen.</p><a class="knop klein" href="https://op-niveau.nl/scholen.html" target="_blank" rel="noopener">Op Niveau voor scholen</a></div>' + kerndoelenKaart() + '</div>';
+  klascodeMakenKoppel(); klasToegangDichtKoppel();
 }
 
 // kerndoelen per set (ronde 4): uit src/kerndoelen-topo.js, zelfde koppeling als kerndoelen/koppeling.json
@@ -1816,7 +1817,8 @@ function start() {
   window.addEventListener('hashchange', () => { if (location.hash === '#docent' && DATA.nl) go('docent'); });
   const gz = gezinStart();
   try { filmsLaden(); } catch (e) { }
-  Promise.all(GEBIEDEN.map(G => laadGebied(G.id).catch(() => null))).then(() => go(gz || (location.hash === '#installeren' ? 'installeren' : location.hash === '#docent' ? 'docent' : gezinDicht() ? 'voorpagina' : S.naam ? 'home' : 'welkom')));
+  const klasLink = new URLSearchParams(location.search).get('klas') && !S.gezin;   // klascode-link zonder account: naar het codeveld
+  Promise.all(GEBIEDEN.map(G => laadGebied(G.id).catch(() => null))).then(() => { go(gz || (klasLink && gezinDicht() ? 'gezinKoppel' : location.hash === '#installeren' ? 'installeren' : location.hash === '#docent' ? 'docent' : gezinDicht() ? 'voorpagina' : S.naam ? 'home' : 'welkom')); klasToegangCheck(); });
 }
 /* ===== Werkblad: blinde kaart met nummers om af te drukken (oefenmateriaal, geen toets) ===== */
 function werkblad(g, set, metAntwoord) {
@@ -2109,8 +2111,10 @@ const gezinAan = () => !!GEZIN.url;
 const gezinUrl = () => GEZIN.url.replace(/\/$/, '') + '/functions/v1/app?app=' + GEZIN.app;
 function gezinToegang() { if (!S.gezin) return true; const t = S.toegang; return !t || (t.ok !== false && (!t.tot || Date.now() < t.tot)); }
 // dicht: zonder koppeling (en zonder master-code) alleen de voorpagina en het koppelscherm
-const gezinDicht = () => gezinAan() && !S.gezin && !S.opnTest && !(typeof gsMaster === 'function' && gsMaster());   // opnTest: gratis instaptoets in de app (opnapp.js)
-function gezinBlok(naam) {
+const gezinDicht = () => gezinAan() && !S.gezin && !S.opnTest && !(typeof gsMaster === 'function' && gsMaster()) && !(typeof klasToegang === 'function' && klasToegang());   // opnTest: gratis instaptoets in de app (opnapp.js)
+function gezinBlok(naam, a, b) {
+  if (typeof klasModus === 'function' && klasModus() && !S.opnTest) return ktScherm(naam, a, b);   // klastoegang: alleen de overhoring van school
+  if (gezinDicht() && naam === 'voorpagina' && typeof ktKlaarLees === 'function' && ktKlaarLees()) return 'klasKlaar';   // na de toets: eindscherm voor het kind
   if (gezinDicht()) return ['voorpagina', 'gezinKoppel', 'installeren', 'docent'].includes(naam) ? naam : 'voorpagina';   // docent: klascode maken kan zonder account
   if (naam === 'voorpagina' && S.naam) return 'home';
   return S.gezin && !gezinToegang() && !['gezinGesloten', 'gezinKoppel', 'welkom', 'installeren'].includes(naam) ? 'gezinGesloten' : naam;
@@ -2197,7 +2201,7 @@ function gezinBeginschermUitleg() {
 function schGezinKoppel() {
   const ios = gezinEerstBeginscherm();
   band('Ouderaccount', 'Koppel dit apparaat', 'Met de koppelcode van je ouder bewaar je je voortgang veilig, ook op andere apparaten.');
-  app().innerHTML = '<div class="wrap"><div class="welkom kaart"><span class="eyebrow">Koppelen</span><h2>Typ de koppelcode</h2>' + (ios ? gezinBeginschermUitleg() + '<p class="zacht">Liever gewoon hier in de browser oefenen? Dat kan ook: koppel dan hieronder.</p>' : ((GEZIN_KOPPEL || GEZIN_SLEUTEL) ? '<p class="zacht">Even geduld, we koppelen dit apparaat…</p>' : '<p class="zacht">Je ouder maakt de code op op-niveau.nl.</p>')) +
+  app().innerHTML = '<div class="wrap"><div class="welkom kaart"><span class="eyebrow">Koppelen</span><h2>Typ de koppelcode</h2><p class="klein zacht" style="margin:0 0 8px">Heb je een klascode van school? Die heeft 6 tekens. Typ hem ook hier.</p>' + (ios ? gezinBeginschermUitleg() + '<p class="zacht">Liever gewoon hier in de browser oefenen? Dat kan ook: koppel dan hieronder.</p>' : ((GEZIN_KOPPEL || GEZIN_SLEUTEL) ? '<p class="zacht">Even geduld, we koppelen dit apparaat…</p>' : '<p class="zacht">Je ouder maakt de code op op-niveau.nl.</p>')) +
     '<input class="invoer" id="gzCode" data-code="2" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-EFGH" maxlength="30" style="font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase" value="' + esc(GEZIN_KOPPEL) + '">' +
     '<div class="rij" style="margin-top:12px"><button class="knop' + (ios ? ' zacht' : '') + '" id="gzStart">' + (ios ? 'Toch hier in de browser koppelen' : 'Koppelen') + '</button><button class="terug" id="gzTerug">← Terug</button></div><div id="gzMelding"></div>' +
     (OPN_APP ? '<p class="klein zacht" style="margin-top:8px">Bent u de ouder? Een koppelcode maakt u in uw account op op-niveau.nl.</p></div></div>'
@@ -2205,12 +2209,19 @@ function schGezinKoppel() {
   const doe = async () => {
     const b = $('#gzStart'); b.disabled = true; $('#gzMelding').innerHTML = '';
     const code = $('#gzCode').value;
+    if (code.replace(/[^A-Za-z0-9]/g, '').length === 6 && typeof klasToegangHalen === 'function') {   // klascode van school (klastoegang)
+      try { await klasToegangHalen(code); toast('De overhoring staat klaar'); go(S.naam ? 'home' : 'welkom'); }
+      catch (e) { $('#gzMelding').innerHTML = '<div class="melding fout">' + esc(e.message) + '</div>'; b.disabled = false; }
+      return;
+    }
     if (code.replace(/[^A-Za-z0-9]/g, '').length !== 8 && typeof gsMasterIn === 'function' && await gsMasterIn(code)) { toast('Ontwikkelaarsmodus aan op dit apparaat.'); go(S.naam ? 'home' : 'welkom'); return; }
     try { await gezinKoppel(code); if (opnNaKoppelen()) return; toast('Gekoppeld! Welkom, ' + S.naam + '.'); go('home'); }
     catch (e) { if (navigator.onLine !== false) gezinKoekjeWeg(); $('#gzMelding').innerHTML = '<div class="melding fout">' + esc(e.status === 429 ? 'Te vaak geprobeerd. Wacht een kwartiertje.' : e.message || 'Deze koppelcode klopt niet.') + '</div>'; b.disabled = false; }
   };
   $('#gzStart').onclick = doe; $('#gzCode').addEventListener('keydown', e => { if (e.key === 'Enter') doe(); });
   const t = $('#gzTerug'); if (t) t.onclick = () => go(S.naam ? 'home' : 'voorpagina');
+  const kl = new URLSearchParams(location.search).get('klas');   // link met klascode (?klas=CODE) op een apparaat zonder account
+  if (kl && !$('#gzCode').value) { $('#gzCode').value = klCode(kl); history.replaceState(null, '', location.pathname); setTimeout(doe, 60); return; }
   // koppellink op een laptop, Android of in de app op het beginscherm: meteen koppelen, niets typen
   if (((GEZIN_KOPPEL && $('#gzCode').value) || GEZIN_SLEUTEL) && !ios && (!S.gezin || gezinOntkoppeld())) setTimeout(doe, 60);
 }
@@ -2330,7 +2341,7 @@ function klascodeMaken() {
     '<p class="klein" style="margin:0 0 12px">Kies de plekken die op het werkblad van uw klas staan. U krijgt een code van 6 tekens. Leerlingen typen die code in Topo op Niveau en oefenen dan precies deze plekken. De code is 30 dagen geldig. Er worden geen namen van leerlingen, leerkrachten of scholen bewaard.</p>' +
     '<div class="rij"><select class="invoer" id="klg" style="max-width:220px" aria-label="Gebied">' + G.map(x => '<option value="' + x.id + '">' + x.naam + '</option>').join('') + '</select><select class="invoer" id="kls" style="max-width:360px" aria-label="Onderdeel"></select></div>' +
     '<div class="rij" style="margin:10px 0"><button class="knop klein zacht" id="klalle">Alles aan</button><button class="knop klein zacht" id="klgeen">Alles uit</button><input class="invoer" id="klzoek" placeholder="Zoek een plek om toe te voegen" style="max-width:320px;font-size:16px"></div>' + plakHtml('kl') + '<div class="vinkjes" id="klvk"></div>' +
-    '<div class="rij" style="margin-top:12px"><input class="invoer" id="klnaam" placeholder="Naam, bijv. Topo blok 3" maxlength="60" style="max-width:420px;font-size:16px"><label class="klein">Toetsdatum <input type="date" id="kldatum" class="invoer" style="width:auto;font-size:16px;padding:8px"></label><button class="knop" id="klmaak">Maak klascode</button></div>' +
+    '<div class="rij" style="margin-top:12px"><input class="invoer" id="klnaam" placeholder="Naam, bijv. Topo blok 3" maxlength="60" style="max-width:420px;font-size:16px"><label class="klein">Toetsdatum <input type="date" id="kldatum" class="invoer" style="width:auto;font-size:16px;padding:8px"></label><button class="knop" id="klmaak">Maak klascode</button></div>' + klasToegangVink() +
     '<div id="kluit" role="status" style="margin-top:12px"></div></div>';
 }
 function klascodeMakenKoppel() {
@@ -2346,11 +2357,14 @@ function klascodeMakenKoppel() {
   $('#klmaak').onclick = async () => {
     if (!gekozen.size) { toast('Kies eerst plekken'); return; }
     if (gekozen.size > KL_MAX) { toast('Kies hooguit ' + KL_MAX + ' plekken'); return; }
+    const kt = !!($('#kltoegang') && $('#kltoegang').checked);
+    if (kt && !$('#kldatum').value) { toast('Kies eerst de toetsdatum'); return; }
     const b = $('#klmaak'); b.disabled = true; uit.innerHTML = '<p class="klein">Even geduld…</p>';
     try {
-      const r = await klPost({ actie: 'lijst_maken', lijst: { naam: $('#klnaam').value.trim() || 'Overhoring van school', datum: $('#kldatum').value || '', gebied: kg.value, items: [...gekozen] } });
-      const tot = nlDatum(String(r.verloopt).slice(0, 10)), link = 'https://topoopniveau.nl/?klas=' + r.code;
+      const r = await klPost(Object.assign({ actie: 'lijst_maken', lijst: { naam: $('#klnaam').value.trim() || 'Overhoring van school', datum: $('#kldatum').value || '', gebied: kg.value, items: [...gekozen] } }, kt ? { toegang: true, master: gsMasterCode() } : {}));
+      const tot = r.toegang ? 'en met ' + nlDatum(ktEindDag(r.verloopt)) : nlDatum(String(r.verloopt).slice(0, 10)), link = 'https://topoopniveau.nl/?klas=' + r.code;
       uit.innerHTML = '<div class="klcodeuit"><span class="klein">Klascode</span><b>' + esc(r.code) + '</b><span class="klein">Geldig tot ' + esc(tot) + ' · ' + gekozen.size + ' plekken</span></div>' +
+        (r.toegang ? '<p class="klein" style="margin:10px 0 0"><b>Klastoegang staat aan.</b> In de Op Niveau-app tikken kinderen zonder account op <b>Ik heb een koppelcode</b> en typen deze code. Op een computer openen ze de link hieronder. Ze oefenen dan alleen deze plekken, tot en met ' + esc(nlDatum(ktEindDag(r.verloopt))) + '.</p>' + (ktEindDag(r.verloopt) < $('#kldatum').value ? '<p class="klein fouttekst" style="margin:6px 0 0">Let op: een klascode is hooguit 30 dagen open. Hij gaat dus vóór de toets dicht. Maak hem liever later.</p>' : '') : '') +
         '<p class="klein" style="margin:10px 0 4px">Zet de code op het bord, of deel deze link:</p><div class="rij"><input class="invoer" readonly value="' + esc(link) + '" id="kllink" style="max-width:420px;font-size:15px"><button class="knop klein zacht" id="klkopie">Kopieer link</button></div>';
       $('#klkopie').onclick = () => { const l = $('#kllink'); l.select(); try { navigator.clipboard.writeText(l.value); toast('Link gekopieerd'); } catch (e) { document.execCommand('copy'); } };
     } catch (e) { uit.innerHTML = '<p class="klein fouttekst">' + esc(e.message) + '</p>'; }
@@ -2389,6 +2403,113 @@ function plakKoppel(pre, g, voorkeur, gekozen, klaar) {
       (r.gekozenUit.length ? '<p style="margin:4px 0 0">Verbeterd: ' + r.gekozenUit.map(esc).join(', ') + '.</p>' : '') +
       (r.twijfel.length ? '<p style="margin:4px 0 0">Dezelfde naam, allebei aangevinkt: ' + r.twijfel.map(esc).join('; ') + '. Haal weg wat niet hoort.</p>' : '') +
       (r.onbekend.length ? '<p class="fouttekst" style="margin:4px 0 0">Niet gevonden: ' + r.onbekend.map(esc).join(', ') + '. Kies een ander gebied of zoek de plek hieronder.</p>' : '');
+  };
+}
+
+/* ===== Klastoegang: een klas oefent zonder account alleen de overhoring van school =====
+   Een klascode met toegang (alleen te maken met de master-code, zie het docentscherm) laat een kind zonder account
+   precies die overhoring oefenen: alle oefenvormen, de oefentoets en de afsluitende toets. De rest van Topo blijft dicht.
+   De toegang loopt tot en met de toetsdag. Daarna gaat hij vanzelf dicht. Met de master-code kan hij ook eerder dicht.
+   Op dit apparaat staat alleen de code en tot wanneer hij geldig is (localStorage 'topo-klastoegang'), niets over het kind.
+   Er gaat niets naar een account of naar de server, behalve de klascode zelf bij het ophalen. */
+const KT_SLEUTEL = 'topo-klastoegang';
+function ktLees() {
+  try {
+    const t = JSON.parse(localStorage.getItem(KT_SLEUTEL) || 'null');
+    if (!t || !/^[A-Z2-9]{6}$/.test(t.code || '')) return null;
+    if (!(Date.parse(t.tot) > Date.now())) { ktKlaar('geweest'); return null; }
+    return t;
+  } catch (e) { return null; }
+}
+function ktWeg() { try { localStorage.removeItem(KT_SLEUTEL); } catch (e) { } }
+// na de toets (of dichtgezet): 14 dagen lang een vriendelijk eindscherm in plaats van de voorpagina voor ouders
+const KT_KLAAR = 'topo-klastoegang-klaar';
+function ktKlaar(waarom) { ktWeg(); try { localStorage.setItem(KT_KLAAR, JSON.stringify({ w: waarom, t: Date.now() })); } catch (e) { } }
+function ktKlaarLees() { try { const k = JSON.parse(localStorage.getItem(KT_KLAAR) || 'null'); if (k && Date.now() - k.t < 14 * 864e5) return k; localStorage.removeItem(KT_KLAAR); } catch (e) { } return null; }
+// laatste dag waarop de code open is: de server sluit hem de dag erna om 01:00 UTC (of na hooguit 30 dagen)
+function ktEindDag(tot) { const d = new Date(Date.parse(tot) - 25 * 3600e3); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+const KT_DAGEN = ['zondag', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag'], KT_MND = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
+function ktDatum(dag) { const d = new Date(dag + 'T12:00'); return isNaN(d) ? '' : KT_DAGEN[d.getDay()] + ' ' + d.getDate() + ' ' + KT_MND[d.getMonth()]; }
+function klasToegang() { return !!ktLees(); }
+// klasmodus: wel klastoegang, geen account en geen master-code
+function klasModus() { return klasToegang() && !(typeof S !== 'undefined' && S && S.gezin) && !(typeof gsMaster === 'function' && gsMaster()); }
+function ktOvId() { const t = ktLees(); return t ? 'k-' + t.code : ''; }
+// welke schermen in klasmodus mogen; de rest gaat naar het startscherm met alleen de overhoring
+function ktScherm(naam, a, b) {
+  if (!S.naam && naam !== 'gezinKoppel' && naam !== 'docent' && naam !== 'installeren') return 'welkom';
+  if (naam === 'set') return a === 'ov' && b === ktOvId() ? 'set' : 'home';
+  return ['welkom', 'home', 'gezinKoppel', 'installeren', 'docent'].includes(naam) ? naam : 'home';
+}
+
+// code ophalen en de toegang op dit apparaat zetten
+async function klasToegangHalen(code) {
+  code = klCode(code);
+  const { lijst } = await klPost({ actie: 'lijst_ophalen', code });
+  if (!lijst.toegang) throw new Error('Deze klascode opent Topo niet. Vraag je juf of meester om hulp.');
+  const g = DATA[lijst.gebied], items = (lijst.items || []).filter(i => g && g.items[i]);
+  if (!items.length) throw new Error('Deze lijst heeft geen plekken die Topo op Niveau kent.');
+  if (S.opnTest) { delete S.opnTest; if (S.naam === 'Gast') S.naam = ''; }   // de gratis instaptoets is klaar: nu verder met de klas
+  const id = 'k-' + code, oud = S.overhoringen.find(o => o.id === id);
+  const o = { id, naam: String(lijst.naam || 'Overhoring van school').slice(0, 60), datum: lijst.datum || '', gebied: lijst.gebied, items, u: Date.now() };
+  if (oud) Object.assign(oud, o, { weg: false, klaar: false }); else S.overhoringen.push(o);
+  bewaar();
+  try { localStorage.setItem(KT_SLEUTEL, JSON.stringify({ code, tot: lijst.verloopt })); localStorage.removeItem(KT_KLAAR); } catch (e) { }
+  return o;
+}
+// bij het starten even nagaan of de code nog open is (dichtgezet of verlopen: dan gaat de toegang dicht)
+async function klasToegangCheck() {
+  const t = ktLees(); if (!t || !klUrl()) return;
+  let r; try { r = await fetch(klUrl(), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ actie: 'lijst_ophalen', code: t.code }) }); } catch (e) { return; }   // geen internet: gewoon door
+  if (r.status === 404) { ktKlaar(Date.parse(t.tot) - Date.now() < 30 * 3600e3 ? 'geweest' : 'dicht'); if (gezinDicht() && SCHERM !== 'gezinKoppel' && SCHERM !== 'docent') go('voorpagina'); return; }
+  try { const j = await r.json(); if (j.ok && j.lijst && j.lijst.verloopt) localStorage.setItem(KT_SLEUTEL, JSON.stringify({ code: t.code, tot: j.lijst.verloopt })); } catch (e) { }
+}
+
+// startscherm in klasmodus: alleen de overhoring van school
+function schKlasHome() {
+  const t = ktLees(), o = S.overhoringen.find(x => x.id === ktOvId());
+  if (!o || !DATA[o.gebied]) { ktWeg(); go(gezinDicht() ? 'voorpagina' : 'home'); return; }
+  const d = vandaag(), n = o.datum ? Math.round((new Date(o.datum + 'T12:00') - new Date(d + 'T12:00')) / DAG) : null;
+  const tot = ktDatum(ktEindDag(t.tot));
+  band('Klascode van school', S.naam && S.naam !== 'Jij' ? 'Hallo ' + esc(S.naam) + '!' : 'Hallo!', 'Je juf of meester heeft de plekken voor de toets klaargezet.');
+  app().innerHTML = '<div class="wrap" style="max-width:760px"><div class="kaart overhoring"><div class="rij"><div><span class="eyebrow">Overhoring van school</span><h2 style="font-size:24px;margin-top:4px">' + esc(o.naam) + '</h2>' +
+    '<p class="zacht klein" style="margin:4px 0 0">' + o.items.length + ' plekken · ' + pctGekend(o.items) + '% gekend</p></div><span class="sp"></span>' +
+    (n === 0 ? '<div class="aftel"><span class="klein">vandaag is<br>de toets</span></div>' : n != null && n > 0 ? '<div class="aftel"><span class="n">' + n + '</span><span class="klein">' + (n === 1 ? 'dag tot<br>de toets' : 'dagen tot<br>de toets') + '</span></div>' : '') +
+    '<button class="knop" data-ov="' + esc(o.id) + '">Oefenen</button></div><div style="margin-top:12px">' + balk(o.items) + '</div></div>' +
+    '<div class="kaart" style="margin-top:18px"><h3 class="kaartkop">Zo oefen je</h3><p class="klein" style="margin:0">Kies Oefenen. Daar vind je alle spellen en de oefentoets. Oefen elke dag een beetje. De plekken die je nog lastig vindt, komen vaker terug.</p>' +
+    '<p class="klein zacht" style="margin:10px 0 0">Je kunt oefenen tot en met ' + esc(tot) + '.</p></div></div>';
+  document.querySelectorAll('[data-ov]').forEach(b => b.onclick = () => { piep('tik'); go('set', 'ov', b.dataset.ov); });
+}
+
+// eindscherm voor het kind na de toets: geen prijzen, geen verkooppagina
+function schKlasKlaar() {
+  const k = ktKlaarLees() || {}, geweest = k.w !== 'dicht';
+  band('Klascode van school', 'Goed geoefend!', '');
+  app().innerHTML = '<div class="wrap" style="max-width:640px"><div class="welkom kaart"><span class="eyebrow">Klascode van school</span><h2>' + (geweest ? 'De toets is geweest.' : 'De klascode is nu dicht.') + ' Goed geoefend!</h2>' +
+    '<p>Wil je verder oefenen? Vraag thuis om hulp.</p><div class="rij" style="margin-top:12px;justify-content:center"><button class="knop zacht" id="ktLees">Lees voor</button><button class="terug" id="ktCode">Ik heb een nieuwe code</button></div></div></div>';
+  $('#ktLees').onclick = () => zegNu((geweest ? 'De toets is geweest.' : 'De klascode is nu dicht.') + ' Goed geoefend! Wil je verder oefenen? Vraag thuis om hulp.');
+  $('#ktCode').onclick = () => { try { localStorage.removeItem(KT_KLAAR); } catch (e) { } go('gezinKoppel'); };
+}
+
+// ---------- docentscherm: klastoegang maken en dichtzetten (alleen met de master-code) ----------
+function klasToegangVink() {
+  if (!(typeof gsMaster === 'function' && gsMaster())) return '';
+  return '<label class="klein" style="display:flex;gap:8px;align-items:flex-start;margin:10px 0 0"><input type="checkbox" id="kltoegang" style="margin-top:3px"> <span><b>Klastoegang:</b> kinderen zonder account mogen met deze code alleen deze plekken oefenen, tot en met de toetsdag. Kies dan ook een toetsdatum.</span></label>';
+}
+function klasToegangDicht() {
+  if (!(typeof gsMaster === 'function' && gsMaster())) return '';
+  return '<div class="kaart" style="margin-top:16px"><span class="eyebrow">Klastoegang</span><h3 class="kaartkop" style="margin-top:4px">Klascode dichtzetten</h3>' +
+    '<p class="klein" style="margin:0 0 10px">Een klascode met toegang gaat de dag na de toets vanzelf dicht. Wilt u hem eerder dichtzetten? Typ de code hier.</p>' +
+    '<div class="rij"><input class="invoer klcode" id="kldicht" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC234" aria-label="Klascode om dicht te zetten"><button class="knop zacht" id="kldichtknop">Zet dicht</button></div><p class="klein" id="kldichtmeld" role="status" style="margin:8px 0 0"></p></div>';
+}
+function klasToegangDichtKoppel() {
+  const b = $('#kldichtknop'); if (!b) return;
+  b.onclick = async () => {
+    const code = klCode($('#kldicht').value), m = $('#kldichtmeld');
+    if (code.length !== 6) { m.textContent = 'Een klascode heeft 6 tekens.'; return; }
+    b.disabled = true; m.textContent = 'Even geduld…';
+    try { await klPost({ actie: 'lijst_sluiten', code, master: gsMasterCode() }); m.textContent = 'Klascode ' + code + ' is dicht. Kinderen kunnen er vanaf de volgende keer niet meer mee oefenen.'; }
+    catch (e) { m.textContent = e.message; }
+    b.disabled = false;
   };
 }
 
@@ -2519,7 +2640,7 @@ function schVoorpagina() {
     '<div class="rij vprij"><a class="knop oranje" href="' + b + 'account.html?aanmelden=1">Aanmelden</a><a class="knop zacht" href="' + b + 'prijzen.html">Prijzen</a><a class="knop zacht" href="' + b + 'account.html">Inloggen</a></div>' + (typeof winkelKnoppen === 'function' && winkelKnoppen() ? '<p class="klein" style="margin:14px 0 6px">Of download de gratis app Op Niveau:</p>' + winkelKnoppen() : '') + '</div></div></section>' +
     '<section class="vpblok"><div class="vpin"><span class="eyebrow">Ook Op Niveau</span><h2>Combineer met een andere app</h2>' +
     '<div class="vpzussen">' + VP_VAKKEN.filter(v => v[0] !== VP.vak).map(([k, n, g, x, u]) => '<a class="kaart vpzuskaart" data-vak="' + k + '" href="' + u + '"><span class="eyebrow">' + esc(g) + '</span><h3>' + esc(n) + '</h3><p>' + esc(x) + '</p><b>Meer over ' + esc(n.replace(' op Niveau', '')) + ' →</b></a>').join('') + '</div>' +
-    '<div class="kaart vpstart"><div><h3>Al een account?</h3><p class="zacht">Log in op op-niveau.nl. Daar koppelt u ook de iPad of laptop van uw kind, met een QR-code of link.</p><p class="klein zacht">Heb je een koppelcode gekregen? <a href="#" id="vpKoppel">Typ hem hier in</a>.</p></div><a class="knop oranje" href="' + b + 'account.html">Inloggen</a></div>' + installLink() +
+    '<div class="kaart vpstart"><div><h3>Al een account?</h3><p class="zacht">Log in op op-niveau.nl. Daar koppelt u ook de iPad of laptop van uw kind, met een QR-code of link.</p><p class="klein zacht">Heb je een koppelcode of een klascode van school? <a href="#" id="vpKoppel">Typ hem hier in</a>.</p></div><a class="knop oranje" href="' + b + 'account.html">Inloggen</a></div>' + installLink() +
     '</div></section></main>';
   $('#vpKoppel').onclick = e => { e.preventDefault(); go('gezinKoppel'); };
   $('#vpFilmknop').onclick = () => vpNaar('filmpje');
@@ -2625,7 +2746,7 @@ const OPN_VAK = {
   // daarna dicht. Uitslag: het niveau (1 t/m 12) van de laag waar het kind kan beginnen.
   test: {
     wat: 'instaptoets', uitslagScherm: 'spel',
-    heeftAccount() { return !!(S.gezin || (typeof gsMaster === 'function' && gsMaster())); },
+    heeftAccount() { return !!(S.gezin || (typeof gsMaster === 'function' && gsMaster()) || (typeof klasToegang === 'function' && klasToegang())); },   // klastoegang telt als toegang
     isTest() { return !!S.opnTest; },
     start() { S = Object.assign(nieuweToestand(), { naam: 'Gast', opnTest: true }); bewaar(); topoGroepKiezen(); },
     klaar() { return !!(S.opnTest && S.start && S.start.nl); },

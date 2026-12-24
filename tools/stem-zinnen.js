@@ -55,7 +55,7 @@ for (const f of ['nl', 'eu', 'wereld']) {
   }
 }
 const G = laagsteGroep;
-for (const z of ['Hoe heet de oranje plek?', 'Welke windrichting is oranje?', 'Typ de naam van de oranje plek.', 'Typ de windrichting die oranje is.', 'Tik op de kaart.', 'Goed!', 'Super gedaan!', 'Goed geoefend!', 'Nieuwe topo-ster!', 'Let nog even op de spelling.']) voeg(z, G);
+for (const z of ['De toets is geweest. Goed geoefend! Wil je verder oefenen? Vraag thuis om hulp.', 'De klascode is nu dicht. Goed geoefend! Wil je verder oefenen? Vraag thuis om hulp.', 'Hoe heet de oranje plek?', 'Welke windrichting is oranje?', 'Typ de naam van de oranje plek.', 'Typ de windrichting die oranje is.', 'Tik op de kaart.', 'Goed!', 'Super gedaan!', 'Goed geoefend!', 'Nieuwe topo-ster!', 'Let nog even op de spelling.']) voeg(z, G);
 for (let n = 1; n <= 30; n++) for (let goed = 0; goed <= n; goed++) {   // toets (max 30 plekken) en instaptoets: "Je hebt 7 van de 10 goed. Een 7 komma 3."
   const cijfer = Math.round((1 + 9 * goed / n) * 10) / 10;
   voeg('Je hebt ' + goed + ' van de ' + n + ' goed.', G); voeg('Een ' + String(cijfer).replace('.', ' komma ') + '.', G);

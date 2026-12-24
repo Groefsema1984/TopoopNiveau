@@ -34,7 +34,7 @@ const OPN_VAK = {
   // daarna dicht. Uitslag: het niveau (1 t/m 12) van de laag waar het kind kan beginnen.
   test: {
     wat: 'instaptoets', uitslagScherm: 'spel',
-    heeftAccount() { return !!(S.gezin || (typeof gsMaster === 'function' && gsMaster())); },
+    heeftAccount() { return !!(S.gezin || (typeof gsMaster === 'function' && gsMaster()) || (typeof klasToegang === 'function' && klasToegang())); },   // klastoegang telt als toegang
     isTest() { return !!S.opnTest; },
     start() { S = Object.assign(nieuweToestand(), { naam: 'Gast', opnTest: true }); bewaar(); topoGroepKiezen(); },
     klaar() { return !!(S.opnTest && S.start && S.start.nl); },
