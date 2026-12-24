@@ -55,7 +55,7 @@ WAAROM = [
      'v': 'De Atacama in Chili ligt vlak bij de oceaan. Toch is het een van de droogste plekken op aarde. Hoe kan dat?',
      'a': 'Het koude zeewater voor de kust en de hoge Andes erachter houden de regen tegen.',
      'f': ['De zon schijnt er zo fel dat alle wolken boven de woestijn direct oplossen.',
-           'De woestijn ligt onder de grond, waardoor de regen er niet bij kan komen.'],
+           'Er waait altijd harde wind, die alle wolken meteen weer wegblaast.'],
      'u': 'Boven koud zeewater vormen zich wel mist en lage wolken, maar geen regenbuien. Regen uit het oosten komt niet over de Andes heen. Op sommige plekken in de Atacama heeft het in jaren niet geregend.'},
     {'id': 'deel:antarctica',
      'v': 'Antarctica is het koudste werelddeel. Waarom is het daar zo koud?',

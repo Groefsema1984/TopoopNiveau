@@ -8,7 +8,7 @@ WAAROM = [
      'v': 'Rotterdam heeft de grootste haven van Europa. Waarom ligt die haven juist hier?',
      'a': 'Hier komen de Rijn en de Maas in zee. Schepen varen zo verder naar Duitsland.',
      'f': ['Hier ligt Nederland het hoogst, dus heeft de haven nooit last van hoogwater of storm.',
-           'Hier woont de koning. Hij heeft de haven laten bouwen en betaalt alle schepen.'],
+           'Hier is de zee het diepst. Zo komen alle schepen tot ver in de stad.'],
      'u': 'Rotterdam ligt bij de monding van de Rijn en de Maas. Spullen gaan hier van grote zeeschepen over op binnenvaartschepen, treinen en vrachtwagens.'},
     {'id': 'plaats:nl:amsterdam',
      'v': 'Hoe komt Amsterdam aan zijn naam?',

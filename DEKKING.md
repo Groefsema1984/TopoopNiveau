@@ -15,14 +15,16 @@ Topografie hoort bij het leergebied mens en maatschappij (aardrijkskunde). Bron:
 
 ## Onderdelen
 
-In totaal 1228 plekken om te oefenen, 86 onderdelen en 86 vragen bij "Waarom ligt het daar?" en "Kaart lezen".
+In totaal 1228 plekken om te oefenen, 97 onderdelen en 199 vragen bij "Waarom ligt het daar?" en "Kaart lezen".
 
 | Gebied | Onderdeel | Omvang | Richtlijn | Kerndoel |
 |---|---|---|---|---|
 | Nederland | Mijn eerste kaart: Nederland en de buren (Noordzee, België, Duitsland, Waddeneilanden, Amsterdam, Den Haag) | 6 plekken | groep 4 | PO-26A |
 | Nederland | Mijn eerste kaart: Noord, oost, zuid en west | 4 plekken | groep 4 | PO-26A |
 | Nederland | Provincies: De 12 provincies | 12 plekken | groep 4-5 | PO-26A |
+| Nederland | Provincies: Waarom is het zo? | 10 vragen | groep 4-5 | PO-26A, PO-26B |
 | Nederland | Hoofdsteden: Provinciehoofdsteden | 13 plekken | groep 5 | PO-26A |
+| Nederland | Hoofdsteden: Waarom is het zo? | 10 vragen | groep 5 | PO-26A, PO-26B |
 | Nederland | Basistopo groep 8: Grote plaatsen | 30 plekken | groep 6-8 | PO-26A |
 | Nederland | Basistopo groep 8: Waddeneilanden | 5 plekken | groep 6-8 | PO-26A |
 | Nederland | Basistopo groep 8: Streken | 14 plekken | groep 6-8 | PO-26A |
@@ -31,6 +33,7 @@ In totaal 1228 plekken om te oefenen, 86 onderdelen en 86 vragen bij "Waarom lig
 | Nederland | Basistopo groep 8: Landschappen van Nederland (Duinen, Zeekleigebied, Laagveengebied, Rivierengebied, Hogere zandgronden, Heuvelland) | 6 plekken | groep 6-8 | PO-26A, PO-26B |
 | Nederland | Basistopo groep 8: Waarom ligt het daar? | 10 vragen | groep 7-8 | PO-26A, PO-26B |
 | Nederland | Basistopo groep 8: Kaart lezen | 19 vragen | groep 5-6 | PO-26A |
+| Nederland | Basistopo groep 8: Thematische kaarten | 13 vragen | groep 7-8 | PO-26A, PO-26B |
 | Nederland | Basistopo groep 8: Het Koninkrijk der Nederlanden (Aruba, Curaçao, Sint Maarten, Bonaire, Sint Eustatius, Saba) | 6 plekken | groep 6-8 | PO-26A |
 | Nederland | Plaatsen per provincie: Noord-Holland | 24 plekken | groep 7-8 | PO-26A |
 | Nederland | Plaatsen per provincie: Zuid-Holland | 23 plekken | groep 7-8 | PO-26A |
@@ -44,6 +47,7 @@ In totaal 1228 plekken om te oefenen, 86 onderdelen en 86 vragen bij "Waarom lig
 | Nederland | Plaatsen per provincie: Drenthe | 12 plekken | groep 7-8 | PO-26A |
 | Nederland | Plaatsen per provincie: Friesland | 16 plekken | groep 7-8 | PO-26A |
 | Nederland | Plaatsen per provincie: Groningen | 14 plekken | groep 7-8 | PO-26A |
+| Nederland | Plaatsen per provincie: Waarom is het zo? | 10 vragen | groep 7-8 | PO-26A, PO-26B |
 | Europa | Landen: Nederland en de buren | 7 plekken | groep 7 | PO-26A |
 | Europa | Landen: West-Europa | 8 plekken | groep 7 | PO-26A |
 | Europa | Landen: Noord-Europa | 8 plekken | groep 7 | PO-26A |
@@ -52,6 +56,7 @@ In totaal 1228 plekken om te oefenen, 86 onderdelen en 86 vragen bij "Waarom lig
 | Europa | Landen: Zuidoost-Europa | 11 plekken | groep 7 | PO-26A |
 | Europa | Landen: Oost-Europa | 10 plekken | groep 7 | PO-26A |
 | Europa | Landen: Alle landen van Europa | 50 plekken | groep 7 | PO-26A |
+| Europa | Landen: Waarom is het zo? | 10 vragen | groep 7 | PO-26A, PO-26B |
 | Europa | Hoofdsteden: Hoofdsteden dichtbij | 7 plekken | groep 7 | PO-26A |
 | Europa | Hoofdsteden: Hoofdsteden West-Europa | 8 plekken | groep 7 | PO-26A |
 | Europa | Hoofdsteden: Hoofdsteden Noord-Europa | 8 plekken | groep 7 | PO-26A |
@@ -60,6 +65,7 @@ In totaal 1228 plekken om te oefenen, 86 onderdelen en 86 vragen bij "Waarom lig
 | Europa | Hoofdsteden: Hoofdsteden Zuidoost-Europa | 11 plekken | groep 7 | PO-26A |
 | Europa | Hoofdsteden: Hoofdsteden Oost-Europa | 10 plekken | groep 7 | PO-26A |
 | Europa | Hoofdsteden: Alle hoofdsteden van Europa | 50 plekken | groep 7 | PO-26A |
+| Europa | Hoofdsteden: Waarom is het zo? | 10 vragen | groep 7 | PO-26A, PO-26B |
 | Europa | Steden en water: Grote steden | 36 plekken | groep 7-8 | PO-26A |
 | Europa | Steden en water: Zeeën en oceanen | 25 plekken | groep 7-8 | PO-26A |
 | Europa | Steden en water: Meren | 12 plekken | groep 7-8 | PO-26A |
@@ -70,6 +76,7 @@ In totaal 1228 plekken om te oefenen, 86 onderdelen en 86 vragen bij "Waarom lig
 | Europa | Gebergtes en gebieden: Schiereilanden en streken | 15 plekken | groep 7-8 | PO-26A |
 | Europa | Gebergtes en gebieden: Waarom ligt het daar? | 10 vragen | groep 8 | PO-26A, PO-26B |
 | Europa | Gebergtes en gebieden: Kaart lezen in Europa | 15 vragen | groep 7-8 | PO-26A |
+| Europa | Gebergtes en gebieden: Thematische kaarten van Europa | 10 vragen | groep 7-8 | PO-26A, PO-26B |
 | Europa | Dieper per land: Duitsland: deelstaten | 16 plekken | brugklas | VO-25A |
 | Europa | Dieper per land: Duitsland: steden | 20 plekken | brugklas | VO-25A |
 | Europa | Dieper per land: België: provincies en Brussel | 11 plekken | brugklas | VO-25A |
@@ -78,6 +85,7 @@ In totaal 1228 plekken om te oefenen, 86 onderdelen en 86 vragen bij "Waarom lig
 | Europa | Dieper per land: Verenigd Koninkrijk: steden | 17 plekken | brugklas | VO-25A |
 | Europa | Dieper per land: Spanje: steden | 12 plekken | brugklas | VO-25A |
 | Europa | Dieper per land: Italië: steden | 12 plekken | brugklas | VO-25A |
+| Europa | Dieper per land: Waarom is het zo? | 10 vragen | brugklas | VO-25A, VO-25B |
 | De wereld | Werelddelen en oceanen: De werelddelen | 7 plekken | groep 6 | PO-26A |
 | De wereld | Werelddelen en oceanen: De oceanen | 5 plekken | groep 6 | PO-26A |
 | De wereld | Werelddelen en oceanen: Gradennet en tijdzones | 12 vragen | brugklas | VO-25A, VO-25B |
@@ -88,6 +96,7 @@ In totaal 1228 plekken om te oefenen, 86 onderdelen en 86 vragen bij "Waarom lig
 | De wereld | Landen: Landen van Noord- en Midden-Amerika | 27 plekken | brugklas | VO-25A |
 | De wereld | Landen: Landen van Zuid-Amerika | 12 plekken | brugklas | VO-25A |
 | De wereld | Landen: Landen van Oceanië | 14 plekken | brugklas | VO-25A |
+| De wereld | Landen: Waarom is het zo? | 10 vragen | brugklas | VO-25A, VO-25B |
 | De wereld | Hoofdsteden en wereldsteden: Bekende hoofdsteden | 30 plekken | groep 8 | PO-26A |
 | De wereld | Hoofdsteden en wereldsteden: Wereldsteden | 30 plekken | groep 8 | PO-26A |
 | De wereld | Hoofdsteden en wereldsteden: Hoofdsteden van Europa | 47 plekken | brugklas | VO-25A |
@@ -96,6 +105,7 @@ In totaal 1228 plekken om te oefenen, 86 onderdelen en 86 vragen bij "Waarom lig
 | De wereld | Hoofdsteden en wereldsteden: Hoofdsteden van Noord- en Midden-Amerika | 23 plekken | brugklas | VO-25A |
 | De wereld | Hoofdsteden en wereldsteden: Hoofdsteden van Zuid-Amerika | 12 plekken | brugklas | VO-25A |
 | De wereld | Hoofdsteden en wereldsteden: Hoofdsteden van Oceanië | 13 plekken | brugklas | VO-25A |
+| De wereld | Hoofdsteden en wereldsteden: Waarom is het zo? | 10 vragen | brugklas | VO-25A, VO-25B |
 | De wereld | Natuur: Rivieren | 29 plekken | groep 8 | PO-26A |
 | De wereld | Natuur: Zeeën en golven | 20 plekken | groep 8 | PO-26A |
 | De wereld | Natuur: Meren | 9 plekken | groep 8 | PO-26A |
@@ -105,6 +115,7 @@ In totaal 1228 plekken om te oefenen, 86 onderdelen en 86 vragen bij "Waarom lig
 | De wereld | Natuur: Waarom ligt het daar? | 10 vragen | groep 8 | PO-26A, PO-26B |
 | De wereld | Verenigde Staten: De 50 staten | 50 plekken | brugklas | VO-25A |
 | De wereld | Verenigde Staten: Steden in de VS | 21 plekken | brugklas | VO-25A |
+| De wereld | Verenigde Staten: Waarom is het zo? | 10 vragen | brugklas | VO-25A, VO-25B |
 
 ## Didactiek
 

@@ -255,6 +255,7 @@ for f in geo.laad('ne_10m_admin_1_states_provinces'):
 from waarom_eu import WAAROM as WAAROM_EU   # ronde 5
 from waarom_eu_water import WAAROM as WAAROM_EU3   # grote ronde 22-12: waarom bij steden en water
 from kaartlezen_eu import KAARTLEZEN_EU   # grote ronde 22-12: kaartvaardighedenlijn groep 7-8
+from thema_eu import THEMA as THEMA_EU   # grote ronde 23-12: thematische kaarten
 # ---------- lagen ----------
 vb = VB
 land_regio = lambda r: [land_id[a] for a in REGIO[r]]
@@ -277,7 +278,9 @@ lagen = [
         gb.set_('eu-4-gebieden', 'Schiereilanden en streken', [i for i in schier_ids if i], 'Schiereilanden, vlaktes en streken.'),
         dict(gb.set_('eu-4-waarom', 'Waarom ligt het daar?', [w['id'] for w in WAAROM_EU], 'Waarom heeft Noorwegen fjorden? En waarom ligt Venetië in het water?', vb), waarom=WAAROM_EU),
         dict(gb.set_('eu-4-kaart', 'Kaart lezen in Europa', [w['id'] for w in KAARTLEZEN_EU], 'Windrichting, schaal, legenda, soorten kaarten en het register van de atlas.', vb),
-             waarom=[{k: w[k] for k in ('id', 'v', 'a', 'f', 'u', 'van') if k in w} for w in KAARTLEZEN_EU], vraagsoort='kaart')]},
+             waarom=[{k: w[k] for k in ('id', 'v', 'a', 'f', 'u', 'van') if k in w} for w in KAARTLEZEN_EU], vraagsoort='kaart'),
+        dict(gb.set_('eu-4-thema', 'Thematische kaarten van Europa', [w['id'] for w in THEMA_EU], 'Hoogte, klimaat, regen, bevolking en landgebruik in Europa.', vb),
+             waarom=[{k: w[k] for k in ('id', 'v', 'a', 'f', 'u')} for w in THEMA_EU], vraagsoort='kaart')]},
     {'nr': 5, 'naam': 'Dieper per land', 'sets': [
         gb.set_('eu-5-de-staten', 'Duitsland: deelstaten', deel['DEU'], 'De 16 deelstaten van Duitsland.'),
         gb.set_('eu-5-de', 'Duitsland: steden', dieper['DEU'], 'De bekende steden van Duitsland.'),
@@ -288,5 +291,7 @@ lagen = [
         gb.set_('eu-5-es', 'Spanje: steden', dieper['ESP'], 'De bekende steden van Spanje.'),
         gb.set_('eu-5-it', 'Italië: steden', dieper['ITA'], 'De bekende steden van Italië.')]},
 ]
+from waarom_lagen import voeg_toe   # grote ronde 23-12: waaromvragen in elke laag
+voeg_toe(lagen, 'eu', lambda sid, n, ids, u: gb.set_(sid, n, ids, u, vb))
 gb.lagen = lagen
 gb.schrijf()
