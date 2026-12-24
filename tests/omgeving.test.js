@@ -49,6 +49,6 @@ const PROV = ['groningen', 'friesland', 'drenthe', 'overijssel', 'flevoland', 'g
     assert.notEqual(await q.evaluate(() => SCHERM), 'set', 'zonder naam geen set');
     assert.deepEqual(fouten, [], 'geen fouten in de pagina');
     assert.ok(!buiten.some(u => /omgeving|zeeland|limburg/i.test(u)), 'provincie niet naar buiten');
-    console.log('omgevingtest: 12 provincies, link, waaromronde, niets bewaard: in orde');
+    console.log('omgevingtest: 12 provincies, link, waaromronde, provincie niet bewaard: in orde');
   } finally { await b.close(); srv.kill(); }
 })().catch(e => { console.error(e); process.exit(1); });

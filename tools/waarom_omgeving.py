@@ -1,7 +1,7 @@
 # Mijn schoolomgeving (kerndoelen-advies 24-12, punt 6; M&M po 25C en po 26B; vo 24C later met een eigen brugklasset): per provincie een aardrijkskundige
 # blik op de streek die de school kiest. Landschap, water, wonen, werken en hoe mensen het gebied hebben veranderd.
 # De school kiest de provincie met de link https://topoopniveau.nl/?omgeving=<sleutel> (sleutels = OMGEVING hieronder).
-# Er wordt nooit naar de plek van een leerling gevraagd en de keuze wordt niet bewaard.
+# Er wordt nooit naar de plek van een leerling gevraagd. De keuze voor de provincie wordt niet bewaard; wat je oefent wel, zoals altijd.
 # Geschiedenis op Niveau koppelt per provincie de regiocanons (verleden); Topo geeft de aardrijkskundige laag (nu). Zie
 # project-files/geschiedenis/regios-per-provincie-24-12.tsv.
 # Vorm: zelfde als waarom_lagen.py. Eerst de plek aanwijzen, dan één waarom- of hoe-vraag (één goed, twee echt fout) met uitleg.
@@ -20,7 +20,7 @@
 #   Zuidlaardermarkt (paarden, oktober); Roden forensen naar Groningen; zandgrond en potstalmest; radiotelescoop Westerbork: 14 schotels.
 # Overijssel: Giethoorn vaarten door vervening; biezenmatten -> tapijtindustrie Genemuiden; Reevediep bij Kampen (2019);
 #   Nationaal Park Sallandse Heuvelrug, heide bloeit in augustus; Stork Hengelo (machines), zoutwinning Hengelo; Vecht hermeanderd;
-#   rietteelt Weerribben-Wieden; houtwallen Twente; stervormige stadsgracht Zwolle (bastions); Deventer op een rivierduin aan de IJssel; Hilversum: zenderfabriek NSF (eerste Nederlandse uitzending 1919 in Den Haag).
+#   rietteelt Weerribben-Wieden; houtwallen Twente; stervormige stadsgracht Zwolle (bastions); Deventer op een rivierduin aan de IJssel (eind laatste ijstijd).
 # Flevoland: Almere eerste bewoners 1976, ruim 220.000 inwoners; Urk op keileem; Emmeloord centrum NOP met ringdorpen;
 #   windpark Zeewolde; Walibi en Lowlands bij Biddinghuizen; Marker Wadden (vanaf 2016, van slib); randmeren (Veluwemeer);
 #   Houtribdijk 1963-1975 voor de Markerwaard (niet aangelegd); gemalen Flevoland; provincie sinds 1986.
@@ -32,7 +32,7 @@
 #   Dorestad bij Wijk bij Duurstede (splitsing Rijn/Lek); Spakenburg vissersdorp aan de Zuiderzee; Soester Duinen stuifzand;
 #   buitenplaatsen aan de Vecht (Breukelen); werfkelders Oudegracht; Gerbrandytoren IJsselstein (zendmast);
 #   Amersfoort via de Eem naar de Zuiderzee.
-# Noord-Holland: kaasmarkt Alkmaar; Schiphol in de drooggemaakte Haarlemmermeer; zenderfabriek NSF in Hilversum (jaren twintig);
+# Noord-Holland: kaasmarkt Alkmaar; Schiphol in de drooggemaakte Haarlemmermeer; zenderfabriek NSF in Hilversum (1918, omroepen vanaf 1923; eerste uitzending 1919 in Den Haag);
 #   Westfriese Omringdijk; strand Zandvoort; Hoogovens/Tata Steel IJmuiden-Beverwijk (1918, aanvoer per zee); toerisme Volendam;
 #   paalfunderingen Amsterdam; duininfiltratie drinkwater bij Castricum (PWN); villa's in het Gooi.
 # Zuid-Holland: molens Kinderdijk (19, werelderfgoed), bemaling in trappen; Maeslantkering 1997; bollen op zandgrond Lisse;
@@ -137,7 +137,7 @@ OMGEVING = {
         W(P + 'zwolle', 'Waarom heeft de oude binnenstad van Zwolle een gracht in de vorm van een ster?', 'Zo konden soldaten de stad beter verdedigen.', 'Zo kon de zee de stad niet bereiken.', 'Zo konden schepen in de gracht makkelijker keren.',
           'De punten van de ster waren bolwerken. Van daaruit zagen soldaten de vijand van alle kanten.'),
         W(P + 'deventer', 'Waarom ligt de oude stad Deventer op een hoge oever van de IJssel?', 'Daar bleef het droog bij hoog water.', 'Daar stond vroeger een berg.', 'Daar was de rivier het diepst.',
-          'Na de ijstijd blies de wind zand uit de rivier op de oever. Zo ontstond een hoge, droge rand.'),
+          'Aan het eind van de ijstijd woei zand uit de rivierbedding op de oever. Zo ontstond een hoge rand.'),
     ]),
     'flevoland': ('Flevoland', [
         W(P + 'almere', 'Waarom werd Almere gebouwd?', 'De steden rond Amsterdam waren te vol.', 'Er werd olie gevonden in de nieuwe polder.', 'Er moest een zeehaven komen.',
@@ -213,7 +213,7 @@ OMGEVING = {
         W(P + 'hilversum', 'Waarom zitten er in Hilversum zoveel omroepen?', 'Daar stond een fabriek voor radiozenders.', 'Daar woonden vroeger de meeste muzikanten van het land.', 'Daar werd vroeger het internet uitgevonden.',
           'Rond 1920 stond in Hilversum een fabriek voor zenders. Later kwamen de omroepen naar het Mediapark.'),
         W('nl:west-friesland', 'Waarom ligt er een lange dijk om West-Friesland heen?', 'Die dijk hield vroeger de zee tegen.', 'Langs de hele dijk rijdt een oude stoomtrein.', 'Achter de dijk liggen hoge heuvels van zand.',
-          'De Westfriese Omringdijk is meer dan zeshonderd jaar oud. Hij is ruim honderd kilometer lang.'),
+          'De Westfriese Omringdijk is meer dan zevenhonderd jaar oud. Hij is ruim honderd kilometer lang.'),
         W(P + 'zandvoort', 'Waarom komen er op zomerse dagen zoveel mensen naar Zandvoort?', 'Het strand ligt dicht bij Amsterdam.', 'Het is het warmste strand van Nederland.', 'Er schijnt altijd de zon.',
           'Met de trein ben je vanuit Amsterdam snel aan zee. Op warme dagen is het strand vol.'),
         W(P + 'beverwijk', 'Waarom staat er bij Beverwijk en IJmuiden een grote staalfabriek?', 'Schepen brengen er ijzererts en kolen over zee.', 'Er zit ijzer in het duinzand.', 'Er is daar geen wind.',

@@ -511,7 +511,7 @@ function pinScherm() {
 // ---------- start ----------
 setInterval(() => { if (document.visibilityState === 'visible' && SCHERM === 'spel') { const d = vandaag(); S.tijd[d] = (S.tijd[d] || 0) + 15; bewaar(); } }, 15000);
 // Mijn schoolomgeving: ?omgeving=<provincie> opent de set "landschap, wonen en werken" van die provincie.
-// Alleen de provincie die de school kiest; er wordt niets bewaard of verstuurd.
+// Alleen de provincie die de school kiest. Die keuze wordt niet bewaard; wat je oefent wel, zoals altijd.
 // Op welke naam bewaren we de voortgang van een set? Mijn schoolomgeving bewaart nooit de provincie (die gaat anders
 // mee met de gezinssync): alle provinciesets delen de neutrale naam 'nl-4-omgeving'.
 function bewaarId(set) { return /^nl-4-omgeving-/.test(set.id) ? 'nl-4-omgeving' : set.id; }

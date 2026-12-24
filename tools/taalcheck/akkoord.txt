@@ -68,7 +68,7 @@ MORFOLOGIK_RULE_NL_NL | Tyrrheense | Tyrrheense Zee
 MORFOLOGIK_RULE_NL_NL | Verde | Cabo Verde
 MORFOLOGIK_RULE_NL_NL | Vitosja | Hoofdstad van Bulgarije. Ligt aan de voet van de berg Vitosja.
 MORFOLOGIK_RULE_NL_NL | Vänern | Zweden heeft heel veel meren, zoals Vänern. Hoe zijn die ontstaan?
-MORFOLOGIK_RULE_NL_NL | Westfriese | De Westfriese Omringdijk is meer dan zeshonderd jaar oud. Hij is ruim honderd kilometer lang.
+MORFOLOGIK_RULE_NL_NL | Westfriese | De Westfriese Omringdijk is meer dan zevenhonderd jaar oud. Hij is ruim honderd kilometer lang.
 MORFOLOGIK_RULE_NL_NL | Wildlands | Ligt in Drenthe. De grootste gemeente van Drenthe, met dierenpark Wildlands.
 MORFOLOGIK_RULE_NL_NL | Wildlands | Ligt in Drenthe. De grootste stad van Drenthe, met dierenpark Wildlands.
 MORFOLOGIK_RULE_NL_NL | Wolderwijd | Ligt in Flevoland, aan het Wolderwijd.
