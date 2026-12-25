@@ -1,4 +1,4 @@
-const BOUW = 'e3d145ab18';
+const BOUW = '247e8c4c06';
 // ===== Op Niveau-app (App Store en Google Play) · © 2026 Op Niveau =====
 // De winkel-app zet "OpNiveauApp" in de user-agent. Dan: geen uitleg over het beginscherm, geen betaalknoppen (inStoreApp),
 // een knop terug naar alle vakken, en na het koppelen terug naar op-niveau.nl (zo koppelt één link alle vakken achter elkaar).
@@ -193,7 +193,8 @@ function opnKnop(scherm, reclame) {
 // Klokje linksonder tijdens Slimme Start: hoeveel minuten nog, daarna terug naar alle vakken (of door naar deel 2).
 // Na de tijd is het klokje alleen klikbaar buiten een vraag (keuring 16 SR20); in een vraag maakt het kind die eerst af.
 let opnSchermNu = '';
-const OPN_SLIM_VRIJ = ['home', 'uitslag', 'welkom', 'voorpagina', 'instapIntro', 'niveaus', 'niveau', 'kaart'];
+const OPN_SLIM_BEZIG = ['quiz', 'oefentoets', 'examen', 'exTaalQ', 'lokaalQuiz', 'begrippenspel', 'spel', 'les', 'instap', 'typen', 'oefen',
+  'herhaal', 'foutloos', 'haas', 'luister', 'paren', 'regen', 'schrijf', 'snel', 'niveautoets', 'opfris', 'echt', 'eigen', 'accent'];   /* alleen op een scherm met een vraag of een opdracht moet het kind eerst afmaken (keuring 16 SR28) */
 function opnSlimBalk() {
   opnSlimBewaar();   /* elke 20 seconden (en bij terugkomen) de rest bewaren */
   const tot = opnSlimTot(); let b = document.getElementById('opnSlim');
@@ -213,7 +214,7 @@ function opnSlimBalk() {
   const wat = deel === 'herhaal' ? 'Deel 1 · herhalen' : deel === 'nieuw' ? 'Deel 2 · nieuwe stof' : 'Slimme Start';
   if (rest > 0) { b.textContent = '⏱ ' + wat + ' · ' + (tot - Date.now() < 60000 ? 'nog even' : 'nog ' + rest + ' min'); b.removeAttribute('href'); b.style.pointerEvents = 'none'; b.style.opacity = '.92'; }
   else {
-    const vrij = OPN_SLIM_VRIJ.includes(opnSchermNu) || !opnSchermNu;
+    const vrij = !OPN_SLIM_BEZIG.includes(opnSchermNu);
     b.textContent = !vrij ? '⏱ Tijd is om · maak dit af' : volgend ? '✓ Klaar! Naar deel 2 →' : '✓ Klaar! Terug naar alle vakken →';   /* kort: 1-2 regels (SR20) */
     if (vrij) { b.href = klaarUrl(); b.style.pointerEvents = 'auto'; b.style.opacity = '1'; } else { b.removeAttribute('href'); b.style.pointerEvents = 'none'; b.style.opacity = '.92'; }
     b.style.textAlign = 'center'; b.style.fontSize = '17px'; b.style.padding = '14px 16px';
@@ -261,7 +262,7 @@ function opnSlimNaRonde(el, vorig) {
       const vanzelf = document.createElement('small'); vanzelf.style.cssText = 'display:block;margin-top:8px;font:500 14px/1.3 system-ui,sans-serif';
       /* vanzelf verder pas na 20 s rust: tikken, scrollen of een toets zet de teller terug, en een open feestvenster (nieuwe ster) of
          een tabblad op de achtergrond houdt hem stil (keuring 16 SR21). De tekst telt zichtbaar af. */
-      let n = 20; const zet = () => { vanzelf.textContent = 'Over ' + n + ' seconden ga je vanzelf verder.'; }; zet(); setTimeout(() => knop.appendChild(vanzelf), 0);
+      let n = 20; const zet = () => { vanzelf.textContent = 'Over ' + n + (n === 1 ? ' seconde' : ' seconden') + ' ga je vanzelf verder.'; }; zet(); setTimeout(() => knop.appendChild(vanzelf), 0);
       const rust = () => { n = 20; zet(); }, ev = ['scroll', 'touchstart', 'pointerdown', 'keydown', 'wheel'];
       ev.forEach(x => addEventListener(x, rust, { passive: true }));
       const tik = setInterval(() => { if (!document.body.contains(b)) { clearInterval(tik); ev.forEach(x => removeEventListener(x, rust)); return; }
