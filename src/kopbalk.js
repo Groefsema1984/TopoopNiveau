@@ -1,9 +1,9 @@
 /* ===== Bovenbalk, cirkeldiagram en badges: zelfde opbouw als Rekenen en Taal op Niveau (4-12-2026) =====
-   Menu: Dashboard, Niveaus, Ouders, Account en rechts Docent. Rechtsboven de bijnaam en het aantal sterren.
+   Menu (zelfde balk in alle vakken, Sander 25-12): Dashboard, Niveaus, Planning, Foutenbank, Oefentoets, Ouders, Account en rechts Docent. Rechtsboven de bijnaam en het aantal sterren.
    Geen persoonsgegevens: het kind is alleen een bijnaam (S.naam). */
 const KOP = {
   vak: 'Nederland · Europa · Wereld',
-  menu: [['home', 'Dashboard'], ['niveaus', 'Niveaus'], ['ouder', 'Ouders'], ['account', 'Account']],
+  menu: [['home', 'Dashboard'], ['niveaus', 'Niveaus'], ['planning', 'Planning'], ['foutenbank', 'Foutenbank'], ['oefentoets', 'Oefentoets'], ['ouder', 'Ouders'], ['account', 'Account']],
   bij: { gebied: 'niveaus', set: 'niveaus' },   // onder welk menu-item een scherm valt
   zonder: ['voorpagina', 'welkom', 'gezinKoppel', 'gezinGesloten'],
 };
@@ -17,6 +17,8 @@ function kopBalk() {
     const aan = KOP.bij[SCHERM] || SCHERM;
     m.innerHTML = binnen && !(typeof klasModus === 'function' && klasModus()) ? KOP.menu.map(([k, t]) => '<button data-kop="' + k + '"' + (aan === k ? ' class="aan" aria-current="page"' : '') + '>' + t + '</button>').join('') +
       '<button data-kop="docent" class="rechtsaf' + (aan === 'docent' ? ' aan" aria-current="page' : '') + '">Docent</button>' : '';
+    const aanKnop = m.querySelector('.aan'); if (aanKnop && m.scrollWidth > m.clientWidth) m.scrollLeft = Math.max(0, aanKnop.offsetLeft - 16);   // telefoon: het gekozen tabje in beeld
+    const meer = () => m.classList.toggle('meer', m.scrollLeft + m.clientWidth < m.scrollWidth - 2); meer(); m.onscroll = meer;   // vervaging rechts tot je helemaal naar rechts bent
     m.querySelectorAll('[data-kop]').forEach(b => b.onclick = () => { if (b.dataset.kop !== 'ouder') OUDER_OPEN = false; if (R && R.klok) clearInterval(R.klok); R = null; go(b.dataset.kop); });
   }
   if (p && S.naam && !KOP.zonder.includes(SCHERM)) {
@@ -75,7 +77,7 @@ function badgesKaart() {
 // ---------- Niveaus: per kaart de lagen, van grof naar fijn ----------
 function schNiveaus() {
   band('Nederland · Europa · Wereld', 'Niveaus', 'Elke kaart heeft lagen, van grof naar fijn. Begin bij laag 1 en werk zo verder.');
-  let h = '<div class="wrap"><div class="niveaugrid">';
+  let h = '<div class="wrap">' + instapNiveauKaart() + '<div class="niveaugrid">';
   for (const G of GEBIEDEN) {
     const g = DATA[G.id]; if (!g || S.dicht[g.id]) continue; const ids = idsVanGebied(g), aan = aanbevolen(g);
     h += '<div class="kaart niveaukaart"><div class="nkkop">' + kaartDonut(ids, 84) + '<div><h2>' + G.naam + '</h2><p class="klein zacht" style="margin:2px 0 0">' + G.sub + '</p></div></div><div class="nklagen">';
@@ -89,6 +91,7 @@ function schNiveaus() {
   h += '</div><div class="legenda" style="margin-top:14px"><span><i style="background:var(--s0)"></i>nog niet geoefend</span><span><i style="background:var(--s1)"></i>bezig</span><span><i style="background:var(--s2)"></i>gekend</span><span><i style="background:var(--s3)"></i>beheerst</span></div></div>';
   app().innerHTML = h;
   document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { piep('tik'); go('gebied', b.dataset.g); });
+  instapKoppel();
 }
 
 // ---------- Account: bijnaam, stand en koppeling (geen persoonsgegevens) ----------

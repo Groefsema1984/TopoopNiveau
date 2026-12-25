@@ -1,4 +1,4 @@
-const BOUW = '6916de92e0';
+const BOUW = '52492ac6a8';
 // ===== Op Niveau-app (App Store en Google Play) · © 2026 Op Niveau =====
 // De winkel-app zet "OpNiveauApp" in de user-agent. Dan: geen uitleg over het beginscherm, geen betaalknoppen (inStoreApp),
 // een knop terug naar alle vakken, en na het koppelen terug naar op-niveau.nl (zo koppelt één link alle vakken achter elkaar).
@@ -1044,7 +1044,7 @@ class Kaart {
 /* ===== Schermen ===== */
 let SCHERM = 'home', R = null, KAART = null;
 function ster(vul) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l2.9 6.6 7.2.7-5.4 4.8 1.6 7.1L12 17.3 5.7 21l1.6-7.1L1.9 9.1l7.2-.7z" fill="' + (vul ? 'var(--goud)' : 'none') + '" stroke="' + (vul ? '#a8800f' : '#c8c4ba') + '" stroke-width="1.6" stroke-linejoin="round"/></svg>'; }
-function go(s, a, b) { const s0 = s; s = gezinBlok(s, a, b); if (s !== s0 && s === 'home') a = b = undefined; SCHERM = s; EIGEN = s === 'set' && a === 'eigen'; try { aoedeStop(); } catch (e) { } if (R && R.klok) clearInterval(R.klok); window.scrollTo(0, 0); document.body.dataset.scherm = s; document.body.dataset.klas = (s === 'klasKlaar' || klasModus()) ? '1' : ''; profiel(); band(''); ({ voorpagina: schVoorpagina, welkom: schWelkom, home: schHome, gebied: schGebied, set: schSet, ouder: schOuder, niveaus: schNiveaus, account: schAccount, docent: schDocent, gezinKoppel: schGezinKoppel, gezinGesloten: schGezinGesloten, klasKlaar: schKlasKlaar, installeren: schInstalleren })[s](a, b); opnKnop(s); }
+function go(s, a, b) { const s0 = s; s = gezinBlok(s, a, b); if (s !== s0 && s === 'home') a = b = undefined; SCHERM = s; EIGEN = s === 'set' && a === 'eigen'; try { aoedeStop(); } catch (e) { } if (R && R.klok) clearInterval(R.klok); window.scrollTo(0, 0); document.body.dataset.scherm = s; document.body.dataset.klas = (s === 'klasKlaar' || klasModus()) ? '1' : ''; profiel(); band(''); ({ voorpagina: schVoorpagina, welkom: schWelkom, home: schHome, gebied: schGebied, set: schSet, ouder: schOuder, niveaus: schNiveaus, planning: schPlanning, foutenbank: schFoutenbank, oefentoets: schOefentoets, account: schAccount, docent: schDocent, gezinKoppel: schGezinKoppel, gezinGesloten: schGezinGesloten, klasKlaar: schKlasKlaar, installeren: schInstalleren })[s](a, b); opnKnop(s); }
 function profiel() {
   const p = $('#profiel'); if (!p) return;
   const m = $('#menu');
@@ -1082,7 +1082,7 @@ function schHome() {
   badgesBijwerken();
   const d = vandaag(), gedaan = Math.min(3, S.dag[d] || 0);
   const ov = S.overhoringen.filter(o => !o.klaar && !o.weg && DATA[o.gebied] && !ovAfgerond(o, d));
-  let h = '<div class="wrap"><div class="dash"><div>';
+  let h = '<div class="wrap">' + instapDashKaart() + '<div class="dash"><div>';
   for (const o of ov) {
     const n = o.datum ? Math.round((new Date(o.datum + 'T12:00') - new Date(d + 'T12:00')) / DAG) : null;
     if (n != null && n < 0) {   // de toets is geweest: de plekken komen na 1 week en na 1 maand nog eens terug
@@ -1105,7 +1105,7 @@ function schHome() {
     '<div class="kaart"><h3 class="kaartkop">Wat ken je al?</h3><div class="cats">' + CATS.map(([c, n]) => { const ids = [].concat(...GEBIEDEN.filter(G => DATA[G.id]).map(G => idsVanGebied(DATA[G.id], c))); return ids.length ? '<div class="cat"><b>' + n + '</b>' + balk(ids) + '<span>' + pctGekend(ids) + '%</span></div>' : ''; }).join('') + '</div></div></aside></div></div>';
   app().innerHTML = h;
   for (const G of GEBIEDEN) if (DATA[G.id]) miniKaart($('#mini-' + G.id), DATA[G.id]);
-  klascodeKoppel(); weekKoppel(); herhaalKoppel(); eigenKoppel();
+  klascodeKoppel(); weekKoppel(); herhaalKoppel(); eigenKoppel(); instapKoppel();
   document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { piep('tik'); go('gebied', b.dataset.g); });
   document.querySelectorAll('[data-ov]').forEach(b => b.onclick = () => { piep('tik'); go('set', 'ov', b.dataset.ov); });
   document.querySelectorAll('[data-ovh]').forEach(b => b.onclick = () => { piep('tik'); const o = S.overhoringen.find(x => x.id === b.dataset.ovh), beurt = ovHerhaalBeurt(o); const { g, set } = haalSet('ov', o.id); set.herh = beurt && beurt.k; startSpel(g, set, 'oef'); });
@@ -1206,11 +1206,11 @@ function fbRegel(set) {
 }
 
 /* ===== Bovenbalk, cirkeldiagram en badges: zelfde opbouw als Rekenen en Taal op Niveau (4-12-2026) =====
-   Menu: Dashboard, Niveaus, Ouders, Account en rechts Docent. Rechtsboven de bijnaam en het aantal sterren.
+   Menu (zelfde balk in alle vakken, Sander 25-12): Dashboard, Niveaus, Planning, Foutenbank, Oefentoets, Ouders, Account en rechts Docent. Rechtsboven de bijnaam en het aantal sterren.
    Geen persoonsgegevens: het kind is alleen een bijnaam (S.naam). */
 const KOP = {
   vak: 'Nederland · Europa · Wereld',
-  menu: [['home', 'Dashboard'], ['niveaus', 'Niveaus'], ['ouder', 'Ouders'], ['account', 'Account']],
+  menu: [['home', 'Dashboard'], ['niveaus', 'Niveaus'], ['planning', 'Planning'], ['foutenbank', 'Foutenbank'], ['oefentoets', 'Oefentoets'], ['ouder', 'Ouders'], ['account', 'Account']],
   bij: { gebied: 'niveaus', set: 'niveaus' },   // onder welk menu-item een scherm valt
   zonder: ['voorpagina', 'welkom', 'gezinKoppel', 'gezinGesloten'],
 };
@@ -1224,6 +1224,8 @@ function kopBalk() {
     const aan = KOP.bij[SCHERM] || SCHERM;
     m.innerHTML = binnen && !(typeof klasModus === 'function' && klasModus()) ? KOP.menu.map(([k, t]) => '<button data-kop="' + k + '"' + (aan === k ? ' class="aan" aria-current="page"' : '') + '>' + t + '</button>').join('') +
       '<button data-kop="docent" class="rechtsaf' + (aan === 'docent' ? ' aan" aria-current="page' : '') + '">Docent</button>' : '';
+    const aanKnop = m.querySelector('.aan'); if (aanKnop && m.scrollWidth > m.clientWidth) m.scrollLeft = Math.max(0, aanKnop.offsetLeft - 16);   // telefoon: het gekozen tabje in beeld
+    const meer = () => m.classList.toggle('meer', m.scrollLeft + m.clientWidth < m.scrollWidth - 2); meer(); m.onscroll = meer;   // vervaging rechts tot je helemaal naar rechts bent
     m.querySelectorAll('[data-kop]').forEach(b => b.onclick = () => { if (b.dataset.kop !== 'ouder') OUDER_OPEN = false; if (R && R.klok) clearInterval(R.klok); R = null; go(b.dataset.kop); });
   }
   if (p && S.naam && !KOP.zonder.includes(SCHERM)) {
@@ -1282,7 +1284,7 @@ function badgesKaart() {
 // ---------- Niveaus: per kaart de lagen, van grof naar fijn ----------
 function schNiveaus() {
   band('Nederland · Europa · Wereld', 'Niveaus', 'Elke kaart heeft lagen, van grof naar fijn. Begin bij laag 1 en werk zo verder.');
-  let h = '<div class="wrap"><div class="niveaugrid">';
+  let h = '<div class="wrap">' + instapNiveauKaart() + '<div class="niveaugrid">';
   for (const G of GEBIEDEN) {
     const g = DATA[G.id]; if (!g || S.dicht[g.id]) continue; const ids = idsVanGebied(g), aan = aanbevolen(g);
     h += '<div class="kaart niveaukaart"><div class="nkkop">' + kaartDonut(ids, 84) + '<div><h2>' + G.naam + '</h2><p class="klein zacht" style="margin:2px 0 0">' + G.sub + '</p></div></div><div class="nklagen">';
@@ -1296,6 +1298,7 @@ function schNiveaus() {
   h += '</div><div class="legenda" style="margin-top:14px"><span><i style="background:var(--s0)"></i>nog niet geoefend</span><span><i style="background:var(--s1)"></i>bezig</span><span><i style="background:var(--s2)"></i>gekend</span><span><i style="background:var(--s3)"></i>beheerst</span></div></div>';
   app().innerHTML = h;
   document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { piep('tik'); go('gebied', b.dataset.g); });
+  instapKoppel();
 }
 
 // ---------- Account: bijnaam, stand en koppeling (geen persoonsgegevens) ----------
@@ -2059,6 +2062,122 @@ function herhaalKaart() {
 }
 function herhaalKoppel() { const b = $('#herhaalstart'); if (!b) return; b.onclick = () => { const h = herhaalRonde(); if (h) { piep('tik'); startSpel(h.g, h.set, 'oef'); } }; }
 function weekKoppel() { const b = $('#weekstart'); if (!b) return; b.onclick = () => { const w = weekRonde(); if (w) { piep('tik'); startSpel(w.g, w.set, 'oef'); } }; }
+
+/* ===== Planning, Foutenbank, Oefentoets en de instaptoets op een vaste plek (Sander 25-12: dezelfde balk in alle vakken) =====
+   Planning   = plekken die vandaag, morgen en deze week terugkomen (gespreid herhalen), en een overhoring van school.
+   Foutenbank = plekken die nog fout gingen, en plekken die de noodrem even heeft geparkeerd.
+   Oefentoets = de afsluitende toets per onderdeel, met je laatste cijfer.
+   Mijn eigen omgeving staat hier nooit in: die plaatsen en die voortgang blijven alleen op dit apparaat. */
+
+// open plekken van een gebied: alleen onderdelen die de ouder niet heeft dichtgezet
+function openIds(g) { const s = new Set(); for (const l of g.lagen) for (const st of l.sets) if (!setDicht(g, st)) for (const id of st.items) if (g.items[id]) s.add(id); return [...s]; }
+const openGebieden = () => GEBIEDEN.map(G => ({ G, g: DATA[G.id] })).filter(x => x.g && !S.dicht[x.g.id]);
+function datumNL(t) { return new Date(t).toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' }); }
+// een losse oefenronde van hooguit 12 plekken (zelfde opbouw als Herhaling van vandaag)
+function losseRonde(g, id, naam, ids, uitleg) { const items = ids.slice(0, 12); return { id, naam, vrij: true, items, vb: kaderVan(items.map(i => g.items[i]), 0.15), uitleg }; }
+
+// ---------- Planning ----------
+function planIds(g) {
+  const nu = Date.now(), eind = d => { const x = new Date(nu); x.setHours(23, 59, 59, 999); return x.getTime() + d * DAG; };
+  const ids = openIds(g).filter(i => !geparkeerd(i)), due = i => (S.w[i] || {}).k && (S.w[i] || {}).due;
+  const vandaag_ = ids.filter(i => isDue(i)).sort((a, b) => S.w[a].due - S.w[b].due);
+  const morgen = ids.filter(i => due(i) && S.w[i].due > nu && S.w[i].due <= eind(1));
+  const week = ids.filter(i => due(i) && S.w[i].due > eind(1) && S.w[i].due <= eind(7));
+  return { vandaag: vandaag_, morgen, week };
+}
+function schPlanning() {
+  band('Nederland · Europa · Wereld', 'Planning', 'Wat je kent, komt na een tijdje terug. Zo onthoud je het. Hier zie je wat er vandaag klaarstaat.');
+  const d = vandaag(); let h = '<div class="wrap" style="max-width:980px">';
+  const ov = S.overhoringen.filter(o => !o.klaar && !o.weg && DATA[o.gebied] && !ovAfgerond(o, d));
+  for (const o of ov) {
+    const n = o.datum ? Math.round((new Date(o.datum + 'T12:00') - new Date(d + 'T12:00')) / DAG) : null;
+    h += '<div class="kaart overhoring tabkaart"><div class="rij"><div><span class="eyebrow">Overhoring van school</span><h2 style="font-size:22px;margin-top:4px">' + esc(o.naam) + '</h2><p class="zacht klein" style="margin:4px 0 0">' +
+      (n == null ? 'Geen datum.' : n > 1 ? 'Nog ' + n + ' dagen tot de toets.' : n === 1 ? 'Morgen is de toets.' : n === 0 ? 'Vandaag is de toets.' : 'De toets is geweest.') + ' ' + o.items.length + ' plekken · ' + pctGekend(o.items) + '% gekend</p></div><span class="sp"></span><button class="knop" data-ov="' + o.id + '">Oefenen</button></div></div>';
+  }
+  let iets = false;
+  h += '<div class="niveaugrid">';
+  for (const { G, g } of openGebieden()) {
+    const p = planIds(g); if (p.vandaag.length || p.morgen.length || p.week.length) iets = true;
+    h += '<div class="kaart tabkaart"><h3 class="kaartkop">' + G.naam + '</h3><ul class="planlijst">' +
+      '<li><b>' + p.vandaag.length + '</b> vandaag</li><li><b>' + p.morgen.length + '</b> morgen</li><li><b>' + p.week.length + '</b> later deze week</li></ul>' +
+      (p.vandaag.length ? '<button class="knop" data-plan="' + g.id + '">Herhaal ' + Math.min(12, p.vandaag.length) + (Math.min(12, p.vandaag.length) === 1 ? ' plek' : ' plekken') + '</button>' : '<p class="klein zacht" style="margin:0">Vandaag staat hier niets klaar.</p>') + '</div>';
+  }
+  h += '</div>';
+  if (!iets) h += '<p class="zacht" style="margin-top:14px">Nog niets gepland. Ken je een plek twee keer goed? Dan komt hij na een paar dagen vanzelf terug.</p>';
+  const w = weekRonde(); if (w) h += '<div style="margin-top:18px">' + weekKaart() + '</div>';
+  app().innerHTML = h + '</div>';
+  document.querySelectorAll('[data-plan]').forEach(b => b.onclick = () => { const g = DATA[b.dataset.plan], p = planIds(g); piep('tik');
+    startSpel(g, losseRonde(g, 'herhaal-' + g.id, 'Herhaling van vandaag', p.vandaag, 'Plekken die vandaag aan de beurt zijn, uit al je onderdelen door elkaar.'), 'oef'); });
+  document.querySelectorAll('[data-ov]').forEach(b => b.onclick = () => { piep('tik'); go('set', 'ov', b.dataset.ov); });
+  weekKoppel();
+}
+
+// ---------- Foutenbank ----------
+function foutIds(g) {
+  const ids = openIds(g);
+  const fout = ids.filter(i => !geparkeerd(i) && (S.w[i] || {}).f > 0 && stap(i) <= 1).sort((a, b) => (S.w[b].t || 0) - (S.w[a].t || 0));   // nog niet gekend, laatst geoefend eerst
+  const park = ids.filter(geparkeerd).sort((a, b) => S.park[a] - S.park[b]);
+  return { fout, park };
+}
+function schFoutenbank() {
+  band('Nederland · Europa · Wereld', 'Foutenbank', 'Plekken die nog fout gingen. Oefen ze nog een keer, dan kleuren ze groen.');
+  let h = '<div class="wrap" style="max-width:980px">', iets = false;
+  for (const { G, g } of openGebieden()) {
+    const f = foutIds(g); if (!f.fout.length && !f.park.length) continue; iets = true;
+    h += '<div class="kaart tabkaart"><div class="rij"><h3 class="kaartkop" style="margin:0">' + G.naam + '</h3><span class="sp"></span>' +
+      (f.fout.length ? '<button class="knop" data-fb="' + g.id + '">Oefen ' + (f.fout.length > 12 ? '12 van de ' + f.fout.length : f.fout.length === 1 ? 'deze plek' : 'deze ' + f.fout.length) + '</button>' : '') + '</div>' +
+      (f.fout.length ? '<p class="fbnamen">' + f.fout.map(i => esc(metLw(g.items[i], true))).join(' · ') + '</p>' : '') +
+      (f.park.length ? '<p class="klein zacht" style="margin:10px 0 0">Even geparkeerd, die komen vanzelf terug: ' + f.park.map(i => esc(metLw(g.items[i], true)) + ' (' + datumNL(S.park[i]) + ')').join(' · ') + '</p>' : '') + '</div>';
+  }
+  if (!iets) h += '<div class="kaart"><p style="margin:0">Je foutenbank is leeg. Ging er iets fout, dan zie je het hier terug.</p></div>';
+  app().innerHTML = h + '</div>';
+  document.querySelectorAll('[data-fb]').forEach(b => b.onclick = () => { const g = DATA[b.dataset.fb]; piep('tik');
+    startSpel(g, losseRonde(g, 'fouten-' + g.id, 'Uit je foutenbank', foutIds(g).fout, 'Plekken die nog fout gingen. Kijk goed waar ze liggen.'), 'oef'); });
+}
+
+// ---------- Oefentoets ----------
+function laatsteToets(sid) { for (let i = S.toetsen.length - 1; i >= 0; i--) if (S.toetsen[i].set === sid) return S.toetsen[i]; return null; }
+function schOefentoets() {
+  band('Nederland · Europa · Wereld', 'Oefentoets', 'Net als de echte overhoring: nummers op de kaart, jij typt de namen. Bij 80% goed krijg je een stempel.');
+  let h = '<div class="wrap" style="max-width:980px">';
+  for (const o of S.overhoringen.filter(o => !o.klaar && !o.weg && DATA[o.gebied])) h += '<div class="kaart overhoring tabkaart"><div class="rij"><div><span class="eyebrow">Overhoring van school</span><h2 style="font-size:22px;margin-top:4px">' + esc(o.naam) + '</h2></div><span class="sp"></span><button class="knop" data-ovt="' + o.id + '">Toets</button></div></div>';
+  for (const { G, g } of openGebieden()) {
+    // bovenaan wat je al oefent of al een keer toetste; de rest zit eronder ingeklapt (anders wordt het een lange lijst)
+    const bezig = [], rest = [];
+    for (const l of g.lagen) for (const s of l.sets) {
+      if (setDicht(g, s) || s.waarom) continue;   // waarom- en kaartleesonderdelen hebben geen naamtoets
+      const t = laatsteToets(bewaarId(s)), pk = pctGekend(s.items), gezien = s.items.some(i => stap(i) > 0);
+      (t || gezien ? bezig : rest).push('<button class="toetsrij" data-tg="' + g.id + '" data-ts="' + s.id + '"><span><b>' + esc(s.naam) + '</b><small>Laag ' + l.nr + ' · ' + pk + '% gekend' + (pk >= 80 ? ' · klaar voor de toets' : '') + '</small></span>' +
+        (S.stempel[bewaarId(s)] ? '<span class="stempel">GEHAALD</span>' : '') + (t ? '<span class="cijfer">' + String(t.cijfer).replace('.', ',') + '</span>' : '') + '</button>');
+    }
+    h += '<div class="kaart tabkaart"><h3 class="kaartkop">' + G.naam + '</h3>' + (bezig.length ? '<div class="toetslijst">' + bezig.join('') + '</div>' : '<p class="klein zacht" style="margin:0 0 8px">Je hebt hier nog niet geoefend. Oefen eerst, dan is de toets makkelijker.</p>') +
+      (rest.length ? '<details class="toetsrest"><summary>' + (bezig.length ? 'Andere onderdelen' : 'Alle onderdelen') + ' (' + rest.length + ')</summary><div class="toetslijst">' + rest.join('') + '</div></details>' : '') + '</div>';
+  }
+  app().innerHTML = h + '</div>';
+  document.querySelectorAll('[data-tg]').forEach(b => b.onclick = () => { piep('tik'); const g = DATA[b.dataset.tg]; startToets(g, g.sets[b.dataset.ts]); });
+  document.querySelectorAll('[data-ovt]').forEach(b => b.onclick = () => { piep('tik'); const { g, set } = haalSet('ov', b.dataset.ovt); startToets(g, set); });
+}
+
+// ---------- Instaptoets: bovenaan het dashboard zolang hij niet gedaan of overgeslagen is, en altijd als eerste kaart onder Niveaus ----------
+function instapOpen() { return openGebieden().filter(({ g }) => !(S.start && S.start[g.id])); }
+function instapDashKaart() {
+  const open = instapOpen(); if (!open.length || S.instapOver) return '';
+  return '<div class="kaart instapkaart"><span class="eyebrow">Instaptoets · vind je niveau</span><h2 style="font-size:22px;margin:4px 0 6px">Wat ken je al?</h2><p style="margin:0 0 12px">Een paar korte vragen per kaart. Dan weet je waar je kunt beginnen.</p><div class="rij" style="flex-wrap:wrap;gap:10px">' +
+    open.map(({ G, g }) => '<button class="knop" data-instap="' + g.id + '">' + G.naam + '</button>').join('') + '<button class="terug" id="instapOver">Sla over</button></div></div>';
+}
+// Afspraak alle vakken (25-12): met een account geen knop "opnieuw" voor een gedane instaptoets, maar "Je niveau past je ouder aan."
+function instapNiveauKaart() {
+  const acc = !!S.gezin, gedaan = g => !!(S.start && S.start[g.id]), lijst = openGebieden(), knop = lijst.filter(({ g }) => !acc || !gedaan(g));
+  const allesGedaan = !knop.length, ooit = lijst.some(({ g }) => gedaan(g));
+  return '<div class="kaart instapkaart"><span class="eyebrow">Instaptoets</span><h2 style="font-size:22px;margin:4px 0 6px">' + (allesGedaan ? 'Instaptoets gedaan' : 'Doe de instaptoets' + (!acc && ooit ? ' (opnieuw)' : '')) + '</h2>' +
+    (allesGedaan ? '' : '<p style="margin:0 0 12px">Een paar korte vragen per kaart. Weet je iets nog niet, dan stopt hij eerder.</p><div class="rij" style="flex-wrap:wrap;gap:10px">' +
+      knop.map(({ G, g }) => '<button class="knop' + (gedaan(g) ? ' zacht' : '') + '" data-instap="' + g.id + '">' + G.naam + (gedaan(g) ? ' (gedaan)' : '') + '</button>').join('') + '</div>') +
+    (acc && ooit ? '<p class="klein zacht" style="margin:' + (allesGedaan ? '0' : '10px 0 0') + '">Je niveau past je ouder aan.</p>' : '') + '</div>';
+}
+function instapKoppel() {
+  document.querySelectorAll('[data-instap]').forEach(b => b.onclick = () => { piep('tik'); startInstap(DATA[b.dataset.instap]); });
+  const o = $('#instapOver'); if (o) o.onclick = () => { S.instapOver = true; bewaar(); go('home'); };
+}
 
 /* ===== Mijn eigen omgeving (grote ronde 22-12, Topo punt "Wat kan erbij"): de plaatsen, het water en de gebieden rond je eigen plaats.
    Anoniem door ontwerp: de gekozen plaats staat ALLEEN op dit apparaat (eigen localStorage-sleutel, niet in S), dus hij gaat nooit
