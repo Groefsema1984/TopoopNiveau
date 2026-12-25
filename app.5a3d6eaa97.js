@@ -1,4 +1,4 @@
-const BOUW = '247e8c4c06';
+const BOUW = '5a3d6eaa97';
 // ===== Op Niveau-app (App Store en Google Play) · © 2026 Op Niveau =====
 // De winkel-app zet "OpNiveauApp" in de user-agent. Dan: geen uitleg over het beginscherm, geen betaalknoppen (inStoreApp),
 // een knop terug naar alle vakken, en na het koppelen terug naar op-niveau.nl (zo koppelt één link alle vakken achter elkaar).
@@ -838,6 +838,13 @@ class Kaart {
     const svg = this.svg = el('svg', { viewBox: gebied.vb.join(' '), preserveAspectRatio: 'xMidYMid meet', role: 'img', 'aria-label': 'Kaart van ' + gebied.naam });
     houder.appendChild(svg);
     el('rect', { x: -5000, y: -5000, width: 12000, height: 12000, fill: 'var(--zee)' }, svg);
+    // De gevraagde plek is oranje MET witte schuine strepen (arcering). Zo lijkt hij nooit op een plek die je al
+    // aan het leren bent (de voortgangskleuren zijn grijs, geel en groen). Eigen id per kaart; de strepen houden
+    // bij in- en uitzoomen dezelfde breedte op het scherm (zie schaal()).
+    const pid = 'doelArc' + (Kaart.n = (Kaart.n || 0) + 1);
+    const pat = this._arc = el('pattern', { id: pid, patternUnits: 'userSpaceOnUse', width: 10, height: 10, patternTransform: 'rotate(45)' }, el('defs', {}, svg));
+    this._arcVul = el('rect', { width: 10, height: 10, fill: 'var(--oranje)' }, pat); this._arcStreep = el('rect', { width: 3, height: 10, fill: '#fff', 'fill-opacity': 0.85 }, pat);
+    svg.style.setProperty('--doelvul', 'url(#' + pid + ')');
     this.lBasis = el('g', {}, svg);
     this.lPoly = el('g', {}, svg);
     // meren en rivieren liggen óver de gekleurde landen en provincies, anders verdwijnen ze eronder
@@ -893,10 +900,11 @@ class Kaart {
     for (const id of Object.keys(this.nodes)) { const n = this.nodes[id]; if (n.tagName === 'circle') n.setAttribute('r', pr); else if (n.classList.contains('it-lijn')) n.style.strokeWidth = this.opt.klein ? 2 : 5; }
     for (const t of this.lLbl.children) { t.style.fontSize = (13 * u) + 'px'; t.style.strokeWidth = (3.5 * u) + 'px'; if (t.dataset.punt === '1') t.setAttribute('dx', 8 * u); }
     if (this._puls) this._puls.setAttribute('r', 16 * u);
+    if (this._arc) { const s = 9 * u; this._arc.setAttribute('width', s); this._arc.setAttribute('height', s); this._arcVul.setAttribute('width', s); this._arcVul.setAttribute('height', s); this._arcStreep.setAttribute('width', 3 * u); this._arcStreep.setAttribute('height', s); }
     if (this._nr && Math.abs(u - this._nrU) > this._nrU * 0.02) this.tekenNummers();
   }
-  // ---- nummers in witte rondjes (werkblad en toets): rondjes wijken uit, met een steeltje en een oranje bolletje op de plek ----
-  // lijst = [id, ...] in volgorde (nummer = plaats + 1); nu = index van het nummer dat nu gevraagd wordt (oranje rondje)
+  // ---- nummers in witte rondjes (werkblad en toets): rondjes wijken uit, met een steeltje en een donker bolletje op de plek ----
+  // lijst = [id, ...] in volgorde (nummer = plaats + 1); nu = index van het nummer dat nu gevraagd wordt (oranje rondje, de plek zelf krijgt de arcering)
   nummers(lijst, nu) { this._nr = lijst ? lijst.slice() : null; this._nrNu = nu; this._nrU = 0; this.tekenNummers(); }
   nummerNu(nu) { this._nrNu = nu; for (const c of this.lNr.querySelectorAll('.wbrond')) c.classList.toggle('nu', +c.dataset.i === nu); }
   tekenNummers() {
@@ -2788,6 +2796,14 @@ function filmLocalZet(f) { const d = filmLocal(); f(d); try { localStorage.setIt
 const filmDag = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
 const filmUrl = (f, ext) => FILM_BASIS + FILM_VAK + '/' + f.id + ext;
 const filmVoorSet = sid => { const l = FILMS && FILMS.perSet[sid]; return l && l.length ? l[0] : null; };
+// Het filmpje staat meteen als beeld (poster): één tik en het speelt af (wens Sander 25-12). Geen knop of venster meer.
+const filmVideo = f => '<video class="filmvideo" controls playsinline preload="none" crossorigin="anonymous" data-uitleg="' + f.id + '" aria-label="Uitlegfilmpje: ' + esc(f.titel) + '" poster="' + filmUrl(f, '-poster.jpg') + '"><source src="' + filmUrl(f, '.mp4') + '" type="video/mp4"><track kind="captions" srclang="nl" label="Nederlands" src="' + filmUrl(f, '.vtt') + '" default></video>';
+document.addEventListener('play', e => {
+  const v = e.target; if (!v || !v.dataset || !v.dataset.uitleg) return;
+  try { aoedeStop(); } catch (x) { }
+  document.querySelectorAll('video').forEach(w => { if (w !== v) try { w.pause(); } catch (x) { } });
+  const id = v.dataset.uitleg; filmLocalZet(x => { x.b = Object.assign({}, x.b, { [id]: 1 }); });
+}, true);
 const filmKnop = (f, tekst, sid) => '<button class="knop zacht klein" type="button" data-film="' + f.id + '"' + (sid ? ' data-filmset="' + sid + '"' : '') + '>▶ ' + tekst + '</button>';
 // kaartje onder de feedback na een fout (spel.js antwoord): pas bij de 2e fout in dezelfde set in deze ronde
 function filmNaFout() {
@@ -2796,10 +2812,10 @@ function filmNaFout() {
   const f = filmVoorSet(R.set.id); if (!f) return '';
   const d = filmLocal(); if (d.a && d.a[R.set.id] === filmDag()) return '';
   filmLocalZet(x => { x.a = Object.assign({}, x.a, { [R.set.id]: filmDag() }); });
-  return '<div class="filmkaart"><span class="eyebrow">Uitlegfilmpje</span><p class="klein">In het filmpje "' + esc(f.titel) + '" zie je hoe je ze onthoudt.</p>' + filmKnop(f, 'Bekijk de uitleg') + '</div>';
+  return '<div class="filmkaart"><span class="eyebrow">Uitlegfilmpje</span><p class="klein">In het filmpje "' + esc(f.titel) + '" zie je hoe je ze onthoudt.</p><div class="filmbeeld">' + filmVideo(f) + '</div></div>';
 }
 // knop op het setscherm, bij "Zo onthoud je ze"
-function filmBijSet(set) { const f = FILMS && filmVoorSet(set.id); return f ? '<p style="margin:10px 0 0">' + filmKnop(f, 'Bekijk het uitlegfilmpje') + '</p>' : ''; }
+function filmBijSet(set) { const f = FILMS && filmVoorSet(set.id); return f ? '<div class="filmbeeld">' + filmVideo(f) + '</div>' : ''; }
 function filmOpen(id) {
   const f = FILMS && FILMS.perId[id]; if (!f) return;
   try { aoedeStop(); } catch (e) { }
@@ -2825,7 +2841,7 @@ function filmKaartHtml() {
   if (!FILMS) return '';
   const b = filmLocal().b || {};
   return '<div class="kaart"><h3 class="kaartkop">Uitlegfilmpjes</h3><p class="klein" style="margin:0 0 10px">Korte filmpjes die laten zien hoe je de kaart onthoudt.</p><div class="filmrij">' +
-    FILMS.lijst.map(f => '<button class="filmtegel" type="button" data-film="' + f.id + '"><img src="' + filmUrl(f, '-poster.jpg') + '" alt="" loading="lazy"><span><b>' + esc(f.titel) + '</b>' + (b[f.id] ? '<small>✓ bekeken</small>' : '') + '</span></button>').join('') + '</div></div>';
+    FILMS.lijst.map(f => '<div class="filmtegel">' + filmVideo(f) + '<span><b>' + esc(f.titel) + '</b>' + (b[f.id] ? '<small>✓ bekeken</small>' : '') + '</span></div>').join('') + '</div></div>';
 }
 function filmKaartVullen() { const el = document.getElementById('filmKaart'); if (el) el.innerHTML = filmKaartHtml(); }
 
