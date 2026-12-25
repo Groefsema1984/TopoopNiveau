@@ -106,5 +106,11 @@ ok(T.spelTip('Nederlant', 'Nederland') === 'Nederlan<mark class="spelfout">d</ma
 // windrichting (Mijn eerste kaart): kort en afgekort telt goed, een andere richting niet (controle 16, 25-12)
 { const no = { n: 'noorden', lw: 'het', alt: ['het noorden', 'noord', 'N'] }, oo = { n: 'oosten', lw: 'het', alt: ['het oosten', 'oost', 'O'] }, g = { items: { 'eerste:noorden': no, 'eerste:oosten': oo } };
   for (const x of ['noorden', 'noord', 'N', 'n', 'het noorden']) ok(T.keur(x, no, g) === 'goed', 'windrichting ' + x + ' telt goed');
-  for (const x of ['O', 'oost', 'Z', 'W']) ok(T.keur(x, no, g) !== 'goed', 'andere windrichting ' + x + ' telt niet goed'); }
+  for (const x of ['O', 'oost', 'Z', 'W']) ok(T.keur(x, no, g) !== 'goed', 'andere windrichting ' + x + ' telt niet goed');
+  // de afkortingsregel zet de tikfoutregel niet uit: plaatsen als Soest en Weesp tellen niet mee als twijfel bij een windrichting
+  const we = { id: 'eerste:westen', c: 'gebied', n: 'westen', lw: 'het', alt: ['het westen', 'west', 'W'] }, h = { items: { 'eerste:oosten': Object.assign({ id: 'eerste:oosten', c: 'gebied' }, oo), 'eerste:westen': we,
+    'plaats:nl:soest': { id: 'plaats:nl:soest', c: 'plaats', n: 'Soest' }, 'plaats:nl:weesp': { id: 'plaats:nl:weesp', c: 'plaats', n: 'Weesp' } } };
+  ok(T.keur('Sost', h.items['eerste:oosten'], h) === 'bijna', 'Sost is een tikfout voor oost');
+  ok(T.keur('Wees', we, h) === 'bijna', 'Wees is een tikfout voor west');
+  ok(T.keur('Sost', { id: 'plaats:nl:zeist', c: 'plaats', n: 'Zeist' }, h) === 'fout', 'bij een plaats telt Soest wel als twijfel'); }
 console.log(n + ' controles geslaagd');
