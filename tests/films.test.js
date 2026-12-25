@@ -1,4 +1,4 @@
-// Filmtest: uitlegfilmpjes (films.js). Met een nagebootste op-niveau.nl: knop op het setscherm, kaartje na 2 fouten in
+// Filmtest: uitlegfilmpjes (films.js). Met een nagebootste op-niveau.nl: filmpje als beeld op het setscherm, kaartje na 2 fouten in
 // dezelfde set (1x per dag), niet in de toets, kaart op het beginscherm; zonder films nergens een filmknop.
 const { chromium } = require('playwright'); const { spawn } = require('child_process'); const path = require('path'); const assert = require('assert');
 const POORT = 8796, root = path.join(__dirname, '..');
@@ -18,17 +18,18 @@ const KOP = { topo: { 'to5-provincies': ['nl-1'] } };
       await p.goto('http://127.0.0.1:' + POORT + '/index.html'); await p.waitForTimeout(1200); p.fouten = fouten; return p; };
     let p = await pagina(true);
     ok(await p.evaluate(() => !!FILMS && FILMS.lijst.length === 1), 'alleen de Topo-film geladen');
-    ok(await p.$('#filmKaart [data-film="to5-provincies"]'), 'filmkaart op het beginscherm');
+    ok(await p.$('#filmKaart video[data-uitleg="to5-provincies"][poster]'), 'filmkaart op het beginscherm, filmpje als beeld');
     await p.evaluate(() => go('set', 'nl', 'nl-1')); await p.waitForTimeout(300);
-    ok(await p.$('[data-film="to5-provincies"]'), 'knop op het setscherm nl-1');
+    ok(await p.$('.filmbeeld video[data-uitleg="to5-provincies"]'), 'filmpje als beeld op het setscherm nl-1');
     await p.evaluate(() => go('set', 'nl', 'nl-2')); await p.waitForTimeout(300);
-    ok(!(await p.$('.paneel [data-film]')), 'geen knop bij een set zonder film');
+    ok(!(await p.$('.paneel [data-uitleg]')), 'geen filmpje bij een set zonder film');
     const fout = () => p.evaluate(() => { R.poging = 0; antwoord(false, 'test'); return !!document.querySelector('#pv .filmkaart'); });
     await p.evaluate(() => startSpel(DATA.nl, DATA.nl.lagen.flatMap(l => l.sets).find(s => s.id === 'nl-1'), 'aan'));
     ok(!(await fout()), 'na 1 fout nog geen kaartje'); ok(await fout(), 'na 2 fouten een kaartje');
-    await p.click('#pv .filmkaart [data-film]'); await p.waitForTimeout(200);
-    ok(await p.$('#filmLaag video track[kind=captions]'), 'filmpje met ondertitels');
-    await p.keyboard.press('Escape'); ok(!(await p.$('#filmLaag')), 'Escape sluit het filmpje');
+    ok(await p.$('#pv .filmkaart video[data-uitleg] track[kind=captions]'), 'filmpje met ondertitels meteen in het kaartje');
+    ok(!(await p.$('#pv .filmkaart button')), 'geen knop en geen venster nodig');
+    await p.evaluate(() => document.querySelector('#pv .filmkaart video').dispatchEvent(new Event('play')));
+    ok(await p.evaluate(() => (JSON.parse(localStorage.getItem('opn-films-topo') || '{}').b || {})['to5-provincies'] === 1), 'bekeken lokaal na afspelen');
     await p.evaluate(() => startSpel(DATA.nl, DATA.nl.lagen.flatMap(l => l.sets).find(s => s.id === 'nl-1'), 'oef'));
     await fout(); ok(!(await fout()), 'hoogstens 1x per dag per set');
     await p.evaluate(() => { localStorage.removeItem('opn-films-topo'); startToets(DATA.nl, DATA.nl.lagen.flatMap(l => l.sets).find(s => s.id === 'nl-1')); R.setFout = 5; });
@@ -37,7 +38,7 @@ const KOP = { topo: { 'to5-provincies': ['nl-1'] } };
     p = await pagina(false);
     ok(await p.evaluate(() => FILMS === false), 'zonder films: niets geladen');
     await p.evaluate(() => go('set', 'nl', 'nl-1')); await p.waitForTimeout(300);
-    ok(!(await p.$('[data-film]')), 'zonder films: geen filmknop'); await p.close();
+    ok(!(await p.$('[data-uitleg]')), 'zonder films: geen filmpje'); await p.close();
     console.log('filmtest: ' + n + ' controles geslaagd');
   } finally { await b.close(); srv.kill(); }
 })().catch(e => { console.error('filmtest: ' + e.message); process.exit(1); });

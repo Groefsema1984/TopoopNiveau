@@ -498,3 +498,10 @@ body.filmopen{overflow:hidden}
 .vpin .eyebrow{color:#7D5700}
 /* klastoegang: geen prijzen of social media voor kinderen zonder account */
 body[data-klas="1"] .voetlinks a[href*="prijzen"],body[data-klas="1"] .voetlinks a[href*="voorwaarden"],body[data-klas="1"] [data-sociaal]{display:none}
+/* filmpje als beeld: één tik speelt af (25-12) */
+.filmbeeld{margin:10px 0 4px}
+.filmvideo{width:100%;aspect-ratio:16/9;border-radius:10px;background:#0f1c3f;display:block}
+.filmrij{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.filmtegel{cursor:default}
+.filmtegel .filmvideo{border-radius:0}
+.filmtegel span{padding:8px 10px}
