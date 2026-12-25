@@ -21,6 +21,14 @@ function filmLocalZet(f) { const d = filmLocal(); f(d); try { localStorage.setIt
 const filmDag = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
 const filmUrl = (f, ext) => FILM_BASIS + FILM_VAK + '/' + f.id + ext;
 const filmVoorSet = sid => { const l = FILMS && FILMS.perSet[sid]; return l && l.length ? l[0] : null; };
+// Het filmpje staat meteen als beeld (poster): één tik en het speelt af (wens Sander 25-12). Geen knop of venster meer.
+const filmVideo = f => '<video class="filmvideo" controls playsinline preload="none" crossorigin="anonymous" data-uitleg="' + f.id + '" aria-label="Uitlegfilmpje: ' + esc(f.titel) + '" poster="' + filmUrl(f, '-poster.jpg') + '"><source src="' + filmUrl(f, '.mp4') + '" type="video/mp4"><track kind="captions" srclang="nl" label="Nederlands" src="' + filmUrl(f, '.vtt') + '" default></video>';
+document.addEventListener('play', e => {
+  const v = e.target; if (!v || !v.dataset || !v.dataset.uitleg) return;
+  try { aoedeStop(); } catch (x) { }
+  document.querySelectorAll('video').forEach(w => { if (w !== v) try { w.pause(); } catch (x) { } });
+  const id = v.dataset.uitleg; filmLocalZet(x => { x.b = Object.assign({}, x.b, { [id]: 1 }); });
+}, true);
 const filmKnop = (f, tekst, sid) => '<button class="knop zacht klein" type="button" data-film="' + f.id + '"' + (sid ? ' data-filmset="' + sid + '"' : '') + '>▶ ' + tekst + '</button>';
 // kaartje onder de feedback na een fout (spel.js antwoord): pas bij de 2e fout in dezelfde set in deze ronde
 function filmNaFout() {
@@ -29,10 +37,10 @@ function filmNaFout() {
   const f = filmVoorSet(R.set.id); if (!f) return '';
   const d = filmLocal(); if (d.a && d.a[R.set.id] === filmDag()) return '';
   filmLocalZet(x => { x.a = Object.assign({}, x.a, { [R.set.id]: filmDag() }); });
-  return '<div class="filmkaart"><span class="eyebrow">Uitlegfilmpje</span><p class="klein">In het filmpje "' + esc(f.titel) + '" zie je hoe je ze onthoudt.</p>' + filmKnop(f, 'Bekijk de uitleg') + '</div>';
+  return '<div class="filmkaart"><span class="eyebrow">Uitlegfilmpje</span><p class="klein">In het filmpje "' + esc(f.titel) + '" zie je hoe je ze onthoudt.</p><div class="filmbeeld">' + filmVideo(f) + '</div></div>';
 }
 // knop op het setscherm, bij "Zo onthoud je ze"
-function filmBijSet(set) { const f = FILMS && filmVoorSet(set.id); return f ? '<p style="margin:10px 0 0">' + filmKnop(f, 'Bekijk het uitlegfilmpje') + '</p>' : ''; }
+function filmBijSet(set) { const f = FILMS && filmVoorSet(set.id); return f ? '<div class="filmbeeld">' + filmVideo(f) + '</div>' : ''; }
 function filmOpen(id) {
   const f = FILMS && FILMS.perId[id]; if (!f) return;
   try { aoedeStop(); } catch (e) { }
@@ -58,6 +66,6 @@ function filmKaartHtml() {
   if (!FILMS) return '';
   const b = filmLocal().b || {};
   return '<div class="kaart"><h3 class="kaartkop">Uitlegfilmpjes</h3><p class="klein" style="margin:0 0 10px">Korte filmpjes die laten zien hoe je de kaart onthoudt.</p><div class="filmrij">' +
-    FILMS.lijst.map(f => '<button class="filmtegel" type="button" data-film="' + f.id + '"><img src="' + filmUrl(f, '-poster.jpg') + '" alt="" loading="lazy"><span><b>' + esc(f.titel) + '</b>' + (b[f.id] ? '<small>✓ bekeken</small>' : '') + '</span></button>').join('') + '</div></div>';
+    FILMS.lijst.map(f => '<div class="filmtegel">' + filmVideo(f) + '<span><b>' + esc(f.titel) + '</b>' + (b[f.id] ? '<small>✓ bekeken</small>' : '') + '</span></div>').join('') + '</div></div>';
 }
 function filmKaartVullen() { const el = document.getElementById('filmKaart'); if (el) el.innerHTML = filmKaartHtml(); }
