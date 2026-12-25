@@ -219,7 +219,7 @@ RICHTING = {
     'westen': (['Noord-Holland', 'Zuid-Holland'], 'Links op de kaart is het westen. Daar liggen Noord-Holland en Zuid-Holland.'),
 }
 for r, (provs, tip) in RICHTING.items():
-    poly_item('eerste:' + r, r, 'gebied', unary_union([prov_geom[p] for p in provs]), tip=tip, lw='het', alt=['het ' + r, r[:-2], r[0].upper()])   # noorden: ook 'noord' en 'N' (controle 16, 25-12)
+    poly_item('eerste:' + r, r, 'gebied', unary_union([prov_geom[p] for p in provs]), tip=tip, lw='het', alt=['het ' + r], kort=[r[:-2], r[0].upper()])   # noorden: ook 'noord' en 'N' goed (controle 16, 25-12); kort telt alleen bij deze vraag, nooit als twijfel bij een andere plek
 
 
 def geoms(ids):

@@ -143,12 +143,14 @@ function keur(inv, it, g) {
 }
 function keurNaam(inv, it, g) {
   const x = norm(zonderHaakjes(inv)); if (!x) return 'leeg';
-  const namen = [it.n].concat(it.alt || []); const opties = namen.map(norm).concat(namen.map(n => norm(zonderHaakjes(n))));
+  const namen = [it.n].concat(it.alt || [], it.kort || []); const opties = namen.map(norm).concat(namen.map(n => norm(zonderHaakjes(n))));
   if (opties.indexOf(x) >= 0) return 'goed';
   // Mijn eerste kaart (groep 4): bij een windrichting vergelijken we alleen met de andere windrichtingen. "Wees" is dan
   // een tikfout voor west(en), geen twijfel met Weesp of Weert die in deze vraag niet bedoeld kunnen zijn (controle 16, 25-12).
-  const mee = o => !/^eerste:/.test(it.id || '') || (/^eerste:/.test(o.id || '') && o.c === it.c);
-  if (g && g.items) for (const k in g.items) { const o = g.items[k]; if (o !== it && mee(o) && o.n !== it.n && norm(zonderHaakjes(o.n)) === x) return 'fout'; }
+  // De korte vormen (it.kort: noord, N) tellen alleen bij de eigen vraag, nooit als twijfel bij een andere plek: plaatsvragen werken als vroeger.
+  // Typt het kind precies de naam van een andere plek (Weesp bij westen), dan is dat altijd fout.
+  const eerste = o => /^eerste:/.test(o.id || ''), mee = o => !eerste(it) || (eerste(o) && o.c === it.c);
+  if (g && g.items) for (const k in g.items) { const o = g.items[k]; if (o !== it && o.n !== it.n && norm(zonderHaakjes(o.n)) === x) return 'fout'; }
   let best = Infinity; for (const n of namen) { const d = naamAfstand(x, n); if (d <= spelRuimte(n) && d < best) best = d; }
   if (best === Infinity) return 'fout';
   // lijkt het net zo veel op een andere plek? Dan weten we niet welke het kind bedoelt. (Zelfde naam maar ander soort plek, zoals Luxemburg en Luxemburg (België), telt niet mee.)
