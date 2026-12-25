@@ -22,7 +22,7 @@ function startSpel(g, set, m) {
   EIGEN = !!set.eigen;
   const ids = set.items.slice();
   const titel = { waarom: set.vraagsoort === 'kaart' ? 'Kaart lezen' : 'Waarom ligt het daar?', zet: 'Zet de plek op de kaart', oef: 'Slim oefenen', ont: 'Ontdekken', aan: 'Aanwijzen', ben: 'Benoemen', schr: 'Schrijven', puz: 'Kaartpuzzel', race: 'Snelheidsrace' }[m];
-  R = { g, set, m, i: 0, res: [], pt: 0, fout: [], start: Date.now() };
+  R = { g, set, m, i: 0, res: [], pt: 0, fout: [], start: Date.now(), mcRij: startSpel.mcRij || 0 }; startSpel.mcRij = 0;   // mcRij: Slimme Start gaat door, nooit 3x meerkeuze over de rondegrens
   spelScherm(g, set, titel); kleurNu();
   if (m === 'waarom') { R.qs = schud(set.waarom.map(w => w.id)).filter(id => g.items[id]); return volgende(); }
   if (m === 'ont') return ontdekken();
@@ -32,7 +32,7 @@ function startSpel(g, set, m) {
   volgende();
 }
 function volgende() {
-  if (R.i >= R.qs.length) return rondeEinde();
+  if (R.i >= R.qs.length || (R.m === 'oef' && typeof opnSlimVoorbij === 'function' && opnSlimVoorbij(R))) return rondeEinde();   // Slimme Start: tijd om, stop na de vraag van nu
   const id = R.qs[R.i]; R.id = id; R.vorm = R.m === 'oef' ? vorm(id) : R.m === 'start' ? (R.i % 3 === 2 ? 'aan' : 'ben') : R.m;   // instaptoets: nooit drie keer meerkeuze, elke derde vraag aanwijzen op de kaart
   if (R.m === 'oef' && R.vorm === 'schr' && leesSteun() && Math.random() < 0.5) R.vorm = 'aan';   // dyslexiemodus: minder typen
   R.kop = R.m === 'oef' && R.vorm !== 'ben' && !/^nl-0/.test(R.set.id) && stap(id) >= 2 && Math.random() < 0.35 ? kopVorm(id) : null;   // koppelvraag: land en hoofdstad, plaats en provincie
@@ -244,6 +244,7 @@ function rondeEinde() {
     (fout.length ? '<p class="klein" style="margin:12px 0 6px">Nog even oefenen:</p><div class="lijst">' + fout.map(i => '<span>' + esc(knopNaam(R.g.items[i])) + '</span>').join('') + '</div>' : '') +
     '<div class="rij" style="margin-top:14px"><button class="knop" id="nog">Nog een ronde</button><button class="knop zacht" id="kies">Ander spel</button></div></div>';
   $('#nog').onclick = () => startSpel(R.g, R.set, R.m); $('#kies').onclick = () => terugNaarSet(R.g, R.set);
+  if (typeof opnSlimNaRonde === 'function') opnSlimNaRonde($('#pv .kaart'), R);   // Slimme Start: blok van 10 minuten loopt nog (opnapp.js)
   zeg(pct >= 80 ? 'Super gedaan!' : 'Goed geoefend!'); sterFeest();
 }
 // ---------- instaptoets: wat ken je al? ----------
