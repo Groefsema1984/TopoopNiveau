@@ -103,4 +103,8 @@ ok(T.spelTip('Nederlant', 'Nederland') === 'Nederlan<mark class="spelfout">d</ma
   ok(T.ovAfgerond({ id: 'o3', datum: '2026-10-01' }, '2026-12-10'), 'na twee maanden vanzelf afgerond');
   ok(T.ovHerhaalBeurt({ id: 'o4', datum: '' }, '2026-12-10') === null && !T.ovAfgerond({ id: 'o4', datum: '' }), 'zonder datum blijft alles zoals het was');
 }
+// windrichting (Mijn eerste kaart): kort en afgekort telt goed, een andere richting niet (controle 16, 25-12)
+{ const no = { n: 'noorden', lw: 'het', alt: ['het noorden', 'noord', 'N'] }, oo = { n: 'oosten', lw: 'het', alt: ['het oosten', 'oost', 'O'] }, g = { items: { 'eerste:noorden': no, 'eerste:oosten': oo } };
+  for (const x of ['noorden', 'noord', 'N', 'n', 'het noorden']) ok(T.keur(x, no, g) === 'goed', 'windrichting ' + x + ' telt goed');
+  for (const x of ['O', 'oost', 'Z', 'W']) ok(T.keur(x, no, g) !== 'goed', 'andere windrichting ' + x + ' telt niet goed'); }
 console.log(n + ' controles geslaagd');
