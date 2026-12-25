@@ -6,16 +6,17 @@ Welke plekken en vragen in welke groep. De groep is een richtlijn in een gangbar
 
 ## Kerndoelen
 
-Topografie hoort bij het leergebied mens en maatschappij (aardrijkskunde). Bron: https://www.eerstekamer.nl/nonav/overig/20251121/kerndoelen_en_toelichting_mens_en_2/document (conceptkerndoelen, versie 2025). Per set. Groep 4-8: po-kerndoel 26 (A wereldbeeld, B de aarde als leefomgeving). Brugklas: onderbouw-vo-kerndoel 25 (A, B). Topografie heeft geen referentieniveaus.
+Topografie hoort bij het leergebied mens en maatschappij (aardrijkskunde). Bron: https://www.eerstekamer.nl/nonav/overig/20251121/kerndoelen_en_toelichting_mens_en_2/document (conceptkerndoelen, versie 2025). Per set. Groep 4-8: po-kerndoel 26 (A wereldbeeld, B de aarde als leefomgeving). Brugklas: onderbouw-vo-kerndoel 25 (A, B). Mijn schoolomgeving (nl-4-omgeving-*): ook po 25C; ook bruikbaar als herhaling in de brugklas (geen vo-dekking). Topografie heeft geen referentieniveaus.
 
 - **PO-26A**: Wereldbeeld: plekken, landen, werelddelen en landschappen op de kaart
 - **PO-26B**: De aarde als leefomgeving: hoe mens en natuur elkaar beïnvloeden
 - **VO-25A**: Wereldbeeld: ruimtelijke patronen herkennen met kaarten en plaatsnamen
 - **VO-25B**: De aarde als leefomgeving: water, bodem, klimaat en grondstoffen
+- **PO-25C**: De eigen schoolomgeving verkennen vanuit meerdere invalshoeken
 
 ## Onderdelen
 
-In totaal 1228 plekken om te oefenen, 97 onderdelen en 199 vragen bij "Waarom ligt het daar?" en "Kaart lezen".
+In totaal 1228 plekken om te oefenen, 109 onderdelen en 319 vragen bij "Waarom ligt het daar?" en "Kaart lezen".
 
 | Gebied | Onderdeel | Omvang | Richtlijn | Kerndoel |
 |---|---|---|---|---|
@@ -36,17 +37,29 @@ In totaal 1228 plekken om te oefenen, 97 onderdelen en 199 vragen bij "Waarom li
 | Nederland | Basistopo groep 8: Thematische kaarten | 13 vragen | groep 7-8 | PO-26A, PO-26B |
 | Nederland | Basistopo groep 8: Het Koninkrijk der Nederlanden (Aruba, Curaçao, Sint Maarten, Bonaire, Sint Eustatius, Saba) | 6 plekken | groep 6-8 | PO-26A |
 | Nederland | Plaatsen per provincie: Noord-Holland | 24 plekken | groep 7-8 | PO-26A |
+| Nederland | Plaatsen per provincie: Noord-Holland: landschap, wonen en werken | 10 vragen | groep 7-8 | PO-26A, PO-26B, PO-25C |
 | Nederland | Plaatsen per provincie: Zuid-Holland | 23 plekken | groep 7-8 | PO-26A |
+| Nederland | Plaatsen per provincie: Zuid-Holland: landschap, wonen en werken | 10 vragen | groep 7-8 | PO-26A, PO-26B, PO-25C |
 | Nederland | Plaatsen per provincie: Utrecht | 19 plekken | groep 7-8 | PO-26A |
+| Nederland | Plaatsen per provincie: Utrecht: landschap, wonen en werken | 10 vragen | groep 7-8 | PO-26A, PO-26B, PO-25C |
 | Nederland | Plaatsen per provincie: Zeeland | 16 plekken | groep 7-8 | PO-26A |
+| Nederland | Plaatsen per provincie: Zeeland: landschap, wonen en werken | 10 vragen | groep 7-8 | PO-26A, PO-26B, PO-25C |
 | Nederland | Plaatsen per provincie: Noord-Brabant | 22 plekken | groep 7-8 | PO-26A |
+| Nederland | Plaatsen per provincie: Noord-Brabant: landschap, wonen en werken | 10 vragen | groep 7-8 | PO-26A, PO-26B, PO-25C |
 | Nederland | Plaatsen per provincie: Limburg | 16 plekken | groep 7-8 | PO-26A |
+| Nederland | Plaatsen per provincie: Limburg: landschap, wonen en werken | 10 vragen | groep 7-8 | PO-26A, PO-26B, PO-25C |
 | Nederland | Plaatsen per provincie: Gelderland | 20 plekken | groep 7-8 | PO-26A |
+| Nederland | Plaatsen per provincie: Gelderland: landschap, wonen en werken | 10 vragen | groep 7-8 | PO-26A, PO-26B, PO-25C |
 | Nederland | Plaatsen per provincie: Overijssel | 16 plekken | groep 7-8 | PO-26A |
+| Nederland | Plaatsen per provincie: Overijssel: landschap, wonen en werken | 10 vragen | groep 7-8 | PO-26A, PO-26B, PO-25C |
 | Nederland | Plaatsen per provincie: Flevoland | 8 plekken | groep 7-8 | PO-26A |
+| Nederland | Plaatsen per provincie: Flevoland: landschap, wonen en werken | 10 vragen | groep 7-8 | PO-26A, PO-26B, PO-25C |
 | Nederland | Plaatsen per provincie: Drenthe | 12 plekken | groep 7-8 | PO-26A |
+| Nederland | Plaatsen per provincie: Drenthe: landschap, wonen en werken | 10 vragen | groep 7-8 | PO-26A, PO-26B, PO-25C |
 | Nederland | Plaatsen per provincie: Friesland | 16 plekken | groep 7-8 | PO-26A |
+| Nederland | Plaatsen per provincie: Friesland: landschap, wonen en werken | 10 vragen | groep 7-8 | PO-26A, PO-26B, PO-25C |
 | Nederland | Plaatsen per provincie: Groningen | 14 plekken | groep 7-8 | PO-26A |
+| Nederland | Plaatsen per provincie: Groningen: landschap, wonen en werken | 10 vragen | groep 7-8 | PO-26A, PO-26B, PO-25C |
 | Nederland | Plaatsen per provincie: Waarom is het zo? | 10 vragen | groep 7-8 | PO-26A, PO-26B |
 | Europa | Landen: Nederland en de buren | 7 plekken | groep 7 | PO-26A |
 | Europa | Landen: West-Europa | 8 plekken | groep 7 | PO-26A |

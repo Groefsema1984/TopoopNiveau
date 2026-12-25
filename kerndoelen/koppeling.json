@@ -2,7 +2,7 @@
  "versie": "2025",
  "vak": "mens en maatschappij (aardrijkskunde, topografie)",
  "bron": "https://www.eerstekamer.nl/nonav/overig/20251121/kerndoelen_en_toelichting_mens_en_2/document",
- "toelichting": "Per set. Groep 4-8: po-kerndoel 26 (A wereldbeeld, B de aarde als leefomgeving). Brugklas: onderbouw-vo-kerndoel 25 (A, B). Topografie heeft geen referentieniveaus.",
+ "toelichting": "Per set. Groep 4-8: po-kerndoel 26 (A wereldbeeld, B de aarde als leefomgeving). Brugklas: onderbouw-vo-kerndoel 25 (A, B). Mijn schoolomgeving (nl-4-omgeving-*): ook po 25C; ook bruikbaar als herhaling in de brugklas (geen vo-dekking). Topografie heeft geen referentieniveaus.",
  "leerdoelen": {
   "nl-0a": {
    "kd": [
@@ -145,6 +145,16 @@
    "groep": "groep 7-8",
    "naam": "Nederland: Noord-Holland"
   },
+  "nl-4-omgeving-noord-holland": {
+   "kd": [
+    "PO-26A",
+    "PO-26B",
+    "PO-25C"
+   ],
+   "ref": "",
+   "groep": "groep 7-8",
+   "naam": "Nederland: Noord-Holland: landschap, wonen en werken"
+  },
   "nl-4-zuid-holland": {
    "kd": [
     "PO-26A"
@@ -152,6 +162,16 @@
    "ref": "",
    "groep": "groep 7-8",
    "naam": "Nederland: Zuid-Holland"
+  },
+  "nl-4-omgeving-zuid-holland": {
+   "kd": [
+    "PO-26A",
+    "PO-26B",
+    "PO-25C"
+   ],
+   "ref": "",
+   "groep": "groep 7-8",
+   "naam": "Nederland: Zuid-Holland: landschap, wonen en werken"
   },
   "nl-4-utrecht": {
    "kd": [
@@ -161,6 +181,16 @@
    "groep": "groep 7-8",
    "naam": "Nederland: Utrecht"
   },
+  "nl-4-omgeving-utrecht": {
+   "kd": [
+    "PO-26A",
+    "PO-26B",
+    "PO-25C"
+   ],
+   "ref": "",
+   "groep": "groep 7-8",
+   "naam": "Nederland: Utrecht: landschap, wonen en werken"
+  },
   "nl-4-zeeland": {
    "kd": [
     "PO-26A"
@@ -168,6 +198,16 @@
    "ref": "",
    "groep": "groep 7-8",
    "naam": "Nederland: Zeeland"
+  },
+  "nl-4-omgeving-zeeland": {
+   "kd": [
+    "PO-26A",
+    "PO-26B",
+    "PO-25C"
+   ],
+   "ref": "",
+   "groep": "groep 7-8",
+   "naam": "Nederland: Zeeland: landschap, wonen en werken"
   },
   "nl-4-noord-brabant": {
    "kd": [
@@ -177,6 +217,16 @@
    "groep": "groep 7-8",
    "naam": "Nederland: Noord-Brabant"
   },
+  "nl-4-omgeving-noord-brabant": {
+   "kd": [
+    "PO-26A",
+    "PO-26B",
+    "PO-25C"
+   ],
+   "ref": "",
+   "groep": "groep 7-8",
+   "naam": "Nederland: Noord-Brabant: landschap, wonen en werken"
+  },
   "nl-4-limburg": {
    "kd": [
     "PO-26A"
@@ -184,6 +234,16 @@
    "ref": "",
    "groep": "groep 7-8",
    "naam": "Nederland: Limburg"
+  },
+  "nl-4-omgeving-limburg": {
+   "kd": [
+    "PO-26A",
+    "PO-26B",
+    "PO-25C"
+   ],
+   "ref": "",
+   "groep": "groep 7-8",
+   "naam": "Nederland: Limburg: landschap, wonen en werken"
   },
   "nl-4-gelderland": {
    "kd": [
@@ -193,6 +253,16 @@
    "groep": "groep 7-8",
    "naam": "Nederland: Gelderland"
   },
+  "nl-4-omgeving-gelderland": {
+   "kd": [
+    "PO-26A",
+    "PO-26B",
+    "PO-25C"
+   ],
+   "ref": "",
+   "groep": "groep 7-8",
+   "naam": "Nederland: Gelderland: landschap, wonen en werken"
+  },
   "nl-4-overijssel": {
    "kd": [
     "PO-26A"
@@ -200,6 +270,16 @@
    "ref": "",
    "groep": "groep 7-8",
    "naam": "Nederland: Overijssel"
+  },
+  "nl-4-omgeving-overijssel": {
+   "kd": [
+    "PO-26A",
+    "PO-26B",
+    "PO-25C"
+   ],
+   "ref": "",
+   "groep": "groep 7-8",
+   "naam": "Nederland: Overijssel: landschap, wonen en werken"
   },
   "nl-4-flevoland": {
    "kd": [
@@ -209,6 +289,16 @@
    "groep": "groep 7-8",
    "naam": "Nederland: Flevoland"
   },
+  "nl-4-omgeving-flevoland": {
+   "kd": [
+    "PO-26A",
+    "PO-26B",
+    "PO-25C"
+   ],
+   "ref": "",
+   "groep": "groep 7-8",
+   "naam": "Nederland: Flevoland: landschap, wonen en werken"
+  },
   "nl-4-drenthe": {
    "kd": [
     "PO-26A"
@@ -216,6 +306,16 @@
    "ref": "",
    "groep": "groep 7-8",
    "naam": "Nederland: Drenthe"
+  },
+  "nl-4-omgeving-drenthe": {
+   "kd": [
+    "PO-26A",
+    "PO-26B",
+    "PO-25C"
+   ],
+   "ref": "",
+   "groep": "groep 7-8",
+   "naam": "Nederland: Drenthe: landschap, wonen en werken"
   },
   "nl-4-friesland": {
    "kd": [
@@ -225,6 +325,16 @@
    "groep": "groep 7-8",
    "naam": "Nederland: Friesland"
   },
+  "nl-4-omgeving-friesland": {
+   "kd": [
+    "PO-26A",
+    "PO-26B",
+    "PO-25C"
+   ],
+   "ref": "",
+   "groep": "groep 7-8",
+   "naam": "Nederland: Friesland: landschap, wonen en werken"
+  },
   "nl-4-groningen": {
    "kd": [
     "PO-26A"
@@ -232,6 +342,16 @@
    "ref": "",
    "groep": "groep 7-8",
    "naam": "Nederland: Groningen"
+  },
+  "nl-4-omgeving-groningen": {
+   "kd": [
+    "PO-26A",
+    "PO-26B",
+    "PO-25C"
+   ],
+   "ref": "",
+   "groep": "groep 7-8",
+   "naam": "Nederland: Groningen: landschap, wonen en werken"
   },
   "nl-4-waarom": {
    "kd": [
@@ -802,6 +922,7 @@
   "PO-26A": "Wereldbeeld: plekken, landen, werelddelen en landschappen op de kaart",
   "PO-26B": "De aarde als leefomgeving: hoe mens en natuur elkaar beïnvloeden",
   "VO-25A": "Wereldbeeld: ruimtelijke patronen herkennen met kaarten en plaatsnamen",
-  "VO-25B": "De aarde als leefomgeving: water, bodem, klimaat en grondstoffen"
+  "VO-25B": "De aarde als leefomgeving: water, bodem, klimaat en grondstoffen",
+  "PO-25C": "De eigen schoolomgeving verkennen vanuit meerdere invalshoeken"
  }
 }

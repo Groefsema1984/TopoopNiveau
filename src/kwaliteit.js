@@ -38,7 +38,7 @@ function meldOpen() {
 function meldStuur() {
   const v = $('#meldVak'); if (!v || !R) return; const r = document.querySelector('input[name="meldReden"]:checked'); if (!r) return;
   const it = R.g.items[R.id], plek = R.g.id + '/' + R.id;
-  meldVerstuur({ t: 'melding', vc: meldCode(R.g, R.id), sj: plek + '|' + R.vorm, ld: plek, vorm: R.vorm, niv: R.set.id || '', reden: r ? r.value : 'antwoord',
+  meldVerstuur({ t: 'melding', vc: meldCode(R.g, R.id), sj: plek + '|' + R.vorm, ld: plek, vorm: R.vorm, niv: (R.set.id ? bewaarId(R.set) : ''), reden: r ? r.value : 'antwoord',
     vraag: (MELD_VRAAG[R.vorm] || '{n}').replace('{n}', it.n).slice(0, 400), opties: (R.opts || []).map(x => R.g.items[x].n).join(' | ').slice(0, 400), juist: it.n });
   v.innerHTML = '<p class="klein zacht" style="margin:0">Dank je! We kijken deze vraag na.</p>';
 }
