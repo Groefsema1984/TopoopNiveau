@@ -1,4 +1,4 @@
-const BOUW = '3d11cb787a';
+const BOUW = 'e5af684161';
 // ===== Op Niveau-app (App Store en Google Play) · © 2026 Op Niveau =====
 // De winkel-app zet "OpNiveauApp" in de user-agent. Dan: geen uitleg over het beginscherm, geen betaalknoppen (inStoreApp),
 // een knop terug naar alle vakken, en na het koppelen terug naar op-niveau.nl (zo koppelt één link alle vakken achter elkaar).
@@ -197,6 +197,13 @@ function opnSlimBalk() {
 // vak verder (OPN_VAK.verder: na het herhalen nieuwe stof, bij voorkeur in hetzelfde onderdeel). Er komt dus geen herhaling
 // van steeds dezelfde twee of drie vragen. Is de tijd om, dan wijst één grote knop naar deel 2 of terug naar alle vakken.
 // el: de kaart met de uitslag van de ronde; vorig: de ronde die net klaar is (alleen om het onderdeel te kiezen).
+// Tijd om tijdens een ronde die binnen de Slimme Start begon: de ronde stopt na de vraag van nu (keuring 16 SB2).
+// Een ronde die pas na de tijd begint (bijvoorbeeld Nog een ronde) loopt gewoon door.
+function opnSlimVoorbij(ses) {
+  const t = opnSlimTot(); if (!t || !ses) return false;
+  if (ses.slimTot == null) ses.slimTot = Date.now() < t ? t : 0;
+  return !!ses.slimTot && Date.now() >= ses.slimTot;
+}
 function opnSlimNaRonde(el, vorig) {
   try {
     const tot = opnSlimTot(); if (!tot || !el || typeof OPN_VAK === 'undefined' || typeof document === 'undefined') return false;
@@ -218,6 +225,12 @@ function opnSlimNaRonde(el, vorig) {
       b.onclick = () => { try { ['opn-slim-tot', 'opn-slim-deel', 'opn-slim-volgend'].forEach(k => sessionStorage.removeItem(k)); } catch (e) { } };
     } else return false;
     knop.appendChild(p); knop.appendChild(b);
+    if (rest > 0) {   // stoppen mag altijd; dan begint de Slimme Start de volgende keer opnieuw
+      const st = document.createElement('button'); st.type = 'button'; st.textContent = 'Stoppen';
+      st.style.cssText = 'display:block;margin:10px auto 0;background:none;border:0;color:#0C1D48;font:600 15px/1.2 system-ui,sans-serif;text-decoration:underline;cursor:pointer;min-height:40px;padding:6px 12px';
+      st.onclick = () => { try { ['opn-slim-tot', 'opn-slim-deel', 'opn-slim-volgend', 'opn-slim-start'].forEach(k => sessionStorage.removeItem(k)); } catch (e) { } location.href = opnStartUrl(); };
+      knop.appendChild(st);
+    }
     el.insertBefore(knop, el.firstChild);
     // tijdens het blok geen andere wegen uit de uitslag: de andere knoppen onderaan verdwijnen (stoppen mag, maar dan begint het blok opnieuw)
     if (rest > 0) el.querySelectorAll('.voet button, .voet a, .rij button, .rij a').forEach(x => { if (!knop.contains(x)) x.style.display = 'none'; });
@@ -1359,7 +1372,7 @@ function startSpel(g, set, m) {
   EIGEN = !!set.eigen;
   const ids = set.items.slice();
   const titel = { waarom: set.vraagsoort === 'kaart' ? 'Kaart lezen' : 'Waarom ligt het daar?', zet: 'Zet de plek op de kaart', oef: 'Slim oefenen', ont: 'Ontdekken', aan: 'Aanwijzen', ben: 'Benoemen', schr: 'Schrijven', puz: 'Kaartpuzzel', race: 'Snelheidsrace' }[m];
-  R = { g, set, m, i: 0, res: [], pt: 0, fout: [], start: Date.now() };
+  R = { g, set, m, i: 0, res: [], pt: 0, fout: [], start: Date.now(), mcRij: startSpel.mcRij || 0 }; startSpel.mcRij = 0;   // mcRij: Slimme Start gaat door, nooit 3x meerkeuze over de rondegrens
   spelScherm(g, set, titel); kleurNu();
   if (m === 'waarom') { R.qs = schud(set.waarom.map(w => w.id)).filter(id => g.items[id]); return volgende(); }
   if (m === 'ont') return ontdekken();
@@ -1369,7 +1382,7 @@ function startSpel(g, set, m) {
   volgende();
 }
 function volgende() {
-  if (R.i >= R.qs.length) return rondeEinde();
+  if (R.i >= R.qs.length || (R.m === 'oef' && typeof opnSlimVoorbij === 'function' && opnSlimVoorbij(R))) return rondeEinde();   // Slimme Start: tijd om, stop na de vraag van nu
   const id = R.qs[R.i]; R.id = id; R.vorm = R.m === 'oef' ? vorm(id) : R.m === 'start' ? (R.i % 3 === 2 ? 'aan' : 'ben') : R.m;   // instaptoets: nooit drie keer meerkeuze, elke derde vraag aanwijzen op de kaart
   if (R.m === 'oef' && R.vorm === 'schr' && leesSteun() && Math.random() < 0.5) R.vorm = 'aan';   // dyslexiemodus: minder typen
   R.kop = R.m === 'oef' && R.vorm !== 'ben' && !/^nl-0/.test(R.set.id) && stap(id) >= 2 && Math.random() < 0.35 ? kopVorm(id) : null;   // koppelvraag: land en hoofdstad, plaats en provincie
@@ -2790,7 +2803,7 @@ const OPN_VAK = {
   herhaal() { const x = this.dueSets()[0]; if (x) startSpel(x.g, Object.assign({}, x.s, { items: x.due }), 'oef'); else this.slim(); },
   // Slimme Start: de ronde is klaar, maar het blok van 10 minuten loopt nog (opnapp.js opnSlimNaRonde): verder in hetzelfde
   // gebied met de aanbevolen set (nieuwe plekken), zodat het geen herhaling van dezelfde plekken wordt
-  verder(r) { const g = r && r.g, s = g && !S.dicht[g.id] && aanbevolen(g); if (s) startSpel(g, s, 'oef'); else this.slim(); },
+  verder(r) { const g = r && r.g, s = g && !S.dicht[g.id] && aanbevolen(g); startSpel.mcRij = (r && r.mcRij) || 0; if (s) startSpel(g, s, 'oef'); else this.slim(); },
   slim() {
     for (const G of GEBIEDEN) { const g = DATA[G.id]; if (!g || S.dicht[G.id]) continue; const s = aanbevolen(g); if (s) { startSpel(g, s, 'oef'); return; } }
   },

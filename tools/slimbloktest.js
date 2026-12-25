@@ -18,8 +18,12 @@ let fouten=0; const ok=(c,t)=>{ console.log((c?'✓ ':'✗ ')+t); if(!c) fouten+
   let r=await ronde();
   ok(r.knop&&/Verder oefenen/.test(r.tekst),'ronde klaar, tijd over: knop "Verder oefenen"');
   ok(r.anders===0,'tijdens het blok geen "Nog een ronde" of "Ander spel"');
+  ok(await p.evaluate(()=>{ const b=[...document.querySelectorAll('#opnSlimVerder button')].find(x=>x.textContent==='Stoppen'); return !!b&&!!b.offsetParent }),'kleine knop Stoppen staat erbij');
+  await p.evaluate(()=>{ R.mcRij=2 });
   await p.evaluate(()=>document.querySelector('#opnSlimVerder button').click()); await p.waitForTimeout(300);
+  ok(await p.evaluate(()=>R.mcRij!==3&&R.vorm!=='ben'||R.kop),'na twee keer meerkeuze in de vorige ronde is de eerste vraag geen meerkeuze');
   ok(await p.evaluate(()=>!!R&&R.i===0&&!document.getElementById('opnSlimVerder')),'verder: een nieuwe ronde in hetzelfde gebied');
+  ok(await p.evaluate(()=>{ R.slimTot=Date.now()-1; R.i++; volgende(); const z=!!document.getElementById('opnSlimVerder'); startSpel(R.g,R.set,'oef'); return z; }),'tijd om midden in een ronde: de ronde stopt na de vraag van nu');
   await p.evaluate(()=>sessionStorage.setItem('opn-slim-tot',String(Date.now()-1000)));
   r=await ronde();
   ok(r.knop&&/deel 2: Rekenen/.test(r.tekst)&&/verder=1/.test(r.href),'tijd om: grote knop door naar deel 2');

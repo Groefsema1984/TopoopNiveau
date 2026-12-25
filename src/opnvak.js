@@ -29,7 +29,7 @@ const OPN_VAK = {
   herhaal() { const x = this.dueSets()[0]; if (x) startSpel(x.g, Object.assign({}, x.s, { items: x.due }), 'oef'); else this.slim(); },
   // Slimme Start: de ronde is klaar, maar het blok van 10 minuten loopt nog (opnapp.js opnSlimNaRonde): verder in hetzelfde
   // gebied met de aanbevolen set (nieuwe plekken), zodat het geen herhaling van dezelfde plekken wordt
-  verder(r) { const g = r && r.g, s = g && !S.dicht[g.id] && aanbevolen(g); if (s) startSpel(g, s, 'oef'); else this.slim(); },
+  verder(r) { const g = r && r.g, s = g && !S.dicht[g.id] && aanbevolen(g); startSpel.mcRij = (r && r.mcRij) || 0; if (s) startSpel(g, s, 'oef'); else this.slim(); },
   slim() {
     for (const G of GEBIEDEN) { const g = DATA[G.id]; if (!g || S.dicht[G.id]) continue; const s = aanbevolen(g); if (s) { startSpel(g, s, 'oef'); return; } }
   },
