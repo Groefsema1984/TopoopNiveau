@@ -1,4 +1,4 @@
-const BOUW = '5a3d6eaa97';
+const BOUW = '6916de92e0';
 // ===== Op Niveau-app (App Store en Google Play) · © 2026 Op Niveau =====
 // De winkel-app zet "OpNiveauApp" in de user-agent. Dan: geen uitleg over het beginscherm, geen betaalknoppen (inStoreApp),
 // een knop terug naar alle vakken, en na het koppelen terug naar op-niveau.nl (zo koppelt één link alle vakken achter elkaar).
@@ -748,13 +748,18 @@ function keur(inv, it, g) {
 }
 function keurNaam(inv, it, g) {
   const x = norm(zonderHaakjes(inv)); if (!x) return 'leeg';
-  const namen = [it.n].concat(it.alt || []); const opties = namen.map(norm).concat(namen.map(n => norm(zonderHaakjes(n))));
+  const namen = [it.n].concat(it.alt || [], it.kort || []); const opties = namen.map(norm).concat(namen.map(n => norm(zonderHaakjes(n))));
   if (opties.indexOf(x) >= 0) return 'goed';
+  // Mijn eerste kaart (groep 4): bij een windrichting vergelijken we alleen met de andere windrichtingen. "Wees" is dan
+  // een tikfout voor west(en), geen twijfel met Weesp of Weert die in deze vraag niet bedoeld kunnen zijn (controle 16, 25-12).
+  // De korte vormen (it.kort: noord, N) tellen alleen bij de eigen vraag, nooit als twijfel bij een andere plek: plaatsvragen werken als vroeger.
+  // Typt het kind precies de naam van een andere plek (Weesp bij westen), dan is dat altijd fout.
+  const eerste = o => /^eerste:/.test(o.id || ''), mee = o => !eerste(it) || (eerste(o) && o.c === it.c);
   if (g && g.items) for (const k in g.items) { const o = g.items[k]; if (o !== it && o.n !== it.n && norm(zonderHaakjes(o.n)) === x) return 'fout'; }
   let best = Infinity; for (const n of namen) { const d = naamAfstand(x, n); if (d <= spelRuimte(n) && d < best) best = d; }
   if (best === Infinity) return 'fout';
   // lijkt het net zo veel op een andere plek? Dan weten we niet welke het kind bedoelt. (Zelfde naam maar ander soort plek, zoals Luxemburg en Luxemburg (België), telt niet mee.)
-  if (g && g.items) for (const k in g.items) { const o = g.items[k]; if (o === it || o.n === it.n || namen.indexOf(o.n) >= 0 || opties.indexOf(norm(zonderHaakjes(o.n))) >= 0) continue; for (const n of [o.n].concat(o.alt || [])) if (namen.indexOf(n) < 0 && naamAfstand(x, n) <= best) return 'fout'; }
+  if (g && g.items) for (const k in g.items) { const o = g.items[k]; if (o === it || !mee(o) || o.n === it.n || namen.indexOf(o.n) >= 0 || opties.indexOf(norm(zonderHaakjes(o.n))) >= 0) continue; for (const n of [o.n].concat(o.alt || [])) if (namen.indexOf(n) < 0 && naamAfstand(x, n) <= best) return 'fout'; }
   return 'bijna';
 }
 // de schrijfwijze die het meest lijkt op wat het kind typte (bij Kief: Kiev, niet Kyiv)
@@ -1527,6 +1532,7 @@ function vraagAanwijzen(id, opt) {
   zeg(opt.zeg || 'Wijs ' + vraagNaam(it, R.g) + ' aan.');
   KAART.opTik = p => {
     if (R.klaar) return; if (zoomBijDicht(p, id)) return; const raak = KAART.raak(p, R.set.items, id); KAART.tikStip(p);
+    if (R.m === 'start') { R.gegeven = R.gegeven || {}; R.aanwijs = R.aanwijs || {}; R.aanwijs[R.i] = true; R.gegeven[R.i] = raak && R.g.items[raak] ? metLw(R.g.items[raak]) : ''; }   // voor Leer van je fouten
     if (raak === id) { R.klaar = true; KAART.flits(id, true); antwoord(true, ww(it, 'Dat is ', 'Dat zijn ') + esc(metLw(it)) + '.'); }
     else { R.klaar = true; if (raak) KAART.flits(raak, false); KAART.puls(id); antwoord(false, raak ? ww(R.g.items[raak], 'Dat is ', 'Dat zijn ') + esc(metLw(R.g.items[raak])) + '. ' + esc(metLw(it, true)) + ww(it, ' is', ' zijn') + ' oranje gemaakt.' : esc(metLw(it, true)) + ww(it, ' is', ' zijn') + ' oranje gemaakt.'); }
   };
@@ -1719,8 +1725,12 @@ function foutenLijst(jong) {
   if (!fout.length) return '';
   return '<div class="foutenlijst"><h3>Leer van je fouten</h3><p class="klein zacht">' + (jong ? 'Tik op een vraag. Dan zie je het goede antwoord.' : 'Tik op een vraag. Je ziet dan je antwoord, het goede antwoord en waar de plek op de kaart ligt.') + '</p>' +
     fout.map((x, n) => { const it = R.g.items[x.id];
-      return '<details class="fout-open" data-id="' + esc(x.id) + '"><summary><span class="foutnr">' + (n + 1) + '</span>Hoe heet deze plek? <span class="zacht">(' + esc(soortNaam(it)) + ')</span></summary>' +
-        '<p>Jouw antwoord: <b class="fout-jij">' + esc((R.gegeven || {})[x.i] || '–') + '</b></p><p>Goed antwoord: <b class="fout-goed">' + esc(metLw(it, true)) + '</b></p>' +
+      // aanwijsvraag: de vraag zoals het kind hem kreeg, en de plek waar het op tikte
+      const aan = !!(R.aanwijs || {})[x.i], gaf = (R.gegeven || {})[x.i];
+      const vraag = aan ? 'Wijs ' + esc(vraagNaam(it, R.g)) + ' aan.' : 'Hoe heet deze plek?';
+      const jij = aan ? (gaf ? 'Je wees <b class="fout-jij">' + esc(gaf) + '</b> aan.' : 'Je tikte niet op een plek.') : 'Jouw antwoord: <b class="fout-jij">' + esc(gaf || '–') + '</b>';
+      return '<details class="fout-open" data-id="' + esc(x.id) + '"><summary><span class="foutnr">' + (n + 1) + '</span>' + vraag + ' <span class="zacht">(' + esc(soortNaam(it)) + ')</span></summary>' +
+        '<p>' + jij + '</p><p>Goed antwoord: <b class="fout-goed">' + esc(metLw(it, true)) + '</b></p>' +
         (it.tip ? '<p class="klein">' + esc(it.tip) + '</p>' : '') + '<p class="klein zacht">De plek is nu oranje op de kaart.</p></details>'; }).join('') + '</div>';
 }
 function koppelFoutenLijst() {

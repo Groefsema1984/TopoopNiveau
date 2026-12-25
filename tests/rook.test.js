@@ -65,6 +65,21 @@ const POORT = 8799, root = path.join(__dirname, '..');
       assert.equal(await p.evaluate(() => S.start.nl.laag), await p.evaluate(() => DATA.nl.lagen[DATA.nl.lagen.length - 1].nr), 'alles goed: beginnen bij de laatste laag');
       assert.ok(await p.evaluate(() => /Begin bij/.test(document.querySelector('#pv').textContent)));
       await p.evaluate(() => { S.start = {}; bewaar(); }); await p.click('#kies'); await p.waitForTimeout(200);
+      // alles fout: Leer van je fouten toont bij aanwijsvragen de gestelde vraag en de plek waar het kind tikte (controle 16, 25-12)
+      await p.click('#logo'); await p.click('[data-g=nl]'); await p.waitForTimeout(300); await p.click('#starttoets'); await p.waitForTimeout(300);
+      for (let k = 0; k < 3 * lagenNL && await p.evaluate(() => R.m === 'start' && R.i < R.qs.length); k++) {
+        await p.evaluate(k => { const b = [...document.querySelectorAll('[data-o]')].find(x => x.dataset.o !== R.id); if (b) return b.click();
+          const ander = k % 2 ? null : R.set.items.find(x => x !== R.id && R.g.items[x].v !== 'lijn'); const it = ander ? R.g.items[ander] : null;
+          const q = it ? (it.v === 'punt' ? it.p : it.lp) : [-15, -15]; KAART.opTik(q.slice()); if (!R.klaar) KAART.opTik(q.slice()); }, k);
+        await p.waitForTimeout(350);
+      }
+      const fl = await p.$$eval('details.fout-open', l => l.map(d => d.textContent));
+      assert.ok(fl.length >= 3, 'foutenlijst na alles fout');
+      const aanw = fl.filter(t => /^\d+Wijs .+ aan\./.test(t));
+      assert.ok(aanw.length >= 1, 'aanwijsvraag staat als "Wijs ... aan." in de lijst');
+      assert.ok(aanw.every(t => /Je wees .+ aan\.|Je tikte niet op een plek\./.test(t) && !/Jouw antwoord: –/.test(t)), 'aanwijsvraag toont waar het kind tikte');
+      assert.ok(fl.every(t => !/Jouw antwoord: –/.test(t)), 'nergens een leeg antwoord');
+      await p.evaluate(() => { S.start = {}; bewaar(); }); await p.click('#kies'); await p.waitForTimeout(200);
       // "Klopt deze vraag niet?": alleen met koppeling; de melding gaat zonder persoonsgegevens naar de outbox
       assert.ok(!await p.$('#meldOpen'), 'meldknop zonder koppeling hoort er niet te zijn');
       await p.click('#logo'); await p.click('[data-g=nl]'); await p.click('[data-set=nl-1]'); await p.click('[data-spel=ben]'); await p.waitForTimeout(300);
