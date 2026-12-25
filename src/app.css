@@ -505,3 +505,14 @@ body[data-klas="1"] .voetlinks a[href*="prijzen"],body[data-klas="1"] .voetlinks
 .filmtegel{cursor:default}
 .filmtegel .filmvideo{border-radius:0}
 .filmtegel span{padding:8px 10px}
+
+/* Planning, Foutenbank, Oefentoets en de instaptoetskaart (tabs.js) */
+.tabkaart{margin-bottom:18px}
+.instapkaart{margin-bottom:18px;border-left:6px solid var(--paars)}
+.planlijst{list-style:none;padding:0;margin:0 0 12px;display:flex;gap:18px;flex-wrap:wrap}.planlijst b{font:800 22px var(--kop);margin-right:4px}
+.fbnamen{margin:10px 0 0;line-height:1.7}
+.toetslijst{display:flex;flex-direction:column;gap:6px}
+.toetsrij{display:flex;align-items:center;gap:10px;text-align:left;width:100%;padding:10px 12px;border:1px solid var(--lijn);border-radius:10px;background:#fff;cursor:pointer;font:inherit;color:inherit}
+.toetsrij>span:first-child{flex:1;display:flex;flex-direction:column}.toetsrij small{color:var(--zacht)}
+.toetsrij .cijfer{font:800 18px var(--kop);min-width:36px;text-align:right}.toetsrij .stempel{font:800 11px var(--kop);color:var(--goed);border:2px solid var(--goed);border-radius:6px;padding:1px 6px}
+.toetsrest{margin-top:10px}.toetsrest summary{cursor:pointer;font-weight:700;color:var(--acc);padding:6px 0}
