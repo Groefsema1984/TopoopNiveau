@@ -18,6 +18,7 @@ function kopBalk() {
     m.innerHTML = binnen && !(typeof klasModus === 'function' && klasModus()) ? KOP.menu.map(([k, t]) => '<button data-kop="' + k + '"' + (aan === k ? ' class="aan" aria-current="page"' : '') + '>' + t + '</button>').join('') +
       '<button data-kop="docent" class="rechtsaf' + (aan === 'docent' ? ' aan" aria-current="page' : '') + '">Docent</button>' : '';
     const aanKnop = m.querySelector('.aan'); if (aanKnop && m.scrollWidth > m.clientWidth) m.scrollLeft = Math.max(0, aanKnop.offsetLeft - 16);   // telefoon: het gekozen tabje in beeld
+    const meer = () => m.classList.toggle('meer', m.scrollLeft + m.clientWidth < m.scrollWidth - 2); meer(); m.onscroll = meer;   // vervaging rechts tot je helemaal naar rechts bent
     m.querySelectorAll('[data-kop]').forEach(b => b.onclick = () => { if (b.dataset.kop !== 'ouder') OUDER_OPEN = false; if (R && R.klok) clearInterval(R.klok); R = null; go(b.dataset.kop); });
   }
   if (p && S.naam && !KOP.zonder.includes(SCHERM)) {

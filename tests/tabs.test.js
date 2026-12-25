@@ -15,6 +15,10 @@ const POORT = 8789, root = path.join(__dirname, '..');
       await p.goto('http://localhost:' + POORT + '/'); await p.waitForTimeout(500);
       await p.click('[data-wgroep="6"]'); await p.waitForTimeout(400);
       assert.deepEqual(await p.$$eval('#appmenu button', l => l.map(x => x.textContent)), ['Dashboard', 'Niveaus', 'Planning', 'Foutenbank', 'Oefentoets', 'Ouders', 'Account', 'Docent'], 'zelfde balk als de andere vakken');
+      assert.equal(await p.$eval('#appmenu .aan', e => getComputedStyle(e).backgroundColor), 'rgb(242, 140, 40)', 'actieve knop oranje');
+      if (breed < 500) { assert.ok(await p.$eval('#appmenu', e => e.classList.contains('meer')), 'vervaging zolang er tabjes buiten beeld staan');
+        await p.$eval('#appmenu', e => { e.scrollLeft = e.scrollWidth; e.dispatchEvent(new Event('scroll')); }); await p.waitForTimeout(100);
+        assert.ok(!(await p.$eval('#appmenu', e => e.classList.contains('meer'))), 'helemaal rechts: geen vervaging'); }
       // instaptoets: bovenaan het dashboard, met een knop per kaart
       assert.equal(await p.evaluate(() => document.querySelector('#app .wrap').firstElementChild.className), 'kaart instapkaart', 'instaptoets bovenaan het dashboard');
       assert.equal(await p.$$eval('.instapkaart [data-instap]', l => l.length), 3);
@@ -28,6 +32,10 @@ const POORT = 8789, root = path.join(__dirname, '..');
       assert.equal(await p.$$eval('.instapkaart', l => l.length), 0, 'overgeslagen: weg van het dashboard');
       await p.click('[data-kop=niveaus]'); await p.waitForTimeout(200);
       assert.ok(/\(opnieuw\)/.test(await p.$eval('.instapkaart', e => e.textContent)), 'onder Niveaus blijft hij altijd staan');
+      // met een account: geen knop opnieuw voor een gedane kaart, wel "Je niveau past je ouder aan." (afspraak alle vakken)
+      await p.evaluate(() => { S.gezin = { test: 1 }; go('niveaus'); }); await p.waitForTimeout(200);
+      assert.ok(!(await p.$('.instapkaart [data-instap=nl]')) && /Je niveau past je ouder aan/.test(await p.$eval('.instapkaart', e => e.textContent)), 'met account geen opnieuw-knop');
+      await p.evaluate(() => { delete S.gezin; go('niveaus'); }); await p.waitForTimeout(200);
       // lege tabbladen
       await p.click('[data-kop=foutenbank]'); await p.waitForTimeout(200);
       assert.ok(/foutenbank is leeg/.test(await p.$eval('#app', e => e.textContent)));

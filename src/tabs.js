@@ -100,9 +100,14 @@ function instapDashKaart() {
   return '<div class="kaart instapkaart"><span class="eyebrow">Instaptoets · vind je niveau</span><h2 style="font-size:22px;margin:4px 0 6px">Wat ken je al?</h2><p style="margin:0 0 12px">Een paar korte vragen per kaart. Dan weet je waar je kunt beginnen.</p><div class="rij" style="flex-wrap:wrap;gap:10px">' +
     open.map(({ G, g }) => '<button class="knop" data-instap="' + g.id + '">' + G.naam + '</button>').join('') + '<button class="terug" id="instapOver">Sla over</button></div></div>';
 }
+// Afspraak alle vakken (25-12): met een account geen knop "opnieuw" voor een gedane instaptoets, maar "Je niveau past je ouder aan."
 function instapNiveauKaart() {
-  return '<div class="kaart instapkaart"><span class="eyebrow">Instaptoets</span><h2 style="font-size:22px;margin:4px 0 6px">Doe de instaptoets' + (S.start && Object.keys(S.start).length ? ' (opnieuw)' : '') + '</h2><p style="margin:0 0 12px">Een paar korte vragen per kaart. Weet je iets nog niet, dan stopt hij eerder.</p><div class="rij" style="flex-wrap:wrap;gap:10px">' +
-    openGebieden().map(({ G, g }) => '<button class="knop' + (S.start && S.start[g.id] ? ' zacht' : '') + '" data-instap="' + g.id + '">' + G.naam + (S.start && S.start[g.id] ? ' (gedaan)' : '') + '</button>').join('') + '</div></div>';
+  const acc = !!S.gezin, gedaan = g => !!(S.start && S.start[g.id]), lijst = openGebieden(), knop = lijst.filter(({ g }) => !acc || !gedaan(g));
+  const allesGedaan = !knop.length, ooit = lijst.some(({ g }) => gedaan(g));
+  return '<div class="kaart instapkaart"><span class="eyebrow">Instaptoets</span><h2 style="font-size:22px;margin:4px 0 6px">' + (allesGedaan ? 'Instaptoets gedaan' : 'Doe de instaptoets' + (!acc && ooit ? ' (opnieuw)' : '')) + '</h2>' +
+    (allesGedaan ? '' : '<p style="margin:0 0 12px">Een paar korte vragen per kaart. Weet je iets nog niet, dan stopt hij eerder.</p><div class="rij" style="flex-wrap:wrap;gap:10px">' +
+      knop.map(({ G, g }) => '<button class="knop' + (gedaan(g) ? ' zacht' : '') + '" data-instap="' + g.id + '">' + G.naam + (gedaan(g) ? ' (gedaan)' : '') + '</button>').join('') + '</div>') +
+    (acc && ooit ? '<p class="klein zacht" style="margin:' + (allesGedaan ? '0' : '10px 0 0') + '">Je niveau past je ouder aan.</p>' : '') + '</div>';
 }
 function instapKoppel() {
   document.querySelectorAll('[data-instap]').forEach(b => b.onclick = () => { piep('tik'); startInstap(DATA[b.dataset.instap]); });

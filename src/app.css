@@ -340,7 +340,9 @@ body[data-scherm=voorpagina] .bandhero .vpknoppen .knop.groot{font-size:16px;pad
 .appmenu::-webkit-scrollbar{display:none}
 .appmenu button{border:0;background:none;border-radius:999px;padding:9px 18px;font:700 15px var(--kop);color:#DCE3F5;white-space:nowrap}
 .appmenu button:hover{background:rgba(255,255,255,.08);color:#fff}
-.appmenu button.aan{background:rgba(255,255,255,.16);color:#fff}
+.appmenu button.aan{background:var(--oranje);color:#1B1206}
+/* telefoon: vervaging rechts zolang er nog tabjes buiten beeld staan (afspraak alle vakken 25-12) */
+.appmenu.meer{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
 .appmenu .rechtsaf{margin-left:auto}
 .kopvak{font:700 14px/1.2 var(--kop);color:#C9D2EA;border-left:1px solid rgba(255,255,255,.25);padding-left:12px;margin-left:4px}
 .kopvak:empty{display:none}
