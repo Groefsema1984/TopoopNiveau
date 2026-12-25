@@ -244,6 +244,7 @@ function rondeEinde() {
     (fout.length ? '<p class="klein" style="margin:12px 0 6px">Nog even oefenen:</p><div class="lijst">' + fout.map(i => '<span>' + esc(knopNaam(R.g.items[i])) + '</span>').join('') + '</div>' : '') +
     '<div class="rij" style="margin-top:14px"><button class="knop" id="nog">Nog een ronde</button><button class="knop zacht" id="kies">Ander spel</button></div></div>';
   $('#nog').onclick = () => startSpel(R.g, R.set, R.m); $('#kies').onclick = () => terugNaarSet(R.g, R.set);
+  if (typeof opnSlimNaRonde === 'function') opnSlimNaRonde($('#pv .kaart'), R);   // Slimme Start: blok van 10 minuten loopt nog (opnapp.js)
   zeg(pct >= 80 ? 'Super gedaan!' : 'Goed geoefend!'); sterFeest();
 }
 // ---------- instaptoets: wat ken je al? ----------

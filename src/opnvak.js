@@ -16,7 +16,7 @@ const OPN_VAK = {
     const nivs = Object.keys(per).map(Number).sort((a, b) => a - b);
     let n = nivs.find(x => per[x].some(p => p < 80)) || nivs[nivs.length - 1] || 1;
     const p = per[n] ? per[n].reduce((a, b) => a + b, 0) / per[n].length : 0;
-    return { n, p, d, h: this.dueSets().reduce((a, x) => a + x.due.length, 0) };
+    return { n, p, d, h: this.dueSets().length };   // h telt kaartsets (zoals leerdoelen in de andere vakken), niet losse plekken: anders wint Topo altijd de Slimme Start (25-12)
   },
   // sets met plekken die vandaag terug moeten komen (slim herhalen 2d/1w/2w/1m/2m), meeste eerst
   dueSets() {
@@ -27,6 +27,9 @@ const OPN_VAK = {
   },
   // Slimme Start deel 1 (herhalen): de set met de meeste plekken om te herhalen, alleen die plekken; anders gewoon slim oefenen
   herhaal() { const x = this.dueSets()[0]; if (x) startSpel(x.g, Object.assign({}, x.s, { items: x.due }), 'oef'); else this.slim(); },
+  // Slimme Start: de ronde is klaar, maar het blok van 10 minuten loopt nog (opnapp.js opnSlimNaRonde): verder in hetzelfde
+  // gebied met de aanbevolen set (nieuwe plekken), zodat het geen herhaling van dezelfde plekken wordt
+  verder(r) { const g = r && r.g, s = g && !S.dicht[g.id] && aanbevolen(g); if (s) startSpel(g, s, 'oef'); else this.slim(); },
   slim() {
     for (const G of GEBIEDEN) { const g = DATA[G.id]; if (!g || S.dicht[G.id]) continue; const s = aanbevolen(g); if (s) { startSpel(g, s, 'oef'); return; } }
   },
