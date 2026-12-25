@@ -1,4 +1,4 @@
-const BOUW = '71827c475b';
+const BOUW = '992f7cb763';
 // ===== Op Niveau-app (App Store en Google Play) · © 2026 Op Niveau =====
 // De winkel-app zet "OpNiveauApp" in de user-agent. Dan: geen uitleg over het beginscherm, geen betaalknoppen (inStoreApp),
 // een knop terug naar alle vakken, en na het koppelen terug naar op-niveau.nl (zo koppelt één link alle vakken achter elkaar).
@@ -1478,7 +1478,7 @@ function vraagAanwijzen(id, opt) {
   zeg(opt.zeg || 'Wijs ' + vraagNaam(it, R.g) + ' aan.');
   KAART.opTik = p => {
     if (R.klaar) return; if (zoomBijDicht(p, id)) return; const raak = KAART.raak(p, R.set.items, id); KAART.tikStip(p);
-    if (R.m === 'start') { R.gegeven = R.gegeven || {}; R.aanwijs = R.aanwijs || {}; R.aanwijs[R.i] = true; R.gegeven[R.i] = raak && R.g.items[raak] ? metLw(R.g.items[raak], true) : ''; }   // voor Leer van je fouten
+    if (R.m === 'start') { R.gegeven = R.gegeven || {}; R.aanwijs = R.aanwijs || {}; R.aanwijs[R.i] = true; R.gegeven[R.i] = raak && R.g.items[raak] ? metLw(R.g.items[raak]) : ''; }   // voor Leer van je fouten
     if (raak === id) { R.klaar = true; KAART.flits(id, true); antwoord(true, ww(it, 'Dat is ', 'Dat zijn ') + esc(metLw(it)) + '.'); }
     else { R.klaar = true; if (raak) KAART.flits(raak, false); KAART.puls(id); antwoord(false, raak ? ww(R.g.items[raak], 'Dat is ', 'Dat zijn ') + esc(metLw(R.g.items[raak])) + '. ' + esc(metLw(it, true)) + ww(it, ' is', ' zijn') + ' oranje gemaakt.' : esc(metLw(it, true)) + ww(it, ' is', ' zijn') + ' oranje gemaakt.'); }
   };
