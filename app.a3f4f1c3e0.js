@@ -1,4 +1,4 @@
-const BOUW = '28123e53a7';
+const BOUW = 'a3f4f1c3e0';
 // ===== Op Niveau-app (App Store en Google Play) · © 2026 Op Niveau =====
 // De winkel-app zet "OpNiveauApp" in de user-agent. Dan: geen uitleg over het beginscherm, geen betaalknoppen (inStoreApp),
 // een knop terug naar alle vakken, en na het koppelen terug naar op-niveau.nl (zo koppelt één link alle vakken achter elkaar).
@@ -784,6 +784,13 @@ class Kaart {
     const svg = this.svg = el('svg', { viewBox: gebied.vb.join(' '), preserveAspectRatio: 'xMidYMid meet', role: 'img', 'aria-label': 'Kaart van ' + gebied.naam });
     houder.appendChild(svg);
     el('rect', { x: -5000, y: -5000, width: 12000, height: 12000, fill: 'var(--zee)' }, svg);
+    // De gevraagde plek is oranje MET witte schuine strepen (arcering). Zo lijkt hij nooit op een plek die je al
+    // aan het leren bent (de voortgangskleuren zijn grijs, geel en groen). Eigen id per kaart; de strepen houden
+    // bij in- en uitzoomen dezelfde breedte op het scherm (zie schaal()).
+    const pid = 'doelArc' + (Kaart.n = (Kaart.n || 0) + 1);
+    const pat = this._arc = el('pattern', { id: pid, patternUnits: 'userSpaceOnUse', width: 10, height: 10, patternTransform: 'rotate(45)' }, el('defs', {}, svg));
+    this._arcVul = el('rect', { width: 10, height: 10, fill: 'var(--oranje)' }, pat); this._arcStreep = el('rect', { width: 3, height: 10, fill: '#fff', 'fill-opacity': 0.85 }, pat);
+    svg.style.setProperty('--doelvul', 'url(#' + pid + ')');
     this.lBasis = el('g', {}, svg);
     this.lPoly = el('g', {}, svg);
     // meren en rivieren liggen óver de gekleurde landen en provincies, anders verdwijnen ze eronder
@@ -839,10 +846,11 @@ class Kaart {
     for (const id of Object.keys(this.nodes)) { const n = this.nodes[id]; if (n.tagName === 'circle') n.setAttribute('r', pr); else if (n.classList.contains('it-lijn')) n.style.strokeWidth = this.opt.klein ? 2 : 5; }
     for (const t of this.lLbl.children) { t.style.fontSize = (13 * u) + 'px'; t.style.strokeWidth = (3.5 * u) + 'px'; if (t.dataset.punt === '1') t.setAttribute('dx', 8 * u); }
     if (this._puls) this._puls.setAttribute('r', 16 * u);
+    if (this._arc) { const s = 9 * u; this._arc.setAttribute('width', s); this._arc.setAttribute('height', s); this._arcVul.setAttribute('width', s); this._arcVul.setAttribute('height', s); this._arcStreep.setAttribute('width', 3 * u); this._arcStreep.setAttribute('height', s); }
     if (this._nr && Math.abs(u - this._nrU) > this._nrU * 0.02) this.tekenNummers();
   }
-  // ---- nummers in witte rondjes (werkblad en toets): rondjes wijken uit, met een steeltje en een oranje bolletje op de plek ----
-  // lijst = [id, ...] in volgorde (nummer = plaats + 1); nu = index van het nummer dat nu gevraagd wordt (oranje rondje)
+  // ---- nummers in witte rondjes (werkblad en toets): rondjes wijken uit, met een steeltje en een donker bolletje op de plek ----
+  // lijst = [id, ...] in volgorde (nummer = plaats + 1); nu = index van het nummer dat nu gevraagd wordt (oranje rondje, de plek zelf krijgt de arcering)
   nummers(lijst, nu) { this._nr = lijst ? lijst.slice() : null; this._nrNu = nu; this._nrU = 0; this.tekenNummers(); }
   nummerNu(nu) { this._nrNu = nu; for (const c of this.lNr.querySelectorAll('.wbrond')) c.classList.toggle('nu', +c.dataset.i === nu); }
   tekenNummers() {
