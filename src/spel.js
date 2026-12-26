@@ -131,7 +131,8 @@ function zoomBijDicht(p, id) {
 function aanwijzenMetHulp(id) {
   const it = R.g.items[id]; R.klaar = true; KAART.opTik = null; KAART.doel(id); KAART.puls(id); KAART.labels([{ id, tekst: it.n }]);
   $('#pv').innerHTML = '<div class="kaart"><div class="vraag">Kijk goed: ' + ww(it, 'dit is', 'dit zijn') + ' <b>' + esc(metLw(it)) + '</b>.</div><p class="zacht klein" style="margin:8px 0 0">Zo meteen wijs je de plek zelf aan.</p></div>';
-  const beurt = R; setTimeout(() => { if (R !== beurt || R.id !== id) return; KAART.doel(null); KAART.puls(null); KAART.labels([]); kleurNu(); vraagAanwijzen(id); }, 2200);
+  if (typeof opnSlimInBeeld === 'function') setTimeout(opnSlimInBeeld, 0);   /* ook bij 'Kijk goed' blijft het klokje in beeld (keuring 16 batch K) */
+  const beurt = R; setTimeout(() => { if (R !== beurt || R.id !== id) return; KAART.doel(null); KAART.puls(null); KAART.labels([]); kleurNu(); vraagAanwijzen(id); if (typeof opnSlimInBeeld === 'function') setTimeout(opnSlimInBeeld, 0); }, 2200);
 }
 // soort binnen een categorie, zodat de foute antwoorden van dezelfde soort zijn (rivier bij rivier, eiland bij eiland)
 const SOORT_EILAND = /eiland|^(Texel|Vlieland|Terschelling|Ameland|Schiermonnikoog|Groot-Brittannië|Sicilië|Sardinië|Corsica|Kreta|Mallorca|Balearen|Faeröer|Hebriden|Gotland|Lofoten|Azoren|Madeira|Cycladen|Rhodos|Nova Zembla|Seeland|Madagaskar|Borneo|Nieuw-Guinea|Sumatra|Java|Tasmanië|Antillen|Vuurland)$/;
