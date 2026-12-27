@@ -1,6 +1,7 @@
 // Test de oefenmotor: beheersing, herhalen, adaptief kiezen en het nakijken van getypte namen.
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
-const code = fs.readFileSync(path.join(__dirname, '..', 'src', 'motor.js'), 'utf8') +
+const spel = fs.readFileSync(path.join(__dirname, '..', 'src', 'spel.js'), 'utf8');   // soortWoord(): het woord onder het typvak
+const code = fs.readFileSync(path.join(__dirname, '..', 'src', 'motor.js'), 'utf8') + '\n;' + spel.slice(spel.indexOf('const SOORT_EILAND'), spel.indexOf('function soortNaam')) +
   '\n;globalThis.T = { get S() { return S; }, stap, noteer, toetsGoed, isDue, pctGekend, pctGevuld, kiesRonde, keur, zonderLw, norm, besteNaam, spelTip, jijTip, vorm, DAG, ovHerhaalBeurt, ovAfgerond };';
 const opslag = {};
 const ctx = { BOUW: 'test', gezinEvent() { }, gezinVuil() { }, sync() { }, console, Math, Date, JSON, Object, Set, String, Array, Promise, setTimeout: () => 0,
@@ -116,4 +117,21 @@ ok(T.spelTip('Nederlant', 'Nederland') === 'Nederlan<mark class="spelfout">d</ma
   ok(T.keur('Sost', h.items['plaats:nl:soest'], h) === 'bijna', 'Sost bij Soest blijft bijna: oost telt niet als twijfel');
   ok(T.keur('Wees', h.items['plaats:nl:weesp'], h) === 'bijna', 'Wees bij Weesp blijft bijna: west telt niet als twijfel');
   ok(T.keur('Weesp', we, h) === 'fout', 'precies de naam van een andere plek is fout bij westen'); }
+// het soortwoord onder het typvak mag erbij (nakijkronde 16, 27-12), maar alleen het woord dat bij deze plek hoort
+{ const pu = { id: 'prov:utrecht', c: 'land', n: 'Utrecht' }, su = { id: 'plaats:nl:utrecht', c: 'plaats', n: 'Utrecht' };
+  const g2 = { items: { 'prov:utrecht': pu, 'plaats:nl:utrecht': su } };
+  ok(T.keur('provincie Utrecht', pu, g2) === 'goed' && T.keur('de provincie Utrecht', pu, g2) === 'goed', 'provincie Utrecht bij de provincie');
+  ok(T.keur('stad Utrecht', pu, g2) === 'fout' && T.keur('provincie Utrecht', su, g2) === 'fout', 'het verkeerde soortwoord blijft fout');
+  ok(T.keur('stad Utrecht', su, g2) === 'goed', 'stad Utrecht bij de stad');
+  ok(T.keur('rivier de Rijn', { id: 'nl:rijn', c: 'water', n: 'Rijn' }) === 'goed', 'rivier de Rijn');
+  ok(T.keur('Rijn rivier', { id: 'nl:rijn', c: 'water', n: 'Rijn' }) === 'goed', 'Rijn rivier');
+  ok(T.keur('Saharawoestijn', { id: 'gebied:sahara', c: 'gebied', n: 'Sahara' }) === 'goed', 'Saharawoestijn');
+  ok(T.keur('Alpengebergte', { id: 'berg:alpen', c: 'gebied', n: 'Alpen' }) === 'goed', 'Alpengebergte');
+  ok(T.keur('eiland Texel', { id: 'nl:texel', c: 'gebied', n: 'Texel' }) === 'goed', 'eiland Texel');
+  ok(T.keur('Luxemburg-Stad', { id: 'plaats:lu:luxemburg', c: 'hoofdstad', n: 'Luxemburg' }) === 'goed', 'Luxemburg-Stad bij de hoofdstad');
+  ok(T.keur('Luxemburg-Stad', { id: 'land:LUX', c: 'land', n: 'Luxemburg' }) === 'fout', 'maar niet bij het land');
+  ok(T.keur('Neder', { id: 'land:NLD', c: 'land', n: 'Nederland' }) === 'fout', 'land valt achteraan nooit weg');
+  ok(T.keur('Belgisch Limburg', { id: 'regio:be:limburg-belgie', c: 'regio', n: 'Limburg (België)' }) === 'goed', 'Belgisch Limburg');
+  ok(T.keur('Dat is de Maas', { id: 'nl:maas', c: 'water', n: 'Maas' }) === 'goed', 'Dat is de Maas');
+  ok(T.keur('St. Maarten', { id: 'kon:sint-maarten', c: 'gebied', n: 'Sint Maarten' }) === 'goed', 'St. is Sint'); }
 console.log(n + ' controles geslaagd');
