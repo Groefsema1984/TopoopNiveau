@@ -69,10 +69,12 @@ const POORT = 8799, root = path.join(__dirname, '..');
       await p.click('#logo'); await p.click('[data-g=nl]'); await p.waitForTimeout(300); await p.click('#starttoets'); await p.waitForTimeout(300);
       for (let k = 0; k < 3 * lagenNL && await p.evaluate(() => R.m === 'start' && R.i < R.qs.length); k++) {
         await p.evaluate(k => { const b = [...document.querySelectorAll('[data-o]')].find(x => x.dataset.o !== R.id); if (b) return b.click();
-          const ander = k % 2 ? null : R.set.items.find(x => x !== R.id && R.g.items[x].v !== 'lijn'); const it = ander ? R.g.items[ander] : null;
+          const ander = k % 2 ? null : R.set.items.find(x => { if (x === R.id || R.g.items[x].v === 'lijn') return false; const o = R.g.items[x], q = o.v === 'punt' ? o.p : o.lp; return KAART.raak(q.slice(), R.set.items, R.id) !== R.id; }), it = ander ? R.g.items[ander] : null;   // een plek waarvan de tik niet toch de gevraagde plek raakt (die ligt soms vlakbij)
           const q = it ? (it.v === 'punt' ? it.p : it.lp) : [-15, -15]; KAART.opTik(q.slice()); if (!R.klaar) KAART.opTik(q.slice()); }, k);
         await p.waitForTimeout(350);
       }
+      // het eindscherm komt na een korte pauze; wacht erop in plaats van op een vaste tijd (soms te laat op CI, 27-12)
+      await p.waitForFunction(() => document.querySelectorAll('details.fout-open').length >= 3, null, { timeout: 8000 }).catch(() => {});
       const fl = await p.$$eval('details.fout-open', l => l.map(d => d.textContent));
       assert.ok(fl.length >= 3, 'foutenlijst na alles fout');
       const aanw = fl.filter(t => /^\d+Wijs .+ aan\./.test(t));
