@@ -7,6 +7,9 @@ from plaatsen_nl import slug
 
 HIER = os.path.dirname(__file__)
 
+# id blijft gelijk als de naam verandert (voortgang, meldingen en klaslijsten gebruiken de id)
+ID_VAST = {'Kaboel': 'kabul'}
+
 # Nederlandse namen die we zelf vastleggen (Natural Earth heeft soms een rare of verouderde naam)
 LANDNAAM = {
     'GBR': 'Verenigd Koninkrijk', 'CZE': 'Tsjechië', 'MKD': 'Noord-Macedonië', 'BIH': 'Bosnië en Herzegovina', 'BLR': 'Belarus',
@@ -36,7 +39,7 @@ STADNAAM = {  # Nederlandse schrijfwijze die op school gebruikt wordt
     'Monaco': 'Monaco', 'San Marino': 'San Marino', 'Ankara': 'Ankara', 'Pristina': 'Pristina', 'Mexico City': 'Mexico-Stad', 'Washington, D.C.': 'Washington',
     'Beijing': 'Peking', 'New Delhi': 'New Delhi', 'Cairo': 'Caïro', 'Tokyo': 'Tokio', 'Moskva': 'Moskou', 'Algiers': 'Algiers', 'Tunis': 'Tunis',
     'Tripoli': 'Tripoli', 'Kuwait': 'Koeweit', 'Riyadh': 'Riyad', 'Tehran': 'Teheran', 'Baghdad': 'Bagdad', 'Damascus': 'Damascus', 'Beirut': 'Beiroet',
-    'Amman': 'Amman', 'Kabul': 'Kabul', 'Bangkok': 'Bangkok', 'Hanoi': 'Hanoi', 'Seoul': 'Seoel', 'Pyongyang': 'Pyongyang', 'Jakarta': 'Jakarta',
+    'Amman': 'Amman', 'Kabul': 'Kaboel', 'Bangkok': 'Bangkok', 'Hanoi': 'Hanoi', 'Seoul': 'Seoel', 'Pyongyang': 'Pyongyang', 'Jakarta': 'Jakarta',
     'Canberra': 'Canberra', 'Wellington': 'Wellington', 'Ottawa': 'Ottawa', 'Havana': 'Havana', 'Brasília': 'Brasilia', 'Buenos Aires': 'Buenos Aires',
     'Lima': 'Lima', 'Bogota': 'Bogota', 'Bogotá': 'Bogota', 'Caracas': 'Caracas', 'Quito': 'Quito', 'Montevideo': 'Montevideo', 'Asunción': 'Asunción',
     'Paramaribo': 'Paramaribo', 'Georgetown': 'Georgetown', 'Nairobi': 'Nairobi', 'Addis Ababa': 'Addis Abeba', 'Kinshasa': 'Kinshasa', 'Khartoum': 'Khartoem',
@@ -127,7 +130,7 @@ def iso2(a3):
 
 
 def stad_id(nl, a3):
-    return 'plaats:%s:%s' % (iso2(a3), slug(nl))
+    return 'plaats:%s:%s' % (iso2(a3), ID_VAST.get(nl, slug(nl)))
 
 
 def zoek_stad(eng, a3):

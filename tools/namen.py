@@ -98,14 +98,21 @@ ALT = {
     'Scandinavisch Hoogland': ['Kjølen', 'Kjölen'], 'Ertsgebergte': ['Erzgebirge'], 'Pindus': ['Pindosgebergte'], 'Tatra': ['Hoge Tatra'],
     'Arabische woestijn': ['Rub al Khali'], 'Tharwoestijn': ['Thar'], 'Amazonegebied': ['Amazonebekken'], 'Great Plains': ['Grote Vlakten'],
     'Hawaï-eilanden': ['Hawaï'], 'Nova Zembla': ['Novaja Zemlja'], 'Faeröer': ['Faeröereilanden', 'Faroer'], 'Peloponnesos': ['Peloponnesus'],
-    'Poesta': ['Alföld', 'Hongaarse Laagvlakte'], 'Rivièra': ['Côte d\'Azur'], 'Shetlandeilanden': ['Shetland'], 'Orkney-eilanden': ['Orkney', 'Orkneyeilanden'],
+    'Poesta': ['Alföld', 'Hongaarse Laagvlakte'], 'Rivièra': ['Côte d\'Azur', 'Franse Rivièra'], 'Shetlandeilanden': ['Shetland'], 'Orkney-eilanden': ['Orkney', 'Orkneyeilanden'],
     'Balearen': ['Balearische Eilanden'], 'Kola': ['Kola-schiereiland'], 'Krim': ['Krim-schiereiland'], 'Lapland': ['Sápmi'],
     'Antillen': ['Caribische eilanden'], 'Yucatán': ['Yucatan'],
     # deelstaten, provincies en VS
     'Brussels Hoofdstedelijk Gewest': ['Brussels Gewest'], 'Noordrijn-Westfalen': ['Nordrhein-Westfalen'], 'Beieren': ['Bayern'],
     'Nedersaksen': ['Niedersachsen'], 'Saksen': ['Sachsen'], 'Rijnland-Palts': ['Rheinland-Pfalz'], 'Sleeswijk-Holstein': ['Schleswig-Holstein'],
-    'Henegouwen': ['Hainaut'], 'Californië': ['California'], 'Hawaï': ['Hawaii'],
+    'Henegouwen': ['Hainaut'],
+    # nakijkronde 16, 27-12: gangbare namen uit atlas, nieuws en oudere methodes
+    'Kaboel': ['Kabul'], 'Bakoe': ['Baku'], 'Doesjanbe': ['Dushanbe'], 'Santiago': ['Santiago de Chili', 'Santiago de Chile'],
+    'Zuidelijke Oceaan': ['Zuidelijke IJszee'], 'Balkan': ['Balkanschiereiland'], 'Kanaal': ['Engels Kanaal', 'Engelse Kanaal'],
+    'Anatolië': ['Klein-Azië'], 'Amazonegebied': ['Amazonewoud', 'Amazoneregenwoud'], 'Californië': ['California'], 'Hawaï': ['Hawaii'],
 }
+
+# per plek, als dezelfde naam ook bij een andere plek hoort (New York de stad, niet de staat)
+ALT_ID = {'plaats:us:new-york': ['New York City']}
 
 
 def afwerken(items, lagen):
@@ -128,8 +135,8 @@ def afwerken(items, lagen):
         h = items.get(it.get('hv') or '')
         if it.get('c') == 'hoofdstad' and h and h.get('lw') and (it.get('tip') or '').startswith('Hoofdstad van ' + h['n'] + '.'):
             it['tip'] = 'Hoofdstad van ' + h['lw'] + ' ' + it['tip'][len('Hoofdstad van '):]
-    for it in items.values():
-        extra = [a for a in ALT.get(it['n'], []) if a not in (it.get('alt') or [])]
+    for i, it in items.items():
+        extra = [a for a in ALT.get(it['n'], []) + ALT_ID.get(i, []) if a not in (it.get('alt') or [])]
         if extra:
             it['alt'] = (it.get('alt') or []) + extra
     # overlap binnen een set (bv. Mallorca in de Balearen, Rijnmond in de Randstad)

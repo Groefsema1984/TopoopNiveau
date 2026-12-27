@@ -1,4 +1,4 @@
-const BOUW = '98269cb920';
+const BOUW = '62e2053e23';
 // ===== Op Niveau-app (App Store en Google Play) · © 2026 Op Niveau =====
 // De winkel-app zet "OpNiveauApp" in de user-agent. Dan: geen uitleg over het beginscherm, geen betaalknoppen (inStoreApp),
 // een knop terug naar alle vakken, en na het koppelen terug naar op-niveau.nl (zo koppelt één link alle vakken achter elkaar).
@@ -750,11 +750,23 @@ function spelRuimte(naam) { const L = klank(zonderHaakjes(naam)).length; return 
 // Een lidwoord voor de naam mag ("de Noordzee", "het IJsselmeer"), en ook de vorm van de knop en de stem
 // ("het eiland Ierland", "de provincie Antwerpen", "Luxemburg in België"). Eerst kijken we naar wat er staat
 // (zo blijft "De Bilt" of "Den Haag" goed), daarna zonder lidwoord en soortwoord; het beste oordeel telt (checkronde 17-12).
+// Het soortwoord dat onder het typvak staat, mag het kind ook meetypen: "provincie Utrecht", "rivier de Rijn", "Saharawoestijn",
+// "Luxemburg-Stad" (nakijkronde 16, 27-12). Alleen het woord dat bij deze plek hoort: "stad Utrecht" bij de provincie blijft fout.
+// Vooraan mag elk woord; achteraan alleen woorden die geen gewoon deel van een naam zijn (dus niet "land" of "zee": Nederland, Noordzee).
+const SOORT_VOOR = { provincie: 'provincie', deelstaat: 'deelstaat|staat', staat: 'staat', stad: 'stad|plaats', hoofdstad: 'hoofdstad|stad|plaats', rivier: 'rivier', kanaal: 'kanaal',
+  eiland: 'eiland', eilanden: 'eilanden', schiereiland: 'schiereiland', gebergte: 'gebergte', woestijn: 'woestijn', meer: 'meer', zee: 'zee', oceaan: 'oceaan', land: 'land', water: 'water', zeestraat: 'zeestraat' };
+const SOORT_ACHTER = { provincie: 'provincie', stad: 'stad', hoofdstad: 'stad', rivier: 'rivier', eiland: 'eiland', schiereiland: 'schiereiland', gebergte: 'gebergte', woestijn: 'woestijn', meer: 'meer' };
 function zonderLw(inv, it) {
-  let s = String(inv).trim().replace(/^(de|het|een|'t)\s+/i, '');
+  let s = String(inv).trim().replace(/^(het|dat|dit)\s+(is|zijn)\s+/i, '').replace(/^(de|het|een|'t)\s+/i, '');
+  s = s.replace(/(^|[\s-])st(?:\.\s*|\s+)(?=\S)/i, '$1Sint ');   // St. Maarten, St Petersburg
   const m = it && /^(.*) \((eiland|schiereiland|gebied|provincie|deelstaat|België)\)$/.exec(it.n);
-  if (m && m[2] === 'België') s = s.replace(/\s+in\s+belgi[eë]$/i, '');
+  if (m && m[2] === 'België') s = s.replace(/\s+in\s+belgi[eë]$/i, '').replace(/^(belgisch|provincie)\s+/i, '');
   else if (m) s = s.replace(new RegExp('^' + m[2] + '\\s+', 'i'), '');
+  const w = it && typeof soortWoord === 'function' ? soortWoord(it) : '';
+  // niet als de naam zelf zo begint of eindigt (Meer van Genève, Bodenmeer, Lelystad)
+  const voor = SOORT_VOOR[w] && new RegExp('^(' + SOORT_VOOR[w] + ')\\s+((de|het)\\s+)?', 'i'), achter = SOORT_ACHTER[w] && new RegExp('\\s*-?\\s*(' + SOORT_ACHTER[w] + ')$', 'i');
+  if (voor && !voor.test(it.n)) s = s.replace(voor, '');
+  if (achter && !new RegExp('(' + SOORT_ACHTER[w] + ')$', 'i').test(zonderHaakjes(it.n))) s = s.replace(achter, '');
   return s;
 }
 function keur(inv, it, g) {
