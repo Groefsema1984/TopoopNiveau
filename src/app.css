@@ -340,7 +340,9 @@ body[data-scherm=voorpagina] .bandhero .vpknoppen .knop.groot{font-size:16px;pad
 .appmenu::-webkit-scrollbar{display:none}
 .appmenu button{border:0;background:none;border-radius:999px;padding:9px 18px;font:700 15px var(--kop);color:#DCE3F5;white-space:nowrap}
 .appmenu button:hover{background:rgba(255,255,255,.08);color:#fff}
-.appmenu button.aan{background:rgba(255,255,255,.16);color:#fff}
+.appmenu button.aan{background:var(--oranje);color:#1B1206}
+/* telefoon: vervaging rechts zolang er nog tabjes buiten beeld staan (afspraak alle vakken 25-12) */
+.appmenu.meer{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
 .appmenu .rechtsaf{margin-left:auto}
 .kopvak{font:700 14px/1.2 var(--kop);color:#C9D2EA;border-left:1px solid rgba(255,255,255,.25);padding-left:12px;margin-left:4px}
 .kopvak:empty{display:none}
@@ -505,3 +507,14 @@ body[data-klas="1"] .voetlinks a[href*="prijzen"],body[data-klas="1"] .voetlinks
 .filmtegel{cursor:default}
 .filmtegel .filmvideo{border-radius:0}
 .filmtegel span{padding:8px 10px}
+
+/* Planning, Foutenbank, Oefentoets en de instaptoetskaart (tabs.js) */
+.tabkaart{margin-bottom:18px}
+.instapkaart{margin-bottom:18px;border-left:6px solid var(--paars)}
+.planlijst{list-style:none;padding:0;margin:0 0 12px;display:flex;gap:18px;flex-wrap:wrap}.planlijst b{font:800 22px var(--kop);margin-right:4px}
+.fbnamen{margin:10px 0 0;line-height:1.7}
+.toetslijst{display:flex;flex-direction:column;gap:6px}
+.toetsrij{display:flex;align-items:center;gap:10px;text-align:left;width:100%;padding:10px 12px;border:1px solid var(--lijn);border-radius:10px;background:#fff;cursor:pointer;font:inherit;color:inherit}
+.toetsrij>span:first-child{flex:1;display:flex;flex-direction:column}.toetsrij small{color:var(--zacht)}
+.toetsrij .cijfer{font:800 18px var(--kop);min-width:36px;text-align:right}.toetsrij .stempel{font:800 11px var(--kop);color:var(--goed);border:2px solid var(--goed);border-radius:6px;padding:1px 6px}
+.toetsrest{margin-top:10px}.toetsrest summary{cursor:pointer;font-weight:700;color:var(--acc);padding:6px 0}
