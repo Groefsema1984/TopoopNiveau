@@ -41,13 +41,15 @@ function eigenW() { if (!_eigenW) { try { _eigenW = JSON.parse(localStorage.getI
 function eigenBewaarW() { try { localStorage.setItem(EIGEN_W_SLEUTEL, JSON.stringify(eigenW())); } catch (e) { } }
 function wst(id) { if (EIGEN) { const W = eigenW(); return W[id] || (W[id] = S.w[id] ? Object.assign({}, S.w[id]) : { g: 0, f: 0, r: 0 }); } return S.w[id] || (S.w[id] = { g: 0, f: 0, r: 0 }); }
 function wLees(id) { return (EIGEN && eigenW()[id]) || S.w[id]; }
-function stap(id) { const x = wLees(id); if (!x || (!x.g && !x.f)) return 0; if (x.b) return 3; if (x.r >= 2) return 2; return 1; }
-function noteer(id, goed) {
+function stap(id) { const x = wLees(id); if (!x || (!x.g && !x.f)) return 0; if (x.b) return 3; if (x.r >= (x.zf ? 3 : 2)) return 2; return 1; }
+// zeker: true (Zeker), false (Twijfel) of leeg (tik op de kaart, toets). Zeker én fout (zf) moet 3 keer achter elkaar goed
+// voordat de plek gekend is; daarna komt hij terug na 2 dagen en een week, zoals elke plek (Sander 28-12, zelfde als de andere vakken).
+function noteer(id, goed, zeker) {
   const x = wst(id), nu = Date.now(); x.t = nu;
-  if (EIGEN) setTimeout(eigenBewaarW, 0); else gezinEvent({ t: 'antw', id, goed: !!goed });
-  if (!goed) { x.f++; x.r = 0; x.b = false; x.k = 0; x.h = 0; x.due = 0; return; }
+  if (EIGEN) setTimeout(eigenBewaarW, 0); else gezinEvent({ t: 'antw', id, goed: !!goed, ...(zeker === true || zeker === false ? { zeker } : {}) });
+  if (!goed) { x.f++; x.r = 0; x.b = false; x.k = 0; x.h = 0; x.due = 0; if (zeker === true) x.zf = 1; return; }
   x.g++; x.r++;
-  if (x.r >= 2 && !x.k) { x.k = nu; x.h = 0; x.due = nu + HERHAAL[0] * DAG; }
+  if (x.r >= (x.zf ? 3 : 2) && !x.k) { x.k = nu; x.h = 0; x.due = nu + HERHAAL[0] * DAG; x.zf = 0; }   // daarna gewoon terug na 2 dagen en een week (HERHAAL)
   else if (x.k && x.due && nu >= x.due) { x.h = (x.h || 0) + 1; x.b = true; x.due = nu + HERHAAL[Math.min(x.h, HERHAAL.length - 1)] * DAG; }
 }
 function toetsGoed(id) { if (EIGEN) setTimeout(eigenBewaarW, 0); else gezinEvent({ t: 'toets', id, goed: true }); const x = wst(id); x.g++; x.r = Math.max(x.r, 2); x.b = true; x.k = x.k || Date.now(); x.h = Math.max(x.h || 0, 1); x.due = Date.now() + HERHAAL[1] * DAG; }

@@ -63,7 +63,7 @@ function opnDossierVak() {
 // Instaptoets in de app: eerst de groep kiezen (zoals in de andere vakken). De toets vraagt dan geen lagen die pas
 // in een hogere groep aan bod komen. Groep 3 krijgt alleen Mijn eerste kaart (laag 0), groep 4 ook Provincies;
 // middelbare school = alles. Groep 3 en 4 zien eerst een korte uitleg die vanzelf wordt voorgelezen (grote ronde 22-12).
-const TOPO_INTRO_JONG = ['We kijken wat je al kent.', 'Tik op het goede antwoord.', 'Weet je het niet? Gok maar.', 'Fout is niet erg.'];
+const TOPO_INTRO_JONG = ['We kijken wat je al kent.', 'Tik op het goede antwoord.', 'Weet je het niet zeker? Kies wat jij denkt.', 'Fout is niet erg.'];
 function topoInstapStart(g) {
   const maxNiv = g <= 3 ? 1 : Math.max(2, g - 2);
   if (g > 4) { startInstap(DATA.nl, maxNiv); return; }

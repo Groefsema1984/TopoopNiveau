@@ -50,7 +50,21 @@ const POORT = 8791, root = path.join(__dirname, '..');
     await p.evaluate(() => { const b = [...document.querySelectorAll('[data-o]')].find(x => x.dataset.o !== R.id); b.click(); }); await p.waitForTimeout(200);
     const m = await p.$eval('#pv .melding', e => e.textContent);
     assert.ok(/^Niet goed\./.test(m) && !/Bijna/.test(m), 'fout antwoord: Niet goed. (' + m.slice(0, 40) + ')');
+    // Zeker/Twijfel bij een typvraag (Sander 28-12), met een eenmalige uitleg; zeker én fout geeft een eigen melding
+    await p.evaluate(() => { go('set', 'nl', 'nl-1'); }); await p.waitForTimeout(300);
+    await p.click('[data-spel=schr]'); await p.waitForTimeout(300);
+    assert.equal(await p.$$eval('.zekerknop, .gokknop', l => l.map(x => x.textContent).join('|')), '! Zeker|? Twijfel', 'knoppen Zeker en Twijfel');
+    assert.ok(await p.$('.twijfeluitleg'), 'uitleg onder de eerste typvraag');
+    const zid = await p.evaluate(() => R.id);
+    await p.fill('#inv', 'Amsterdam'); await p.click('.zekerknop'); await p.waitForTimeout(200);
+    const zf = await p.evaluate(id => [S.w[id].zf, document.querySelector('#pv .melding').textContent], zid);
+    assert.ok(zf[0] === 1 && /Je was zeker, maar het was fout/.test(zf[1]), 'zeker én fout: melding en extra herhaling');
+    await p.evaluate(() => [...document.querySelectorAll('#pv > .knop')].pop().click()); await p.waitForTimeout(300);
+    if (await p.$('#inv')) assert.ok(!(await p.$('.twijfeluitleg')), 'de uitleg staat er maar één keer');
+    // in de toets blijft het één knop
+    await p.evaluate(() => { R.m = 'toets'; vraagSchrijven(R.qs[R.i] || R.id); }); await p.waitForTimeout(100);
+    assert.ok(!(await p.$('.gokknop')) && /Controleer/.test(await p.$eval('#ok', e => e.textContent)), 'toets: alleen Controleer');
     assert.deepEqual(fouten, [], 'geen JS-fouten');
-    console.log('vragentest: ' + n + ' vragen, stand, percentage, Planning, Foutenbank en "Niet goed." in orde');
+    console.log('vragentest: ' + n + ' vragen, stand, percentage, Planning, Foutenbank, "Niet goed." en Zeker/Twijfel in orde');
   } finally { await b.close(); srv.kill(); }
 })().catch(e => { console.error(e); process.exit(1); });
