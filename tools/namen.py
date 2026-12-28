@@ -113,6 +113,9 @@ ALT = {
 
 # per plek, als dezelfde naam ook bij een andere plek hoort (New York de stad, niet de staat)
 ALT_ID = {'plaats:us:new-york': ['New York City']}
+# vormen die op de naam lijken maar een andere plek zijn: altijd fout, nooit 'bijna' (keuring 16, 27-12)
+NIET = {'Noordelijke IJszee': ['Zuidelijke IJszee', 'Zuidelijke Oceaan'], 'Zuidelijke Oceaan': ['Noordelijke IJszee', 'Zuidelijke', 'Noordelijke']}
+NIET_ID = {'plaats:us:new-york': ['New York staat', 'staat New York', 'deelstaat New York']}
 
 
 def afwerken(items, lagen):
@@ -139,6 +142,9 @@ def afwerken(items, lagen):
         extra = [a for a in ALT.get(it['n'], []) + ALT_ID.get(i, []) if a not in (it.get('alt') or [])]
         if extra:
             it['alt'] = (it.get('alt') or []) + extra
+        niet = NIET.get(it['n'], []) + NIET_ID.get(i, [])
+        if niet:
+            it['niet'] = niet
     # overlap binnen een set (bv. Mallorca in de Balearen, Rijnmond in de Randstad)
     vorm = {}
 

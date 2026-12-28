@@ -134,4 +134,8 @@ ok(T.spelTip('Nederlant', 'Nederland') === 'Nederlan<mark class="spelfout">d</ma
   ok(T.keur('Belgisch Limburg', { id: 'regio:be:limburg-belgie', c: 'regio', n: 'Limburg (België)' }) === 'goed', 'Belgisch Limburg');
   ok(T.keur('Dat is de Maas', { id: 'nl:maas', c: 'water', n: 'Maas' }) === 'goed', 'Dat is de Maas');
   ok(T.keur('St. Maarten', { id: 'kon:sint-maarten', c: 'gebied', n: 'Sint Maarten' }) === 'goed', 'St. is Sint'); }
+// lijkt op de naam, maar is een andere plek: fout, geen 'bijna' (keuring 16, 27-12)
+{ const ny = { id: 'zee:noordelijke-ijszee', c: 'zee', n: 'Noordelijke IJszee', niet: ['Zuidelijke IJszee', 'Zuidelijke Oceaan'] };
+  ok(T.keur('Zuidelijke IJszee', ny) === 'fout', 'Zuidelijke IJszee bij de Noordelijke is fout');
+  ok(T.keur('Noordelijke Ijszee', ny) === 'goed' && T.keur('Noordelijke IJzee', ny) === 'bijna', 'de eigen naam blijft goed of bijna'); }
 console.log(n + ' controles geslaagd');

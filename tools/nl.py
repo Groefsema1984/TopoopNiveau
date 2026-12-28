@@ -369,7 +369,7 @@ items['eerste:waddeneilanden']['ov'] = sorted(set((items['eerste:waddeneilanden'
 for i in cito[1]:
     items[i]['ov'] = sorted(set((items[i].get('ov') or []) + ['eerste:waddeneilanden']))
 # andere gangbare namen die ook goed tellen (nakijkronde 16, 27-12)
-EXTRA_ALT = {'nl:grevelingen': ['Grevelingenmeer'], 'landschap:heuvelland': ['Limburgs Heuvelland', 'Zuid-Limburgs Heuvelland'],
+EXTRA_ALT = {'nl:ijssel': ['Gelderse IJssel'], 'nl:grevelingen': ['Grevelingenmeer'], 'landschap:heuvelland': ['Limburgs Heuvelland', 'Zuid-Limburgs Heuvelland'],
              'landschap:duinen': ['Duingebied', 'Duinlandschap'], 'landschap:zeeklei': ['Zeeklei'], 'landschap:laagveen': ['Laagveen'],
              'landschap:rivieren': ['Rivierenland'], 'landschap:zand': ['Zandgebied']}
 for i, extra in EXTRA_ALT.items():
