@@ -24,7 +24,10 @@ const POORT = 8797, root = path.join(__dirname, '..');
         if (s.waarom) { startSpel(g, s, 'waarom'); tel(s.id + ' waarom', R.qs); }
         startToets(g, s); tel(s.id + ' toets', R.qs);
       }
-      for (const g of Object.values(DATA)) { startInstap(g); tel(g.id + ' instaptoets', R.qs); }
+      for (const g of Object.values(DATA)) for (let k = 0; k < 100; k++) { S.groep = 3 + (k % 6); startInstap(g, k % 3 ? undefined : 1 + (k % 9)); tel(g.id + ' instaptoets', R.qs); }   // instaptoets en niveaus vaak naspelen (Sander 28-12)
+      for (const g of Object.values(DATA)) for (const l of g.lagen) for (const s of l.sets) for (let k = 0; k < 4; k++) { startToets(g, s); tel(s.id + ' toets ' + k, R.qs); }
+      { const g = DATA.nl, s = g.lagen[0].sets[0], dub = Object.assign({}, s, { id: 'dub', items: s.items.concat(s.items) });   // lijst met dubbele plekken (klas, ouder)
+        startToets(g, dub); tel('dubbele lijst toets', R.qs); startSpel(g, dub, 'oef'); tel('dubbele lijst oef', R.qs); startSpel(g, dub, 'ben'); tel('dubbele lijst ben', R.qs); }
       return uit;
     });
     // vaste regel: nooit meer dan 2 meerkeuze (Benoemen) achter elkaar in Slim oefenen en de instaptoets

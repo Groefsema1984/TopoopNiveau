@@ -23,7 +23,7 @@ function kleurNu() { KAART.kleur(id => R.m === 'toets' || R.m === 'start' ? 'neu
 
 function startSpel(g, set, m) {
   EIGEN = !!set.eigen;
-  const ids = set.items.slice();
+  const ids = [...new Set(set.items)];   // een plek nooit twee keer in één ronde (tweelingregel), ook niet uit een lijst met dubbele plekken
   const titel = { waarom: set.vraagsoort === 'kaart' ? 'Kaart lezen' : 'Waarom ligt het daar?', zet: 'Zet de plek op de kaart', oef: 'Slim oefenen', ont: 'Ontdekken', aan: 'Aanwijzen', ben: 'Benoemen', schr: 'Schrijven', puz: 'Kaartpuzzel', race: 'Snelheidsrace' }[m];
   R = { g, set, m, i: 0, res: [], pt: 0, fout: [], start: Date.now(), mcRij: startSpel.mcRij || 0 }; startSpel.mcRij = 0;   // mcRij: Slimme Start gaat door, nooit 3x meerkeuze over de rondegrens
   spelScherm(g, set, titel); kleurNu();
@@ -416,7 +416,7 @@ function puzzel() {
 // ---- afsluitende toets ----
 function startToets(g, set) {
   EIGEN = !!set.eigen;
-  const ids = schud(set.items).slice(0, Math.min(30, set.items.length));
+  const uniek = [...new Set(set.items)], ids = schud(uniek).slice(0, Math.min(30, uniek.length));   // een plek nooit twee keer in één toets, ook niet uit een lijst met dubbele plekken
   R = { g, set, m: 'toets', qs: ids, i: 0, res: [], ant: {}, start: Date.now() };
   spelScherm(g, set, 'Toets'); KAART.kleur(() => 'neutraal');
   // ingezoomd op de toetsplekken, nummers in witte rondjes die uitwijken (ook op een telefoon niet over elkaar; ronde 5)
