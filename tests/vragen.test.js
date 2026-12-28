@@ -64,6 +64,21 @@ const POORT = 8791, root = path.join(__dirname, '..');
     // in de toets blijft het één knop
     await p.evaluate(() => { R.m = 'toets'; vraagSchrijven(R.qs[R.i] || R.id); }); await p.waitForTimeout(100);
     assert.ok(!(await p.$('.gokknop')) && /Controleer/.test(await p.$eval('#ok', e => e.textContent)), 'toets: alleen Controleer');
+    // Toetsbalk (Sander 28-12, kaart A): in toets en instaptoets blauwe streepjes "gemaakt", groen/rood pas bij de uitslag; oefenen houdt groen/rood
+    const tb = await p.evaluate(() => { const uit = {}; for (const m of ['toets', 'start', 'oef']) { R.m = m; R.uitslag = false; R.qs = ['a', 'b', 'c', 'd']; R.i = 2; R.res = [true, false];
+      vgBalk(); const ii = [...document.querySelectorAll('#vg i')]; uit[m] = { kl: ii.slice(0, 2).map(i => i.className).join(), t: document.querySelector('#vg').outerHTML, kleur: getComputedStyle(ii[0]).backgroundColor } }
+      R.m = 'toets'; R.uitslag = true; vgBalk(); uit.uitslag = [...document.querySelectorAll('#vg i')].slice(0, 2).map(i => i.className).join(); return uit; });
+    for (const m of ['toets', 'start']) { assert.equal(tb[m].kl, 'gem,gem', m + ': goed en fout zien er hetzelfde uit'); assert.ok(!/goed|fout|"ok"|"x"/.test(tb[m].t), m + ': geen goed/fout in de streepjes'); assert.equal(tb[m].kleur, 'rgb(24, 51, 127)', m + ': blauw van het logo'); }
+    assert.equal(tb.oef.kl, 'ok,x', 'oefenen: groen en rood blijven'); assert.equal(tb.uitslag, 'ok,x', 'uitslag toets: groen en rood');
+    // Slimme Start, extra minuten (Sander 28-12): zelf gekozen set en spel blijven; een automatische start gaat naar de aanbevolen set
+    const sv = await p.evaluate(() => { const g = DATA.nl, laag = g.lagen[0].sets[0], hoog = g.lagen[g.lagen.length - 1].sets[0];
+      OPN_VAK.verder({ g, set: hoog, m: 'schr' }); const a = [R.set.id, R.m];
+      OPN_VAK.verder({ g, set: Object.assign({}, laag, { alleen: ['x'] }), m: 'oef' }); const b = [R.set.id, R.m, !!R.set.alleen];
+      OPN_VAK.verder({ g, set: Object.assign({}, hoog, { auto: 1 }), m: 'oef' }); const c = R.set.id;
+      return { a, b, c, hoog: hoog.id, laag: laag.id, aan: aanbevolen(g).id }; });
+    assert.deepEqual(sv.a, [sv.hoog, 'schr'], 'zelf gekozen set en spel blijven na een ronde');
+    assert.deepEqual(sv.b, [sv.laag, 'oef', false], 'een deel (Planning/Foutenbank) gaat verder met de hele set');
+    assert.equal(sv.c, sv.aan, 'automatische Slimme Start: verder met de aanbevolen set');
     assert.deepEqual(fouten, [], 'geen JS-fouten');
     console.log('vragentest: ' + n + ' vragen, stand, percentage, Planning, Foutenbank, "Niet goed." en Zeker/Twijfel in orde');
   } finally { await b.close(); srv.kill(); }
