@@ -1,4 +1,4 @@
-const BOUW = '88a689e5bd';
+const BOUW = '059aa0c620';
 // ===== Op Niveau-app (App Store en Google Play) · © 2026 Op Niveau =====
 // De winkel-app zet "OpNiveauApp" in de user-agent. Dan: geen uitleg over het beginscherm, geen betaalknoppen (inStoreApp),
 // een knop terug naar alle vakken, en na het koppelen terug naar op-niveau.nl (zo koppelt één link alle vakken achter elkaar).
@@ -2478,7 +2478,7 @@ function gezinEvent(e) {
 function gezinVuil() { _vuil = true; }
 
 // ---------- samenvoegen (zelfde regels als de server: nieuwste wint, tellers het hoogste) ----------
-const GZ_MAX = new Set(['pt', 'sterren', 'g', 'f']);
+const GZ_MAX = new Set(['pt', 'sterren', 'g', 'f', 'instapVrij']);   // instapVrij: toestemming van de ouder (alleen de server schrijft het), het nieuwste tijdstip wint
 function gzMerge(a, b, k) {
   if (a === undefined || a === null) return b; if (b === undefined || b === null) return a;
   if (Array.isArray(a) && Array.isArray(b)) {

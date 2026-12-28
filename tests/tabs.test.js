@@ -45,6 +45,10 @@ const POORT = 8789, root = path.join(__dirname, '..');
         const gz = S.gezin; delete S.gezin; u.zonder = instapMag(g).mag; S.gezin = gz;
         S.start.nl = st; return u; });
       assert.deepEqual(im, { vijf: false, maand: true, omhoog: true, ouder: true, ouderOud: false, oudeDatum: true, geenKnop: true, nietGestart: true, zonder: true }, 'regel instaptoets opnieuw: ' + JSON.stringify(im));
+      // toestemming van de ouder komt via de server binnen (sync2-antwoord, staat.instapVrij); het nieuwste tijdstip wint, ook als het apparaat nieuwer is
+      const iv = await p.evaluate(() => { const st = S.start.nl, nu = Date.now(); S.start.nl = { laag: 3, datum: '2026-12-27', tijd: nu - DAG }; S.upd = nu; S.instapVrij = nu - 9 * DAG;
+        gezinNeemOver(Object.assign(JSON.parse(JSON.stringify(S)), { upd: nu - 5000, instapVrij: nu - 1000 })); const r = [S.instapVrij === nu - 1000, instapMag(DATA.nl).mag]; delete S.instapVrij; S.start.nl = st; return r; });
+      assert.deepEqual(iv, [true, true], 'instapVrij van de server telt');
       // met een account zakt de laag nooit door de instaptoets; ging hij omhoog, dan mag het meteen weer
       const zk = await p.evaluate(() => { const g = DATA.nl, st = S.start.nl; S.start.nl = { laag: 4, tijd: 1 }; startInstap(g); R.res = R.qs.map(() => false); R.i = R.qs.length; instapEinde(); const a = S.start.nl.laag;
         S.start.nl = { laag: 1, tijd: 1 }; startInstap(g); R.res = R.qs.map(() => true); R.i = R.qs.length; instapEinde(); const b = [S.start.nl.laag > 1, S.start.nl.omhoog, instapMag(g).mag]; S.start.nl = st; return { a, b }; });
