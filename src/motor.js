@@ -73,6 +73,19 @@ function setDicht(g, set) { return !!(S.dicht[g.id] || S.dicht[set.id]); }
 // na de instaptoets: lagen die het kind al kent overslaan bij "Aanbevolen"
 // zonder instaptoets: de groep van het kind (keuze bij de start) slaat onderdelen over die duidelijk voor jongere groepen zijn
 function teJong(sid) { if (!S.groep) return false; const r = groepVan(sid); const m = /brugklas/.test(r) ? 9 : Math.max(0, ...((r.match(/\d+/g) || []).map(Number))); return m > 0 && m < S.groep - 2; }
+// Instaptoets opnieuw (Sander 28-12, gelijk in alle vakken, zie instapMag in Rekenen src/toets.js): met een account één
+// keer per maand per kaart. Ging de laag de vorige keer omhoog, dan mag het meteen weer; een ouder kan het eerder toestaan
+// (S.instapVrij, tijd van het toestaan, alleen de server schrijft het). Zonder account en met de master-code altijd.
+const INSTAP_WACHT = 30 * DAG;
+function instapTijd(st) { return st.tijd || (st.datum ? new Date(st.datum + 'T12:00:00').getTime() : 0); }
+function instapMag(g) {
+  const st = S.start && g && S.start[g.id];
+  if (!st || !S.gezin || (typeof gsMaster === 'function' && gsMaster())) return { mag: true };
+  if (S.instapVrij && S.instapVrij > instapTijd(st)) return { mag: true, ouder: true };
+  if (st.omhoog) return { mag: true };
+  const vanaf = instapTijd(st) + INSTAP_WACHT; return { mag: Date.now() >= vanaf, vanaf };
+}
+function instapVanafTekst(m) { return new Date(m.vanaf).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long' }); }
 function aanbevolen(g) { const st = S.start && S.start[g.id]; for (const l of g.lagen) { if (st && l.nr < st.laag) continue; for (const s of l.sets) if (!setDicht(g, s) && pctGekend(setIds(s)) < 80 && (st || !teJong(s.id))) return s; } for (const l of g.lagen) for (const s of l.sets) if (!setDicht(g, s) && pctGekend(setIds(s)) < 80) return s; return null; }
 // Richtlijn: in welke groep oefenen de meeste scholen dit onderdeel (zie DEKKING.md). Elke school volgt haar eigen methode.
 const GROEP_RICHTLIJN = [[/^nl-0/, 'groep 4'], [/^nl-1/, 'groep 4-5'], [/^nl-2/, 'groep 5'], [/^nl-3k$/, 'groep 5-6'], [/^nl-3h$/, 'groep 7-8'], [/^nl-3l$/, 'groep 7-8'], [/^nl-3/, 'groep 6-8'], [/^nl-4/, 'groep 7-8'], [/^eu-[12]/, 'groep 7'], [/^eu-4-waarom$/, 'groep 8'], [/^w-4-waarom$/, 'groep 8'], [/^eu-[34]/, 'groep 7-8'], [/^eu-5/, 'brugklas'],

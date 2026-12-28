@@ -271,6 +271,7 @@ function rondeEinde() {
 // Per laag van het gebied drie plekken (benoemen, meerkeuze). De eerste laag met minder dan 2 van de 3 goed wordt
 // het startpunt; "Aanbevolen" slaat de lagen daarvoor over. Goede antwoorden tellen mee als geoefend.
 function startInstap(g, maxNiv) {
+  if (!instapMag(g).mag) { go('gebied', g.id); return; }   // met een account één keer per maand (Sander 28-12)
   const qs = [], laagVan = {};
   // maxNiv (instaptoets in de app, na de groepkeuze): lagen die pas op een hoger niveau aan bod komen, slaan we over
   const nivLaag = l => { const ns = l.sets.map(s => typeof OPN_VAK !== 'undefined' ? OPN_VAK.niveauVan(s.id) : 0).filter(Boolean); return ns.length ? Math.min(...ns) : 0; };
@@ -295,10 +296,11 @@ function instapEinde() {
   const lagen = g.lagen.filter(l => per[l.nr]);
   const zwak = lagen.find(l => per[l.nr][0] < Math.min(2, per[l.nr][1]));
   const laag = zwak ? zwak.nr : (lagen.length ? lagen[lagen.length - 1].nr : 1);
-  S.start = S.start || {}; S.start[g.id] = { laag, datum: vandaag() }; rondeKlaar(); bewaar();
+  S.start = S.start || {}; const vorig = S.start[g.id], laagNu = S.gezin && vorig && vorig.laag > laag ? vorig.laag : laag;   // met een account zakt de laag nooit door de instaptoets
+  S.start[g.id] = { laag: laagNu, datum: vandaag(), tijd: Date.now(), omhoog: !!(vorig && laagNu > vorig.laag) }; rondeKlaar(); bewaar();
   if (typeof opnKnop === 'function') opnKnop('spel');   // gratis instaptoets in de app: uitslag bewaren (opnapp.js)
   KAART.doel(null); KAART.wisExtra(); KAART.labels([]); KAART.kleur(id => stap(id));
-  const naam = (g.lagen.find(l => l.nr === laag) || {}).naam || '';
+  const naam = (g.lagen.find(l => l.nr === laagNu) || {}).naam || '';   // waar het kind echt begint
   // groep 3-4: korte zinnen (hooguit 8 woorden), vanzelf voorgelezen
   if (S.groep >= 3 && S.groep <= 4 && R.m === 'start') {
     const goedN = R.res.filter(Boolean).length;
