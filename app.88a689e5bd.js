@@ -1,4 +1,4 @@
-const BOUW = '020fc471e0';
+const BOUW = '88a689e5bd';
 // ===== Op Niveau-app (App Store en Google Play) · © 2026 Op Niveau =====
 // De winkel-app zet "OpNiveauApp" in de user-agent. Dan: geen uitleg over het beginscherm, geen betaalknoppen (inStoreApp),
 // een knop terug naar alle vakken, en na het koppelen terug naar op-niveau.nl (zo koppelt één link alle vakken achter elkaar).
@@ -695,6 +695,19 @@ function setDicht(g, set) { return !!(S.dicht[g.id] || S.dicht[set.id]); }
 // na de instaptoets: lagen die het kind al kent overslaan bij "Aanbevolen"
 // zonder instaptoets: de groep van het kind (keuze bij de start) slaat onderdelen over die duidelijk voor jongere groepen zijn
 function teJong(sid) { if (!S.groep) return false; const r = groepVan(sid); const m = /brugklas/.test(r) ? 9 : Math.max(0, ...((r.match(/\d+/g) || []).map(Number))); return m > 0 && m < S.groep - 2; }
+// Instaptoets opnieuw (Sander 28-12, gelijk in alle vakken, zie instapMag in Rekenen src/toets.js): met een account één
+// keer per maand per kaart. Ging de laag de vorige keer omhoog, dan mag het meteen weer; een ouder kan het eerder toestaan
+// (S.instapVrij, tijd van het toestaan, alleen de server schrijft het). Zonder account en met de master-code altijd.
+const INSTAP_WACHT = 30 * DAG;
+function instapTijd(st) { return st.tijd || (st.datum ? new Date(st.datum + 'T12:00:00').getTime() : 0); }
+function instapMag(g) {
+  const st = S.start && g && S.start[g.id];
+  if (!st || !S.gezin || (typeof gsMaster === 'function' && gsMaster())) return { mag: true };
+  if (S.instapVrij && S.instapVrij > instapTijd(st)) return { mag: true, ouder: true };
+  if (st.omhoog) return { mag: true };
+  const vanaf = instapTijd(st) + INSTAP_WACHT; return { mag: Date.now() >= vanaf, vanaf };
+}
+function instapVanafTekst(m) { return new Date(m.vanaf).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long' }); }
 function aanbevolen(g) { const st = S.start && S.start[g.id]; for (const l of g.lagen) { if (st && l.nr < st.laag) continue; for (const s of l.sets) if (!setDicht(g, s) && pctGekend(setIds(s)) < 80 && (st || !teJong(s.id))) return s; } for (const l of g.lagen) for (const s of l.sets) if (!setDicht(g, s) && pctGekend(setIds(s)) < 80) return s; return null; }
 // Richtlijn: in welke groep oefenen de meeste scholen dit onderdeel (zie DEKKING.md). Elke school volgt haar eigen methode.
 const GROEP_RICHTLIJN = [[/^nl-0/, 'groep 4'], [/^nl-1/, 'groep 4-5'], [/^nl-2/, 'groep 5'], [/^nl-3k$/, 'groep 5-6'], [/^nl-3h$/, 'groep 7-8'], [/^nl-3l$/, 'groep 7-8'], [/^nl-3/, 'groep 6-8'], [/^nl-4/, 'groep 7-8'], [/^eu-[12]/, 'groep 7'], [/^eu-4-waarom$/, 'groep 8'], [/^w-4-waarom$/, 'groep 8'], [/^eu-[34]/, 'groep 7-8'], [/^eu-5/, 'brugklas'],
@@ -1167,10 +1180,10 @@ function schGebied(gid) {
     h += '<div class="kaart laag"><h3><span class="nr">' + l.nr + '</span>' + esc(l.naam) + (aan && aan.laag === l.nr ? '<span class="tip">Aanbevolen</span>' : '') + '</h3><div class="sets">' +
       sets.map(s => '<button class="set" data-set="' + s.id + '"><b>' + esc(s.naam) + '</b><small>' + (s.waarom ? s.waarom.length + ' vragen' : s.items.length + ' plekken') + ' · ' + pctGekend(setIds(s)) + '% gekend' + (groepVan(s.id) ? ' · meestal in ' + groepVan(s.id) : '') + '</small>' + balk(s.items) + (S.stempel[s.id] ? '<span class="stempel">TOETS GEHAALD</span>' : '') + '</button>').join('') + '</div></div>';
   }
-  h += '<div class="kaart laag"><h3>Wat ken je al?</h3><p class="klein zacht" style="margin:4px 0 10px">' + (S.start && S.start[g.id] ? 'Je deed de instaptoets op ' + esc(S.start[g.id].datum.split('-').reverse().join('-')) + '. Je mag hem opnieuw doen.' : 'Doe de instaptoets: hooguit ' + Math.min(3 * g.lagen.length, 15) + ' korte vragen. Weet je iets nog niet, dan stopt hij eerder. Dan weet je waar je kunt beginnen.') + '</p><button class="knop zacht" id="starttoets">Instaptoets</button></div>';
+  h += '<div class="kaart laag"><h3>Wat ken je al?</h3><p class="klein zacht" style="margin:4px 0 10px">' + (S.start && S.start[g.id] ? 'Je deed de instaptoets op ' + esc(S.start[g.id].datum.split('-').reverse().join('-')) + '. ' + (instapMag(g).mag ? 'Je mag hem opnieuw doen.' : 'Je kunt de instaptoets één keer per maand opnieuw maken. Dat kan weer vanaf ' + instapVanafTekst(instapMag(g)) + '. Ging je de vorige keer omhoog, dan mag het meteen weer. Je ouder kan het ook eerder toestaan.') : 'Doe de instaptoets: hooguit ' + Math.min(3 * g.lagen.length, 15) + ' korte vragen. Weet je iets nog niet, dan stopt hij eerder. Dan weet je waar je kunt beginnen.') + '</p>' + (instapMag(g).mag ? '<button class="knop zacht" id="starttoets">Instaptoets</button>' : '') + '</div>';
   h += '</div></div></div>';
   app().innerHTML = h;
-  $('#starttoets').onclick = () => { piep('tik'); startInstap(g); };
+  if ($('#starttoets')) $('#starttoets').onclick = () => { piep('tik'); startInstap(g); };
   KAART = new Kaart($('#gkaart'), g);
   const open_ = ids.filter(id => !g.lagen.some(l => l.sets.some(s => setDicht(g, s) && s.items.indexOf(id) >= 0)));
   // de kaart toont één categorie tegelijk, zodat hij per categorie volloopt en niet alles over elkaar ligt
@@ -1738,6 +1751,7 @@ function rondeEinde() {
 // Per laag van het gebied drie plekken (benoemen, meerkeuze). De eerste laag met minder dan 2 van de 3 goed wordt
 // het startpunt; "Aanbevolen" slaat de lagen daarvoor over. Goede antwoorden tellen mee als geoefend.
 function startInstap(g, maxNiv) {
+  if (!instapMag(g).mag) { go('gebied', g.id); return; }   // met een account één keer per maand (Sander 28-12)
   const qs = [], laagVan = {};
   // maxNiv (instaptoets in de app, na de groepkeuze): lagen die pas op een hoger niveau aan bod komen, slaan we over
   const nivLaag = l => { const ns = l.sets.map(s => typeof OPN_VAK !== 'undefined' ? OPN_VAK.niveauVan(s.id) : 0).filter(Boolean); return ns.length ? Math.min(...ns) : 0; };
@@ -1762,10 +1776,11 @@ function instapEinde() {
   const lagen = g.lagen.filter(l => per[l.nr]);
   const zwak = lagen.find(l => per[l.nr][0] < Math.min(2, per[l.nr][1]));
   const laag = zwak ? zwak.nr : (lagen.length ? lagen[lagen.length - 1].nr : 1);
-  S.start = S.start || {}; S.start[g.id] = { laag, datum: vandaag() }; rondeKlaar(); bewaar();
+  S.start = S.start || {}; const vorig = S.start[g.id], laagNu = S.gezin && vorig && vorig.laag > laag ? vorig.laag : laag;   // met een account zakt de laag nooit door de instaptoets
+  S.start[g.id] = { laag: laagNu, datum: vandaag(), tijd: Date.now(), omhoog: !!(vorig && laagNu > vorig.laag) }; rondeKlaar(); bewaar();
   if (typeof opnKnop === 'function') opnKnop('spel');   // gratis instaptoets in de app: uitslag bewaren (opnapp.js)
   KAART.doel(null); KAART.wisExtra(); KAART.labels([]); KAART.kleur(id => stap(id));
-  const naam = (g.lagen.find(l => l.nr === laag) || {}).naam || '';
+  const naam = (g.lagen.find(l => l.nr === laagNu) || {}).naam || '';   // waar het kind echt begint
   // groep 3-4: korte zinnen (hooguit 8 woorden), vanzelf voorgelezen
   if (S.groep >= 3 && S.groep <= 4 && R.m === 'start') {
     const goedN = R.res.filter(Boolean).length;
@@ -2241,14 +2256,15 @@ function instapDashKaart() {
   return '<div class="kaart instapkaart"><span class="eyebrow">Instaptoets · vind je niveau</span><h2 style="font-size:22px;margin:4px 0 6px">Wat ken je al?</h2><p style="margin:0 0 12px">Een paar korte vragen per kaart. Dan weet je waar je kunt beginnen.</p><div class="rij" style="flex-wrap:wrap;gap:10px">' +
     open.map(({ G, g }) => '<button class="knop" data-instap="' + g.id + '">' + G.naam + '</button>').join('') + '<button class="terug" id="instapOver">Sla over</button></div></div>';
 }
-// Afspraak alle vakken (25-12): met een account geen knop "opnieuw" voor een gedane instaptoets, maar "Je niveau past je ouder aan."
+// Instaptoets opnieuw (Sander 28-12, gelijk in alle vakken): met een account één keer per maand per kaart (instapMag in motor.js);
+// kan het nog niet, dan staat erbij vanaf wanneer het weer kan.
 function instapNiveauKaart() {
-  const acc = !!S.gezin, gedaan = g => !!(S.start && S.start[g.id]), lijst = openGebieden(), knop = lijst.filter(({ g }) => !acc || !gedaan(g));
-  const allesGedaan = !knop.length, ooit = lijst.some(({ g }) => gedaan(g));
+  const acc = !!S.gezin, gedaan = g => !!(S.start && S.start[g.id]), lijst = openGebieden(), knop = lijst.filter(({ g }) => instapMag(g).mag);
+  const wacht = lijst.filter(({ g }) => !instapMag(g).mag), allesGedaan = !knop.length, ooit = lijst.some(({ g }) => gedaan(g));
   return '<div class="kaart instapkaart"><span class="eyebrow">Instaptoets</span><h2 style="font-size:22px;margin:4px 0 6px">' + (allesGedaan ? 'Instaptoets gedaan' : 'Doe de instaptoets' + (!acc && ooit ? ' (opnieuw)' : '')) + '</h2>' +
     (allesGedaan ? '' : '<p style="margin:0 0 12px">Een paar korte vragen per kaart. Weet je iets nog niet, dan stopt hij eerder.</p><div class="rij" style="flex-wrap:wrap;gap:10px">' +
       knop.map(({ G, g }) => '<button class="knop' + (gedaan(g) ? ' zacht' : '') + '" data-instap="' + g.id + '">' + G.naam + (gedaan(g) ? ' (gedaan)' : '') + '</button>').join('') + '</div>') +
-    (acc && ooit ? '<p class="klein zacht" style="margin:' + (allesGedaan ? '0' : '10px 0 0') + '">Je niveau past je ouder aan.</p>' : '') + '</div>';
+    (wacht.length ? '<p class="klein zacht" style="margin:' + (allesGedaan ? '0' : '10px 0 0') + '">Je kunt de instaptoets één keer per maand opnieuw maken. ' + wacht.map(({ G, g }) => G.naam + ' kan weer vanaf ' + instapVanafTekst(instapMag(g)) + '.').join(' ') + ' Ging je de vorige keer omhoog, dan mag het meteen weer. Je ouder kan het ook eerder toestaan.</p>' : '') + '</div>';
 }
 function instapKoppel() {
   document.querySelectorAll('[data-instap]').forEach(b => b.onclick = () => { piep('tik'); startInstap(DATA[b.dataset.instap]); });
