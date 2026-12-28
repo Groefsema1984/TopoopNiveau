@@ -38,7 +38,7 @@ async function klasToegangHalen(code) {
   code = klCode(code);
   const { lijst } = await klPost({ actie: 'lijst_ophalen', code });
   if (!lijst.toegang) throw new Error('Deze klascode opent Topo niet. Vraag je juf of meester om hulp.');
-  const g = DATA[lijst.gebied], items = (lijst.items || []).filter(i => g && g.items[i]);
+  const g = DATA[lijst.gebied], items = [...new Set((lijst.items || []).filter(i => g && g.items[i]))];
   if (!items.length) throw new Error('Deze lijst heeft geen plekken die Topo op Niveau kent.');
   if (S.opnTest) { delete S.opnTest; if (S.naam === 'Gast') S.naam = ''; }   // de gratis instaptoets is klaar: nu verder met de klas
   const id = 'k-' + code, oud = S.overhoringen.find(o => o.id === id);
