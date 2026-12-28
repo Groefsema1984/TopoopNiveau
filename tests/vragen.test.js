@@ -21,7 +21,7 @@ const POORT = 8791, root = path.join(__dirname, '..');
     for (const goed of [true, false]) {
       const id = await p.evaluate(() => R.id);
       await p.evaluate(() => { const it = R.g.items[R.id]; KAART.opTik((it.v === 'punt' ? it.p : it.lp).slice()); });
-      await p.waitForFunction(() => document.querySelector('[data-w]'), null, { timeout: 5000 });
+      await p.waitForSelector('[data-w]', { timeout: 5000 });
       await p.evaluate(goed => { const w = R.set.waarom.find(x => x.id === R.id); const bt = [...document.querySelectorAll('[data-w]')].find(x => (x.textContent === w.a) === goed); bt.click(); }, goed);
       await p.waitForTimeout(150);
       const st = await p.evaluate(id => S.w[vk(R.set, id)], id);
