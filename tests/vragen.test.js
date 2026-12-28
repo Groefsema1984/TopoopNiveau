@@ -79,6 +79,11 @@ const POORT = 8791, root = path.join(__dirname, '..');
     assert.deepEqual(sv.a, [sv.hoog, 'schr'], 'zelf gekozen set en spel blijven na een ronde');
     assert.deepEqual(sv.b, [sv.laag, 'oef', false], 'een deel (Planning/Foutenbank) gaat verder met de hele set');
     assert.equal(sv.c, sv.aan, 'automatische Slimme Start: verder met de aanbevolen set');
+    // Werelddelen en oceanen liggen onder de landen: een gevraagd land (Guyana) wordt nooit bedekt door het grove vlak van Zuid-Amerika (Sander 28-12)
+    const lg = await p.evaluate(async () => { go('gebied', 'wereld'); await new Promise(r => setTimeout(r, 1500)); const g = DATA.wereld; startInstap(g);
+      KAART.toon(['land:GUY', 'deel:zuid-amerika', 'oceaan:atlantische-oceaan', 'land:BRA'], context(g, R.set)); KAART.doel('land:GUY');
+      const n = KAART.nodes, l = [...n['land:GUY'].parentNode.children]; return { zelfde: n['deel:zuid-amerika'].parentNode === n['land:GUY'].parentNode, deel: l.indexOf(n['deel:zuid-amerika']), oc: l.indexOf(n['oceaan:atlantische-oceaan']), guy: l.indexOf(n['land:GUY']), bra: l.indexOf(n['land:BRA']) }; });
+    assert.ok(lg.zelfde && lg.deel < lg.guy && lg.oc < lg.guy && lg.deel < lg.bra, 'werelddeel en oceaan onder de landen: ' + JSON.stringify(lg));
     assert.deepEqual(fouten, [], 'geen JS-fouten');
     console.log('vragentest: ' + n + ' vragen, stand, percentage, Planning, Foutenbank, "Niet goed." en Zeker/Twijfel in orde');
   } finally { await b.close(); srv.kill(); }

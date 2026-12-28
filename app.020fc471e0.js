@@ -1,4 +1,4 @@
-const BOUW = '5f9015a187';
+const BOUW = '020fc471e0';
 // ===== Op Niveau-app (App Store en Google Play) · © 2026 Op Niveau =====
 // De winkel-app zet "OpNiveauApp" in de user-agent. Dan: geen uitleg over het beginscherm, geen betaalknoppen (inStoreApp),
 // een knop terug naar alle vakken, en na het koppelen terug naar op-niveau.nl (zo koppelt één link alle vakken achter elkaar).
@@ -917,7 +917,9 @@ class Kaart {
     this.nodes = {}; this.ids = ids.slice(); this._kb = null; if (this.lKb) this.lKb.innerHTML = ''; const I = this.g.items;
     const teken = (id, neutraal) => {
       const it = I[id]; if (!it) return; let n;
-      if (it.v === 'poly') n = el('path', { d: ringPad(it.g), class: 'it-poly c-' + it.c + (id.startsWith('oceaan:') ? ' c-zee' : '') }, it.c === 'land' ? this.lPoly : this.lGebied);
+      // werelddelen, oceanen en zeeën zijn grove vlakken: ze liggen ONDER de landen, anders bedekken ze een gevraagd land (Guyana onder Zuid-Amerika, Sander 28-12)
+      const onder = it.v === 'poly' && (it.c === 'deel' || it.c === 'zee' || id.startsWith('oceaan:'));
+      if (it.v === 'poly') { n = el('path', { d: ringPad(it.g), class: 'it-poly c-' + it.c + (id.startsWith('oceaan:') ? ' c-zee' : '') }, it.c === 'land' || onder ? this.lPoly : this.lGebied); if (onder) this.lPoly.insertBefore(n, this.lPoly.firstChild); }
       else if (it.v === 'lijn') n = el('path', { d: lijnPad(it.g), class: 'it-lijn c-' + it.c }, this.lLijn);
       else n = el('circle', { cx: it.p[0], cy: it.p[1], r: 4, class: 'it-punt c-' + it.c }, this.lPunt);
       if (neutraal) n.classList.add('neutraal');
