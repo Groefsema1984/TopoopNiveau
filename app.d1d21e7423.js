@@ -1,4 +1,4 @@
-const BOUW = '2f68a6643a';
+const BOUW = 'd1d21e7423';
 // ===== Op Niveau-app (App Store en Google Play) · © 2026 Op Niveau =====
 // De winkel-app zet "OpNiveauApp" in de user-agent. Dan: geen uitleg over het beginscherm, geen betaalknoppen (inStoreApp),
 // een knop terug naar alle vakken, en na het koppelen terug naar op-niveau.nl (zo koppelt één link alle vakken achter elkaar).
@@ -3076,12 +3076,18 @@ const OPN_VAK = {
     return uit.sort((a, b) => b.due.length - a.due.length);
   },
   // Slimme Start deel 1 (herhalen): de set met de meeste plekken om te herhalen, alleen die plekken; anders gewoon slim oefenen
-  herhaal() { const x = this.dueSets()[0]; if (x) startSpel(x.g, Object.assign({}, x.s, { items: x.due }), 'oef'); else this.slim(); },
+  herhaal() { const x = this.dueSets()[0]; if (x) startSpel(x.g, Object.assign({}, x.s, { items: x.due, auto: 1 }), 'oef'); else this.slim(); },
   // Slimme Start: de ronde is klaar, maar het blok van 10 minuten loopt nog (opnapp.js opnSlimNaRonde): verder in hetzelfde
-  // gebied met de aanbevolen set (nieuwe plekken), zodat het geen herhaling van dezelfde plekken wordt
-  verder(r) { const g = r && r.g, s = g && !S.dicht[g.id] && aanbevolen(g); startSpel.mcRij = (r && r.mcRij) || 0; if (s) startSpel(g, s, 'oef'); else this.slim(); },
+  // gebied met de aanbevolen set (nieuwe plekken), zodat het geen herhaling van dezelfde plekken wordt.
+  // Koos het kind zelf een set (ook een lager niveau) of een spel, dan blijft het daarop tot het zelf iets anders kiest
+  // (Sander 28-12). Een gekozen deel ervan (Planning, Foutenbank) gaat verder met de hele set.
+  verder(r) { const g = r && r.g; startSpel.mcRij = (r && r.mcRij) || 0;
+    if (g && r.set && !r.set.auto && !/^(herhaal|fouten)-/.test(r.set.id || '') && !S.dicht[g.id] && !setDicht(g, r.set)) {
+      const heel = g.lagen.flatMap(l => l.sets).find(x => x.id === r.set.id) || r.set;
+      startSpel(g, heel, ['oef', 'ont', 'aan', 'ben', 'schr', 'zet', 'waarom'].includes(r.m) ? r.m : 'oef'); return; }
+    const s = g && !S.dicht[g.id] && aanbevolen(g); if (s) startSpel(g, Object.assign({}, s, { auto: 1 }), 'oef'); else this.slim(); },
   slim() {
-    for (const G of GEBIEDEN) { const g = DATA[G.id]; if (!g || S.dicht[G.id]) continue; const s = aanbevolen(g); if (s) { startSpel(g, s, 'oef'); return; } }
+    for (const G of GEBIEDEN) { const g = DATA[G.id]; if (!g || S.dicht[G.id]) continue; const s = aanbevolen(g); if (s) { startSpel(g, Object.assign({}, s, { auto: 1 }), 'oef'); return; } }
   },
   // Gratis instaptoets in de app (zie opnapp.js): een anonieme toestand op dit apparaat ('Gast'), de instaptoets van Nederland,
   // daarna dicht. Uitslag: het niveau (1 t/m 12) van de laag waar het kind kan beginnen.
