@@ -12,7 +12,7 @@ const OPN_VAK = {
     const d = GEBIEDEN.map(G => (DATA[G.id] && !S.dicht[G.id]) ? pctGekend(idsVanGebied(DATA[G.id])) : 0);
     const per = {};
     for (const G of GEBIEDEN) { const g = DATA[G.id]; if (!g || S.dicht[G.id]) continue;
-      for (const l of g.lagen) for (const s of l.sets) { if (setDicht(g, s)) continue; const n = this.niveauVan(s.id); if (n) (per[n] = per[n] || []).push(pctGekend(s.items)); } }
+      for (const l of g.lagen) for (const s of l.sets) { if (setDicht(g, s)) continue; const n = this.niveauVan(s.id); if (n) (per[n] = per[n] || []).push(pctGekend(setIds(s))); } }
     const nivs = Object.keys(per).map(Number).sort((a, b) => a - b);
     let n = nivs.find(x => per[x].some(p => p < 80)) || nivs[nivs.length - 1] || 1;
     const p = per[n] ? per[n].reduce((a, b) => a + b, 0) / per[n].length : 0;

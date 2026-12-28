@@ -370,7 +370,7 @@ for i in cito[1]:
     items[i]['ov'] = sorted(set((items[i].get('ov') or []) + ['eerste:waddeneilanden']))
 # andere gangbare namen die ook goed tellen (nakijkronde 16, 27-12)
 EXTRA_ALT = {'nl:ijssel': ['Gelderse IJssel'], 'nl:grevelingen': ['Grevelingenmeer'], 'landschap:heuvelland': ['Limburgs Heuvelland', 'Zuid-Limburgs Heuvelland'],
-             'landschap:duinen': ['Duingebied', 'Duinlandschap'], 'landschap:zeeklei': ['Zeeklei'], 'landschap:laagveen': ['Laagveen'],
+             'landschap:duinen': ['Duingebied', 'Duinlandschap', 'Duin'], 'landschap:zeeklei': ['Zeeklei'], 'landschap:laagveen': ['Laagveen'],
              'landschap:rivieren': ['Rivierenland'], 'landschap:zand': ['Zandgebied']}
 for i, extra in EXTRA_ALT.items():
     items[i]['alt'] = (items[i].get('alt') or []) + [a for a in extra if a not in (items[i].get('alt') or [])]

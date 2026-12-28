@@ -3,7 +3,7 @@
 # Regel: het goede antwoord is hooguit 4 van de 13 keer het langst (assert onderaan); de afleiders zijn even lang en echt fout.
 # Feiten (nagekeken 23-12-2026):
 # - Flevoland is ingepolderd en ligt grotendeels onder zeeniveau (tot ruim 5 m onder NAP).
-# - Hoogste punt van Nederland: de Vaalserberg (322 m) bij Vaals, Zuid-Limburg.
+# - Hoogste punt van Europees Nederland: de Vaalserberg (322 m) bij Vaals, Zuid-Limburg. Het hoogste punt van het hele land is Mount Scenery op Saba (ongeveer 870 m).
 # - De Veluwe is een stuwwal uit de ijstijd en is tot ruim 100 m hoog.
 # - Laagste punt: de Zuidplaspolder bij Nieuwerkerk aan den IJssel (ongeveer 6,7 m onder NAP), vlak bij Rotterdam.
 # - Zuid-Holland is de provincie met de meeste inwoners per km² (CBS, ruim 1.400); Drenthe hoort bij de dunst bevolkte (ongeveer 190).
@@ -21,9 +21,9 @@ THEMA = [
      'a': 'Het land ligt lager dan de zee.', 'f': ['Het land ligt hoger dan de duinen.', 'Er wonen heel veel mensen.'],
      'u': 'Flevoland was vroeger zee. Mensen pompten het droog. Daarom ligt het land onder zeeniveau.'},
     {'id': 'nl:zuid-limburg',
-     'v': 'Op de hoogtekaart is Zuid-Limburg donkerbruin. Daar ligt het hoogste punt van Nederland. Waar precies?',
+     'v': 'Op de hoogtekaart is Zuid-Limburg donkerbruin. Daar ligt het hoogste punt van Europees Nederland. Waar precies?',
      'a': 'bij Vaals', 'f': ['bij Sittard', 'bij Maastricht'],
-     'u': 'De Vaalserberg bij Vaals is 322 meter hoog. Het is het hoogste punt van Nederland.'},
+     'u': 'De Vaalserberg bij Vaals is 322 meter hoog. Het is het hoogste punt van Europees Nederland. Op Saba is het nog hoger.'},
     {'id': 'nl:veluwe',
      'v': 'Op de hoogtekaart is de Veluwe lichtbruin. Wat zegt die kleur?',
      'a': 'Het land ligt hoger dan de omgeving.', 'f': ['Er staan meer huizen dan in de omgeving.', 'Er ligt meer water dan in de omgeving.'],

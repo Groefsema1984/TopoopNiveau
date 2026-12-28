@@ -56,6 +56,11 @@ const OV_HERHAAL = [{ k: 'w', van: 7, tot: 29, tekst: 'Een week geleden had je d
 function dagenNaToets(o, d) { return o.datum ? Math.round((new Date((d || vandaag()) + 'T12:00') - new Date(o.datum + 'T12:00')) / DAG) : null; }
 function ovHerhaalBeurt(o, d) { const n = dagenNaToets(o, d); if (n == null || n < 1) return null; const her = S.ovher || {}; return OV_HERHAAL.find(b => n >= b.van && n <= b.tot && !her[o.id + ':' + b.k]) || null; }
 function ovAfgerond(o, d) { const n = dagenNaToets(o, d); if (n == null || n < 1) return false; const her = S.ovher || {}; return n > 60 || !!her[o.id + ':m']; }
+function bewaarId(set) { return /^nl-4-omgeving-/.test(set.id) ? 'nl-4-omgeving' : set.id; }
+// Waarom-, kaartlees- en themavragen hebben een eigen stand (panel 28-12): per set en plek, want dezelfde plek staat in meer sets met een andere vraag.
+// Ze komen terug zoals plekken (na 2 dagen, 1 week ...), staan in Planning en Foutenbank, en het percentage van zo'n set gaat over die vragen.
+function vk(set, id) { return 'v:' + bewaarId(set) + ':' + id; }
+function setIds(set) { return set.waarom ? set.waarom.map(w => vk(set, w.id)) : set.items; }
 function isDue(id) { const x = wLees(id); return !!(x && x.k && x.due && Date.now() >= x.due); }
 function telling(ids) { const t = [0, 0, 0, 0]; const gezien = new Set(); for (const id of ids) { if (gezien.has(id)) continue; gezien.add(id); t[stap(id)]++; } t.n = gezien.size; return t; }
 function pctGekend(ids) { const t = telling(ids); return t.n ? Math.round(100 * (t[2] + t[3]) / t.n) : 0; }
@@ -66,7 +71,7 @@ function setDicht(g, set) { return !!(S.dicht[g.id] || S.dicht[set.id]); }
 // na de instaptoets: lagen die het kind al kent overslaan bij "Aanbevolen"
 // zonder instaptoets: de groep van het kind (keuze bij de start) slaat onderdelen over die duidelijk voor jongere groepen zijn
 function teJong(sid) { if (!S.groep) return false; const r = groepVan(sid); const m = /brugklas/.test(r) ? 9 : Math.max(0, ...((r.match(/\d+/g) || []).map(Number))); return m > 0 && m < S.groep - 2; }
-function aanbevolen(g) { const st = S.start && S.start[g.id]; for (const l of g.lagen) { if (st && l.nr < st.laag) continue; for (const s of l.sets) if (!setDicht(g, s) && pctGekend(s.items) < 80 && (st || !teJong(s.id))) return s; } for (const l of g.lagen) for (const s of l.sets) if (!setDicht(g, s) && pctGekend(s.items) < 80) return s; return null; }
+function aanbevolen(g) { const st = S.start && S.start[g.id]; for (const l of g.lagen) { if (st && l.nr < st.laag) continue; for (const s of l.sets) if (!setDicht(g, s) && pctGekend(setIds(s)) < 80 && (st || !teJong(s.id))) return s; } for (const l of g.lagen) for (const s of l.sets) if (!setDicht(g, s) && pctGekend(setIds(s)) < 80) return s; return null; }
 // Richtlijn: in welke groep oefenen de meeste scholen dit onderdeel (zie DEKKING.md). Elke school volgt haar eigen methode.
 const GROEP_RICHTLIJN = [[/^nl-0/, 'groep 4'], [/^nl-1/, 'groep 4-5'], [/^nl-2/, 'groep 5'], [/^nl-3k$/, 'groep 5-6'], [/^nl-3h$/, 'groep 7-8'], [/^nl-3l$/, 'groep 7-8'], [/^nl-3/, 'groep 6-8'], [/^nl-4/, 'groep 7-8'], [/^eu-[12]/, 'groep 7'], [/^eu-4-waarom$/, 'groep 8'], [/^w-4-waarom$/, 'groep 8'], [/^eu-[34]/, 'groep 7-8'], [/^eu-5/, 'brugklas'],
   [/^w-1-gradennet$/, 'brugklas'], [/^w-1/, 'groep 6'], [/^w-[23]-(bekend|steden)$/, 'groep 8'], [/^w-4/, 'groep 8'], [/^w-[235]/, 'brugklas']];
@@ -132,7 +137,8 @@ function spelRuimte(naam) { const L = klank(zonderHaakjes(naam)).length; return 
 // "Luxemburg-Stad" (nakijkronde 16, 27-12). Alleen het woord dat bij deze plek hoort: "stad Utrecht" bij de provincie blijft fout.
 // Vooraan mag elk woord; achteraan alleen woorden die geen gewoon deel van een naam zijn (dus niet "land" of "zee": Nederland, Noordzee).
 const SOORT_VOOR = { provincie: 'provincie', deelstaat: 'deelstaat|staat', staat: 'staat', stad: 'stad|plaats', hoofdstad: 'hoofdstad|stad|plaats', rivier: 'rivier', kanaal: 'kanaal',
-  eiland: 'eiland', eilanden: 'eilanden', schiereiland: 'schiereiland', gebergte: 'gebergte', woestijn: 'woestijn', meer: 'meer', zee: 'zee', oceaan: 'oceaan', land: 'land', water: 'water', zeestraat: 'zeestraat' };
+  eiland: 'eiland', eilanden: 'eilanden', schiereiland: 'schiereiland', gebergte: 'gebergte', woestijn: 'woestijn', meer: 'meer', zee: 'zee', oceaan: 'oceaan', land: 'land', water: 'water', zeestraat: 'zeestraat',
+  werelddeel: 'werelddeel', 'bijzondere gemeente': 'bijzondere gemeente|eiland|gemeente', meren: 'meren', hoogland: 'hoogland' };
 const SOORT_ACHTER = { provincie: 'provincie', stad: 'stad', hoofdstad: 'stad', rivier: 'rivier', eiland: 'eiland', schiereiland: 'schiereiland', gebergte: 'gebergte', woestijn: 'woestijn', meer: 'meer' };
 function zonderLw(inv, it) {
   let s = String(inv).trim().replace(/^(het|dat|dit)\s+(is|zijn)\s+/i, '').replace(/^(de|het|een|'t)\s+/i, '');
@@ -164,6 +170,10 @@ function keurNaam(inv, it, g) {
   // Typt het kind precies de naam van een andere plek (Weesp bij westen), dan is dat altijd fout.
   const eerste = o => /^eerste:/.test(o.id || ''), mee = o => !eerste(it) || (eerste(o) && o.c === it.c);
   if (g && g.items) for (const k in g.items) { const o = g.items[k]; if (o !== it && o.n !== it.n && norm(zonderHaakjes(o.n)) === x) return 'fout'; }
+  // bijna (een spelfout) alleen als het één naam is: "niet Kanaal" of "Delfzijl Leek" is geen tikfout (panel 28-12)
+  const woorden = (s, streep) => String(s).trim().split(streep ? /[\s\-–]+/ : /\s+/).filter(Boolean), nw = woorden(String(inv).replace(/[()]/g, ' '));   // "Noord Holland" mag: de naam telt dan als twee woorden
+  if (nw.some(w => /^(niet|geen)$/i.test(w)) && !namen.some(n => /(^|\s)(niet|geen)(\s|$)/i.test(n))) return 'fout';
+  if (nw.length > Math.max(...namen.map(n => woorden(n.replace(/[()]/g, ' '), true).length))) return 'fout';   // Limburg België mag (Limburg (België))
   let best = Infinity; for (const n of namen) { const d = naamAfstand(x, n); if (d <= spelRuimte(n) && d < best) best = d; }
   if (best === Infinity) return 'fout';
   // lijkt het net zo veel op een andere plek? Dan weten we niet welke het kind bedoelt. (Zelfde naam maar ander soort plek, zoals Luxemburg en Luxemburg (België), telt niet mee.)

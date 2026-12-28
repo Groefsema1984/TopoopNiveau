@@ -11,6 +11,16 @@ function datumNL(t) { return new Date(t).toLocaleDateString('nl-NL', { weekday: 
 // een losse oefenronde van hooguit 12 plekken (zelfde opbouw als Herhaling van vandaag)
 function losseRonde(g, id, naam, ids, uitleg) { const items = ids.slice(0, 12); return { id, naam, vrij: true, items, vb: kaderVan(items.map(i => g.items[i]), 0.15), uitleg }; }
 
+// waarom-, kaartlees- en themavragen: eigen stand per set (panel 28-12); ze staan hier per onderdeel, met een knop die alleen die vragen oefent
+function vragenSets(g) { const r = []; for (const l of g.lagen) for (const st of l.sets) if (st.waarom && !setDicht(g, st)) r.push(st); return r; }
+function vraagLijst(g, wat) { return vragenSets(g).map(s => ({ s, ids: s.waarom.map(w => w.id).filter(id => g.items[id] && wat(vk(s, id))) })).filter(x => x.ids.length); }
+const vraagPlan = g => vraagLijst(g, isDue), vraagFout = g => vraagLijst(g, k => (wLees(k) || {}).f > 0 && stap(k) <= 1);
+function vraagKnoppen(g, lijst, attr) { return lijst.map(x => '<button class="knop zacht" data-' + attr + '="' + g.id + '|' + x.s.id + '">' + esc(x.s.naam) + ' (' + x.ids.length + (x.ids.length === 1 ? ' vraag' : ' vragen') + ')</button>').join(' '); }
+function vraagKnopKoppel(attr, lijst) {
+  document.querySelectorAll('[data-' + attr + ']').forEach(b => b.onclick = () => { const [gid, sid] = b.dataset[attr].split('|'), g = DATA[gid], x = lijst(g).find(y => y.s.id === sid); if (!x) return; piep('tik');
+    startSpel(g, Object.assign({}, x.s, { alleen: x.ids }), 'waarom'); });
+}
+
 // ---------- Planning ----------
 function planIds(g) {
   const nu = Date.now(), eind = d => { const x = new Date(nu); x.setHours(23, 59, 59, 999); return x.getTime() + d * DAG; };
@@ -32,10 +42,11 @@ function schPlanning() {
   let iets = false;
   h += '<div class="niveaugrid">';
   for (const { G, g } of openGebieden()) {
-    const p = planIds(g); if (p.vandaag.length || p.morgen.length || p.week.length) iets = true;
+    const p = planIds(g), vp = vraagPlan(g); if (p.vandaag.length || p.morgen.length || p.week.length || vp.length) iets = true;
     h += '<div class="kaart tabkaart"><h3 class="kaartkop">' + G.naam + '</h3><ul class="planlijst">' +
       '<li><b>' + p.vandaag.length + '</b> vandaag</li><li><b>' + p.morgen.length + '</b> morgen</li><li><b>' + p.week.length + '</b> later deze week</li></ul>' +
-      (p.vandaag.length ? '<button class="knop" data-plan="' + g.id + '">Herhaal ' + Math.min(12, p.vandaag.length) + (Math.min(12, p.vandaag.length) === 1 ? ' plek' : ' plekken') + '</button>' : '<p class="klein zacht" style="margin:0">Vandaag staat hier niets klaar.</p>') + '</div>';
+      (p.vandaag.length ? '<button class="knop" data-plan="' + g.id + '">Herhaal ' + Math.min(12, p.vandaag.length) + (Math.min(12, p.vandaag.length) === 1 ? ' plek' : ' plekken') + '</button>' : '<p class="klein zacht" style="margin:0">Vandaag staan hier geen plekken klaar.</p>') +
+      (vp.length ? '<p class="klein" style="margin:12px 0 6px">Vragen die vandaag terugkomen:</p><div class="rij" style="flex-wrap:wrap;gap:8px">' + vraagKnoppen(g, vp, 'vplan') + '</div>' : '') + '</div>';
   }
   h += '</div>';
   if (!iets) h += '<p class="zacht" style="margin-top:14px">Nog niets gepland. Ken je een plek twee keer goed? Dan komt hij na een paar dagen vanzelf terug.</p>';
@@ -44,6 +55,7 @@ function schPlanning() {
   document.querySelectorAll('[data-plan]').forEach(b => b.onclick = () => { const g = DATA[b.dataset.plan], p = planIds(g); piep('tik');
     startSpel(g, losseRonde(g, 'herhaal-' + g.id, 'Herhaling van vandaag', p.vandaag, 'Plekken die vandaag aan de beurt zijn, uit al je onderdelen door elkaar.'), 'oef'); });
   document.querySelectorAll('[data-ov]').forEach(b => b.onclick = () => { piep('tik'); go('set', 'ov', b.dataset.ov); });
+  vraagKnopKoppel('vplan', vraagPlan);
   weekKoppel();
 }
 
@@ -58,16 +70,18 @@ function schFoutenbank() {
   band('Nederland · Europa · Wereld', 'Foutenbank', 'Plekken die nog fout gingen. Oefen ze nog een keer, dan kleuren ze groen.');
   let h = '<div class="wrap" style="max-width:980px">', iets = false;
   for (const { G, g } of openGebieden()) {
-    const f = foutIds(g); if (!f.fout.length && !f.park.length) continue; iets = true;
+    const f = foutIds(g), vf = vraagFout(g); if (!f.fout.length && !f.park.length && !vf.length) continue; iets = true;
     h += '<div class="kaart tabkaart"><div class="rij"><h3 class="kaartkop" style="margin:0">' + G.naam + '</h3><span class="sp"></span>' +
       (f.fout.length ? '<button class="knop" data-fb="' + g.id + '">Oefen ' + (f.fout.length > 12 ? '12 van de ' + f.fout.length : f.fout.length === 1 ? 'deze plek' : 'deze ' + f.fout.length) + '</button>' : '') + '</div>' +
       (f.fout.length ? '<p class="fbnamen">' + f.fout.map(i => esc(metLw(g.items[i], true))).join(' · ') + '</p>' : '') +
-      (f.park.length ? '<p class="klein zacht" style="margin:10px 0 0">Even geparkeerd, die komen vanzelf terug: ' + f.park.map(i => esc(metLw(g.items[i], true)) + ' (' + datumNL(S.park[i]) + ')').join(' · ') + '</p>' : '') + '</div>';
+      (f.park.length ? '<p class="klein zacht" style="margin:10px 0 0">Even geparkeerd, die komen vanzelf terug: ' + f.park.map(i => esc(metLw(g.items[i], true)) + ' (' + datumNL(S.park[i]) + ')').join(' · ') + '</p>' : '') +
+      (vf.length ? '<p class="klein" style="margin:12px 0 6px">Vragen die nog fout gingen:</p><div class="rij" style="flex-wrap:wrap;gap:8px">' + vraagKnoppen(g, vf, 'vfb') + '</div>' : '') + '</div>';
   }
   if (!iets) h += '<div class="kaart"><p style="margin:0">Je foutenbank is leeg. Ging er iets fout, dan zie je het hier terug.</p></div>';
   app().innerHTML = h + '</div>';
   document.querySelectorAll('[data-fb]').forEach(b => b.onclick = () => { const g = DATA[b.dataset.fb]; piep('tik');
     startSpel(g, losseRonde(g, 'fouten-' + g.id, 'Uit je foutenbank', foutIds(g).fout, 'Plekken die nog fout gingen. Kijk goed waar ze liggen.'), 'oef'); });
+  vraagKnopKoppel('vfb', vraagFout);
 }
 
 // ---------- Oefentoets ----------
