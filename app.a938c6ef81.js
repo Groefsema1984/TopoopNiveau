@@ -1,4 +1,4 @@
-const BOUW = 'd1d21e7423';
+const BOUW = 'a938c6ef81';
 // ===== Op Niveau-app (App Store en Google Play) · © 2026 Op Niveau =====
 // De winkel-app zet "OpNiveauApp" in de user-agent. Dan: geen uitleg over het beginscherm, geen betaalknoppen (inStoreApp),
 // een knop terug naar alle vakken, en na het koppelen terug naar op-niveau.nl (zo koppelt één link alle vakken achter elkaar).
@@ -1488,7 +1488,7 @@ function kleurNu() { KAART.kleur(id => R.m === 'toets' || R.m === 'start' ? 'neu
 
 function startSpel(g, set, m) {
   EIGEN = !!set.eigen;
-  const ids = set.items.slice();
+  const ids = [...new Set(set.items)];   // een plek nooit twee keer in één ronde (tweelingregel), ook niet uit een lijst met dubbele plekken
   const titel = { waarom: set.vraagsoort === 'kaart' ? 'Kaart lezen' : 'Waarom ligt het daar?', zet: 'Zet de plek op de kaart', oef: 'Slim oefenen', ont: 'Ontdekken', aan: 'Aanwijzen', ben: 'Benoemen', schr: 'Schrijven', puz: 'Kaartpuzzel', race: 'Snelheidsrace' }[m];
   R = { g, set, m, i: 0, res: [], pt: 0, fout: [], start: Date.now(), mcRij: startSpel.mcRij || 0 }; startSpel.mcRij = 0;   // mcRij: Slimme Start gaat door, nooit 3x meerkeuze over de rondegrens
   spelScherm(g, set, titel); kleurNu();
@@ -1881,7 +1881,7 @@ function puzzel() {
 // ---- afsluitende toets ----
 function startToets(g, set) {
   EIGEN = !!set.eigen;
-  const ids = schud(set.items).slice(0, Math.min(30, set.items.length));
+  const uniek = [...new Set(set.items)], ids = schud(uniek).slice(0, Math.min(30, uniek.length));   // een plek nooit twee keer in één toets, ook niet uit een lijst met dubbele plekken
   R = { g, set, m: 'toets', qs: ids, i: 0, res: [], ant: {}, start: Date.now() };
   spelScherm(g, set, 'Toets'); KAART.kleur(() => 'neutraal');
   // ingezoomd op de toetsplekken, nummers in witte rondjes die uitwijken (ook op een telefoon niet over elkaar; ronde 5)
@@ -2651,7 +2651,7 @@ function klascodeKoppel() {
     knop.disabled = true; meld.textContent = 'Even ophalen…';
     try {
       const { lijst } = await klPost({ actie: 'lijst_ophalen', code });
-      const g = DATA[lijst.gebied]; const items = (lijst.items || []).filter(i => g && g.items[i]);
+      const g = DATA[lijst.gebied]; const items = [...new Set((lijst.items || []).filter(i => g && g.items[i]))];
       if (!items.length) throw new Error('Deze lijst heeft geen plekken die Topo op Niveau kent.');
       const id = 'k-' + code, oud = S.overhoringen.find(o => o.id === id);
       if (oud && !oud.weg) { meld.textContent = 'Deze overhoring staat er al.'; knop.disabled = false; return; }

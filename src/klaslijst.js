@@ -26,7 +26,7 @@ function klascodeKoppel() {
     knop.disabled = true; meld.textContent = 'Even ophalen…';
     try {
       const { lijst } = await klPost({ actie: 'lijst_ophalen', code });
-      const g = DATA[lijst.gebied]; const items = (lijst.items || []).filter(i => g && g.items[i]);
+      const g = DATA[lijst.gebied]; const items = [...new Set((lijst.items || []).filter(i => g && g.items[i]))];
       if (!items.length) throw new Error('Deze lijst heeft geen plekken die Topo op Niveau kent.');
       const id = 'k-' + code, oud = S.overhoringen.find(o => o.id === id);
       if (oud && !oud.weg) { meld.textContent = 'Deze overhoring staat er al.'; knop.disabled = false; return; }
