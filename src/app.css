@@ -518,3 +518,11 @@ body[data-klas="1"] .voetlinks a[href*="prijzen"],body[data-klas="1"] .voetlinks
 .toetsrij>span:first-child{flex:1;display:flex;flex-direction:column}.toetsrij small{color:var(--zacht)}
 .toetsrij .cijfer{font:800 18px var(--kop);min-width:36px;text-align:right}.toetsrij .stempel{font:800 11px var(--kop);color:var(--goed);border:2px solid var(--goed);border-radius:6px;padding:1px 6px}
 .toetsrest{margin-top:10px}.toetsrest summary{cursor:pointer;font-weight:700;color:var(--acc);padding:6px 0}
+/* Zeker of Twijfel bij typvragen, zoals in de andere vakken (Sander 28-12) */
+.zekerknop,.gokknop{min-width:140px;font-size:17px}
+.zekerknop b,.gokknop b{font-size:22px;margin-right:4px}
+.gokknop{background:var(--kaart);color:var(--ink);border:2px solid color-mix(in srgb,var(--ink) 25%,var(--lijn))}
+.melding .zf{font-weight:700;color:var(--fout);margin:6px 0 0}
+.twijfeluitleg{margin:10px 0 0}
+.kieskeuze{margin:8px 0 0}
+@media (max-width:560px){.zekerknop,.gokknop{flex:1;min-width:0}}

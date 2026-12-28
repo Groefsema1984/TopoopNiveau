@@ -1,4 +1,4 @@
-const BOUW = 'cb5441c162';
+const BOUW = 'bd390c0ad3';
 // ===== Op Niveau-app (App Store en Google Play) · © 2026 Op Niveau =====
 // De winkel-app zet "OpNiveauApp" in de user-agent. Dan: geen uitleg over het beginscherm, geen betaalknoppen (inStoreApp),
 // een knop terug naar alle vakken, en na het koppelen terug naar op-niveau.nl (zo koppelt één link alle vakken achter elkaar).
@@ -663,13 +663,15 @@ function eigenW() { if (!_eigenW) { try { _eigenW = JSON.parse(localStorage.getI
 function eigenBewaarW() { try { localStorage.setItem(EIGEN_W_SLEUTEL, JSON.stringify(eigenW())); } catch (e) { } }
 function wst(id) { if (EIGEN) { const W = eigenW(); return W[id] || (W[id] = S.w[id] ? Object.assign({}, S.w[id]) : { g: 0, f: 0, r: 0 }); } return S.w[id] || (S.w[id] = { g: 0, f: 0, r: 0 }); }
 function wLees(id) { return (EIGEN && eigenW()[id]) || S.w[id]; }
-function stap(id) { const x = wLees(id); if (!x || (!x.g && !x.f)) return 0; if (x.b) return 3; if (x.r >= 2) return 2; return 1; }
-function noteer(id, goed) {
+function stap(id) { const x = wLees(id); if (!x || (!x.g && !x.f)) return 0; if (x.b) return 3; if (x.r >= (x.zf ? 3 : 2)) return 2; return 1; }
+// zeker: true (Zeker), false (Twijfel) of leeg (tik op de kaart, toets). Zeker én fout (zf) moet 3 keer achter elkaar goed
+// voordat de plek gekend is; daarna komt hij terug na 2 dagen en een week, zoals elke plek (Sander 28-12, zelfde als de andere vakken).
+function noteer(id, goed, zeker) {
   const x = wst(id), nu = Date.now(); x.t = nu;
-  if (EIGEN) setTimeout(eigenBewaarW, 0); else gezinEvent({ t: 'antw', id, goed: !!goed });
-  if (!goed) { x.f++; x.r = 0; x.b = false; x.k = 0; x.h = 0; x.due = 0; return; }
+  if (EIGEN) setTimeout(eigenBewaarW, 0); else gezinEvent({ t: 'antw', id, goed: !!goed, ...(zeker === true || zeker === false ? { zeker } : {}) });
+  if (!goed) { x.f++; x.r = 0; x.b = false; x.k = 0; x.h = 0; x.due = 0; if (zeker === true) x.zf = 1; return; }
   x.g++; x.r++;
-  if (x.r >= 2 && !x.k) { x.k = nu; x.h = 0; x.due = nu + HERHAAL[0] * DAG; }
+  if (x.r >= (x.zf ? 3 : 2) && !x.k) { x.k = nu; x.h = 0; x.due = nu + HERHAAL[0] * DAG; x.zf = 0; }   // daarna gewoon terug na 2 dagen en een week (HERHAAL)
   else if (x.k && x.due && nu >= x.due) { x.h = (x.h || 0) + 1; x.b = true; x.due = nu + HERHAAL[Math.min(x.h, HERHAAL.length - 1)] * DAG; }
 }
 function toetsGoed(id) { if (EIGEN) setTimeout(eigenBewaarW, 0); else gezinEvent({ t: 'toets', id, goed: true }); const x = wst(id); x.g++; x.r = Math.max(x.r, 2); x.b = true; x.k = x.k || Date.now(); x.h = Math.max(x.h || 0, 1); x.due = Date.now() + HERHAAL[1] * DAG; }
@@ -678,6 +680,11 @@ const OV_HERHAAL = [{ k: 'w', van: 7, tot: 29, tekst: 'Een week geleden had je d
 function dagenNaToets(o, d) { return o.datum ? Math.round((new Date((d || vandaag()) + 'T12:00') - new Date(o.datum + 'T12:00')) / DAG) : null; }
 function ovHerhaalBeurt(o, d) { const n = dagenNaToets(o, d); if (n == null || n < 1) return null; const her = S.ovher || {}; return OV_HERHAAL.find(b => n >= b.van && n <= b.tot && !her[o.id + ':' + b.k]) || null; }
 function ovAfgerond(o, d) { const n = dagenNaToets(o, d); if (n == null || n < 1) return false; const her = S.ovher || {}; return n > 60 || !!her[o.id + ':m']; }
+function bewaarId(set) { return /^nl-4-omgeving-/.test(set.id) ? 'nl-4-omgeving' : set.id; }
+// Waarom-, kaartlees- en themavragen hebben een eigen stand (panel 28-12): per set en plek, want dezelfde plek staat in meer sets met een andere vraag.
+// Ze komen terug zoals plekken (na 2 dagen, 1 week ...), staan in Planning en Foutenbank, en het percentage van zo'n set gaat over die vragen.
+function vk(set, id) { return 'v:' + bewaarId(set) + ':' + id; }
+function setIds(set) { return set.waarom ? set.waarom.map(w => vk(set, w.id)) : set.items; }
 function isDue(id) { const x = wLees(id); return !!(x && x.k && x.due && Date.now() >= x.due); }
 function telling(ids) { const t = [0, 0, 0, 0]; const gezien = new Set(); for (const id of ids) { if (gezien.has(id)) continue; gezien.add(id); t[stap(id)]++; } t.n = gezien.size; return t; }
 function pctGekend(ids) { const t = telling(ids); return t.n ? Math.round(100 * (t[2] + t[3]) / t.n) : 0; }
@@ -688,7 +695,7 @@ function setDicht(g, set) { return !!(S.dicht[g.id] || S.dicht[set.id]); }
 // na de instaptoets: lagen die het kind al kent overslaan bij "Aanbevolen"
 // zonder instaptoets: de groep van het kind (keuze bij de start) slaat onderdelen over die duidelijk voor jongere groepen zijn
 function teJong(sid) { if (!S.groep) return false; const r = groepVan(sid); const m = /brugklas/.test(r) ? 9 : Math.max(0, ...((r.match(/\d+/g) || []).map(Number))); return m > 0 && m < S.groep - 2; }
-function aanbevolen(g) { const st = S.start && S.start[g.id]; for (const l of g.lagen) { if (st && l.nr < st.laag) continue; for (const s of l.sets) if (!setDicht(g, s) && pctGekend(s.items) < 80 && (st || !teJong(s.id))) return s; } for (const l of g.lagen) for (const s of l.sets) if (!setDicht(g, s) && pctGekend(s.items) < 80) return s; return null; }
+function aanbevolen(g) { const st = S.start && S.start[g.id]; for (const l of g.lagen) { if (st && l.nr < st.laag) continue; for (const s of l.sets) if (!setDicht(g, s) && pctGekend(setIds(s)) < 80 && (st || !teJong(s.id))) return s; } for (const l of g.lagen) for (const s of l.sets) if (!setDicht(g, s) && pctGekend(setIds(s)) < 80) return s; return null; }
 // Richtlijn: in welke groep oefenen de meeste scholen dit onderdeel (zie DEKKING.md). Elke school volgt haar eigen methode.
 const GROEP_RICHTLIJN = [[/^nl-0/, 'groep 4'], [/^nl-1/, 'groep 4-5'], [/^nl-2/, 'groep 5'], [/^nl-3k$/, 'groep 5-6'], [/^nl-3h$/, 'groep 7-8'], [/^nl-3l$/, 'groep 7-8'], [/^nl-3/, 'groep 6-8'], [/^nl-4/, 'groep 7-8'], [/^eu-[12]/, 'groep 7'], [/^eu-4-waarom$/, 'groep 8'], [/^w-4-waarom$/, 'groep 8'], [/^eu-[34]/, 'groep 7-8'], [/^eu-5/, 'brugklas'],
   [/^w-1-gradennet$/, 'brugklas'], [/^w-1/, 'groep 6'], [/^w-[23]-(bekend|steden)$/, 'groep 8'], [/^w-4/, 'groep 8'], [/^w-[235]/, 'brugklas']];
@@ -754,7 +761,8 @@ function spelRuimte(naam) { const L = klank(zonderHaakjes(naam)).length; return 
 // "Luxemburg-Stad" (nakijkronde 16, 27-12). Alleen het woord dat bij deze plek hoort: "stad Utrecht" bij de provincie blijft fout.
 // Vooraan mag elk woord; achteraan alleen woorden die geen gewoon deel van een naam zijn (dus niet "land" of "zee": Nederland, Noordzee).
 const SOORT_VOOR = { provincie: 'provincie', deelstaat: 'deelstaat|staat', staat: 'staat', stad: 'stad|plaats', hoofdstad: 'hoofdstad|stad|plaats', rivier: 'rivier', kanaal: 'kanaal',
-  eiland: 'eiland', eilanden: 'eilanden', schiereiland: 'schiereiland', gebergte: 'gebergte', woestijn: 'woestijn', meer: 'meer', zee: 'zee', oceaan: 'oceaan', land: 'land', water: 'water', zeestraat: 'zeestraat' };
+  eiland: 'eiland', eilanden: 'eilanden', schiereiland: 'schiereiland', gebergte: 'gebergte', woestijn: 'woestijn', meer: 'meer', zee: 'zee', oceaan: 'oceaan', land: 'land', water: 'water', zeestraat: 'zeestraat',
+  werelddeel: 'werelddeel', 'bijzondere gemeente': 'bijzondere gemeente|eiland|gemeente', meren: 'meren', hoogland: 'hoogland' };
 const SOORT_ACHTER = { provincie: 'provincie', stad: 'stad', hoofdstad: 'stad', rivier: 'rivier', eiland: 'eiland', schiereiland: 'schiereiland', gebergte: 'gebergte', woestijn: 'woestijn', meer: 'meer' };
 function zonderLw(inv, it) {
   let s = String(inv).trim().replace(/^(het|dat|dit)\s+(is|zijn)\s+/i, '').replace(/^(de|het|een|'t)\s+/i, '');
@@ -786,6 +794,10 @@ function keurNaam(inv, it, g) {
   // Typt het kind precies de naam van een andere plek (Weesp bij westen), dan is dat altijd fout.
   const eerste = o => /^eerste:/.test(o.id || ''), mee = o => !eerste(it) || (eerste(o) && o.c === it.c);
   if (g && g.items) for (const k in g.items) { const o = g.items[k]; if (o !== it && o.n !== it.n && norm(zonderHaakjes(o.n)) === x) return 'fout'; }
+  // bijna (een spelfout) alleen als het één naam is: "niet Kanaal" of "Delfzijl Leek" is geen tikfout (panel 28-12)
+  const woorden = (s, streep) => String(s).trim().split(streep ? /[\s\-–]+/ : /\s+/).filter(Boolean), nw = woorden(String(inv).replace(/[()]/g, ' '));   // "Noord Holland" mag: de naam telt dan als twee woorden
+  if (nw.some(w => /^(niet|geen)$/i.test(w)) && !namen.some(n => /(^|\s)(niet|geen)(\s|$)/i.test(n))) return 'fout';
+  if (nw.length > Math.max(...namen.map(n => woorden(n.replace(/[()]/g, ' '), true).length))) return 'fout';   // Limburg België mag (Limburg (België))
   let best = Infinity; for (const n of namen) { const d = naamAfstand(x, n); if (d <= spelRuimte(n) && d < best) best = d; }
   if (best === Infinity) return 'fout';
   // lijkt het net zo veel op een andere plek? Dan weten we niet welke het kind bedoelt. (Zelfde naam maar ander soort plek, zoals Luxemburg en Luxemburg (België), telt niet mee.)
@@ -1151,7 +1163,7 @@ function schGebied(gid) {
   for (const l of g.lagen) {
     const sets = l.sets.filter(s => !setDicht(g, s)); if (!sets.length) continue;
     h += '<div class="kaart laag"><h3><span class="nr">' + l.nr + '</span>' + esc(l.naam) + (aan && aan.laag === l.nr ? '<span class="tip">Aanbevolen</span>' : '') + '</h3><div class="sets">' +
-      sets.map(s => '<button class="set" data-set="' + s.id + '"><b>' + esc(s.naam) + '</b><small>' + s.items.length + ' plekken · ' + pctGekend(s.items) + '% gekend' + (groepVan(s.id) ? ' · meestal in ' + groepVan(s.id) : '') + '</small>' + balk(s.items) + (S.stempel[s.id] ? '<span class="stempel">TOETS GEHAALD</span>' : '') + '</button>').join('') + '</div></div>';
+      sets.map(s => '<button class="set" data-set="' + s.id + '"><b>' + esc(s.naam) + '</b><small>' + (s.waarom ? s.waarom.length + ' vragen' : s.items.length + ' plekken') + ' · ' + pctGekend(setIds(s)) + '% gekend' + (groepVan(s.id) ? ' · meestal in ' + groepVan(s.id) : '') + '</small>' + balk(s.items) + (S.stempel[s.id] ? '<span class="stempel">TOETS GEHAALD</span>' : '') + '</button>').join('') + '</div></div>';
   }
   h += '<div class="kaart laag"><h3>Wat ken je al?</h3><p class="klein zacht" style="margin:4px 0 10px">' + (S.start && S.start[g.id] ? 'Je deed de instaptoets op ' + esc(S.start[g.id].datum.split('-').reverse().join('-')) + '. Je mag hem opnieuw doen.' : 'Doe de instaptoets: hooguit ' + Math.min(3 * g.lagen.length, 15) + ' korte vragen. Weet je iets nog niet, dan stopt hij eerder. Dan weet je waar je kunt beginnen.') + '</p><button class="knop zacht" id="starttoets">Instaptoets</button></div>';
   h += '</div></div></div>';
@@ -1198,10 +1210,10 @@ function context(g) {
   return g._ctx;
 }
 function schSet(gid, sid) {
-  const { g, set } = haalSet(gid, sid); const pk = pctGekend(set.items);
+  const { g, set } = haalSet(gid, sid); const pk = pctGekend(setIds(set));
   const best = k => S.best[bewaarId(set) + ':' + k];
   let h = '<div class="wrap"><div class="rij" style="margin-bottom:14px"><button class="terug" data-terug>← Terug</button><div><span class="eyebrow">' + esc(set.ov ? 'Overhoring van school' : set.eigen ? 'Nederland · dicht bij huis' : g.naam + ' · laag ' + set.laag) + '</span><h1 style="font-size:30px">' + esc(set.naam) + '</h1></div></div>' +
-    '<div class="veld"><div id="skaart"></div><div class="paneel"><div class="kaart"><p style="margin:0 0 10px">' + esc(set.uitleg || '') + '</p><div class="pctrij"><b>' + pk + '%</b><span class="zacht">gekend van ' + set.items.length + ' plekken</span></div>' + balk(set.items) + fbRegel(set) + '</div>' + onthoudKaart(set) + (typeof filmBijSet === 'function' ? filmBijSet(set) : '') +
+    '<div class="veld"><div id="skaart"></div><div class="paneel"><div class="kaart"><p style="margin:0 0 10px">' + esc(set.uitleg || '') + '</p><div class="pctrij"><b>' + pk + '%</b><span class="zacht">gekend van ' + (set.waarom ? set.waarom.length + ' vragen' : set.items.length + ' plekken') + '</span></div>' + balk(setIds(set)) + fbRegel(set) + '</div>' + onthoudKaart(set) + (typeof filmBijSet === 'function' ? filmBijSet(set) : '') +
     '<div class="spellen">' + (set.waarom ? [set.vraagsoort === 'kaart' ? ['waarom', 'Kaart lezen', 'Wijs de plek aan en beantwoord een vraag over de kaart'] : ['waarom', 'Waarom ligt het daar?', 'Wijs de plek aan en ontdek waarom hij daar ligt']] : []).concat(SPELLEN).map(([k, n, u]) => '<button class="spel' + (k === (set.waarom ? 'waarom' : 'oef') ? ' hoofd' : '') + '" data-spel="' + k + '"><b>' + n + '</b><span>' + u + '</span>' + (best(k) != null ? '<span>' + (k === 'race' ? 'record ' + best(k) : 'beste ' + best(k) + '%') + '</span>' : '') + '</button>').join('') + '</div>' +
     '<div class="kaart"><span class="eyebrow">Afsluitende toets</span><p class="klein" style="margin:6px 0 10px">' + (S.stempel[bewaarId(set)] ? 'Je hebt deze toets gehaald. Je mag hem altijd opnieuw doen.' : pk >= 80 || set.ov ? 'Net als de echte overhoring: nummers op de kaart, jij typt de namen. Bij 80% goed krijg je een stempel.' : 'Ken je 80% van de plekken? Dan raden we de toets aan. Nu ken je ' + pk + '%.') + '</p><button class="knop' + (pk >= 80 || set.ov ? '' : ' zacht') + '" id="toetsknop">Start de toets</button></div>' +
     (inStoreApp() ? '' : '<div class="kaart"><span class="eyebrow">Werkblad</span><p class="klein" style="margin:6px 0 10px">Liever op papier oefenen? Druk een blinde kaart af met nummers en een invullijst.</p><button class="knop zacht" id="werkbladknop">Werkblad afdrukken</button></div>') + '</div></div></div>';
@@ -1286,7 +1298,7 @@ function kaartDonut(ids, maat) {
 }
 
 // ---------- badges (zelfde tegels als in Rekenen en Taal); de sterren blijven de punten ----------
-const setGekend = (g, sid) => { const d = DATA[g], s = d && d.sets[sid]; return !!s && pctGekend(s.items) === 100; };
+const setGekend = (g, sid) => { const d = DATA[g], s = d && d.sets[sid]; return !!s && pctGekend(setIds(s)) === 100; };
 const BADGES = [
   { id: 'start', e: '🚀', naam: 'Gestart', uit: 'Je eerste ronde gespeeld', test: () => Object.keys(S.dag).length > 0 },
   { id: 'ster1', e: '⭐', naam: 'Eerste ster', uit: 'Je eerste ster verdiend', test: () => S.sterren >= 1 },
@@ -1320,7 +1332,7 @@ function schNiveaus() {
     h += '<div class="kaart niveaukaart"><div class="nkkop">' + kaartDonut(ids, 84) + '<div><h2>' + G.naam + '</h2><p class="klein zacht" style="margin:2px 0 0">' + G.sub + '</p></div></div><div class="nklagen">';
     for (const l of g.lagen) {
       const sets = l.sets.filter(s => !setDicht(g, s)); if (!sets.length) continue;
-      const li = [...new Set([].concat(...sets.map(s => s.items)))], pk = pctGekend(li), gr = groepVan(sets[0].id);
+      const li = [...new Set([].concat(...sets.map(setIds)))], pk = pctGekend(li), gr = groepVan(sets[0].id);
       h += '<button class="nklaag" data-g="' + g.id + '"><span class="nr' + (pk >= 80 ? ' af' : aan && aan.laag === l.nr ? ' nu' : '') + '">' + (pk >= 80 ? '✓' : l.nr) + '</span><span class="nktx"><b>' + esc(l.naam) + '</b><small>' + li.length + ' plekken · ' + pk + '% gekend' + (gr ? ' · meestal in ' + gr : '') + '</small>' + balk(li) + '</span></button>';
     }
     h += '</div></div>';
@@ -1477,7 +1489,8 @@ function startSpel(g, set, m) {
   const titel = { waarom: set.vraagsoort === 'kaart' ? 'Kaart lezen' : 'Waarom ligt het daar?', zet: 'Zet de plek op de kaart', oef: 'Slim oefenen', ont: 'Ontdekken', aan: 'Aanwijzen', ben: 'Benoemen', schr: 'Schrijven', puz: 'Kaartpuzzel', race: 'Snelheidsrace' }[m];
   R = { g, set, m, i: 0, res: [], pt: 0, fout: [], start: Date.now(), mcRij: startSpel.mcRij || 0 }; startSpel.mcRij = 0;   // mcRij: Slimme Start gaat door, nooit 3x meerkeuze over de rondegrens
   spelScherm(g, set, titel); kleurNu();
-  if (m === 'waarom') { R.qs = schud(set.waarom.map(w => w.id)).filter(id => g.items[id]); return volgende(); }
+  if (m === 'waarom') { const rang = id => { const k = vk(set, id); return isDue(k) ? 0 : (wLees(k) || {}).f > 0 && stap(k) <= 1 ? 1 : stap(k) === 0 ? 2 : 3; };
+    R.qs = schud(set.waarom.map(w => w.id)).filter(id => g.items[id] && (!set.alleen || set.alleen.includes(id))).sort((a, b) => rang(a) - rang(b)); return volgende(); }   // wat terugkomt en wat fout ging eerst
   if (m === 'ont') return ontdekken();
   if (m === 'puz') return puzzel();
   if (m === 'race') { R.qs = []; R.eind = Date.now() + (leesSteun() ? 90000 : 60000); R.goed = 0; return volgendeRace(); }
@@ -1485,6 +1498,7 @@ function startSpel(g, set, m) {
   volgende();
 }
 function volgende() {
+  R.zeker = null;   // alleen een typvraag zet Zeker of Twijfel; een tik op de kaart is gewoon het antwoord
   if (R.i >= R.qs.length || (R.m === 'oef' && typeof opnSlimVoorbij === 'function' && opnSlimVoorbij(R))) return rondeEinde();   // Slimme Start: tijd om, stop na de vraag van nu
   if (typeof opnSlimInBeeld === 'function') setTimeout(opnSlimInBeeld, 0);   /* klokje van de Slimme Start weer in beeld, nadat de nieuwe vraag getekend is (keuring 16 r2) */
   const id = R.qs[R.i]; R.id = id; R.vorm = R.m === 'oef' ? vorm(id) : R.m === 'start' ? (R.i % 3 === 2 ? 'aan' : 'ben') : R.m;   // instaptoets: nooit drie keer meerkeuze, elke derde vraag aanwijzen op de kaart
@@ -1526,11 +1540,11 @@ function vraagKoppel(id) {
 }
 function antwoord(goed, uitleg, spel) {
   const it = R.g.items[R.id];
-  if (R.poging === 0) { R.res.push(goed); noteer(R.id, goed); if (goed) { const p = R.vorm === 'schr' || R.vorm === 'zet' || R.kop ? 15 : 10; R.pt += p; punten(p); } else R.fout.push(R.id); bewaar(); }
+  if (R.poging === 0) { R.res.push(goed); noteer(R.id, goed, R.zeker); if (goed) { const p = R.vorm === 'schr' || R.vorm === 'zet' || R.kop ? 15 : 10; R.pt += p; punten(p); } else R.fout.push(R.id); bewaar(); }
   if (R.m === 'start') { vgBalk(); piep('tik'); setTimeout(() => { if (R && R.m === 'start') { R.i++; instapStopVroeg(); volgende(); } }, 250); return; }
   piep(goed ? 'goed' : 'fout'); vgBalk();
   const pv = $('#pv'); const m = document.createElement('div'); m.className = 'melding ' + (goed ? 'goed' : 'fout');
-  m.innerHTML = (goed ? '<b>Goed!</b> ' : '<b>Bijna.</b> ') + (uitleg || '') + (it.tip ? '<br><span class="klein">' + esc(it.tip) + '</span>' : '');
+  m.innerHTML = (goed ? '<b>Goed!</b> ' : '<b>Niet goed.</b> ') + (uitleg || '') + (!goed && R.zeker === true ? '<p class="zf">Je was zeker, maar het was fout. Juist deze plek komt extra vaak terug.</p>' : '') + (it.tip ? '<br><span class="klein">' + esc(it.tip) + '</span>' : '');
   pv.appendChild(m);
   const b = document.createElement('button'); b.className = 'knop'; b.textContent = R.i + 1 >= R.qs.length ? 'Klaar' : 'Volgende'; b.onclick = () => { R.i++; volgende(); };
   if (spel) { const v = document.createElement('div'); pv.appendChild(v); b.hidden = true; spelOefening(v, spel, () => { b.hidden = false; b.focus(); }); }
@@ -1678,9 +1692,15 @@ function vraagBenoemen(id) {
 }
 function vraagSchrijven(id, opt) {
   opt = opt || {}; const it = opt.doel || R.g.items[id], oranje = opt.oranje || id; KAART.doel(oranje); KAART.puls(oranje); KAART.opTik = null;
-  $('#pv').innerHTML = '<div class="kaart"><div class="vraag">' + (opt.html || (soortVan(it) === 'richting' ? 'Typ de windrichting die oranje is.' : 'Typ de naam van de oranje plek.')) + '</div><p class="zacht klein" style="margin:8px 0 12px">' + esc(soortNaam(it)) + '. Zien we welke plek je bedoelt? Dan telt het goed, ook met een spelfout.</p><input class="invoer" id="inv" type="text" inputmode="text" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false"><div class="rij" style="margin-top:10px"><button class="knop" id="ok">Controleer</button><button class="knop zacht" id="weet">Weet ik niet</button></div></div>';
-  zeg(opt.zeg || (soortVan(it) === 'richting' ? 'Typ de windrichting die oranje is.' : 'Typ de naam van de oranje plek.'));
-  const inv = $('#inv'); inv.focus(); R.klaar = false;
+  $('#pv').innerHTML = '<div class="kaart"><div class="vraag">' + (opt.html || (soortVan(it) === 'richting' ? 'Typ de windrichting die oranje is.' : 'Typ de naam van de oranje plek.')) + '</div><p class="zacht klein" style="margin:8px 0 12px">' + esc(soortNaam(it)) + '. Zien we welke plek je bedoelt? Dan telt het goed, ook met een spelfout.</p><input class="invoer" id="inv" type="text" inputmode="text" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false"><div class="rij" style="margin-top:10px">' +
+    // Zeker of Twijfel, net als in de andere vakken (Sander 28-12); in de toets en de instaptoets blijft het één knop
+    (zekerVraag() ? '<button class="knop zekerknop" id="ok" title="Ik weet het zeker"><b>!</b> Zeker</button><button class="knop gokknop" id="twijfel" title="Ik twijfel"><b>?</b> Twijfel</button>' : '<button class="knop" id="ok">Controleer</button>') +
+    '<button class="knop zacht" id="weet">Weet ik niet</button><button class="knop zacht" id="lees" type="button" title="Lees de vraag voor">🔊 Lees voor</button></div>' +
+    (zekerVraag() && !S.twijfelUitleg ? '<p class="zacht klein twijfeluitleg">Weet je het niet zeker? Kies dan <b>? Twijfel</b>.</p>' : '') + '</div>';
+  if (zekerVraag() && !S.twijfelUitleg) { S.twijfelUitleg = 1; bewaar(); }
+  const vraagZin = opt.zeg || (soortVan(it) === 'richting' ? 'Typ de windrichting die oranje is.' : 'Typ de naam van de oranje plek.'), uitlegZin = zekerVraag() ? ' Weet je het niet zeker? Kies dan Twijfel.' : '';
+  zeg(vraagZin); $('#lees').onclick = () => zegNu(vraagZin + uitlegZin);
+  const inv = $('#inv'); inv.focus(); R.klaar = false; R.zeker = null;
   const ok = (opgeven) => {
     if (R.klaar) return; const kIt = R.kop && it.kalt ? Object.assign({}, it, { alt: (it.alt || []).concat(it.kalt) }) : it;   // koppelvraag: Engeland bij Londen, Kaapstad bij Zuid-Afrika
     const k = opgeven ? 'fout' : keur(inv.value, kIt, R.g); if (k === 'leeg') { inv.focus(); return; }
@@ -1688,15 +1708,21 @@ function vraagSchrijven(id, opt) {
     if (k === 'bijna') { const naam = besteNaam(inv.value, it), kaal = zonderLw(inv.value, it); return antwoord(true, 'Je weet de plek. Let op de spelling: jij schreef ' + jijTip(kaal, naam) + ', het is <b>' + spelTip(kaal, naam) + '</b>.', naam); }
     antwoord(goed, goed ? '' : 'Het is <b>' + esc(it.n) + '</b>.');
   };
-  $('#ok').onclick = () => ok(false); $('#weet').onclick = () => ok(true); inv.addEventListener('keydown', e => { if (e.key === 'Enter') ok(false); });
+  $('#ok').onclick = () => { if (zekerVraag()) R.zeker = true; ok(false); }; $('#weet').onclick = () => ok(true);
+  if ($('#twijfel')) $('#twijfel').onclick = () => { R.zeker = false; ok(false); };
+  inv.addEventListener('keydown', e => { if (e.key !== 'Enter') return; if (!zekerVraag()) return ok(false);
+    if (!inv.value.trim()) return; toastKies(); });
 }
+// Zeker/Twijfel alleen bij het oefenen; in de toets, de instaptoets en de kaartpuzzel blijft het gewoon Controleer
+function zekerVraag() { return !!R && !['start', 'toets', 'puz', 'race'].includes(R.m); }
+function toastKies() { const m = $('#pv .kieskeuze') || Object.assign(document.createElement('p'), { className: 'klein kieskeuze' }); m.innerHTML = 'Kies <b>! Zeker</b> of <b>? Twijfel</b>.'; $('#pv .kaart').appendChild(m); }
 function rondeEinde() {
   if (R.m === 'start') return instapEinde();
   const goed = R.res.filter(Boolean).length, pct = Math.round(100 * goed / Math.max(1, R.res.length));
   const k = bewaarId(R.set) + ':' + R.m; S.best[k] = Math.max(S.best[k] || 0, pct); if (R.set.herh && R.set.ov) { S.ovher = S.ovher || {}; S.ovher[R.set.ov.id + ':' + R.set.herh] = vandaag(); } if (R.set.week) S.weekKlaar = R.set.week; rondeKlaar(); bewaar();
   KAART.doel(null); KAART.wisExtra(); KAART.labels([]); kleurNu();
   const fout = [...new Set(R.fout)];
-  $('#pv').innerHTML = '<div class="kaart"><span class="eyebrow">Ronde klaar</span><h2 style="font-size:32px;margin:6px 0">' + pct + '% goed</h2><p>+' + R.pt + ' punten.' + (R.m === 'waarom' ? ' Lees bij een foute vraag de uitleg nog eens.' : ' Je kent nu ' + pctGekend(R.set.items) + '% van ' + esc(R.set.naam) + '.') + '</p>' + (R.m === 'waarom' ? '' : balk(R.set.items)) +
+  $('#pv').innerHTML = '<div class="kaart"><span class="eyebrow">Ronde klaar</span><h2 style="font-size:32px;margin:6px 0">' + pct + '% goed</h2><p>+' + R.pt + ' punten.' + (R.m === 'waarom' ? ' Je kent nu ' + pctGekend(setIds(R.set)) + '% van deze vragen. Lees bij een foute vraag de uitleg nog eens.' : ' Je kent nu ' + pctGekend(R.set.items) + '% van ' + esc(R.set.naam) + '.') + '</p>' + (R.m === 'waarom' ? '' : balk(R.set.items)) +
     (fout.length ? '<p class="klein" style="margin:12px 0 6px">Nog even oefenen:</p><div class="lijst">' + fout.map(i => '<span>' + esc(knopNaam(R.g.items[i])) + '</span>').join('') + '</div>' : '') +
     '<div class="rij" style="margin-top:14px"><button class="knop" id="nog">Nog een ronde</button><button class="knop zacht" id="kies">Ander spel</button></div></div>';
   $('#nog').onclick = () => startSpel(R.g, R.set, R.m); $('#kies').onclick = () => terugNaarSet(R.g, R.set);
@@ -1975,7 +2001,6 @@ setInterval(() => { if (document.visibilityState === 'visible' && SCHERM === 'sp
 // Alleen de provincie die de school kiest. Die keuze wordt niet bewaard; wat je oefent wel, zoals altijd.
 // Op welke naam bewaren we de voortgang van een set? Mijn schoolomgeving bewaart nooit de provincie (die gaat anders
 // mee met de gezinssync): alle provinciesets delen de neutrale naam 'nl-4-omgeving'.
-function bewaarId(set) { return /^nl-4-omgeving-/.test(set.id) ? 'nl-4-omgeving' : set.id; }
 function bewaarNaam(set) { return /^nl-4-omgeving-/.test(set.id) ? 'Mijn schoolomgeving' : set.naam; }
 function omgevingSet(p) {
   const sid = 'nl-4-omgeving-' + String(p || '').toLowerCase().replace(/[^a-z-]/g, '');
@@ -2034,7 +2059,7 @@ function waaromVraag(id) {
   document.querySelectorAll('[data-w]').forEach(b => b.onclick = () => {
     if (R.klaar) return; R.klaar = true; const goed = op[+b.dataset.w] === w.a;
     b.classList.add(goed ? 'goed' : 'fout'); if (!goed) document.querySelector('[data-w="' + op.indexOf(w.a) + '"]').classList.add('goed');
-    R.res.push(goed); if (goed) { R.pt += 10; punten(10); } else R.fout.push(id); bewaar();
+    R.res.push(goed); noteer(vk(R.set, id), goed); if (goed) { R.pt += 10; punten(10); } else R.fout.push(id); bewaar();
     piep(goed ? 'goed' : 'fout'); vgBalk();
     const pv = $('#pv'), m = document.createElement('div'); m.className = 'melding ' + (goed ? 'goed' : 'fout');
     m.innerHTML = (goed ? '<b>Goed!</b> ' : '<b>Niet helemaal.</b> ') + esc(w.u); pv.appendChild(m);
@@ -2108,6 +2133,16 @@ function datumNL(t) { return new Date(t).toLocaleDateString('nl-NL', { weekday: 
 // een losse oefenronde van hooguit 12 plekken (zelfde opbouw als Herhaling van vandaag)
 function losseRonde(g, id, naam, ids, uitleg) { const items = ids.slice(0, 12); return { id, naam, vrij: true, items, vb: kaderVan(items.map(i => g.items[i]), 0.15), uitleg }; }
 
+// waarom-, kaartlees- en themavragen: eigen stand per set (panel 28-12); ze staan hier per onderdeel, met een knop die alleen die vragen oefent
+function vragenSets(g) { const r = []; for (const l of g.lagen) for (const st of l.sets) if (st.waarom && !setDicht(g, st)) r.push(st); return r; }
+function vraagLijst(g, wat) { return vragenSets(g).map(s => ({ s, ids: s.waarom.map(w => w.id).filter(id => g.items[id] && wat(vk(s, id))) })).filter(x => x.ids.length); }
+const vraagPlan = g => vraagLijst(g, isDue), vraagFout = g => vraagLijst(g, k => (wLees(k) || {}).f > 0 && stap(k) <= 1);
+function vraagKnoppen(g, lijst, attr) { return lijst.map(x => '<button class="knop zacht" data-' + attr + '="' + g.id + '|' + x.s.id + '">' + esc(x.s.naam) + ' (' + x.ids.length + (x.ids.length === 1 ? ' vraag' : ' vragen') + ')</button>').join(' '); }
+function vraagKnopKoppel(attr, lijst) {
+  document.querySelectorAll('[data-' + attr + ']').forEach(b => b.onclick = () => { const [gid, sid] = b.dataset[attr].split('|'), g = DATA[gid], x = lijst(g).find(y => y.s.id === sid); if (!x) return; piep('tik');
+    startSpel(g, Object.assign({}, x.s, { alleen: x.ids }), 'waarom'); });
+}
+
 // ---------- Planning ----------
 function planIds(g) {
   const nu = Date.now(), eind = d => { const x = new Date(nu); x.setHours(23, 59, 59, 999); return x.getTime() + d * DAG; };
@@ -2129,10 +2164,11 @@ function schPlanning() {
   let iets = false;
   h += '<div class="niveaugrid">';
   for (const { G, g } of openGebieden()) {
-    const p = planIds(g); if (p.vandaag.length || p.morgen.length || p.week.length) iets = true;
+    const p = planIds(g), vp = vraagPlan(g); if (p.vandaag.length || p.morgen.length || p.week.length || vp.length) iets = true;
     h += '<div class="kaart tabkaart"><h3 class="kaartkop">' + G.naam + '</h3><ul class="planlijst">' +
       '<li><b>' + p.vandaag.length + '</b> vandaag</li><li><b>' + p.morgen.length + '</b> morgen</li><li><b>' + p.week.length + '</b> later deze week</li></ul>' +
-      (p.vandaag.length ? '<button class="knop" data-plan="' + g.id + '">Herhaal ' + Math.min(12, p.vandaag.length) + (Math.min(12, p.vandaag.length) === 1 ? ' plek' : ' plekken') + '</button>' : '<p class="klein zacht" style="margin:0">Vandaag staat hier niets klaar.</p>') + '</div>';
+      (p.vandaag.length ? '<button class="knop" data-plan="' + g.id + '">Herhaal ' + Math.min(12, p.vandaag.length) + (Math.min(12, p.vandaag.length) === 1 ? ' plek' : ' plekken') + '</button>' : '<p class="klein zacht" style="margin:0">Vandaag staan hier geen plekken klaar.</p>') +
+      (vp.length ? '<p class="klein" style="margin:12px 0 6px">Vragen die vandaag terugkomen:</p><div class="rij" style="flex-wrap:wrap;gap:8px">' + vraagKnoppen(g, vp, 'vplan') + '</div>' : '') + '</div>';
   }
   h += '</div>';
   if (!iets) h += '<p class="zacht" style="margin-top:14px">Nog niets gepland. Ken je een plek twee keer goed? Dan komt hij na een paar dagen vanzelf terug.</p>';
@@ -2141,6 +2177,7 @@ function schPlanning() {
   document.querySelectorAll('[data-plan]').forEach(b => b.onclick = () => { const g = DATA[b.dataset.plan], p = planIds(g); piep('tik');
     startSpel(g, losseRonde(g, 'herhaal-' + g.id, 'Herhaling van vandaag', p.vandaag, 'Plekken die vandaag aan de beurt zijn, uit al je onderdelen door elkaar.'), 'oef'); });
   document.querySelectorAll('[data-ov]').forEach(b => b.onclick = () => { piep('tik'); go('set', 'ov', b.dataset.ov); });
+  vraagKnopKoppel('vplan', vraagPlan);
   weekKoppel();
 }
 
@@ -2155,16 +2192,18 @@ function schFoutenbank() {
   band('Nederland · Europa · Wereld', 'Foutenbank', 'Plekken die nog fout gingen. Oefen ze nog een keer, dan kleuren ze groen.');
   let h = '<div class="wrap" style="max-width:980px">', iets = false;
   for (const { G, g } of openGebieden()) {
-    const f = foutIds(g); if (!f.fout.length && !f.park.length) continue; iets = true;
+    const f = foutIds(g), vf = vraagFout(g); if (!f.fout.length && !f.park.length && !vf.length) continue; iets = true;
     h += '<div class="kaart tabkaart"><div class="rij"><h3 class="kaartkop" style="margin:0">' + G.naam + '</h3><span class="sp"></span>' +
       (f.fout.length ? '<button class="knop" data-fb="' + g.id + '">Oefen ' + (f.fout.length > 12 ? '12 van de ' + f.fout.length : f.fout.length === 1 ? 'deze plek' : 'deze ' + f.fout.length) + '</button>' : '') + '</div>' +
       (f.fout.length ? '<p class="fbnamen">' + f.fout.map(i => esc(metLw(g.items[i], true))).join(' · ') + '</p>' : '') +
-      (f.park.length ? '<p class="klein zacht" style="margin:10px 0 0">Even geparkeerd, die komen vanzelf terug: ' + f.park.map(i => esc(metLw(g.items[i], true)) + ' (' + datumNL(S.park[i]) + ')').join(' · ') + '</p>' : '') + '</div>';
+      (f.park.length ? '<p class="klein zacht" style="margin:10px 0 0">Even geparkeerd, die komen vanzelf terug: ' + f.park.map(i => esc(metLw(g.items[i], true)) + ' (' + datumNL(S.park[i]) + ')').join(' · ') + '</p>' : '') +
+      (vf.length ? '<p class="klein" style="margin:12px 0 6px">Vragen die nog fout gingen:</p><div class="rij" style="flex-wrap:wrap;gap:8px">' + vraagKnoppen(g, vf, 'vfb') + '</div>' : '') + '</div>';
   }
   if (!iets) h += '<div class="kaart"><p style="margin:0">Je foutenbank is leeg. Ging er iets fout, dan zie je het hier terug.</p></div>';
   app().innerHTML = h + '</div>';
   document.querySelectorAll('[data-fb]').forEach(b => b.onclick = () => { const g = DATA[b.dataset.fb]; piep('tik');
     startSpel(g, losseRonde(g, 'fouten-' + g.id, 'Uit je foutenbank', foutIds(g).fout, 'Plekken die nog fout gingen. Kijk goed waar ze liggen.'), 'oef'); });
+  vraagKnopKoppel('vfb', vraagFout);
 }
 
 // ---------- Oefentoets ----------
@@ -3020,7 +3059,7 @@ const OPN_VAK = {
     const d = GEBIEDEN.map(G => (DATA[G.id] && !S.dicht[G.id]) ? pctGekend(idsVanGebied(DATA[G.id])) : 0);
     const per = {};
     for (const G of GEBIEDEN) { const g = DATA[G.id]; if (!g || S.dicht[G.id]) continue;
-      for (const l of g.lagen) for (const s of l.sets) { if (setDicht(g, s)) continue; const n = this.niveauVan(s.id); if (n) (per[n] = per[n] || []).push(pctGekend(s.items)); } }
+      for (const l of g.lagen) for (const s of l.sets) { if (setDicht(g, s)) continue; const n = this.niveauVan(s.id); if (n) (per[n] = per[n] || []).push(pctGekend(setIds(s))); } }
     const nivs = Object.keys(per).map(Number).sort((a, b) => a - b);
     let n = nivs.find(x => per[x].some(p => p < 80)) || nivs[nivs.length - 1] || 1;
     const p = per[n] ? per[n].reduce((a, b) => a + b, 0) / per[n].length : 0;
@@ -3071,7 +3110,7 @@ function opnDossierVak() {
 // Instaptoets in de app: eerst de groep kiezen (zoals in de andere vakken). De toets vraagt dan geen lagen die pas
 // in een hogere groep aan bod komen. Groep 3 krijgt alleen Mijn eerste kaart (laag 0), groep 4 ook Provincies;
 // middelbare school = alles. Groep 3 en 4 zien eerst een korte uitleg die vanzelf wordt voorgelezen (grote ronde 22-12).
-const TOPO_INTRO_JONG = ['We kijken wat je al kent.', 'Tik op het goede antwoord.', 'Weet je het niet? Gok maar.', 'Fout is niet erg.'];
+const TOPO_INTRO_JONG = ['We kijken wat je al kent.', 'Tik op het goede antwoord.', 'Weet je het niet zeker? Kies wat jij denkt.', 'Fout is niet erg.'];
 function topoInstapStart(g) {
   const maxNiv = g <= 3 ? 1 : Math.max(2, g - 2);
   if (g > 4) { startInstap(DATA.nl, maxNiv); return; }

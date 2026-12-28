@@ -49,7 +49,7 @@ function kaartDonut(ids, maat) {
 }
 
 // ---------- badges (zelfde tegels als in Rekenen en Taal); de sterren blijven de punten ----------
-const setGekend = (g, sid) => { const d = DATA[g], s = d && d.sets[sid]; return !!s && pctGekend(s.items) === 100; };
+const setGekend = (g, sid) => { const d = DATA[g], s = d && d.sets[sid]; return !!s && pctGekend(setIds(s)) === 100; };
 const BADGES = [
   { id: 'start', e: '🚀', naam: 'Gestart', uit: 'Je eerste ronde gespeeld', test: () => Object.keys(S.dag).length > 0 },
   { id: 'ster1', e: '⭐', naam: 'Eerste ster', uit: 'Je eerste ster verdiend', test: () => S.sterren >= 1 },
@@ -83,7 +83,7 @@ function schNiveaus() {
     h += '<div class="kaart niveaukaart"><div class="nkkop">' + kaartDonut(ids, 84) + '<div><h2>' + G.naam + '</h2><p class="klein zacht" style="margin:2px 0 0">' + G.sub + '</p></div></div><div class="nklagen">';
     for (const l of g.lagen) {
       const sets = l.sets.filter(s => !setDicht(g, s)); if (!sets.length) continue;
-      const li = [...new Set([].concat(...sets.map(s => s.items)))], pk = pctGekend(li), gr = groepVan(sets[0].id);
+      const li = [...new Set([].concat(...sets.map(setIds)))], pk = pctGekend(li), gr = groepVan(sets[0].id);
       h += '<button class="nklaag" data-g="' + g.id + '"><span class="nr' + (pk >= 80 ? ' af' : aan && aan.laag === l.nr ? ' nu' : '') + '">' + (pk >= 80 ? '✓' : l.nr) + '</span><span class="nktx"><b>' + esc(l.naam) + '</b><small>' + li.length + ' plekken · ' + pk + '% gekend' + (gr ? ' · meestal in ' + gr : '') + '</small>' + balk(li) + '</span></button>';
     }
     h += '</div></div>';

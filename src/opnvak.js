@@ -12,7 +12,7 @@ const OPN_VAK = {
     const d = GEBIEDEN.map(G => (DATA[G.id] && !S.dicht[G.id]) ? pctGekend(idsVanGebied(DATA[G.id])) : 0);
     const per = {};
     for (const G of GEBIEDEN) { const g = DATA[G.id]; if (!g || S.dicht[G.id]) continue;
-      for (const l of g.lagen) for (const s of l.sets) { if (setDicht(g, s)) continue; const n = this.niveauVan(s.id); if (n) (per[n] = per[n] || []).push(pctGekend(s.items)); } }
+      for (const l of g.lagen) for (const s of l.sets) { if (setDicht(g, s)) continue; const n = this.niveauVan(s.id); if (n) (per[n] = per[n] || []).push(pctGekend(setIds(s))); } }
     const nivs = Object.keys(per).map(Number).sort((a, b) => a - b);
     let n = nivs.find(x => per[x].some(p => p < 80)) || nivs[nivs.length - 1] || 1;
     const p = per[n] ? per[n].reduce((a, b) => a + b, 0) / per[n].length : 0;
@@ -63,7 +63,7 @@ function opnDossierVak() {
 // Instaptoets in de app: eerst de groep kiezen (zoals in de andere vakken). De toets vraagt dan geen lagen die pas
 // in een hogere groep aan bod komen. Groep 3 krijgt alleen Mijn eerste kaart (laag 0), groep 4 ook Provincies;
 // middelbare school = alles. Groep 3 en 4 zien eerst een korte uitleg die vanzelf wordt voorgelezen (grote ronde 22-12).
-const TOPO_INTRO_JONG = ['We kijken wat je al kent.', 'Tik op het goede antwoord.', 'Weet je het niet? Gok maar.', 'Fout is niet erg.'];
+const TOPO_INTRO_JONG = ['We kijken wat je al kent.', 'Tik op het goede antwoord.', 'Weet je het niet zeker? Kies wat jij denkt.', 'Fout is niet erg.'];
 function topoInstapStart(g) {
   const maxNiv = g <= 3 ? 1 : Math.max(2, g - 2);
   if (g > 4) { startInstap(DATA.nl, maxNiv); return; }

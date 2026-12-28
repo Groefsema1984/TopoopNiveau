@@ -138,4 +138,16 @@ ok(T.spelTip('Nederlant', 'Nederland') === 'Nederlan<mark class="spelfout">d</ma
 { const ny = { id: 'zee:noordelijke-ijszee', c: 'zee', n: 'Noordelijke IJszee', niet: ['Zuidelijke IJszee', 'Zuidelijke Oceaan'] };
   ok(T.keur('Zuidelijke IJszee', ny) === 'fout', 'Zuidelijke IJszee bij de Noordelijke is fout');
   ok(T.keur('Noordelijke Ijszee', ny) === 'goed' && T.keur('Noordelijke IJzee', ny) === 'bijna', 'de eigen naam blijft goed of bijna'); }
+// "niet" + naam en twee plekken tegelijk zijn geen tikfout (panel 28-12)
+{ const vk_ = { id: 'land:GBR', c: 'land', n: 'Verenigd Koninkrijk' }, dz = { id: 'plaats:nl:delfzijl', c: 'plaats', n: 'Delfzijl' };
+  ok(T.keur('niet Verenigd Koninkrijk', vk_) === 'fout', 'niet + naam is fout');
+  ok(T.keur('Delfzijl Leek', dz) === 'fout', 'twee plekken is fout');
+  ok(T.keur('Verenigd Koninkrjk', vk_) === 'bijna' && T.keur('Noord Holland', { id: 'prov:noord-holland', c: 'land', n: 'Noord-Holland' }) === 'goed', 'een tikfout en een spatie i.p.v. streepje blijven goed');
+  ok(T.keur('niet noorden', { id: 'eerste:noorden', c: 'gebied', n: 'noorden', alt: ['het noorden'], kort: ['noord', 'N'] }) === 'fout', 'niet noorden is fout');
+  ok(T.keur('werelddeel Europa', { id: 'deel:europa', c: 'deel', n: 'Europa' }) === 'goed', 'werelddeel Europa'); }
+// Zeker én fout: 3 keer achter elkaar goed voor gekend (zelfde als de andere vakken, Sander 28-12)
+T.noteer('zf', false, true); ok(T.S.w.zf.zf === 1, 'zeker-fout onthouden');
+T.noteer('zf', true); T.noteer('zf', true); ok(T.stap('zf') === 1, 'na 2 keer goed nog niet gekend');
+T.noteer('zf', true); ok(T.stap('zf') === 2 && !T.S.w.zf.zf, 'na 3 keer goed gekend');
+T.noteer('tw', false, false); ok(!T.S.w.tw.zf, 'twijfel-fout is geen zeker-fout');
 console.log(n + ' controles geslaagd');

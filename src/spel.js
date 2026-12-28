@@ -24,7 +24,8 @@ function startSpel(g, set, m) {
   const titel = { waarom: set.vraagsoort === 'kaart' ? 'Kaart lezen' : 'Waarom ligt het daar?', zet: 'Zet de plek op de kaart', oef: 'Slim oefenen', ont: 'Ontdekken', aan: 'Aanwijzen', ben: 'Benoemen', schr: 'Schrijven', puz: 'Kaartpuzzel', race: 'Snelheidsrace' }[m];
   R = { g, set, m, i: 0, res: [], pt: 0, fout: [], start: Date.now(), mcRij: startSpel.mcRij || 0 }; startSpel.mcRij = 0;   // mcRij: Slimme Start gaat door, nooit 3x meerkeuze over de rondegrens
   spelScherm(g, set, titel); kleurNu();
-  if (m === 'waarom') { R.qs = schud(set.waarom.map(w => w.id)).filter(id => g.items[id]); return volgende(); }
+  if (m === 'waarom') { const rang = id => { const k = vk(set, id); return isDue(k) ? 0 : (wLees(k) || {}).f > 0 && stap(k) <= 1 ? 1 : stap(k) === 0 ? 2 : 3; };
+    R.qs = schud(set.waarom.map(w => w.id)).filter(id => g.items[id] && (!set.alleen || set.alleen.includes(id))).sort((a, b) => rang(a) - rang(b)); return volgende(); }   // wat terugkomt en wat fout ging eerst
   if (m === 'ont') return ontdekken();
   if (m === 'puz') return puzzel();
   if (m === 'race') { R.qs = []; R.eind = Date.now() + (leesSteun() ? 90000 : 60000); R.goed = 0; return volgendeRace(); }
@@ -32,6 +33,7 @@ function startSpel(g, set, m) {
   volgende();
 }
 function volgende() {
+  R.zeker = null;   // alleen een typvraag zet Zeker of Twijfel; een tik op de kaart is gewoon het antwoord
   if (R.i >= R.qs.length || (R.m === 'oef' && typeof opnSlimVoorbij === 'function' && opnSlimVoorbij(R))) return rondeEinde();   // Slimme Start: tijd om, stop na de vraag van nu
   if (typeof opnSlimInBeeld === 'function') setTimeout(opnSlimInBeeld, 0);   /* klokje van de Slimme Start weer in beeld, nadat de nieuwe vraag getekend is (keuring 16 r2) */
   const id = R.qs[R.i]; R.id = id; R.vorm = R.m === 'oef' ? vorm(id) : R.m === 'start' ? (R.i % 3 === 2 ? 'aan' : 'ben') : R.m;   // instaptoets: nooit drie keer meerkeuze, elke derde vraag aanwijzen op de kaart
@@ -73,11 +75,11 @@ function vraagKoppel(id) {
 }
 function antwoord(goed, uitleg, spel) {
   const it = R.g.items[R.id];
-  if (R.poging === 0) { R.res.push(goed); noteer(R.id, goed); if (goed) { const p = R.vorm === 'schr' || R.vorm === 'zet' || R.kop ? 15 : 10; R.pt += p; punten(p); } else R.fout.push(R.id); bewaar(); }
+  if (R.poging === 0) { R.res.push(goed); noteer(R.id, goed, R.zeker); if (goed) { const p = R.vorm === 'schr' || R.vorm === 'zet' || R.kop ? 15 : 10; R.pt += p; punten(p); } else R.fout.push(R.id); bewaar(); }
   if (R.m === 'start') { vgBalk(); piep('tik'); setTimeout(() => { if (R && R.m === 'start') { R.i++; instapStopVroeg(); volgende(); } }, 250); return; }
   piep(goed ? 'goed' : 'fout'); vgBalk();
   const pv = $('#pv'); const m = document.createElement('div'); m.className = 'melding ' + (goed ? 'goed' : 'fout');
-  m.innerHTML = (goed ? '<b>Goed!</b> ' : '<b>Bijna.</b> ') + (uitleg || '') + (it.tip ? '<br><span class="klein">' + esc(it.tip) + '</span>' : '');
+  m.innerHTML = (goed ? '<b>Goed!</b> ' : '<b>Niet goed.</b> ') + (uitleg || '') + (!goed && R.zeker === true ? '<p class="zf">Je was zeker, maar het was fout. Juist deze plek komt extra vaak terug.</p>' : '') + (it.tip ? '<br><span class="klein">' + esc(it.tip) + '</span>' : '');
   pv.appendChild(m);
   const b = document.createElement('button'); b.className = 'knop'; b.textContent = R.i + 1 >= R.qs.length ? 'Klaar' : 'Volgende'; b.onclick = () => { R.i++; volgende(); };
   if (spel) { const v = document.createElement('div'); pv.appendChild(v); b.hidden = true; spelOefening(v, spel, () => { b.hidden = false; b.focus(); }); }
@@ -225,9 +227,15 @@ function vraagBenoemen(id) {
 }
 function vraagSchrijven(id, opt) {
   opt = opt || {}; const it = opt.doel || R.g.items[id], oranje = opt.oranje || id; KAART.doel(oranje); KAART.puls(oranje); KAART.opTik = null;
-  $('#pv').innerHTML = '<div class="kaart"><div class="vraag">' + (opt.html || (soortVan(it) === 'richting' ? 'Typ de windrichting die oranje is.' : 'Typ de naam van de oranje plek.')) + '</div><p class="zacht klein" style="margin:8px 0 12px">' + esc(soortNaam(it)) + '. Zien we welke plek je bedoelt? Dan telt het goed, ook met een spelfout.</p><input class="invoer" id="inv" type="text" inputmode="text" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false"><div class="rij" style="margin-top:10px"><button class="knop" id="ok">Controleer</button><button class="knop zacht" id="weet">Weet ik niet</button></div></div>';
-  zeg(opt.zeg || (soortVan(it) === 'richting' ? 'Typ de windrichting die oranje is.' : 'Typ de naam van de oranje plek.'));
-  const inv = $('#inv'); inv.focus(); R.klaar = false;
+  $('#pv').innerHTML = '<div class="kaart"><div class="vraag">' + (opt.html || (soortVan(it) === 'richting' ? 'Typ de windrichting die oranje is.' : 'Typ de naam van de oranje plek.')) + '</div><p class="zacht klein" style="margin:8px 0 12px">' + esc(soortNaam(it)) + '. Zien we welke plek je bedoelt? Dan telt het goed, ook met een spelfout.</p><input class="invoer" id="inv" type="text" inputmode="text" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false"><div class="rij" style="margin-top:10px">' +
+    // Zeker of Twijfel, net als in de andere vakken (Sander 28-12); in de toets en de instaptoets blijft het één knop
+    (zekerVraag() ? '<button class="knop zekerknop" id="ok" title="Ik weet het zeker"><b>!</b> Zeker</button><button class="knop gokknop" id="twijfel" title="Ik twijfel"><b>?</b> Twijfel</button>' : '<button class="knop" id="ok">Controleer</button>') +
+    '<button class="knop zacht" id="weet">Weet ik niet</button><button class="knop zacht" id="lees" type="button" title="Lees de vraag voor">🔊 Lees voor</button></div>' +
+    (zekerVraag() && !S.twijfelUitleg ? '<p class="zacht klein twijfeluitleg">Weet je het niet zeker? Kies dan <b>? Twijfel</b>.</p>' : '') + '</div>';
+  if (zekerVraag() && !S.twijfelUitleg) { S.twijfelUitleg = 1; bewaar(); }
+  const vraagZin = opt.zeg || (soortVan(it) === 'richting' ? 'Typ de windrichting die oranje is.' : 'Typ de naam van de oranje plek.'), uitlegZin = zekerVraag() ? ' Weet je het niet zeker? Kies dan Twijfel.' : '';
+  zeg(vraagZin); $('#lees').onclick = () => zegNu(vraagZin + uitlegZin);
+  const inv = $('#inv'); inv.focus(); R.klaar = false; R.zeker = null;
   const ok = (opgeven) => {
     if (R.klaar) return; const kIt = R.kop && it.kalt ? Object.assign({}, it, { alt: (it.alt || []).concat(it.kalt) }) : it;   // koppelvraag: Engeland bij Londen, Kaapstad bij Zuid-Afrika
     const k = opgeven ? 'fout' : keur(inv.value, kIt, R.g); if (k === 'leeg') { inv.focus(); return; }
@@ -235,15 +243,21 @@ function vraagSchrijven(id, opt) {
     if (k === 'bijna') { const naam = besteNaam(inv.value, it), kaal = zonderLw(inv.value, it); return antwoord(true, 'Je weet de plek. Let op de spelling: jij schreef ' + jijTip(kaal, naam) + ', het is <b>' + spelTip(kaal, naam) + '</b>.', naam); }
     antwoord(goed, goed ? '' : 'Het is <b>' + esc(it.n) + '</b>.');
   };
-  $('#ok').onclick = () => ok(false); $('#weet').onclick = () => ok(true); inv.addEventListener('keydown', e => { if (e.key === 'Enter') ok(false); });
+  $('#ok').onclick = () => { if (zekerVraag()) R.zeker = true; ok(false); }; $('#weet').onclick = () => ok(true);
+  if ($('#twijfel')) $('#twijfel').onclick = () => { R.zeker = false; ok(false); };
+  inv.addEventListener('keydown', e => { if (e.key !== 'Enter') return; if (!zekerVraag()) return ok(false);
+    if (!inv.value.trim()) return; toastKies(); });
 }
+// Zeker/Twijfel alleen bij het oefenen; in de toets, de instaptoets en de kaartpuzzel blijft het gewoon Controleer
+function zekerVraag() { return !!R && !['start', 'toets', 'puz', 'race'].includes(R.m); }
+function toastKies() { const m = $('#pv .kieskeuze') || Object.assign(document.createElement('p'), { className: 'klein kieskeuze' }); m.innerHTML = 'Kies <b>! Zeker</b> of <b>? Twijfel</b>.'; $('#pv .kaart').appendChild(m); }
 function rondeEinde() {
   if (R.m === 'start') return instapEinde();
   const goed = R.res.filter(Boolean).length, pct = Math.round(100 * goed / Math.max(1, R.res.length));
   const k = bewaarId(R.set) + ':' + R.m; S.best[k] = Math.max(S.best[k] || 0, pct); if (R.set.herh && R.set.ov) { S.ovher = S.ovher || {}; S.ovher[R.set.ov.id + ':' + R.set.herh] = vandaag(); } if (R.set.week) S.weekKlaar = R.set.week; rondeKlaar(); bewaar();
   KAART.doel(null); KAART.wisExtra(); KAART.labels([]); kleurNu();
   const fout = [...new Set(R.fout)];
-  $('#pv').innerHTML = '<div class="kaart"><span class="eyebrow">Ronde klaar</span><h2 style="font-size:32px;margin:6px 0">' + pct + '% goed</h2><p>+' + R.pt + ' punten.' + (R.m === 'waarom' ? ' Lees bij een foute vraag de uitleg nog eens.' : ' Je kent nu ' + pctGekend(R.set.items) + '% van ' + esc(R.set.naam) + '.') + '</p>' + (R.m === 'waarom' ? '' : balk(R.set.items)) +
+  $('#pv').innerHTML = '<div class="kaart"><span class="eyebrow">Ronde klaar</span><h2 style="font-size:32px;margin:6px 0">' + pct + '% goed</h2><p>+' + R.pt + ' punten.' + (R.m === 'waarom' ? ' Je kent nu ' + pctGekend(setIds(R.set)) + '% van deze vragen. Lees bij een foute vraag de uitleg nog eens.' : ' Je kent nu ' + pctGekend(R.set.items) + '% van ' + esc(R.set.naam) + '.') + '</p>' + (R.m === 'waarom' ? '' : balk(R.set.items)) +
     (fout.length ? '<p class="klein" style="margin:12px 0 6px">Nog even oefenen:</p><div class="lijst">' + fout.map(i => '<span>' + esc(knopNaam(R.g.items[i])) + '</span>').join('') + '</div>' : '') +
     '<div class="rij" style="margin-top:14px"><button class="knop" id="nog">Nog een ronde</button><button class="knop zacht" id="kies">Ander spel</button></div></div>';
   $('#nog').onclick = () => startSpel(R.g, R.set, R.m); $('#kies').onclick = () => terugNaarSet(R.g, R.set);
@@ -522,7 +536,6 @@ setInterval(() => { if (document.visibilityState === 'visible' && SCHERM === 'sp
 // Alleen de provincie die de school kiest. Die keuze wordt niet bewaard; wat je oefent wel, zoals altijd.
 // Op welke naam bewaren we de voortgang van een set? Mijn schoolomgeving bewaart nooit de provincie (die gaat anders
 // mee met de gezinssync): alle provinciesets delen de neutrale naam 'nl-4-omgeving'.
-function bewaarId(set) { return /^nl-4-omgeving-/.test(set.id) ? 'nl-4-omgeving' : set.id; }
 function bewaarNaam(set) { return /^nl-4-omgeving-/.test(set.id) ? 'Mijn schoolomgeving' : set.naam; }
 function omgevingSet(p) {
   const sid = 'nl-4-omgeving-' + String(p || '').toLowerCase().replace(/[^a-z-]/g, '');
@@ -581,7 +594,7 @@ function waaromVraag(id) {
   document.querySelectorAll('[data-w]').forEach(b => b.onclick = () => {
     if (R.klaar) return; R.klaar = true; const goed = op[+b.dataset.w] === w.a;
     b.classList.add(goed ? 'goed' : 'fout'); if (!goed) document.querySelector('[data-w="' + op.indexOf(w.a) + '"]').classList.add('goed');
-    R.res.push(goed); if (goed) { R.pt += 10; punten(10); } else R.fout.push(id); bewaar();
+    R.res.push(goed); noteer(vk(R.set, id), goed); if (goed) { R.pt += 10; punten(10); } else R.fout.push(id); bewaar();
     piep(goed ? 'goed' : 'fout'); vgBalk();
     const pv = $('#pv'), m = document.createElement('div'); m.className = 'melding ' + (goed ? 'goed' : 'fout');
     m.innerHTML = (goed ? '<b>Goed!</b> ' : '<b>Niet helemaal.</b> ') + esc(w.u); pv.appendChild(m);
