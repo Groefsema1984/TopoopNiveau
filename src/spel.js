@@ -15,7 +15,10 @@ function spelScherm(g, set, titel) {
   $('#stop').onclick = () => { if (R && R.klok) clearInterval(R.klok); R = null; terugNaarSet(g, set); };
 }
 function terugNaarSet(g, set) { if (set.week || set.vrij) go('home'); else if (set.eigen) go('set', 'eigen', ''); else if (set.ov) go('set', 'ov', set.ov.id); else go('set', g.id, set.id); }
-function vgBalk() { const v = $('#vg'); if (!v || !R.qs) return; v.innerHTML = R.qs.map((_, i) => '<i class="' + (i < R.res.length ? (R.res[i] ? 'ok' : 'x') : i === R.i ? 'nu' : '') + '"></i>').join(''); }
+// Tijdens een toets of instaptoets verraadt de balk niets: elke gemaakte vraag wordt een blauw streepje ("gemaakt").
+// Groen en rood komen pas bij de uitslag (Sander 28-12, kaart A, gelijk aan de andere vakken).
+function vgBalk() { const v = $('#vg'); if (!v || !R.qs) return; const toets = (R.m === 'toets' || R.m === 'start') && !R.uitslag, gedaan = toets ? R.i : R.res.length;
+  v.innerHTML = R.qs.map((_, i) => i < gedaan ? (toets ? '<i class="gem" title="gemaakt" aria-label="gemaakt"></i>' : '<i class="' + (R.res[i] ? 'ok' : 'x') + '"></i>') : '<i class="' + (i === R.i ? 'nu' : '') + '"></i>').join(''); }
 function kleurNu() { KAART.kleur(id => R.m === 'toets' || R.m === 'start' ? 'neutraal' : stap(id)); }
 
 function startSpel(g, set, m) {
@@ -441,7 +444,7 @@ function toetsEinde() {
 }
 function toetsUitslag(eerste) {
   const { goed, n, cijfer, gehaald, fout, spel, geoefend } = R.uit;
-  KAART.doel(null); KAART.wisExtra(); vgBalk();
+  KAART.doel(null); KAART.wisExtra(); R.uitslag = true; vgBalk();
   KAART.kleur(id => (R.qs.indexOf(id) < 0 ? 'neutraal' : fout.indexOf(id) < 0 ? 3 : 'neutraal'));
   KAART.labels(R.qs.map(id => ({ id, tekst: R.g.items[id].n })));
   if (eerste) for (const id of fout) KAART.flits(id, false);
