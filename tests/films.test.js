@@ -11,8 +11,8 @@ const KOP = { topo: { 'to5-provincies': ['nl-1'] } };
   try {
     const pagina = async (met) => { const p = await b.newPage(); const fouten = []; p.on('pageerror', e => fouten.push(e.message));
       await p.route('**/*', r => { const u = r.request().url();
-        if (/^https:\/\/op-niveau\.nl\/uitleg\/films\/films\.json/.test(u)) return met ? r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(FILMS), headers: { 'access-control-allow-origin': '*' } }) : r.fulfill({ status: 404, body: '' });
-        if (/^https:\/\/op-niveau\.nl\/uitleg\/films\/koppeling\.json/.test(u)) return met ? r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(KOP), headers: { 'access-control-allow-origin': '*' } }) : r.fulfill({ status: 404, body: '' });
+        if (/^https:\/\/media\.op-niveau\.nl\/uitleg\/films\/films\.json/.test(u)) return met ? r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(FILMS), headers: { 'access-control-allow-origin': '*' } }) : r.fulfill({ status: 404, body: '' });
+        if (/^https:\/\/media\.op-niveau\.nl\/uitleg\/films\/koppeling\.json/.test(u)) return met ? r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(KOP), headers: { 'access-control-allow-origin': '*' } }) : r.fulfill({ status: 404, body: '' });
         return /^http:\/\/(localhost|127\.0\.0\.1)[:/]/.test(u) ? r.continue() : r.abort(); });
       await p.addInitScript(() => { window.GEZIN_URL = ''; localStorage.setItem('topoopniveau-v1', JSON.stringify({ v: 1, naam: 'Jij', groep: 6 })); });
       await p.goto('http://127.0.0.1:' + POORT + '/index.html'); await p.waitForTimeout(1200); p.fouten = fouten; return p; };
