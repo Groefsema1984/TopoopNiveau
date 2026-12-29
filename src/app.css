@@ -526,3 +526,7 @@ body[data-klas="1"] .voetlinks a[href*="prijzen"],body[data-klas="1"] .voetlinks
 .twijfeluitleg{margin:10px 0 0}
 .kieskeuze{margin:8px 0 0}
 @media (max-width:560px){.zekerknop,.gokknop{flex:1;min-width:0}}
+/* kijkvraag na een uitlegfilmpje en het filmpje als hulp in de herhaling (29-12) */
+.kijkvraag{margin-top:12px}.kijkvraag .kvvraag{font-weight:600;margin:4px 0 8px}.kvopties{display:flex;flex-direction:column;gap:6px}
+.kvoptie{text-align:left;justify-content:flex-start}.kvoptie.kvgoed{outline:2px solid var(--goed)}.kvoptie.kvfout{outline:2px solid var(--fout)}
+.kvfb p{margin:8px 0 0}.filmhulp>summary{list-style:none;cursor:pointer}.filmhulp>summary::-webkit-details-marker{display:none}
