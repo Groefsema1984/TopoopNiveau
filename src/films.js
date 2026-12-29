@@ -33,6 +33,7 @@ const filmKnop = (f, tekst, sid) => '<button class="knop zacht klein" type="butt
 // kaartje onder de feedback na een fout (spel.js antwoord): pas bij de 2e fout in dezelfde set in deze ronde
 function filmNaFout() {
   if (!FILMS || !R || !R.set || ['toets', 'start', 'race'].indexOf(R.m) >= 0) return '';
+  if (filmIsHerhaling()) return filmHulp();   // herhaling: meteen bij de eerste fout, als hulpknop
   R.setFout = (R.setFout || 0) + 1; if (R.setFout < FILM_FOUTEN) return '';
   const f = filmVoorSet(R.set.id); if (!f) return '';
   const d = filmLocal(); if (d.a && d.a[R.set.id] === filmDag()) return '';
@@ -69,3 +70,56 @@ function filmKaartHtml() {
     FILMS.lijst.map(f => '<div class="filmtegel">' + filmVideo(f) + '<span><b>' + esc(f.titel) + '</b>' + (b[f.id] ? '<small>✓ bekeken</small>' : '') + '</span></div>').join('') + '</div></div>';
 }
 function filmKaartVullen() { const el = document.getElementById('filmKaart'); if (el) el.innerHTML = filmKaartHtml(); }
+
+// ===== Filmpjes terug in de app (Sander 29-12, "Ja, alle drie"; zoals src/kijkvraag.js in de motorvakken) =====
+// 1. Kijkvraag: is een filmpje met vragen (films.json, veld vragen: 'vraag|goed|fout[|fout[|fout]]|seconde|uitleg') uitgekeken,
+//    dan volgt één vraag over wat er te zien was. Bij een fout: een knop om terug te kijken vanaf die seconde.
+//    Vragen vlak na een filmpje helpen beter onthouden (Szpunar, Khan en Schacter 2013). Het antwoord blijft op dit apparaat.
+// 2. Herhaling (Herhaling van vandaag, Foutenbank): de plek komt terug zonder filmpje (zelf ophalen, Roediger en Karpicke 2006).
+//    Gaat die fout, dan staat het filmpje van het onderdeel erbij achter een hulpknop (hoogstens 1x per dag per onderdeel).
+// Topo heeft geen proefgroepen: de meting doen de motorvakken.
+function kvLees(s) {
+  const p = String(s == null ? '' : s).split('|').map(x => x.trim()), n = p.length;
+  if (n < 5 || n > 7 || !p[0] || !p[1]) return null;
+  const sec = Number(p[n - 2]), fout = p.slice(2, n - 2).filter(Boolean);
+  if (!fout.length || fout.length !== n - 4 || !(sec >= 0) || fout.includes(p[1])) return null;
+  return { vraag: p[0], goed: p[1], fout, sec: Math.floor(sec), uitleg: p[n - 1] };
+}
+const kvVragen = f => (f && Array.isArray(f.vragen) ? f.vragen : []).map(kvLees).filter(Boolean);
+const kvTijd = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+// om de beurt (lokaal geteld per filmpje): wie opnieuw kijkt, krijgt een andere vraag
+function kvKies(f) {
+  const l = kvVragen(f); if (!l.length) return null;
+  const k = (filmLocal().k || {})[f.id] || 0; filmLocalZet(x => { x.k = Object.assign({}, x.k, { [f.id]: k + 1 }); });
+  return l[k % l.length];
+}
+document.addEventListener('ended', e => {
+  const v = e.target; if (!v || !v.dataset || !v.dataset.uitleg || !v.parentNode) return;
+  const f = FILMS && FILMS.perId[v.dataset.uitleg]; if (!f || v.parentNode.querySelector('.kijkvraag')) return;
+  const q = kvKies(f); if (!q) return;
+  const mix = [{ t: q.goed, goed: true }].concat(q.fout.map(t => ({ t, goed: false }))).map(o => [Math.random(), o]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  const blok = document.createElement('div'); blok.className = 'kijkvraag'; blok.setAttribute('role', 'group'); blok.setAttribute('aria-label', 'Kijkvraag');
+  blok.innerHTML = '<span class="eyebrow">Kijkvraag</span><p class="kvvraag">' + esc(q.vraag) + '</p><div class="kvopties">' +
+    mix.map((o, i) => '<button class="knop zacht klein kvoptie" type="button" data-kv="' + i + '"><b>' + 'ABCD'[i] + '</b> ' + esc(o.t) + '</button>').join('') + '</div><div class="kvfb" aria-live="polite"></div>';
+  blok._kv = { q, mix, v }; v.parentNode.appendChild(blok);
+  try { if (R && R.m === 'oef' && document.body.contains(blok)) R.mcRij = (R.mcRij || 0) + 1; } catch (x) { }   // telt als meerkeuze: nooit 3x achter elkaar
+  try { blok.querySelector('.kvoptie').focus({ preventScroll: true }); } catch (x) { }
+}, true);
+document.addEventListener('click', e => {
+  const b = e.target && e.target.closest && e.target.closest('.kvoptie'); if (!b) return;
+  const blok = b.closest('.kijkvraag'), x = blok && blok._kv; if (!x || blok.dataset.klaar) return; blok.dataset.klaar = '1';
+  const o = x.mix[+b.dataset.kv]; if (!o) return;
+  blok.querySelectorAll('.kvoptie').forEach((k, i) => { k.disabled = true; if (x.mix[i].goed) k.classList.add('kvgoed'); else if (k === b) k.classList.add('kvfout'); });
+  const fb = blok.querySelector('.kvfb');
+  fb.innerHTML = o.goed ? '<p><b>Goed gezien!</b> ' + esc(x.q.uitleg) + '</p>' : '<p><b>Het goede antwoord is: ' + esc(x.q.goed) + '.</b> ' + esc(x.q.uitleg) + '</p><p><button class="knop zacht klein kvterug" type="button">Kijk terug vanaf ' + kvTijd(x.q.sec) + '</button></p>';
+  const t = fb.querySelector('.kvterug'); if (t) t.addEventListener('click', () => { try { x.v.currentTime = x.q.sec; x.v.play(); } catch (y) { } });
+});
+// herhaling: het onderdeel (set) van deze plek dat een filmpje heeft
+function filmSetVanPlek(g, id) { if (!FILMS || !g || !g.lagen) return null; for (const l of g.lagen) for (const s of l.sets) if (s.items.indexOf(id) >= 0 && filmVoorSet(s.id)) return s; return null; }
+function filmHulp() {
+  const s = filmSetVanPlek(R.g, R.id); if (!s) return '';
+  const f = filmVoorSet(s.id), d = filmLocal(); if (d.a && d.a[s.id] === filmDag()) return '';
+  filmLocalZet(x => { x.a = Object.assign({}, x.a, { [s.id]: filmDag() }); });
+  return '<details class="filmkaart filmhulp"><summary class="knop zacht klein">Hulp: bekijk het filmpje "' + esc(f.titel) + '"</summary><div class="filmbeeld">' + filmVideo(f) + '</div></details>';
+}
+const filmIsHerhaling = () => !!(R && R.set && /^(herhaal|fouten)-/.test(R.set.id || ''));
