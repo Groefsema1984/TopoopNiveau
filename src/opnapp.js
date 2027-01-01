@@ -80,12 +80,12 @@ function opnTestStap(scherm) {
   const T = typeof OPN_VAK !== 'undefined' && OPN_VAK.test;
   if (!T || typeof document === 'undefined' || !document.body) return false;
   if (T.heeftAccount()) { if (OPN_TEST) { OPN_TEST = false; try { sessionStorage.removeItem('opn-test'); } catch (e) { } } return false; }
-  if (scherm === 'gezinKoppel') return false;   // koppelen mag altijd: dan vervangt het account de test
+  if (scherm === 'gezinKoppel' || OPN_KOPPELEN) return false;   // koppelen mag altijd, ook via ?koppelen=1 uit de app: dan vervangt het account de test (controle 1-1-2027b)
   // gewone browser zonder startscherm: de voorpagina en inloggen blijven gewoon bereikbaar (bijvoorbeeld voor de ouder)
   if (!OPN_SCHIL && ['voorpagina', 'welkom', 'inloggen', 'installeren', 'kopen'].includes(scherm)) return false;
   if (!T.isTest()) {
     if (!OPN_TEST) return false;
-    if (!opnTestUitslag()) { setTimeout(() => T.start(), 0); return true; }
+    if (!opnTestUitslag()) { opnTestBegin(T); return true; }
     opnTestDicht(); return true;                  // de test is op dit apparaat al gedaan
   }
   if (T.klaar() && !opnTestUitslag()) {
@@ -94,8 +94,24 @@ function opnTestStap(scherm) {
     if (scherm === T.uitslagScherm) return false;   // eerst de gewone uitslag van de toets laten zien
   }
   if (opnTestUitslag()) { opnTestDicht(); return true; }
-  if (!T.mag(scherm)) { if (OPN_SCHIL) { location.href = opnStartUrl(); return true; } setTimeout(() => T.start(), 0); return true; }   // app zonder terugknop: terug naar Alle vakken (controle 1-1-2027)
+  if (!T.mag(scherm)) {
+    // alleen wie in DIT bezoek al in de toets zat, krijgt een uitweg naar Alle vakken (zoals Typen). Na herladen of
+    // terugkomen start de toets gewoon weer; anders kwam je er op dit apparaat nooit meer in (controle 1-1-2027b)
+    if (OPN_TEST_BEZIG && OPN_SCHIL) { opnTestStoppen(T); return true; }
+    opnTestBegin(T); return true;
+  }
+  OPN_TEST_BEZIG = true;   // de toets staat in beeld
   return false;
+}
+let OPN_TEST_BEZIG = false;
+function opnTestBegin(T) { OPN_TEST_BEZIG = true; setTimeout(() => T.start(), 0); }   // vanaf nu staat de toets in beeld: een menuknop geeft de stopvraag
+function opnTestStoppen(T) {
+  const el = document.getElementById('app') || document.body, wat = T.wat || 'instaptoets';
+  el.innerHTML = '<div class="wrap smal"><div class="kaart" style="text-align:center"><h2>Wil je stoppen met de ' + wat + '?</h2>' +
+    '<p>Je kunt hem later opnieuw beginnen.</p><div class="rij" style="justify-content:center;flex-wrap:wrap;gap:10px;margin-top:14px">' +
+    '<button class="knop oranje" id="opnStopNee">Nee, ga verder</button><a class="knop zacht" id="opnStopJa" href="#">← Alle vakken</a></div></div></div>';
+  document.getElementById('opnStopNee').onclick = () => T.start();
+  const ja = document.getElementById('opnStopJa'); ja.href = opnStartUrl(); ja.onclick = () => { ja.href = opnStartUrl(); };
 }
 function opnOuderRegel() {
   if (OPN_APP) return '<p style="margin:0 0 6px;font-size:15px;color:#4A5578">Voor ouders: heeft u al een account? Maak dan in het ouderportaal een QR-code en scan die hier met <b>Ik heb een koppelcode</b>.</p>';
@@ -106,6 +122,7 @@ function opnOuderRegel() {
     '<br><a href="https://op-niveau.nl/account.html?aanmelden=1&van=instaptoets" style="display:inline-block;margin-top:8px;color:#0C1D48;font-weight:700">Account maken →</a></div>';
 }
 function opnTestDicht() {
+  OPN_TEST_BEZIG = false;   // toets voorbij: geen stopvraag meer
   const u = opnTestUitslag() || {}, naam = OPN_VAK.naam || '', wat = OPN_VAK.test.wat || 'instaptoets', el = document.getElementById('app') || document.body;
   const esc2 = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const delen = (u.delen || []).map(([d, n]) => '<li style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:6px 0;border-bottom:1px solid rgba(12,29,72,.1)"><span>' + esc2(d) + '</span><b>' + (typeof n === 'number' ? 'niveau ' + n : esc2(n || '–')) + '</b></li>').join('');
@@ -155,7 +172,8 @@ function opnStartUrl() {
   let u = OPN_APP ? OPN_START : 'https://op-niveau.nl/app/';
   if (location.hostname === 'raw.githack.com') u = 'https://raw.githack.com/Groefsema1984/doorsturen-op-niveau/claude/project-thread-jfgxyj/app/index.html';   // alleen de testlink
   try {
-    const v = typeof OPN_VAK !== 'undefined' && OPN_VAK.voortgang && OPN_VAK.voortgang();
+    const T = typeof OPN_VAK !== 'undefined' && OPN_VAK.test, halfTest = T && T.isTest() && !opnTestUitslag();   // gestopte instaptoets: geen voortgang meesturen (zoals Verkeer, controle 1-1-2027b)
+    const v = !halfTest && typeof OPN_VAK !== 'undefined' && OPN_VAK.voortgang && OPN_VAK.voortgang();
     if (v && v.d) u += (u.indexOf('?') > -1 ? '&' : '?') + 'vg=' + [OPN_VAK.id, v.n || 0, Math.round(v.p || 0), v.d.map(x => Math.max(0, Math.min(100, Math.round(x || 0)))).join('.'), Math.max(0, Math.min(999, Math.round(v.h || 0)))].join('~');
   } catch (e) { }
   try {   // nog tijd over in een blok van de Slimme Start? Dan onthoudt het startscherm die rest voor vandaag (Sander 25-12)
