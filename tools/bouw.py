@@ -65,10 +65,20 @@ STADNAAM = {  # Nederlandse schrijfwijze die op school gebruikt wordt
 }
 
 
+STIP_BIJ = {'land:KIR': (172.98, 1.42)}
+
+
 def krim_bij_oekraine(rus, ukr):
     """Natural Earth tekent de Krim bij Rusland (de feitelijke situatie). Op school en internationaal hoort hij bij Oekraïne."""
     krim = rus.intersection(box(32.0, 44.2, 36.65, 46.25))
     return rus.difference(krim), ukr.union(krim).buffer(0)
+
+
+def sahara_bij_sah(mar, sah):
+    """Natural Earth tekent het door Marokko bestuurde deel van de Westelijke Sahara bij Marokko. In de atlas hoort alles ten zuiden
+    van de grens op 27 graden 40 minuten noord bij de Westelijke Sahara, ook El Aaiún en Dakhla (controle 1-1-2027)."""
+    zuid = mar.intersection(box(-18.5, 20.5, -8.66, 27.667))
+    return mar.difference(zuid).buffer(0), sah.union(zuid).buffer(0)
 
 
 def lees_landen(naam_bron, filter_):
@@ -113,6 +123,9 @@ def hoofdsteden():
         p = f['properties']
         if p['NAME'] == 'Laayoune':
             uit['SAH'] = ('El Aaiún', p['LONGITUDE'], p['LATITUDE'], p['NAME'], iso2('SAH'))
+    # Burundi: Natural Earth zet de hoofdstad nog in Bujumbura (aan het meer); Gitega ligt midden in het land (controle 1-1-2027)
+    if 'BDI' in uit:
+        uit['BDI'] = ('Gitega', 29.93, -3.43, 'Gitega', iso2('BDI'))
     return uit
 
 
@@ -197,6 +210,8 @@ class Gebied:
         g = self.p(geom)
         if punt_als_klein and g.area < punt_als_klein:
             c = g.representative_point() if not isinstance(g, MultiPolygon) else max(g.geoms, key=lambda q: q.area).representative_point()
+            if id_ in STIP_BIJ:   # atlassen zetten de naam bij de hoofdstad, niet bij het grootste eiland (Kiribati: Tarawa, controle 1-1-2027)
+                x, y = self.proj(*STIP_BIJ[id_]); c = Point(x, y)
             it = {'n': naam, 'c': cat, 'v': 'punt', 'p': [geo.r1(c.x), geo.r1(c.y)], 'lp': [geo.r1(c.x), geo.r1(c.y)]}
         else:
             rs = geo.ringen(g, tol, tol * tol * 0.5)

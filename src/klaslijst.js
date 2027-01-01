@@ -33,7 +33,7 @@ function klascodeKoppel() {
       const o = { id, naam: String(lijst.naam || 'Overhoring van school').slice(0, 60), datum: lijst.datum || '', gebied: lijst.gebied, items, u: Date.now() };
       if (oud) Object.assign(oud, o, { weg: false, klaar: false }); else S.overhoringen.push(o);
       bewaar(); piep('goed'); toast('De overhoring staat klaar'); go('home');
-    } catch (e) { meld.textContent = e.message; knop.disabled = false; }
+    } catch (e) { meld.textContent = foutTekst(e); knop.disabled = false; }
   };
   knop.onclick = haal; inv.addEventListener('keydown', e => { if (e.key === 'Enter') haal(); });
   const p = new URLSearchParams(location.search).get('klas'); if (p && !inv.value) { inv.value = klCode(p); history.replaceState(null, '', location.pathname); haal(); }
@@ -46,7 +46,7 @@ function klascodeMaken() {
     '<p class="klein" style="margin:0 0 12px">Kies de plekken die op het werkblad van uw klas staan. U krijgt een code van 6 tekens. Leerlingen typen die code in Topo op Niveau en oefenen dan precies deze plekken. De code is 30 dagen geldig. Er worden geen namen van leerlingen, leerkrachten of scholen bewaard.</p>' +
     '<div class="rij"><select class="invoer" id="klg" style="max-width:220px" aria-label="Gebied">' + G.map(x => '<option value="' + x.id + '">' + x.naam + '</option>').join('') + '</select><select class="invoer" id="kls" style="max-width:360px" aria-label="Onderdeel"></select></div>' +
     '<div class="rij" style="margin:10px 0"><button class="knop klein zacht" id="klalle">Alles aan</button><button class="knop klein zacht" id="klgeen">Alles uit</button><input class="invoer" id="klzoek" placeholder="Zoek een plek om toe te voegen" style="max-width:320px;font-size:16px"></div>' + plakHtml('kl') + '<div class="vinkjes" id="klvk"></div>' +
-    '<div class="rij" style="margin-top:12px"><input class="invoer" id="klnaam" placeholder="Naam, bijv. Topo blok 3" maxlength="60" style="max-width:420px;font-size:16px"><label class="klein">Toetsdatum <input type="date" id="kldatum" class="invoer" style="width:auto;font-size:16px;padding:8px"></label><button class="knop" id="klmaak">Maak klascode</button></div>' + klasToegangVink() +
+    '<div class="rij" style="margin-top:12px"><input class="invoer" id="klnaam" placeholder="Naam, bijv. Topo blok 3" maxlength="60" style="max-width:420px;font-size:16px"><label class="klein">Toetsdatum <input type="date" id="kldatum" class="invoer" style="width:auto;font-size:16px;padding:8px"></label><button class="knop" id="klmaak">Maak klascode</button></div><p class="klein zacht" style="margin:4px 0 0">Gebruik geen namen van kinderen in de naam van de lijst.</p>' + klasToegangVink() +
     '<div id="kluit" role="status" style="margin-top:12px"></div></div>';
 }
 function klascodeMakenKoppel() {
@@ -72,7 +72,7 @@ function klascodeMakenKoppel() {
         (r.toegang ? '<p class="klein" style="margin:10px 0 0"><b>Klastoegang staat aan.</b> In de Op Niveau-app tikken kinderen zonder account op <b>Ik heb een koppelcode</b> en typen deze code. Op een computer openen ze de link hieronder. Ze oefenen dan alleen deze plekken, tot en met ' + esc(nlDatum(ktEindDag(r.verloopt))) + '.</p>' + (ktEindDag(r.verloopt) < $('#kldatum').value ? '<p class="klein fouttekst" style="margin:6px 0 0">Let op: een klascode is hooguit 30 dagen open. Hij gaat dus vóór de toets dicht. Maak hem liever later.</p>' : '') : '') +
         '<p class="klein" style="margin:10px 0 4px">Zet de code op het bord, of deel deze link:</p><div class="rij"><input class="invoer" readonly value="' + esc(link) + '" id="kllink" style="max-width:420px;font-size:15px"><button class="knop klein zacht" id="klkopie">Kopieer link</button></div>';
       $('#klkopie').onclick = () => { const l = $('#kllink'); l.select(); try { navigator.clipboard.writeText(l.value); toast('Link gekopieerd'); } catch (e) { document.execCommand('copy'); } };
-    } catch (e) { uit.innerHTML = '<p class="klein fouttekst">' + esc(e.message) + '</p>'; }
+    } catch (e) { uit.innerHTML = '<p class="klein fouttekst">' + esc(foutTekst(e)) + '</p>'; }
     b.disabled = false;
   };
 }

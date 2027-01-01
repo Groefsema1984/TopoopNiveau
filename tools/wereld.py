@@ -39,9 +39,14 @@ for f in geo.laad('ne_50m_admin_0_countries'):
         landen[doel]['g'] = landen[doel]['g'].union(shape(f['geometry']).buffer(0))
 
 landen['RUS']['g'], landen['UKR']['g'] = bouw.krim_bij_oekraine(landen['RUS']['g'], landen['UKR']['g'])
+if 'SAH' in landen: landen['MAR']['g'], landen['SAH']['g'] = bouw.sahara_bij_sah(landen['MAR']['g'], landen['SAH']['g'])
 # hoofdsteden waarover discussie is: kort en neutraal uitleggen (checkronde 17-12)
 HFD_UITLEG = {'ISR': 'Dat zegt Israël zelf. Veel landen, ook Nederland, hebben hun ambassade in Tel Aviv.',
-              'ZAF': 'Zuid-Afrika heeft drie hoofdsteden: ook Kaapstad en Bloemfontein. In Topo vragen we Pretoria.'}
+              'ZAF': 'Zuid-Afrika heeft drie hoofdsteden: ook Kaapstad en Bloemfontein. In Topo vragen we Pretoria.',
+              # kwaliteitscontrole 1-1-2027
+              'GNQ': 'Ligt op een eiland. In 2026 wees het land Ciudad de la Paz op het vasteland aan als nieuwe hoofdstad. Die naam rekenen we ook goed.',
+              'LKA': 'Het parlement zit in Kotte, vlak bij Colombo. Ook Kotte rekenen we goed.'}
+from ligging_hfd import LIGGING as HFD_LIGGING
 from feiten_eu import LAND as FEIT_LAND, HOOFDSTAD as FEIT_HFD   # Europese landen en hoofdsteden: zelfde zin als op de Europakaart
 from feiten_wereld import LAND as FEIT_WERELD, STAAT as FEIT_STAAT
 TIPS = {'RUS': 'Het grootste land ter wereld, in Europa én Azië.', 'CAN': 'Het op een na grootste land ter wereld.', 'CHN': 'Het land met de Chinese Muur.',
@@ -101,7 +106,7 @@ hfd_id = {}
 for a3 in landen:
     if a3 in H:
         nl, lon, lat, eng, _ = H[a3]
-        hfd_id[a3] = gb.punt(stad_id(nl, a3), nl, 'hoofdstad', lon, lat, hv=land_id[a3], tip='Hoofdstad van ' + met_lw(gb.items[land_id[a3]]['n']) + '.' + (' Volgens de grondwet; de regering zit in La Paz. Ook La Paz rekenen we goed.' if a3 == 'BOL' else ' ' + HFD_UITLEG[a3] if a3 in HFD_UITLEG else ' ' + FEIT_HFD[a3] if a3 in FEIT_HFD else ''))
+        hfd_id[a3] = gb.punt(stad_id(nl, a3), nl, 'hoofdstad', lon, lat, hv=land_id[a3], tip='Hoofdstad van ' + met_lw(gb.items[land_id[a3]]['n']) + '.' + (' Volgens de grondwet; de regering zit in La Paz. Ook La Paz rekenen we goed.' if a3 == 'BOL' else ' ' + HFD_UITLEG[a3] if a3 in HFD_UITLEG else ' ' + FEIT_HFD[a3] if a3 in FEIT_HFD else '') + (' ' + HFD_LIGGING[a3] if a3 in HFD_LIGGING else ''))
 
 BEKEND = ['NLD', 'BEL', 'DEU', 'FRA', 'GBR', 'ESP', 'ITA', 'RUS', 'TUR', 'USA', 'CAN', 'MEX', 'BRA', 'ARG', 'SUR', 'CHN', 'IND', 'JPN', 'IDN', 'AUS',
           'NZL', 'EGY', 'MAR', 'ZAF', 'NGA', 'KEN', 'SAU', 'GRL', 'THA', 'PER']
@@ -175,7 +180,8 @@ for i, nl, eng, tip, kad in RIV:
     riv_ids.append(gb.lijn('rivier:' + i, nl, 'water', g, 0.25, tip=tip))
 gb.basislaag('rivier', unary_union([bouw.rivier_geom(r[2], r[4], bronnen=('ne_10m_rivers_lake_centerlines',)) for r in RIV if r[0] in ('nijl', 'amazone', 'mississippi', 'jangtsekiang', 'congo', 'niger', 'ganges', 'ob', 'jenisej', 'lena', 'parana', 'mekong', 'wolga', 'zambezi')]), 0.4, lijn=True)
 
-ZEE = [('middellandse-zee', 'Middellandse Zee', ['Mediterranean Sea']), ('caribische-zee', 'Caribische Zee', ['Caribbean Sea']), ('golf-van-mexico', 'Golf van Mexico', ['Gulf of Mexico', 'Bahía de Campeche']),
+MIDDELLANDSE = ['Mediterranean Sea', 'Balearic Sea', 'Alboran Sea', 'Golfe du Lion', 'Ligurian Sea', 'Tyrrhenian Sea', 'Adriatic Sea', 'Ionian Sea', 'Aegean Sea', 'Sea of Crete', 'Gulf of Gabès', 'Gulf of Sidra']   # zelfde deelzeeën als in eu.py (controle 1-1-2027)
+ZEE = [('middellandse-zee', 'Middellandse Zee', MIDDELLANDSE), ('caribische-zee', 'Caribische Zee', ['Caribbean Sea']), ('golf-van-mexico', 'Golf van Mexico', ['Gulf of Mexico', 'Bahía de Campeche']),
        ('rode-zee', 'Rode Zee', ['Red Sea']), ('perzische-golf', 'Perzische Golf', ['Persian Gulf']), ('arabische-zee', 'Arabische Zee', ['Arabian Sea']),
        ('golf-van-bengalen', 'Golf van Bengalen', ['Bay of Bengal']), ('zuid-chinese-zee', 'Zuid-Chinese Zee', ['South China Sea']), ('japanse-zee', 'Japanse Zee', ['Sea of Japan']),
        ('beringzee', 'Beringzee', ['Bering Sea']), ('kaspische-zee', 'Kaspische Zee', ['Caspian Sea']), ('zwarte-zee', 'Zwarte Zee', ['Black Sea']), ('noordzee', 'Noordzee', ['North Sea']),
@@ -223,6 +229,9 @@ from gradennet_wereld import GRADENNET   # grote ronde 22-12: gradennet en tijdz
 VB = gb.vb
 # Cyprus en Turkije liggen (grotendeels) in Azië, maar horen op school ook bij Europa: ze staan in beide lijsten
 per_deel['Europe'] = sorted(per_deel['Europe'] + ['CYP', 'TUR'], key=lambda a: gb.items[land_id[a]]['n'])
+# Vast kader voor de landen van Europa en van Noord- en Midden-Amerika (kwaliteitscontrole 1-1-2027): het berekende kader nam ook
+# verre stukken land mee (Frans-Guyana, Groenland, Hawaï), waardoor de kaart met de hele wereld in beeld opende.
+KADER_DEEL = {'Europe': [460, 26, 200, 92], 'North America': [225, 15, 215, 185]}
 DEELSET = [('Europe', 'Europa'), ('Asia', 'Azië'), ('Africa', 'Afrika'), ('North America', 'Noord- en Midden-Amerika'), ('South America', 'Zuid-Amerika'), ('Oceania', 'Oceanië')]
 gb.lagen = [
     {'nr': 1, 'naam': 'Werelddelen en oceanen', 'sets': [
@@ -231,7 +240,7 @@ gb.lagen = [
         dict(gb.set_('w-1-gradennet', 'Gradennet en tijdzones', [w['id'] for w in GRADENNET], 'Evenaar, breedte- en lengtegraden, halfronden en de tijd op andere plekken.', VB),
              waarom=GRADENNET, vraagsoort='kaart')]},
     {'nr': 2, 'naam': 'Landen', 'sets': [gb.set_('w-2-bekend', 'Bekende landen', [land_id[a] for a in BEKEND], 'Dertig landen die je overal tegenkomt.', VB)] +
-        [gb.set_('w-2-' + slug(nl), 'Landen van ' + nl, [land_id[a] for a in per_deel[k]], 'Alle landen van ' + nl + '.') for k, nl in DEELSET]},
+        [gb.set_('w-2-' + slug(nl), 'Landen van ' + nl, [land_id[a] for a in per_deel[k]], 'Alle landen van ' + nl + '.', KADER_DEEL.get(k)) for k, nl in DEELSET]},
     {'nr': 3, 'naam': 'Hoofdsteden en wereldsteden', 'sets': [gb.set_('w-3-bekend', 'Bekende hoofdsteden', [hfd_id[a] for a in BEKENDE_HFD if a in hfd_id], 'Dertig hoofdsteden om mee te beginnen.', VB),
         gb.set_('w-3-steden', 'Wereldsteden', steden_ids, 'Grote steden die geen hoofdstad zijn.', VB)] +
         [gb.set_('w-3-' + slug(nl), 'Hoofdsteden van ' + nl, [hfd_id[a] for a in per_deel[k] if a in hfd_id], 'Alle hoofdsteden van ' + nl + '.') for k, nl in DEELSET]},

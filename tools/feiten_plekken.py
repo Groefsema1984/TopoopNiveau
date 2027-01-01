@@ -325,7 +325,7 @@ FEIT = {
     'eiland:baffineiland': 'Het grootste eiland van Canada.',
     'eiland:arabisch-schiereiland': 'Het grootste schiereiland ter wereld.',
     'eiland:kamtsjatka': 'Een schiereiland met veel vulkanen, in het oosten van Rusland.',
-    'eiland:indochina': 'Het schiereiland van Vietnam, Laos, Cambodja en Thailand.',
+    'eiland:indochina': 'Het schiereiland met onder meer Vietnam, Thailand en Myanmar.',
     'eiland:florida': 'Een schiereiland tussen de Atlantische Oceaan en de Golf van Mexico.',
     'eiland:yucatan': 'Een schiereiland in Mexico met oude steden van de Maya’s.',
     'eiland:alaska-gebied': 'Een groot, koud gebied in het noordwesten van Noord-Amerika.',

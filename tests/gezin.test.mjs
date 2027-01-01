@@ -16,7 +16,7 @@ const { sha256 } = await import(path.join(PLATFORM, 'supabase/functions/_shared/
 
 let fouten = 0, goed = 0;
 const ok = (v, t) => { if (v) { goed++; console.log('✓ ' + t); } else { fouten++; console.log('✗ ' + t); } };
-const APP_POORT = 8797, API_POORT = 8798;
+const APP_POORT = +process.env.APP_POORT || 8797, API_POORT = +process.env.API_POORT || 8798;   // in de controle draait 8798 al (meldknop): daar 8786/8787
 
 const { q, db } = await maakDb();
 const ouder = (await q("insert into auth.users(email) values ('ouder@voorbeeld.nl') returning id"))[0].id;

@@ -48,13 +48,13 @@ export const PAGINAS = [
           '**Aanwijzen:** uw kind leest een naam en wijst de plek aan op de kaart.',
           '**Zelf typen:** een plek licht op, en uw kind typt de naam. Kleine spelfoutjes rekenen we goed, met de juiste schrijfwijze erbij.'
         ],
-        na: 'Een plek die uw kind twee keer achter elkaar goed heeft, kent het. Die plek komt daarna nog een paar keer terug, verspreid over twee maanden.'
+        na: 'Heeft uw kind een plek twee keer achter elkaar goed, dan kent het die plek. Die plek komt daarna nog een paar keer terug, verspreid over twee maanden.'
       }
     ],
     voorbeeldNa: 2,
     voorbeelden: {
       kop: 'Test uzelf',
-      tekst: 'In de app beantwoordt uw kind deze vragen op de kaart. Hier kunt u alvast zelf proberen.',
+      tekst: 'In de app beantwoordt uw kind deze vragen op de kaart. Hier kunt u het alvast zelf proberen.',
       lijst: [
         ['Groep 4', 'Welke provincie ligt het meest in het zuidwesten, en bestaat voor een groot deel uit eilanden en schiereilanden?', '**Zeeland.**'],
         ['Groep 5', 'Wat is de hoofdstad van Drenthe?', '**Assen.**'],
@@ -145,7 +145,7 @@ export const PAGINAS = [
       ]
     },
     vragen: [
-      ['Hoeveel landen heeft Europa?', 'Dat hangt af van hoe je telt, bijvoorbeeld of je Rusland en Turkije meetelt. In Topo op Niveau staan 50 landen in het onderdeel "Alle landen van Europa", met hun hoofdsteden.'],
+      ['Hoeveel landen heeft Europa?', 'Dat hangt af van hoe u telt, bijvoorbeeld of u Rusland en Turkije meetelt. In Topo op Niveau staan 50 landen in het onderdeel "Alle landen van Europa", met hun hoofdsteden.'],
       ['In welke groep leren kinderen Europa?', 'Meestal in groep 7. In groep 8 komen er steden, water en gebergtes bij. Elke school volgt haar eigen methode; in de ouderhoek zet u klaar wat de school vraagt.'],
       ['Kan mijn kind oefenen met een toets zoals op school?', 'Ja. Bij de toets staan nummers op de kaart, en uw kind typt de namen. Bij 80% goed volgt een stempel.']
     ]

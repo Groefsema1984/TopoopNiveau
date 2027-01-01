@@ -69,13 +69,13 @@ ALT = {
     # hoofdsteden en steden
     'Kyiv': ['Kiev'], 'Peking': ['Beijing'], 'Tokio': ['Tokyo'], 'Mexico-Stad': ['Mexico City', 'Mexico'], 'Guatemala-Stad': ['Guatemala'],
     'Panama-Stad': ['Panama'], 'Sao Tomé': ['São Tomé'], 'Brasilia': ['Brasília'], 'Bogota': ['Bogotá'], 'Reykjavik': ['Reykjavík'],
-    'Chisinau': ['Chişinău', 'Kisjinev'], 'Washington': ['Washington D.C.', 'Washington DC'], 'Seoel': ['Seoul'], 'Manilla': ['Manila'],
+    'Chisinau': ['Chişinău', 'Kisjinev'], 'Seoel': ['Seoul'], 'Manilla': ['Manila'],
     'Caïro': ['Cairo'], 'Riyad': ['Riyadh', 'Riaad'], 'Teheran': ['Tehran'], 'Bagdad': ['Baghdad'], 'Beiroet': ['Beirut'],
     'Khartoem': ['Khartoum'], 'Addis Abeba': ['Addis Ababa'], 'Jeruzalem': ['Jerusalem'], 'Mogadishu': ['Mogadisju'],
     'Moskou': ['Moskva'], 'Lissabon': ['Lisboa'], 'Kopenhagen': ['København'], 'Wenen': ['Wien'], 'Praag': ['Praha'],
     'Warschau': ['Warszawa'], 'Boekarest': ['Bucureşti'], 'Athene': ['Athína'], 'Belgrado': ['Beograd'], 'Boedapest': ['Budapest'],
     'Brussel': ['Bruxelles'], 'Parijs': ['Paris'], 'Londen': ['London'], 'Berlijn': ['Berlin'], 'Rome': ['Roma'],
-    'Mumbai': ['Bombay'], 'Kolkata': ['Calcutta'], 'Ho Chi Minhstad': ['Ho Chi Minh', 'Saigon'], 'Sint-Petersburg': ['Sankt-Peterburg', 'Sint Petersburg'],
+    'Mumbai': ['Bombay'], 'Kolkata': ['Calcutta'], 'Ho Chi Minhstad': ['Ho Chi Minh', 'Ho Chi Minh City', 'Saigon'], 'Sint-Petersburg': ['Sankt-Peterburg', 'Sint Petersburg'],
     'Mekka': ['Makkah'], 'Sjanghai': ['Shanghai'], 'Kaapstad': ['Cape Town'], 'Alexandrië': ['Alexandria'], 'Montreal': ['Montréal'],
     'Göteborg': ['Gotenburg'], 'Krakau': ['Kraków'], 'Gdańsk': ['Danzig'], 'Odesa': ['Odessa'], 'Keulen': ['Köln'], 'Aken': ['Aachen'],
     'Neurenberg': ['Nürnberg'], 'Rijsel': ['Lille'], 'Straatsburg': ['Strasbourg'], 'Luik': ['Liège'], 'Namen': ['Namur'], 'Aarlen': ['Arlon'],
@@ -109,13 +109,21 @@ ALT = {
     'Kaboel': ['Kabul'], 'Bakoe': ['Baku'], 'Doesjanbe': ['Dushanbe'], 'Santiago': ['Santiago de Chili', 'Santiago de Chile'],
     'Zuidelijke Oceaan': ['Zuidelijke IJszee'], 'Balkan': ['Balkanschiereiland'], 'Kanaal': ['Engels Kanaal', 'Engelse Kanaal'],
     'Anatolië': ['Klein-Azië'], 'Amazonegebied': ['Amazonewoud', 'Amazoneregenwoud'], 'Californië': ['California'], 'Hawaï': ['Hawaii'],
+    # kwaliteitscontrole 1-1-2027: oudere schrijfwijzen en nieuwe namen
+    'Ulaanbaatar': ['Oelan Bator', 'Ulan Bator'], 'Malabo': ['Ciudad de la Paz'], 'Nauru': ['Naoero'],
+    'Colombo': ['Sri Jayawardenepura Kotte', 'Sri Jayewardenepura Kotte', 'Kotte'],
 }
 
 # per plek, als dezelfde naam ook bij een andere plek hoort (New York de stad, niet de staat)
-ALT_ID = {'plaats:us:new-york': ['New York City']}
+ALT_ID = {'plaats:us:new-york': ['New York City'], 'plaats:us:washington': ['Washington D.C.', 'Washington DC'],
+          # officiële of gangbare volledige namen (controle 1-1-2027)
+          'plaats:de:frankfurt': ['Frankfurt am Main'], 'plaats:gb:newcastle': ['Newcastle upon Tyne'], 'plaats:es:palma-de-mallorca': ['Palma'],
+          'plaats:be:bergen': ['Mons'], 'land:USA': ['USA'], 'land:GBR': ['UK'], 'plaats:kw:koeweit': ['Koeweit-Stad', 'Koeweit City', 'Kuwait City'],
+          'plaats:mm:naypyidaw': ['Nay Pyi Taw', 'Naypyitaw']}
 # vormen die op de naam lijken maar een andere plek zijn: altijd fout, nooit 'bijna' (keuring 16, 27-12)
-NIET = {'Noordelijke IJszee': ['Zuidelijke IJszee', 'Zuidelijke Oceaan'], 'Zuidelijke Oceaan': ['Noordelijke IJszee', 'Zuidelijke', 'Noordelijke']}
-NIET_ID = {'plaats:us:new-york': ['New York staat', 'staat New York', 'deelstaat New York']}
+NIET = {'Noordelijke IJszee': ['Zuidelijke IJszee', 'Zuidelijke Oceaan'], 'Zuidelijke Oceaan': ['Noordelijke IJszee', 'Noordelijke Oceaan', 'Zuidelijke', 'Noordelijke']}
+NIET_ID = {'plaats:us:new-york': ['New York staat', 'staat New York', 'deelstaat New York'],
+           'regio:us:washington': ['Washington D.C.', 'Washington DC']}   # de staat; D.C. is de hoofdstad aan de andere kant (controle 1-1-2027)
 
 
 def afwerken(items, lagen):

@@ -100,7 +100,7 @@ function klasToegangDichtKoppel() {
     if (code.length !== 6) { m.textContent = 'Een klascode heeft 6 tekens.'; return; }
     b.disabled = true; m.textContent = 'Even geduld…';
     try { await klPost({ actie: 'lijst_sluiten', code, master: gsMasterCode() }); m.textContent = 'Klascode ' + code + ' is dicht. Kinderen kunnen er vanaf de volgende keer niet meer mee oefenen.'; }
-    catch (e) { m.textContent = e.message; }
+    catch (e) { m.textContent = foutTekst(e); }
     b.disabled = false;
   };
 }

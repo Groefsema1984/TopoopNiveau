@@ -35,7 +35,7 @@ WAAROM = [
     {'id': 'rivier:theems',
      'v': 'Londen ontstond aan de Theems. Waarom was dat een goede plek?',
      'a': 'Schepen voeren vanaf zee de rivier op.', 'f': ['De Theems stroomt naar de Middellandse Zee.', 'Langs de Theems liggen hoge bergen met goud.'],
-     'u': 'De Theems komt bij Londen in zee uit. Schepen voeren de rivier op en de stad werd een grote haven.'},
+     'u': 'De Theems stroomt door Londen naar de Noordzee. Schepen voeren de rivier op en de stad werd een grote haven.'},
     {'id': 'zee:kaspische-zee',
      'v': 'De Kaspische Zee heet een zee, maar is eigenlijk een meer. Waarom?',
      'a': 'Hij is helemaal omringd door land.', 'f': ['Er zit helemaal geen zout in.', 'Hij is kleiner dan het IJsselmeer.'],

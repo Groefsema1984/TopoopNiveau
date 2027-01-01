@@ -119,6 +119,8 @@ for it in TTI:
         poly_item(id_, naam, cat, Polygon(pl(g['ll'])).buffer(0), **kw)
     elif g['t'] == 'meer':
         geom = Polygon(pl(g['ll'])).buffer(0).intersection(water)
+        if id_ == 'nl:ijsselmeer' and hasattr(geom, 'geoms'):   # alleen het meer zelf, niet de losse Friese meren die in het vlak vallen (controle 1-1-2027)
+            geom = max((q for q in geom.geoms if q.geom_type == 'Polygon'), key=lambda q: q.area)
         poly_item(id_, naam, cat, geom, **kw)
     elif g['t'] == 'noordzee':
         poly_item(id_, naam, cat, NOORDZEE.difference(land.buffer(2)), tol=1.5, **kw)
@@ -302,7 +304,7 @@ LANDSCHAP = [
     ('Laagveengebied', 'laagveen', 'Laagveengebied', 'het', ['Veengebied'], 'Laag en nat land met weilanden, sloten en plassen.'),
     ('Rivierengebied', 'rivieren', 'Rivierengebied', 'het', [], 'Land langs de grote rivieren, met dijken en uiterwaarden.'),
     ('Hogere Zandgronden', 'zand', 'Hogere zandgronden', 'de', ['Zandgronden'], 'Hoger en droger land van zand, met bossen en heide.'),
-    ('Heuvelland', 'heuvelland', 'Heuvelland', 'het', [], 'Het hoogste deel van Nederland, in het zuiden van Limburg.'),
+    ('Heuvelland', 'heuvelland', 'Heuvelland', 'het', [], 'Het hoogste deel van Europees Nederland, in het zuiden van Limburg.'),
 ]
 fgr = {}
 for f in geo.laad('fgr'):
@@ -371,7 +373,9 @@ for i in cito[1]:
 # andere gangbare namen die ook goed tellen (nakijkronde 16, 27-12)
 EXTRA_ALT = {'nl:ijssel': ['Gelderse IJssel'], 'nl:grevelingen': ['Grevelingenmeer'], 'landschap:heuvelland': ['Limburgs Heuvelland', 'Zuid-Limburgs Heuvelland'],
              'landschap:duinen': ['Duingebied', 'Duinlandschap', 'Duin'], 'landschap:zeeklei': ['Zeeklei'], 'landschap:laagveen': ['Laagveen'],
-             'landschap:rivieren': ['Rivierenland'], 'landschap:zand': ['Zandgebied']}
+             'landschap:rivieren': ['Rivierenland'], 'landschap:zand': ['Zandgebied'],
+             # officiële en Friese namen (controle 1-1-2027)
+             'plaats:nl:leeuwarden': ['Ljouwert'], 'plaats:nl:sneek': ['Snits'], 'plaats:nl:valkenburg': ['Valkenburg aan de Geul'], 'plaats:nl:bunschoten': ['Bunschoten-Spakenburg']}
 for i, extra in EXTRA_ALT.items():
     items[i]['alt'] = (items[i].get('alt') or []) + [a for a in extra if a not in (items[i].get('alt') or [])]
 uit = {'id': 'nl', 'naam': 'Nederland', 'vb': heel, 'basis': basis, 'lagen': lagen, 'items': items}

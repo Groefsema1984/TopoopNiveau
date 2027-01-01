@@ -127,3 +127,5 @@ function kerndoelenKaart() {
     '<div class="tabelrol"><table class="kdtabel"><thead><tr><th>Onderdeel</th><th>Groep</th><th>Kerndoel</th></tr></thead><tbody>' + Object.entries(KD_TOPO.sets).map(rij).join('') + '</tbody></table></div>' +
     '<p class="klein zacht" style="margin:10px 0 0">Bron: <a href="' + esc(KD_TOPO.bron) + '" target="_blank" rel="noopener">Kerndoelen en toelichting mens en maatschappij (SLO, 2025)</a>.</p></details>';
 }
+// jaartal in de voettekst volgt de datum (controle 1-1-2027)
+if (typeof document !== 'undefined') { const jaar = () => document.querySelectorAll('.jaar').forEach(e => { e.textContent = new Date().getFullYear(); }); if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', jaar); else jaar(); }
