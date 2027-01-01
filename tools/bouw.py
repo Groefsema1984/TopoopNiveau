@@ -168,8 +168,12 @@ def zee_geom(engnamen, kader=None):
     return g.intersection(kader) if kader is not None else g
 
 
+# In ne_10m_lakes heet het Lago Maggiore ten onrechte 'Lago di Como'; het echte Comomeer staat alleen in lakes_europe (controle 1-1-2027b)
+MEER_BRON = {'Lago di Como': 'ne_10m_lakes_europe'}
+
+
 def meer_geom(engnamen):
-    gs = [shape(f['geometry']).buffer(0) for f in geo.laad('ne_10m_lakes') if f['properties']['name'] in engnamen]
+    gs = [shape(f['geometry']).buffer(0) for n in engnamen for f in geo.laad(MEER_BRON.get(n, 'ne_10m_lakes')) if f['properties'].get('name') == n]
     assert gs, engnamen
     return unary_union(gs)
 

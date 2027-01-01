@@ -45,6 +45,7 @@ function startSpel(g, set, m) {
   volgende();
 }
 function volgende() {
+  if (KAART && KAART._auto) { KAART._auto = false; KAART.zet(KAART.thuis); }   // na een ingezoomd klein land eerst terug naar het beginbeeld, anders ligt de volgende plek buiten beeld (controle 1-1-2027b)
   R.zeker = null;   // alleen een typvraag zet Zeker of Twijfel; een tik op de kaart is gewoon het antwoord
   if (R.i >= R.qs.length || (R.m === 'oef' && typeof opnSlimVoorbij === 'function' && opnSlimVoorbij(R))) return rondeEinde();   // Slimme Start: tijd om, stop na de vraag van nu
   if (typeof opnSlimInBeeld === 'function') setTimeout(opnSlimInBeeld, 0);   /* klokje van de Slimme Start weer in beeld, nadat de nieuwe vraag getekend is (keuring 16 r2) */

@@ -56,7 +56,7 @@ class Kaart {
       z.innerHTML = '<button type="button" aria-label="Inzoomen">+</button><button type="button" aria-label="Uitzoomen">−</button><button type="button" aria-label="Hele kaart" style="font-size:16px">⤢</button>';
       // op een telefoon staan de knoppen onder de kaart: dan hoeft er rechts geen strook vrij en ligt er nooit een nummer onder een knop (controle 1-1-2027)
       this.knopOnder = typeof matchMedia === 'function' && matchMedia('(max-width: 699px)').matches;
-      if (this.knopOnder) { z.classList.add('onder'); houder.after(z); } else houder.appendChild(z);
+      if (this.knopOnder) { z.classList.add('zoomonder'); houder.after(z); } else houder.appendChild(z);
       const [bi, bu, bt] = z.querySelectorAll('button');
       bi.onclick = () => this.zoomRond(0.7); bu.onclick = () => this.zoomRond(1 / 0.7); bt.onclick = () => this.zet(this.thuis);
       this.bediening(); this.toetsenbord();
