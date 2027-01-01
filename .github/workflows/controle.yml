@@ -103,4 +103,4 @@ jobs:
       - name: Koppelen met een ouderaccount (echte serverlogica op PGlite)
         run: |
           npm install --no-save playwright@1.49.1 @electric-sql/pglite@0.2.17
-          PLATFORM=$PWD/rekenen-platform/platform node tests/gezin.test.mjs
+          APP_POORT=8786 API_POORT=8787 PLATFORM=$PWD/rekenen-platform/platform node tests/gezin.test.mjs
