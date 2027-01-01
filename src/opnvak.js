@@ -22,11 +22,14 @@ const OPN_VAK = {
   dueSets() {
     const uit = [];
     for (const G of GEBIEDEN) { const g = DATA[G.id]; if (!g || S.dicht[G.id]) continue;
-      for (const l of g.lagen) for (const s of l.sets) { if (setDicht(g, s)) continue; const due = s.items.filter(isDue); if (due.length) uit.push({ g, s, due }); } }
+      for (const l of g.lagen) for (const s of l.sets) { if (setDicht(g, s)) continue; const due = s.waarom ? s.waarom.map(w => w.id).filter(id => isDue(vk(s, id))) : s.items.filter(isDue); if (due.length) uit.push({ g, s, due }); } }
     return uit.sort((a, b) => b.due.length - a.due.length);
   },
   // Slimme Start deel 1 (herhalen): de set met de meeste plekken om te herhalen, alleen die plekken; anders gewoon slim oefenen
-  herhaal() { const x = this.dueSets()[0]; if (x) startSpel(x.g, Object.assign({}, x.s, { items: x.due, auto: 1 }), 'oef'); else this.slim(); },
+  // Een waarom-, kaartlees- of themaset (set.waarom) start altijd met die vragen (vorm 'waarom'), nooit als gewone aanwijsronde:
+  // anders kwamen de plekken van die set (de provincies) steeds terug en telde er niets mee, zodat de set nooit af kwam (Sander 1-1-2027).
+  start(g, s, extra) { startSpel(g, Object.assign({}, s, { auto: 1 }, extra || {}), s.waarom ? 'waarom' : 'oef'); },
+  herhaal() { const x = this.dueSets()[0]; if (x) this.start(x.g, x.s, x.s.waarom ? { alleen: x.due } : { items: x.due }); else this.slim(); },
   // Slimme Start: de ronde is klaar, maar het blok van 10 minuten loopt nog (opnapp.js opnSlimNaRonde): verder in hetzelfde
   // gebied met de aanbevolen set (nieuwe plekken), zodat het geen herhaling van dezelfde plekken wordt.
   // Koos het kind zelf een set (ook een lager niveau) of een spel, dan blijft het daarop tot het zelf iets anders kiest
@@ -35,9 +38,9 @@ const OPN_VAK = {
     if (g && r.set && !r.set.auto && !/^(herhaal|fouten)-/.test(r.set.id || '') && !S.dicht[g.id] && !setDicht(g, r.set)) {
       const heel = g.lagen.flatMap(l => l.sets).find(x => x.id === r.set.id) || r.set;
       startSpel(g, heel, ['oef', 'ont', 'aan', 'ben', 'schr', 'zet', 'waarom'].includes(r.m) ? r.m : 'oef'); return; }
-    const s = g && !S.dicht[g.id] && aanbevolen(g); if (s) startSpel(g, Object.assign({}, s, { auto: 1 }), 'oef'); else this.slim(); },
+    const s = g && !S.dicht[g.id] && aanbevolen(g); if (s) this.start(g, s); else this.slim(); },
   slim() {
-    for (const G of GEBIEDEN) { const g = DATA[G.id]; if (!g || S.dicht[G.id]) continue; const s = aanbevolen(g); if (s) { startSpel(g, Object.assign({}, s, { auto: 1 }), 'oef'); return; } }
+    for (const G of GEBIEDEN) { const g = DATA[G.id]; if (!g || S.dicht[G.id]) continue; const s = aanbevolen(g); if (s) { this.start(g, s); return; } }
   },
   // Gratis instaptoets in de app (zie opnapp.js): een anonieme toestand op dit apparaat ('Gast'), de instaptoets van Nederland,
   // daarna dicht. Uitslag: het niveau (1 t/m 12) van de laag waar het kind kan beginnen.

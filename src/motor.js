@@ -44,9 +44,39 @@ function wLees(id) { return (EIGEN && eigenW()[id]) || S.w[id]; }
 function stap(id) { const x = wLees(id); if (!x || (!x.g && !x.f)) return 0; if (x.b) return 3; if (x.r >= (x.zf ? 3 : 2)) return 2; return 1; }
 // zeker: true (Zeker), false (Twijfel) of leeg (tik op de kaart, toets). Zeker én fout (zf) moet 3 keer achter elkaar goed
 // voordat de plek gekend is; daarna komt hij terug na 2 dagen en een week, zoals elke plek (Sander 28-12, zelfde als de andere vakken).
+// Foutenanalyse voor het ouderaccount (thread 13, 1-1-2027; zoals t:'fout' in de motorvakken). Bij elk fout antwoord één event
+// met alleen woorden uit vaste lijsten: domein (N Nederland, E Europa, W Wereld: de volgorde van de ringen op het startscherm),
+// type (soort plek of vraag) en misc (soort denkfout). Nooit wat het kind typte of welke plek het aanwees.
+const FOUT_DOMEIN = { nl: 'N', eu: 'E', wereld: 'W' };
+const FOUT_TYPE = { deel: 'Werelddelen en oceanen', land: 'Landen', hoofdstad: 'Hoofdsteden', plaats: 'Grote plaatsen', water: 'Rivieren en waterwegen', zee: 'Zeeën en meren', gebied: 'Gebergtes en gebieden', landschap: 'Landschappen' };
+const FOUT_TYPES = ['Provincies', 'Mijn eerste kaart', 'Waarom ligt het daar?', 'Kaart lezen'].concat(Object.values(FOUT_TYPE));
+const FOUT_MISC = ['Verwisseld met een plek in de buurt', 'Verwisseld met een plek van dezelfde soort', 'Andere soort plek gekozen', 'Tikte op een lege plek op de kaart', 'Zette de plek net naast de goede plek', 'Zette de plek ver van de goede plek', 'Typte een andere naam', 'Geen antwoord'];
+function foutGebied(id) { if (typeof R !== 'undefined' && R && R.g && (R.g.items[id] || /^v:/.test(id))) return R.g; for (const G of GEBIEDEN) if (DATA[G.id] && DATA[G.id].items[id]) return DATA[G.id]; return null; }
+function foutType(id, g) {
+  if (/^v:/.test(id)) return typeof R !== 'undefined' && R && R.set && R.set.vraagsoort === 'kaart' ? 'Kaart lezen' : 'Waarom ligt het daar?';
+  if (/^eerste:/.test(id)) return 'Mijn eerste kaart';
+  const it = g && g.items[id]; if (!it) return '';
+  return g.id === 'nl' && it.c === 'land' ? 'Provincies' : FOUT_TYPE[it.c] || '';
+}
+// welke denkfout: de aangewezen of gekozen plek (raak) tegenover de gevraagde plek (id). Alleen de soort, nooit de plek zelf.
+function foutMisVanPlek(raak, id, g) {
+  g = g || foutGebied(id); if (!g || !raak) return 'Tikte op een lege plek op de kaart';
+  const a = g.items[id], b = g.items[raak]; if (!a || !b) return '';
+  if (a.c !== b.c) return 'Andere soort plek gekozen';
+  const pt = x => x.v === 'punt' ? x.p : x.lp; const pa = pt(a); if (!pa) return 'Verwisseld met een plek van dezelfde soort';
+  const d = x => { const q = pt(x); return q ? Math.hypot(q[0] - pa[0], q[1] - pa[1]) : Infinity; };
+  const dichtst = Object.values(g.items).filter(x => x.c === a.c && x.id !== id).sort((x, y) => d(x) - d(y)).slice(0, 4).map(x => x.id);
+  return dichtst.indexOf(raak) >= 0 ? 'Verwisseld met een plek in de buurt' : 'Verwisseld met een plek van dezelfde soort';
+}
+function foutEvent(id, zeker) {
+  const g = foutGebied(id), dom = g && FOUT_DOMEIN[g.id]; if (!dom) return;
+  const type = foutType(id, g), mis = typeof R !== 'undefined' && R && R.mis;
+  gezinEvent(Object.assign({ t: 'fout', domein: dom }, FOUT_TYPES.indexOf(type) >= 0 ? { type } : {}, FOUT_MISC.indexOf(mis) >= 0 ? { misc: mis } : {}, zeker === true || zeker === false ? { zeker } : {}));
+}
 function noteer(id, goed, zeker) {
   const x = wst(id), nu = Date.now(); x.t = nu;
-  if (EIGEN) setTimeout(eigenBewaarW, 0); else gezinEvent({ t: 'antw', id, goed: !!goed, ...(zeker === true || zeker === false ? { zeker } : {}) });
+  if (EIGEN) setTimeout(eigenBewaarW, 0); else { gezinEvent({ t: 'antw', id, goed: !!goed, ...(zeker === true || zeker === false ? { zeker } : {}) }); if (!goed) foutEvent(id, zeker); }
+  if (typeof R !== 'undefined' && R) R.mis = '';
   if (!goed) { x.f++; x.r = 0; x.b = false; x.k = 0; x.h = 0; x.due = 0; if (zeker === true) x.zf = 1; return; }
   x.g++; x.r++;
   if (x.r >= (x.zf ? 3 : 2) && !x.k) { x.k = nu; x.h = 0; x.due = nu + HERHAAL[0] * DAG; x.zf = 0; }   // daarna gewoon terug na 2 dagen en een week (HERHAAL)
@@ -86,7 +116,10 @@ function instapMag(g) {
   const vanaf = instapTijd(st) + INSTAP_WACHT; return { mag: Date.now() >= vanaf, vanaf };
 }
 function instapVanafTekst(m) { return new Date(m.vanaf).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long' }); }
-function aanbevolen(g) { const st = S.start && S.start[g.id]; for (const l of g.lagen) { if (st && l.nr < st.laag) continue; for (const s of l.sets) if (!setDicht(g, s) && pctGekend(setIds(s)) < 80 && (st || !teJong(s.id))) return s; } for (const l of g.lagen) for (const s of l.sets) if (!setDicht(g, s) && pctGekend(setIds(s)) < 80) return s; return null; }
+// Een onderdeel is af bij 80% gekend én als elke plek minstens één keer gevraagd is: anders bleven plekken als Overijssel en
+// Noord-Brabant in Slimme Start voor altijd grijs (10 van de 12 provincies gekend = 83%, Sander 1-1-2027).
+function setAf(s) { const ids = setIds(s); return pctGekend(ids) >= 80 && !ids.some(id => stap(id) === 0 && !geparkeerd(id)); }
+function aanbevolen(g) { const st = S.start && S.start[g.id]; for (const l of g.lagen) { if (st && l.nr < st.laag) continue; for (const s of l.sets) if (!setDicht(g, s) && !setAf(s) && (st || !teJong(s.id))) return s; } for (const l of g.lagen) for (const s of l.sets) if (!setDicht(g, s) && !setAf(s)) return s; return null; }
 // Richtlijn: in welke groep oefenen de meeste scholen dit onderdeel (zie DEKKING.md). Elke school volgt haar eigen methode.
 const GROEP_RICHTLIJN = [[/^nl-0/, 'groep 4'], [/^nl-1/, 'groep 4-5'], [/^nl-2/, 'groep 5'], [/^nl-3k$/, 'groep 5-6'], [/^nl-3h$/, 'groep 7-8'], [/^nl-3l$/, 'groep 7-8'], [/^nl-3/, 'groep 6-8'], [/^nl-4/, 'groep 7-8'], [/^eu-[12]/, 'groep 7'], [/^eu-4-waarom$/, 'groep 8'], [/^w-4-waarom$/, 'groep 8'], [/^eu-[34]/, 'groep 7-8'], [/^eu-5/, 'brugklas'],
   [/^w-1-gradennet$/, 'brugklas'], [/^w-1/, 'groep 6'], [/^w-[23]-(bekend|steden)$/, 'groep 8'], [/^w-4/, 'groep 8'], [/^w-[235]/, 'brugklas']];
@@ -236,5 +269,7 @@ function zeg(t, alleenApparaat) { if (!S.voorlees || alleenApparaat) return; t =
 // knop "Lees voor": leest altijd voor, ook als Voorlezen uit staat (het kind kiest er zelf voor)
 function zegNu(t) { t = uitspraak(t); if (typeof aoedeLees === 'function') aoedeLees([{ taal: 'nl', t }], { tempo: .92, aoedeTempo: 1, stem: () => STEM }); }
 function piep(s) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const t = AC.currentTime, n = s === 'goed' ? [660, 990] : s === 'ster' ? [523, 659, 784, 1047] : s === 'tik' ? [880] : [300, 220]; n.forEach((f, i) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = s === 'fout' ? 'triangle' : 'sine'; o.frequency.value = f; g.gain.setValueAtTime(.0001, t + i * .08); g.gain.exponentialRampToValueAtTime(.14, t + i * .08 + .02); g.gain.exponentialRampToValueAtTime(.0001, t + i * .08 + .2); o.connect(g); g.connect(AC.destination); o.start(t + i * .08); o.stop(t + i * .08 + .22); }); } catch (e) { } }
+// Gedeelde aoede.js meldt 'Voorlezen lukt nu even niet' via melding(); in Topo is dat een toast (bestond nog niet, dus bleef het stil zonder uitleg).
+function melding(t) { toast(t); }
 function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2400); }
 const $ = s => document.querySelector(s);
