@@ -1,4 +1,4 @@
-const BOUW = 'b5b755d0c4';
+const BOUW = '1066083208';
 // ===== Op Niveau-app (App Store en Google Play) · © 2026 Op Niveau =====
 // De winkel-app zet "OpNiveauApp" in de user-agent. Dan: geen uitleg over het beginscherm, geen betaalknoppen (inStoreApp),
 // een knop terug naar alle vakken, en na het koppelen terug naar op-niveau.nl (zo koppelt één link alle vakken achter elkaar).
@@ -680,7 +680,7 @@ function stap(id) { const x = wLees(id); if (!x || (!x.g && !x.f)) return 0; if 
 const FOUT_DOMEIN = { nl: 'N', eu: 'E', wereld: 'W' };
 const FOUT_TYPE = { deel: 'Werelddelen en oceanen', land: 'Landen', hoofdstad: 'Hoofdsteden', plaats: 'Grote plaatsen', water: 'Rivieren en waterwegen', zee: 'Zeeën en meren', gebied: 'Gebergtes en gebieden', landschap: 'Landschappen' };
 const FOUT_TYPES = ['Provincies', 'Mijn eerste kaart', 'Waarom ligt het daar?', 'Kaart lezen'].concat(Object.values(FOUT_TYPE));
-const FOUT_MISC = ['Verwisseld met een plek in de buurt', 'Verwisseld met een plek van dezelfde soort', 'Andere soort plek gekozen', 'Naast de plek getikt', 'Net ernaast', 'Ver ernaast', 'Naam niet gekend', 'Geen antwoord'];
+const FOUT_MISC = ['Verwisseld met een plek in de buurt', 'Verwisseld met een plek van dezelfde soort', 'Andere soort plek gekozen', 'Tikte op een lege plek op de kaart', 'Zette de plek net naast de goede plek', 'Zette de plek ver van de goede plek', 'Typte een andere naam', 'Geen antwoord'];
 function foutGebied(id) { if (typeof R !== 'undefined' && R && R.g && (R.g.items[id] || /^v:/.test(id))) return R.g; for (const G of GEBIEDEN) if (DATA[G.id] && DATA[G.id].items[id]) return DATA[G.id]; return null; }
 function foutType(id, g) {
   if (/^v:/.test(id)) return typeof R !== 'undefined' && R && R.set && R.set.vraagsoort === 'kaart' ? 'Kaart lezen' : 'Waarom ligt het daar?';
@@ -690,7 +690,7 @@ function foutType(id, g) {
 }
 // welke denkfout: de aangewezen of gekozen plek (raak) tegenover de gevraagde plek (id). Alleen de soort, nooit de plek zelf.
 function foutMisVanPlek(raak, id, g) {
-  g = g || foutGebied(id); if (!g || !raak) return 'Naast de plek getikt';
+  g = g || foutGebied(id); if (!g || !raak) return 'Tikte op een lege plek op de kaart';
   const a = g.items[id], b = g.items[raak]; if (!a || !b) return '';
   if (a.c !== b.c) return 'Andere soort plek gekozen';
   const pt = x => x.v === 'punt' ? x.p : x.lp; const pa = pt(a); if (!pa) return 'Verwisseld met een plek van dezelfde soort';
@@ -746,7 +746,10 @@ function instapMag(g) {
   const vanaf = instapTijd(st) + INSTAP_WACHT; return { mag: Date.now() >= vanaf, vanaf };
 }
 function instapVanafTekst(m) { return new Date(m.vanaf).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long' }); }
-function aanbevolen(g) { const st = S.start && S.start[g.id]; for (const l of g.lagen) { if (st && l.nr < st.laag) continue; for (const s of l.sets) if (!setDicht(g, s) && pctGekend(setIds(s)) < 80 && (st || !teJong(s.id))) return s; } for (const l of g.lagen) for (const s of l.sets) if (!setDicht(g, s) && pctGekend(setIds(s)) < 80) return s; return null; }
+// Een onderdeel is af bij 80% gekend én als elke plek minstens één keer gevraagd is: anders bleven plekken als Overijssel en
+// Noord-Brabant in Slimme Start voor altijd grijs (10 van de 12 provincies gekend = 83%, Sander 1-1-2027).
+function setAf(s) { const ids = setIds(s); return pctGekend(ids) >= 80 && !ids.some(id => stap(id) === 0 && !geparkeerd(id)); }
+function aanbevolen(g) { const st = S.start && S.start[g.id]; for (const l of g.lagen) { if (st && l.nr < st.laag) continue; for (const s of l.sets) if (!setDicht(g, s) && !setAf(s) && (st || !teJong(s.id))) return s; } for (const l of g.lagen) for (const s of l.sets) if (!setDicht(g, s) && !setAf(s)) return s; return null; }
 // Richtlijn: in welke groep oefenen de meeste scholen dit onderdeel (zie DEKKING.md). Elke school volgt haar eigen methode.
 const GROEP_RICHTLIJN = [[/^nl-0/, 'groep 4'], [/^nl-1/, 'groep 4-5'], [/^nl-2/, 'groep 5'], [/^nl-3k$/, 'groep 5-6'], [/^nl-3h$/, 'groep 7-8'], [/^nl-3l$/, 'groep 7-8'], [/^nl-3/, 'groep 6-8'], [/^nl-4/, 'groep 7-8'], [/^eu-[12]/, 'groep 7'], [/^eu-4-waarom$/, 'groep 8'], [/^w-4-waarom$/, 'groep 8'], [/^eu-[34]/, 'groep 7-8'], [/^eu-5/, 'brugklas'],
   [/^w-1-gradennet$/, 'brugklas'], [/^w-1/, 'groep 6'], [/^w-[23]-(bekend|steden)$/, 'groep 8'], [/^w-4/, 'groep 8'], [/^w-[235]/, 'brugklas']];
@@ -1764,7 +1767,7 @@ function vraagSchrijven(id, opt) {
     const k = opgeven ? 'fout' : keur(inv.value, kIt, R.g); if (k === 'leeg') { inv.focus(); return; }
     R.klaar = true; inv.disabled = true; const goed = k === 'goed' || k === 'bijna'; inv.classList.add(goed ? 'goed' : 'fout');
     if (k === 'bijna') { const naam = besteNaam(inv.value, it), kaal = zonderLw(inv.value, it); return antwoord(true, 'Je weet de plek. Let op de spelling: jij schreef ' + jijTip(kaal, naam) + ', het is <b>' + spelTip(kaal, naam) + '</b>.', naam); }
-    if (!goed) R.mis = opgeven ? 'Geen antwoord' : 'Naam niet gekend';
+    if (!goed) R.mis = opgeven ? 'Geen antwoord' : 'Typte een andere naam';
     antwoord(goed, goed ? '' : 'Het is <b>' + esc(it.n) + '</b>.');
   };
   $('#ok').onclick = () => { if (zekerVraag()) R.zeker = true; ok(false); }; $('#weet').onclick = () => ok(true);
@@ -1958,7 +1961,7 @@ function toetsVraag() {
 }
 function toetsEinde() {
   KAART.doel(null); KAART.wisExtra(); KAART.nummers(null); let goed = 0; const fout = [], spel = [];
-  for (const id of R.qs) { const k = keur(R.ant[id] || '', R.g.items[id], R.g); if (k === 'goed' || k === 'bijna') { goed++; toetsGoed(id); if (k === 'bijna') spel.push(id); } else { R.mis = String(R.ant[id] || '').trim() ? 'Naam niet gekend' : 'Geen antwoord'; noteer(id, false); fout.push(id); } }
+  for (const id of R.qs) { const k = keur(R.ant[id] || '', R.g.items[id], R.g); if (k === 'goed' || k === 'bijna') { goed++; toetsGoed(id); if (k === 'bijna') spel.push(id); } else { R.mis = String(R.ant[id] || '').trim() ? 'Typte een andere naam' : 'Geen antwoord'; noteer(id, false); fout.push(id); } }
   const n = R.qs.length, cijfer = Math.round((1 + 9 * goed / n) * 10) / 10, pct = Math.round(100 * goed / n), gehaald = pct >= 80;
   S.toetsen.push({ set: bewaarId(R.set), naam: bewaarNaam(R.set), datum: vandaag(), goed, van: n, cijfer }); if (gehaald) S.stempel[bewaarId(R.set)] = true; punten(goed * 5); rondeKlaar(); bewaar();
   R.uit = { goed, n, cijfer, gehaald, fout, spel, geoefend: false };
@@ -2145,7 +2148,7 @@ function vraagZet(id) {
     const u = KAART.u(), d = afstand(it, p[0], p[1]) / u, tol = it.v === 'punt' ? 30 : it.v === 'lijn' ? 22 : 12, goed = d <= tol, bijna = !goed && d <= tol * 3;
     KAART.toon([id], ctx); KAART.flits(id, goed); if (!goed) KAART.puls(id);   // puls eerst: die maakt de extra laag leeg
     const q = it.v === 'punt' ? it.p : it.lp; if (!goed) el('line', { x1: p[0], y1: p[1], x2: q[0], y2: q[1], class: 'zetlijn', 'stroke-width': 2.5 * u, 'stroke-dasharray': (6 * u) + ' ' + (4 * u) }, KAART.lExtra);
-    KAART.tikStip(p); if (!goed) R.mis = bijna ? 'Net ernaast' : 'Ver ernaast';
+    KAART.tikStip(p); if (!goed) R.mis = bijna ? 'Zette de plek net naast de goede plek' : 'Zette de plek ver van de goede plek';
     antwoord(goed, goed ? 'Precies goed: daar ' + ww(it, 'ligt ', 'liggen ') + esc(metLw(it)) + '.' : bijna ? 'Je zat er dichtbij. ' + esc(metLw(it, true)) + ww(it, ' ligt', ' liggen') + ' een stukje verderop, bij het oranje.' : esc(metLw(it, true)) + ww(it, ' ligt', ' liggen') + ' bij het oranje. De stippellijn wijst van jouw tik naar de goede plek.');
   };
 }

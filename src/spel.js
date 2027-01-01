@@ -246,7 +246,7 @@ function vraagSchrijven(id, opt) {
     const k = opgeven ? 'fout' : keur(inv.value, kIt, R.g); if (k === 'leeg') { inv.focus(); return; }
     R.klaar = true; inv.disabled = true; const goed = k === 'goed' || k === 'bijna'; inv.classList.add(goed ? 'goed' : 'fout');
     if (k === 'bijna') { const naam = besteNaam(inv.value, it), kaal = zonderLw(inv.value, it); return antwoord(true, 'Je weet de plek. Let op de spelling: jij schreef ' + jijTip(kaal, naam) + ', het is <b>' + spelTip(kaal, naam) + '</b>.', naam); }
-    if (!goed) R.mis = opgeven ? 'Geen antwoord' : 'Naam niet gekend';
+    if (!goed) R.mis = opgeven ? 'Geen antwoord' : 'Typte een andere naam';
     antwoord(goed, goed ? '' : 'Het is <b>' + esc(it.n) + '</b>.');
   };
   $('#ok').onclick = () => { if (zekerVraag()) R.zeker = true; ok(false); }; $('#weet').onclick = () => ok(true);
@@ -440,7 +440,7 @@ function toetsVraag() {
 }
 function toetsEinde() {
   KAART.doel(null); KAART.wisExtra(); KAART.nummers(null); let goed = 0; const fout = [], spel = [];
-  for (const id of R.qs) { const k = keur(R.ant[id] || '', R.g.items[id], R.g); if (k === 'goed' || k === 'bijna') { goed++; toetsGoed(id); if (k === 'bijna') spel.push(id); } else { R.mis = String(R.ant[id] || '').trim() ? 'Naam niet gekend' : 'Geen antwoord'; noteer(id, false); fout.push(id); } }
+  for (const id of R.qs) { const k = keur(R.ant[id] || '', R.g.items[id], R.g); if (k === 'goed' || k === 'bijna') { goed++; toetsGoed(id); if (k === 'bijna') spel.push(id); } else { R.mis = String(R.ant[id] || '').trim() ? 'Typte een andere naam' : 'Geen antwoord'; noteer(id, false); fout.push(id); } }
   const n = R.qs.length, cijfer = Math.round((1 + 9 * goed / n) * 10) / 10, pct = Math.round(100 * goed / n), gehaald = pct >= 80;
   S.toetsen.push({ set: bewaarId(R.set), naam: bewaarNaam(R.set), datum: vandaag(), goed, van: n, cijfer }); if (gehaald) S.stempel[bewaarId(R.set)] = true; punten(goed * 5); rondeKlaar(); bewaar();
   R.uit = { goed, n, cijfer, gehaald, fout, spel, geoefend: false };
@@ -627,7 +627,7 @@ function vraagZet(id) {
     const u = KAART.u(), d = afstand(it, p[0], p[1]) / u, tol = it.v === 'punt' ? 30 : it.v === 'lijn' ? 22 : 12, goed = d <= tol, bijna = !goed && d <= tol * 3;
     KAART.toon([id], ctx); KAART.flits(id, goed); if (!goed) KAART.puls(id);   // puls eerst: die maakt de extra laag leeg
     const q = it.v === 'punt' ? it.p : it.lp; if (!goed) el('line', { x1: p[0], y1: p[1], x2: q[0], y2: q[1], class: 'zetlijn', 'stroke-width': 2.5 * u, 'stroke-dasharray': (6 * u) + ' ' + (4 * u) }, KAART.lExtra);
-    KAART.tikStip(p); if (!goed) R.mis = bijna ? 'Net ernaast' : 'Ver ernaast';
+    KAART.tikStip(p); if (!goed) R.mis = bijna ? 'Zette de plek net naast de goede plek' : 'Zette de plek ver van de goede plek';
     antwoord(goed, goed ? 'Precies goed: daar ' + ww(it, 'ligt ', 'liggen ') + esc(metLw(it)) + '.' : bijna ? 'Je zat er dichtbij. ' + esc(metLw(it, true)) + ww(it, ' ligt', ' liggen') + ' een stukje verderop, bij het oranje.' : esc(metLw(it, true)) + ww(it, ' ligt', ' liggen') + ' bij het oranje. De stippellijn wijst van jouw tik naar de goede plek.');
   };
 }

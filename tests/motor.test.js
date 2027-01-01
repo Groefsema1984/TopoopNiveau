@@ -150,4 +150,9 @@ T.noteer('zf', false, true); ok(T.S.w.zf.zf === 1, 'zeker-fout onthouden');
 T.noteer('zf', true); T.noteer('zf', true); ok(T.stap('zf') === 1, 'na 2 keer goed nog niet gekend');
 T.noteer('zf', true); ok(T.stap('zf') === 2 && !T.S.w.zf.zf, 'na 3 keer goed gekend');
 T.noteer('tw', false, false); ok(!T.S.w.tw.zf, 'twijfel-fout is geen zeker-fout');
+// Privacy (Zakelijk, 1-1-2027): wat een kind zelf typt gaat nooit als tekst naar de voorleesstem.
+// Topo laat alleen vaste zinnen en plaatsnamen uit de kaartdata voorlezen: geen zeg/zegNu met een invoerveld of een gegeven antwoord.
+{ const fs = require('fs'), pad = require('path'), dir = pad.join(__dirname, '..', 'src');
+  for (const f of fs.readdirSync(dir).filter(x => x.endsWith('.js'))) { const src = fs.readFileSync(pad.join(dir, f), 'utf8');
+    for (const m of src.matchAll(/\b(zeg|zegNu|aoedeLees)\(([^;]*)/g)) { n++; if (/\.value\b|gegeven|inp\b|invoer/.test(m[2])) throw new Error('voorlezen met getypte tekst in ' + f + ': ' + m[0].slice(0, 80)); } } }
 console.log(n + ' controles geslaagd');

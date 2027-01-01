@@ -21,19 +21,19 @@ const POORT = 8792, root = path.join(__dirname, '..');
       startSpel(DATA.nl, set('nl-1'), 'aan'); await wacht(200); R.id = 'prov:groningen'; R.poging = 0; R.mis = foutMisVanPlek('prov:friesland', 'prov:groningen', R.g); antwoord(false, 'x');
       u.aan = ev.filter(e => e.t === 'fout').pop();
       // 2. getypt fout, met een echte plaatsnaam in het vak: die mag nergens in het event staan
-      R.id = 'prov:drenthe'; R.poging = 0; R.mis = 'Naam niet gekend'; R.zeker = true; antwoord(false, 'x'); u.typ = ev.filter(e => e.t === 'fout').pop();
+      R.id = 'prov:drenthe'; R.poging = 0; R.mis = 'Typte een andere naam'; R.zeker = true; antwoord(false, 'x'); u.typ = ev.filter(e => e.t === 'fout').pop();
       // 3. andere soort plek (een plaats bij een provincie), en in Europa
       u.soort = foutMisVanPlek('plaats:nl:assen', 'prov:drenthe', DATA.nl);
       const eu = Object.values(DATA.eu.items).find(x => x.c === 'land'); R.g = DATA.eu; R.id = eu.id; R.poging = 0; R.mis = 'Geen antwoord'; R.zeker = null; antwoord(false, 'x'); u.eu = ev.filter(e => e.t === 'fout').pop();
       // 4. oude of onbekende misc valt weg; na de eerste poging telt niets meer
       R.g = DATA.nl; R.id = 'prov:utrecht'; R.poging = 0; R.mis = 'Utrecht'; antwoord(false, 'x'); u.vreemd = ev.filter(e => e.t === 'fout').pop();
-      const voor = ev.length; R.poging = 1; R.mis = 'Ver ernaast'; antwoord(false, 'x'); u.tweede = ev.length === voor && !R.mis;
+      const voor = ev.length; R.poging = 1; R.mis = 'Zette de plek ver van de goede plek'; antwoord(false, 'x'); u.tweede = ev.length === voor && !R.mis;
       u.alle = ev.filter(e => e.t === 'fout'); u.lijsten = { types: FOUT_TYPES, misc: FOUT_MISC };
       u.vakd = (opnDossierVak() || {}).d;
       return u;
     });
     ok(r.aan && r.aan.domein === 'N' && r.aan.type === 'Provincies' && r.aan.misc === 'Verwisseld met een plek in de buurt', 'aanwijzen: N, Provincies, buurplek (' + JSON.stringify(r.aan) + ')');
-    ok(r.typ && r.typ.misc === 'Naam niet gekend' && r.typ.zeker === true, 'getypt fout met Zeker: misc en zeker');
+    ok(r.typ && r.typ.misc === 'Typte een andere naam' && r.typ.zeker === true, 'getypt fout met Zeker: misc en zeker');
     ok(r.soort === 'Andere soort plek gekozen', 'plaats bij een provincie: andere soort plek');
     ok(r.eu && r.eu.domein === 'E' && r.eu.type === 'Landen' && r.eu.misc === 'Geen antwoord' && !('zeker' in r.eu), 'Europa: E, Landen, geen zeker bij een tik');
     ok(r.vreemd && !('misc' in r.vreemd), 'misc buiten de vaste lijst gaat niet mee');
