@@ -165,8 +165,10 @@ function vorm(id) { const x = wLees(id); const s = stap(id); if (s === 0) return
 // ---------- hulpjes ----------
 function schud(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
-function norm(s) { return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ĳ/g, 'ij').replace(/y/g, 'ij').replace(/[\s\-–'’.]/g, ''); }
-function lev(a, b) { const m = []; for (let i = 0; i <= a.length; i++) { m[i] = [i]; for (let j = 1; j <= b.length; j++) m[i][j] = i ? Math.min(m[i - 1][j] + 1, m[i][j - 1] + 1, m[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)) : j; } return m[a.length][b.length]; }
+function norm(s) { return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ĳ/g, 'ij').replace(/y/g, 'ij').replace(/[\s\-–'’.!?,;:"“”‘«»]/g, ''); }
+// twee omgewisselde buurletters (Utrceht, Limbrug) tellen als één tikfout (controle 1-1-2027)
+function lev(a, b) { const m = []; for (let i = 0; i <= a.length; i++) { m[i] = [i]; for (let j = 1; j <= b.length; j++) { m[i][j] = i ? Math.min(m[i - 1][j] + 1, m[i][j - 1] + 1, m[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)) : j;
+  if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1] && a[i - 1] !== b[j - 1]) m[i][j] = Math.min(m[i][j], m[i - 2][j - 2] + 1); } } return m[a.length][b.length]; }
 // Typen nakijken. Hoofdletters, accenten, spaties en streepjes tellen niet; een deel tussen haakjes mag weg ("Ierland" bij "Ierland (eiland)").
 // Spelfouten tellen goed ('bijna') als we zeker weten welke plek het kind bedoelt: het antwoord lijkt (op klank) genoeg op de naam
 // en lijkt niet net zo veel of meer op een andere plek uit hetzelfde gebied (Gambia/Zambia, Iran/Irak). Het kind krijgt dan een spellingstip.
@@ -207,11 +209,15 @@ function keur(inv, it, g) {
   const r2 = keurNaam(z, it, g), rang = ['leeg', 'fout', 'bijna', 'goed'];
   return rang.indexOf(r2) > rang.indexOf(r) ? r2 : r;
 }
+const RICHTING_OM = [['noord', 'zuid'], ['oost', 'west'], ['north', 'south'], ['east', 'west']];
+function richtingOm(s) { const uit = []; for (const [a, b] of RICHTING_OM) for (const [v, n] of [[a, b], [b, a]]) { let i = s.indexOf(v); while (i >= 0) { uit.push(s.slice(0, i) + n + s.slice(i + v.length)); i = s.indexOf(v, i + 1); } } return uit; }
 function keurNaam(inv, it, g) {
   const x = norm(zonderHaakjes(inv)); if (!x) return 'leeg';
   const namen = [it.n].concat(it.alt || [], it.kort || []); const opties = namen.map(norm).concat(namen.map(n => norm(zonderHaakjes(n))));
   if (opties.indexOf(x) >= 0) return 'goed';
-  if ((it.niet || []).some(n => norm(n) === x)) return 'fout';   // lijkt op de naam, maar is een andere plek (Zuidelijke IJszee bij de Noordelijke)
+  if ((it.niet || []).some(n => norm(n) === x)) return 'fout';
+  // alleen de windrichting omgedraaid (Oostkapelle bij Westkapelle, Northampton bij Southampton): een andere plek, dus fout (controle 1-1-2027)
+  if (namen.some(n => richtingOm(norm(n)).indexOf(x) >= 0)) return 'fout';   // lijkt op de naam, maar is een andere plek (Zuidelijke IJszee bij de Noordelijke)
   // Mijn eerste kaart (groep 4): bij een windrichting vergelijken we alleen met de andere windrichtingen. "Wees" is dan
   // een tikfout voor west(en), geen twijfel met Weesp of Weert die in deze vraag niet bedoeld kunnen zijn (controle 16, 25-12).
   // De korte vormen (it.kort: noord, N) tellen alleen bij de eigen vraag, nooit als twijfel bij een andere plek: plaatsvragen werken als vroeger.

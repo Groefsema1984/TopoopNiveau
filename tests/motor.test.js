@@ -150,6 +150,16 @@ T.noteer('zf', false, true); ok(T.S.w.zf.zf === 1, 'zeker-fout onthouden');
 T.noteer('zf', true); T.noteer('zf', true); ok(T.stap('zf') === 1, 'na 2 keer goed nog niet gekend');
 T.noteer('zf', true); ok(T.stap('zf') === 2 && !T.S.w.zf.zf, 'na 3 keer goed gekend');
 T.noteer('tw', false, false); ok(!T.S.w.tw.zf, 'twijfel-fout is geen zeker-fout');
+// Nakijken, kwaliteitscontrole 1-1-2027
+{ const it = (n, x) => Object.assign({ n, c: 'plaats' }, x || {}), g0 = { items: {} };
+  ok(T.keur('Utrceht', it('Utrecht'), g0) === 'bijna', 'twee omgewisselde letters: een tikfout');
+  ok(T.keur('Limbrug', it('Limburg'), g0) === 'bijna', 'Limbrug is bijna');
+  ok(T.keur('Urk!', it('Urk'), g0) === 'goed', 'leesteken achter de naam is geen fout');
+  ok(T.keur('"Utrecht"', it('Utrecht'), g0) === 'goed', 'aanhalingstekens zijn geen fout');
+  ok(T.keur('Oostkapelle', it('Westkapelle'), g0) === 'fout', 'omgekeerde windrichting is een andere plek');
+  ok(T.keur('Northampton', it('Southampton'), g0) === 'fout', 'Northampton is niet Southampton');
+  ok(T.keur('Oost-Friesland', it('West-Friesland', { alt: ['Westfriesland'] }), g0) === 'fout', 'Oost-Friesland is niet West-Friesland');
+  ok(T.keur('West-Friesland', it('West-Friesland'), g0) === 'goed', 'de naam zelf blijft goed'); }
 // Privacy (Zakelijk, 1-1-2027): wat een kind zelf typt gaat nooit als tekst naar de voorleesstem.
 // Topo laat alleen vaste zinnen en plaatsnamen uit de kaartdata voorlezen: geen zeg/zegNu met een invoerveld of een gegeven antwoord.
 { const fs = require('fs'), pad = require('path'), dir = pad.join(__dirname, '..', 'src');

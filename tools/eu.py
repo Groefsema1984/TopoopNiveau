@@ -135,8 +135,11 @@ def zee(id_, nl, eng, kader=None, tip=None):
         print('  ! zee niet gevonden:', eng); return None
     return gb.poly('zee:' + id_, nl, 'zee', g.intersection(KLIP), TOL, punt_als_klein=4, tip=tip)
 
+# De Middellandse Zee met al haar deelzeeën: een tik in de Adriatische of de Balearische Zee is ook de Middellandse Zee (controle 1-1-2027).
+# Zo overlappen ze met de losse zeeën, en telt een tik daar als goed bij de Middellandse Zee (veld ov).
+MIDDELLANDSE = ['Mediterranean Sea', 'Balearic Sea', 'Alboran Sea', 'Golfe du Lion', 'Ligurian Sea', 'Tyrrhenian Sea', 'Adriatic Sea', 'Ionian Sea', 'Aegean Sea', 'Sea of Crete', 'Gulf of Gabès', 'Gulf of Sidra']
 ZEEEN = [
-    ('noordzee', 'Noordzee', ['North Sea']), ('oostzee', 'Oostzee', ['Baltic Sea']), ('middellandse-zee', 'Middellandse Zee', ['Mediterranean Sea']),
+    ('noordzee', 'Noordzee', ['North Sea']), ('oostzee', 'Oostzee', ['Baltic Sea']), ('middellandse-zee', 'Middellandse Zee', MIDDELLANDSE),
     ('zwarte-zee', 'Zwarte Zee', ['Black Sea']), ('kaspische-zee', 'Kaspische Zee', ['Caspian Sea'], 'Het grootste meer ter wereld, al heet het een zee.'),
     ('noorse-zee', 'Noorse Zee', ['Norwegian Sea']), ('golf-van-biskaje', 'Golf van Biskaje', ['Bay of Biscay']), ('het-kanaal', 'Het Kanaal', ['English Channel'], 'Tussen Engeland en Frankrijk.'),
     ('ierse-zee', 'Ierse Zee', ['Irish Sea']), ('adriatische-zee', 'Adriatische Zee', ['Adriatic Sea']), ('egeische-zee', 'Egeïsche Zee', ['Aegean Sea']),
@@ -189,16 +192,20 @@ gb.basislaag('rivier', unary_union([bouw.rivier_geom(r[2], KLIP) for r in RIVIER
 # ---------- gebergtes en gebieden ----------
 def regio(id_, nl, eng, cat='gebied', tip=None):
     try:
-        g = bouw.regio_geom(eng if isinstance(eng, (list, tuple)) else [eng])
+        g = eng if hasattr(eng, 'geom_type') else bouw.regio_geom(eng if isinstance(eng, (list, tuple)) else [eng])
     except AssertionError:
         print('  ! gebied niet gevonden', eng); return None
     return gb.poly(id_, nl, cat, g.intersection(KLIP), 0.6, punt_als_klein=2, tip=tip)
 
+# Schotse Hooglanden: Natural Earth kent alleen de Grampians (een smalle strook). In de atlas is het heel Schotland ten noorden van de lijn
+# Helensburgh-Stonehaven (de Highland Boundary Fault), alleen het vasteland (controle 1-1-2027).
+_gb_vast = max(getattr(geoms['GBR'], 'geoms', [geoms['GBR']]), key=lambda x: x.area)
+HOOG_SCHOTLAND = _gb_vast.intersection(Polygon([(-4.75, 55.98), (-2.2, 56.96), (-1.6, 57.7), (-3.0, 58.75), (-6.5, 58.75), (-7.0, 56.6), (-5.9, 55.7)])).buffer(0)
 BERGEN = [('alpen', 'Alpen', 'ALPS', 'Het hoogste gebergte van West-Europa, met de Mont Blanc.'), ('pyreneeen', 'Pyreneeën', 'PYRENEES', 'Grens tussen Spanje en Frankrijk.'),
           ('karpaten', 'Karpaten', 'CARPATHIAN MOUNTAINS'), ('apennijnen', 'Apennijnen', 'APPENNINI', 'De ruggengraat van Italië.'), ('scandinavisch-hoogland', 'Scandinavisch Hoogland', 'KJØLEN MOUNTAINS'),
           ('oeral', 'Oeral', 'URAL MOUNTAINS', 'De oostgrens van Europa.'), ('kaukasus', 'Kaukasus', 'CAUCASUS MTS.'), ('balkangebergte', 'Balkangebergte', 'Balkan Mts.'),
           ('dinarische-alpen', 'Dinarische Alpen', 'Dinaric Alps'), ('ardennen', 'Ardennen', 'Ardennes'), ('vogezen', 'Vogezen', 'Vosges'), ('jura', 'Jura', 'Jura'),
-          ('harz', 'Harz', 'Harz'), ('ertsgebergte', 'Ertsgebergte', 'Erzgebirge'), ('massif-central', 'Centraal Massief', 'Massif Central'), ('schotse-hooglanden', 'Schotse Hooglanden', 'Grampian Mts.'),
+          ('harz', 'Harz', 'Harz'), ('ertsgebergte', 'Ertsgebergte', 'Erzgebirge'), ('massif-central', 'Centraal Massief', 'Massif Central'), ('schotse-hooglanden', 'Schotse Hooglanden', HOOG_SCHOTLAND),
           ('cantabrisch-gebergte', 'Cantabrisch Gebergte', 'Cord. Cantábrica'), ('tatra', 'Tatra', 'Tatra Mts.'), ('pindus', 'Pindus', 'Pindus Mts.')]
 berg_ids = [regio('berg:' + b[0], b[1], b[2], tip=b[3] if len(b) > 3 else None) for b in BERGEN]
 EILANDEN = [('groot-brittannie', 'Groot-Brittannië', 'GREAT BRITAIN'), ('ierland-eiland', 'Ierland (eiland)', 'IRELAND'), ('sicilie', 'Sicilië', 'Sicilia'), ('sardinie', 'Sardinië', 'Sardegna'),

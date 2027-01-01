@@ -94,7 +94,7 @@ function opnTestStap(scherm) {
     if (scherm === T.uitslagScherm) return false;   // eerst de gewone uitslag van de toets laten zien
   }
   if (opnTestUitslag()) { opnTestDicht(); return true; }
-  if (!T.mag(scherm)) { setTimeout(() => T.start(), 0); return true; }
+  if (!T.mag(scherm)) { if (OPN_SCHIL) { location.href = opnStartUrl(); return true; } setTimeout(() => T.start(), 0); return true; }   // app zonder terugknop: terug naar Alle vakken (controle 1-1-2027)
   return false;
 }
 function opnOuderRegel() {

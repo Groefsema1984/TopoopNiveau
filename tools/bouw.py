@@ -71,6 +71,13 @@ def krim_bij_oekraine(rus, ukr):
     return rus.difference(krim), ukr.union(krim).buffer(0)
 
 
+def sahara_bij_sah(mar, sah):
+    """Natural Earth tekent het door Marokko bestuurde deel van de Westelijke Sahara bij Marokko. In de atlas hoort alles ten zuiden
+    van de grens op 27 graden 40 minuten noord bij de Westelijke Sahara, ook El Aaiún en Dakhla (controle 1-1-2027)."""
+    zuid = mar.intersection(box(-18.5, 20.5, -8.66, 27.667))
+    return mar.difference(zuid).buffer(0), sah.union(zuid).buffer(0)
+
+
 def lees_landen(naam_bron, filter_):
     uit = {}
     for f in geo.laad(naam_bron):
@@ -113,6 +120,9 @@ def hoofdsteden():
         p = f['properties']
         if p['NAME'] == 'Laayoune':
             uit['SAH'] = ('El Aaiún', p['LONGITUDE'], p['LATITUDE'], p['NAME'], iso2('SAH'))
+    # Burundi: Natural Earth zet de hoofdstad nog in Bujumbura (aan het meer); Gitega ligt midden in het land (controle 1-1-2027)
+    if 'BDI' in uit:
+        uit['BDI'] = ('Gitega', 29.93, -3.43, 'Gitega', iso2('BDI'))
     return uit
 
 

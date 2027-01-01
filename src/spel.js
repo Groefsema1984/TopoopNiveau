@@ -12,7 +12,10 @@ function spelScherm(g, set, titel) {
   SCHERM = 'spel'; document.body.dataset.scherm = 'spel'; try { profiel(); band(''); } catch (e) { }   // ook als de instaptoets direct vanaf de voorpagina start: geen sitemenu/kop
   app().innerHTML = '<div class="wrap"><div class="rij" style="margin-bottom:12px"><button class="terug" id="stop">← Stoppen</button><div><span class="eyebrow">' + esc(set.naam) + '</span><h1 style="font-size:26px">' + titel + '</h1></div><span class="sp"></span><div class="voortgang" id="vg"></div></div><div class="veld"><div id="spkaart"></div><div class="paneel" id="pv"></div></div></div>';
   KAART = new Kaart($('#spkaart'), g); KAART.zet(KAART.startKader(set.vb, set.items), true); KAART.toon(set.items, context(g, set));
-  $('#stop').onclick = () => { if (R && R.klok) clearInterval(R.klok); R = null; terugNaarSet(g, set); };
+  $('#stop').onclick = () => { if (R && R.klok) clearInterval(R.klok); R = null;
+    // gratis instaptoets zonder account (app): Stoppen gaat terug naar alle vakken, niet opnieuw de toets in (controle 1-1-2027, iPhone zonder terugknop)
+    if (S.opnTest && !S.gezin && typeof opnStartUrl === 'function') { location.href = opnStartUrl(); return; }
+    terugNaarSet(g, set); };
 }
 function terugNaarSet(g, set) { if (set.week || set.vrij) go('home'); else if (set.eigen) go('set', 'eigen', ''); else if (set.ov) go('set', 'ov', set.ov.id); else go('set', g.id, set.id); }
 // Tijdens een toets of instaptoets verraadt de balk niets: elke gemaakte vraag wordt een blauw streepje ("gemaakt").
@@ -300,7 +303,7 @@ function instapEinde() {
   const zwak = lagen.find(l => per[l.nr][0] < Math.min(2, per[l.nr][1]));
   const laag = zwak ? zwak.nr : (lagen.length ? lagen[lagen.length - 1].nr : 1);
   S.start = S.start || {}; const vorig = S.start[g.id], laagNu = S.gezin && vorig && vorig.laag > laag ? vorig.laag : laag;   // met een account zakt de laag nooit door de instaptoets
-  S.start[g.id] = { laag: laagNu, datum: vandaag(), tijd: Date.now(), omhoog: !!(vorig && laagNu > vorig.laag) }; rondeKlaar(); bewaar();
+  S.start[g.id] = { laag: laagNu, datum: vandaag(), tijd: Date.now(), omhoog: !!(vorig && laagNu > vorig.laag), alles: R.res.length === R.qs.length && R.res.every(Boolean) }; rondeKlaar(); bewaar();
   if (typeof opnKnop === 'function') opnKnop('spel');   // gratis instaptoets in de app: uitslag bewaren (opnapp.js)
   KAART.doel(null); KAART.wisExtra(); KAART.labels([]); KAART.kleur(id => stap(id));
   const naam = (g.lagen.find(l => l.nr === laagNu) || {}).naam || '';   // waar het kind echt begint

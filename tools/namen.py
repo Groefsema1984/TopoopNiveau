@@ -69,7 +69,7 @@ ALT = {
     # hoofdsteden en steden
     'Kyiv': ['Kiev'], 'Peking': ['Beijing'], 'Tokio': ['Tokyo'], 'Mexico-Stad': ['Mexico City', 'Mexico'], 'Guatemala-Stad': ['Guatemala'],
     'Panama-Stad': ['Panama'], 'Sao Tomé': ['São Tomé'], 'Brasilia': ['Brasília'], 'Bogota': ['Bogotá'], 'Reykjavik': ['Reykjavík'],
-    'Chisinau': ['Chişinău', 'Kisjinev'], 'Washington': ['Washington D.C.', 'Washington DC'], 'Seoel': ['Seoul'], 'Manilla': ['Manila'],
+    'Chisinau': ['Chişinău', 'Kisjinev'], 'Seoel': ['Seoul'], 'Manilla': ['Manila'],
     'Caïro': ['Cairo'], 'Riyad': ['Riyadh', 'Riaad'], 'Teheran': ['Tehran'], 'Bagdad': ['Baghdad'], 'Beiroet': ['Beirut'],
     'Khartoem': ['Khartoum'], 'Addis Abeba': ['Addis Ababa'], 'Jeruzalem': ['Jerusalem'], 'Mogadishu': ['Mogadisju'],
     'Moskou': ['Moskva'], 'Lissabon': ['Lisboa'], 'Kopenhagen': ['København'], 'Wenen': ['Wien'], 'Praag': ['Praha'],
@@ -109,13 +109,17 @@ ALT = {
     'Kaboel': ['Kabul'], 'Bakoe': ['Baku'], 'Doesjanbe': ['Dushanbe'], 'Santiago': ['Santiago de Chili', 'Santiago de Chile'],
     'Zuidelijke Oceaan': ['Zuidelijke IJszee'], 'Balkan': ['Balkanschiereiland'], 'Kanaal': ['Engels Kanaal', 'Engelse Kanaal'],
     'Anatolië': ['Klein-Azië'], 'Amazonegebied': ['Amazonewoud', 'Amazoneregenwoud'], 'Californië': ['California'], 'Hawaï': ['Hawaii'],
+    # kwaliteitscontrole 1-1-2027: oudere schrijfwijzen en nieuwe namen
+    'Ulaanbaatar': ['Oelan Bator', 'Ulan Bator'], 'Malabo': ['Ciudad de la Paz'], 'Nauru': ['Naoero'],
+    'Colombo': ['Sri Jayawardenepura Kotte', 'Sri Jayewardenepura Kotte', 'Kotte'],
 }
 
 # per plek, als dezelfde naam ook bij een andere plek hoort (New York de stad, niet de staat)
-ALT_ID = {'plaats:us:new-york': ['New York City']}
+ALT_ID = {'plaats:us:new-york': ['New York City'], 'plaats:us:washington': ['Washington D.C.', 'Washington DC']}
 # vormen die op de naam lijken maar een andere plek zijn: altijd fout, nooit 'bijna' (keuring 16, 27-12)
-NIET = {'Noordelijke IJszee': ['Zuidelijke IJszee', 'Zuidelijke Oceaan'], 'Zuidelijke Oceaan': ['Noordelijke IJszee', 'Zuidelijke', 'Noordelijke']}
-NIET_ID = {'plaats:us:new-york': ['New York staat', 'staat New York', 'deelstaat New York']}
+NIET = {'Noordelijke IJszee': ['Zuidelijke IJszee', 'Zuidelijke Oceaan'], 'Zuidelijke Oceaan': ['Noordelijke IJszee', 'Noordelijke Oceaan', 'Zuidelijke', 'Noordelijke']}
+NIET_ID = {'plaats:us:new-york': ['New York staat', 'staat New York', 'deelstaat New York'],
+           'regio:us:washington': ['Washington D.C.', 'Washington DC']}   # de staat; D.C. is de hoofdstad aan de andere kant (controle 1-1-2027)
 
 
 def afwerken(items, lagen):

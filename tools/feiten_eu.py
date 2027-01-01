@@ -74,7 +74,7 @@ HOOFDSTAD = {
     'LIE': 'Ligt aan de Rijn.',
     'LTU': 'De grootste stad van Litouwen.',
     'LUX': 'De stad heeft dezelfde naam als het land.',
-    'LVA': 'De grootste stad van de Baltische staten.',
+    'LVA': 'Ligt aan de Oostzee, aan de rivier de Daugava.',
     'MCO': 'De stad is bijna het hele land.',
     'MDA': 'De grootste stad van Moldavië.',
     'MKD': 'Moeder Teresa werd hier geboren.',

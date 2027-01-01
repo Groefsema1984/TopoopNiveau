@@ -146,7 +146,7 @@ OMGEVING = {
           'Keileem is harde grond uit de ijstijd. De polder eromheen was vroeger zeebodem.'),
         W(P + 'emmeloord', 'Waarom ligt Emmeloord midden in de Noordoostpolder?', 'Zo konden alle dorpen het centrum goed bereiken.', 'Daar lag al een oude stad.', 'Daar was de grond het hoogst.',
           'De dorpen liggen in een kring om Emmeloord. Daar zijn de winkels en scholen.'),
-        W(P + 'zeewolde', 'Waarom staan er bij Zeewolde zoveel windmolens?', 'Er is veel ruimte en het waait er hard.', 'Windmolens pompen daar de hele polder droog.', 'Er staan geen huizen in de buurt.',
+        W(P + 'zeewolde', 'Waarom staan er bij Zeewolde zoveel windmolens?', 'Er is veel ruimte en het waait er hard.', 'Windmolens pompen daar de hele polder droog.', 'Ze houden de wolken weg bij de akkers.',
           'In het vlakke, open land waait de wind goed door. Zo maken de molens veel stroom.'),
         W(P + 'biddinghuizen', 'Waarom komen in de zomer veel mensen naar Biddinghuizen?', 'Er zijn een pretpark en grote festivals.', 'Er ligt een breed strand aan de Noordzee.', 'Er staat de oudste kerk van heel Nederland.',
           'In de jonge polder was ruimte voor een pretpark en festivalterreinen. Dat geeft werk aan veel mensen.'),

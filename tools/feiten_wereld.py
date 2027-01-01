@@ -147,7 +147,7 @@ LAND = {
     'FSM': 'Honderden kleine eilanden in de Stille Oceaan.',
     'KIR': 'Eilanden aan beide kanten van de evenaar en de datumgrens.',
     'MHL': 'Eilanden van koraal in de Stille Oceaan.',
-    'NRU': 'Een van de kleinste landen ter wereld: één eiland.',
+    'NRU': 'Een van de kleinste landen ter wereld: één eiland. Sinds 2026 heet het land officieel Naoero.',
     'NZL': 'Twee grote eilanden: het Noordereiland en het Zuidereiland.',
     'PLW': 'Honderden eilanden in de Stille Oceaan, ten oosten van de Filipijnen.',
     'PNG': 'Het oostelijke deel van het eiland Nieuw-Guinea.',

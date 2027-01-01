@@ -1,4 +1,4 @@
-const BOUW = '854af16c18';
+const BOUW = 'bd12b6f4fa';
 // ===== Op Niveau-app (App Store en Google Play) · © 2026 Op Niveau =====
 // De winkel-app zet "OpNiveauApp" in de user-agent. Dan: geen uitleg over het beginscherm, geen betaalknoppen (inStoreApp),
 // een knop terug naar alle vakken, en na het koppelen terug naar op-niveau.nl (zo koppelt één link alle vakken achter elkaar).
@@ -95,7 +95,7 @@ function opnTestStap(scherm) {
     if (scherm === T.uitslagScherm) return false;   // eerst de gewone uitslag van de toets laten zien
   }
   if (opnTestUitslag()) { opnTestDicht(); return true; }
-  if (!T.mag(scherm)) { setTimeout(() => T.start(), 0); return true; }
+  if (!T.mag(scherm)) { if (OPN_SCHIL) { location.href = opnStartUrl(); return true; } setTimeout(() => T.start(), 0); return true; }   // app zonder terugknop: terug naar Alle vakken (controle 1-1-2027)
   return false;
 }
 function opnOuderRegel() {
@@ -798,8 +798,10 @@ function vorm(id) { const x = wLees(id); const s = stap(id); if (s === 0) return
 // ---------- hulpjes ----------
 function schud(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
-function norm(s) { return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ĳ/g, 'ij').replace(/y/g, 'ij').replace(/[\s\-–'’.]/g, ''); }
-function lev(a, b) { const m = []; for (let i = 0; i <= a.length; i++) { m[i] = [i]; for (let j = 1; j <= b.length; j++) m[i][j] = i ? Math.min(m[i - 1][j] + 1, m[i][j - 1] + 1, m[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)) : j; } return m[a.length][b.length]; }
+function norm(s) { return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ĳ/g, 'ij').replace(/y/g, 'ij').replace(/[\s\-–'’.!?,;:"“”‘«»]/g, ''); }
+// twee omgewisselde buurletters (Utrceht, Limbrug) tellen als één tikfout (controle 1-1-2027)
+function lev(a, b) { const m = []; for (let i = 0; i <= a.length; i++) { m[i] = [i]; for (let j = 1; j <= b.length; j++) { m[i][j] = i ? Math.min(m[i - 1][j] + 1, m[i][j - 1] + 1, m[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)) : j;
+  if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1] && a[i - 1] !== b[j - 1]) m[i][j] = Math.min(m[i][j], m[i - 2][j - 2] + 1); } } return m[a.length][b.length]; }
 // Typen nakijken. Hoofdletters, accenten, spaties en streepjes tellen niet; een deel tussen haakjes mag weg ("Ierland" bij "Ierland (eiland)").
 // Spelfouten tellen goed ('bijna') als we zeker weten welke plek het kind bedoelt: het antwoord lijkt (op klank) genoeg op de naam
 // en lijkt niet net zo veel of meer op een andere plek uit hetzelfde gebied (Gambia/Zambia, Iran/Irak). Het kind krijgt dan een spellingstip.
@@ -840,11 +842,15 @@ function keur(inv, it, g) {
   const r2 = keurNaam(z, it, g), rang = ['leeg', 'fout', 'bijna', 'goed'];
   return rang.indexOf(r2) > rang.indexOf(r) ? r2 : r;
 }
+const RICHTING_OM = [['noord', 'zuid'], ['oost', 'west'], ['north', 'south'], ['east', 'west']];
+function richtingOm(s) { const uit = []; for (const [a, b] of RICHTING_OM) for (const [v, n] of [[a, b], [b, a]]) { let i = s.indexOf(v); while (i >= 0) { uit.push(s.slice(0, i) + n + s.slice(i + v.length)); i = s.indexOf(v, i + 1); } } return uit; }
 function keurNaam(inv, it, g) {
   const x = norm(zonderHaakjes(inv)); if (!x) return 'leeg';
   const namen = [it.n].concat(it.alt || [], it.kort || []); const opties = namen.map(norm).concat(namen.map(n => norm(zonderHaakjes(n))));
   if (opties.indexOf(x) >= 0) return 'goed';
-  if ((it.niet || []).some(n => norm(n) === x)) return 'fout';   // lijkt op de naam, maar is een andere plek (Zuidelijke IJszee bij de Noordelijke)
+  if ((it.niet || []).some(n => norm(n) === x)) return 'fout';
+  // alleen de windrichting omgedraaid (Oostkapelle bij Westkapelle, Northampton bij Southampton): een andere plek, dus fout (controle 1-1-2027)
+  if (namen.some(n => richtingOm(norm(n)).indexOf(x) >= 0)) return 'fout';   // lijkt op de naam, maar is een andere plek (Zuidelijke IJszee bij de Noordelijke)
   // Mijn eerste kaart (groep 4): bij een windrichting vergelijken we alleen met de andere windrichtingen. "Wees" is dan
   // een tikfout voor west(en), geen twijfel met Weesp of Weert die in deze vraag niet bedoeld kunnen zijn (controle 16, 25-12).
   // De korte vormen (it.kort: noord, N) tellen alleen bij de eigen vraag, nooit als twijfel bij een andere plek: plaatsvragen werken als vroeger.
@@ -1538,7 +1544,10 @@ function spelScherm(g, set, titel) {
   SCHERM = 'spel'; document.body.dataset.scherm = 'spel'; try { profiel(); band(''); } catch (e) { }   // ook als de instaptoets direct vanaf de voorpagina start: geen sitemenu/kop
   app().innerHTML = '<div class="wrap"><div class="rij" style="margin-bottom:12px"><button class="terug" id="stop">← Stoppen</button><div><span class="eyebrow">' + esc(set.naam) + '</span><h1 style="font-size:26px">' + titel + '</h1></div><span class="sp"></span><div class="voortgang" id="vg"></div></div><div class="veld"><div id="spkaart"></div><div class="paneel" id="pv"></div></div></div>';
   KAART = new Kaart($('#spkaart'), g); KAART.zet(KAART.startKader(set.vb, set.items), true); KAART.toon(set.items, context(g, set));
-  $('#stop').onclick = () => { if (R && R.klok) clearInterval(R.klok); R = null; terugNaarSet(g, set); };
+  $('#stop').onclick = () => { if (R && R.klok) clearInterval(R.klok); R = null;
+    // gratis instaptoets zonder account (app): Stoppen gaat terug naar alle vakken, niet opnieuw de toets in (controle 1-1-2027, iPhone zonder terugknop)
+    if (S.opnTest && !S.gezin && typeof opnStartUrl === 'function') { location.href = opnStartUrl(); return; }
+    terugNaarSet(g, set); };
 }
 function terugNaarSet(g, set) { if (set.week || set.vrij) go('home'); else if (set.eigen) go('set', 'eigen', ''); else if (set.ov) go('set', 'ov', set.ov.id); else go('set', g.id, set.id); }
 // Tijdens een toets of instaptoets verraadt de balk niets: elke gemaakte vraag wordt een blauw streepje ("gemaakt").
@@ -1826,7 +1835,7 @@ function instapEinde() {
   const zwak = lagen.find(l => per[l.nr][0] < Math.min(2, per[l.nr][1]));
   const laag = zwak ? zwak.nr : (lagen.length ? lagen[lagen.length - 1].nr : 1);
   S.start = S.start || {}; const vorig = S.start[g.id], laagNu = S.gezin && vorig && vorig.laag > laag ? vorig.laag : laag;   // met een account zakt de laag nooit door de instaptoets
-  S.start[g.id] = { laag: laagNu, datum: vandaag(), tijd: Date.now(), omhoog: !!(vorig && laagNu > vorig.laag) }; rondeKlaar(); bewaar();
+  S.start[g.id] = { laag: laagNu, datum: vandaag(), tijd: Date.now(), omhoog: !!(vorig && laagNu > vorig.laag), alles: R.res.length === R.qs.length && R.res.every(Boolean) }; rondeKlaar(); bewaar();
   if (typeof opnKnop === 'function') opnKnop('spel');   // gratis instaptoets in de app: uitslag bewaren (opnapp.js)
   KAART.doel(null); KAART.wisExtra(); KAART.labels([]); KAART.kleur(id => stap(id));
   const naam = (g.lagen.find(l => l.nr === laagNu) || {}).naam || '';   // waar het kind echt begint
@@ -3224,7 +3233,9 @@ const OPN_VAK = {
     mag(scherm) { return scherm === 'spel'; },
     uitslag() {
       const g = DATA.nl, laag = g.lagen.find(l => l.nr === S.start.nl.laag) || g.lagen[0];
-      const ns = laag.sets.map(x => OPN_VAK.niveauVan(x.id)).filter(Boolean), n = ns.length ? Math.min(...ns) : 1;
+      const ns = laag.sets.map(x => OPN_VAK.niveauVan(x.id)).filter(Boolean), laagste = ns.length ? Math.min(...ns) : 1;
+      // alles goed: minstens het niveau van de eigen groep (groep 5 = 3, klas 1 = 7), anders kwam niemand hoger dan 5 (controle 1-1-2027)
+      const n = S.start.nl.alles ? Math.max(laagste, Math.min(7, (S.groep || 3) - 2)) : laagste;
       return { n, delen: [['Nederland, begin bij', laag.naam]] };
     }
   }

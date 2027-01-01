@@ -15,9 +15,14 @@ MORFOLOGIK_RULE_NL_NL | Azovse | Azovse Zee
 MORFOLOGIK_RULE_NL_NL | Balearische | Balearische Eilanden
 MORFOLOGIK_RULE_NL_NL | Basistopo | Basistopo groep 8
 MORFOLOGIK_RULE_NL_NL | Basistopo | Wat is basistopo voor groep 8? Dat is de topografie die een kind aan het eind van de basisschool zou moeten kennen. Voor Nederland zijn dat onder andere de prov
+MORFOLOGIK_RULE_NL_NL | Bator | Oelan Bator
+MORFOLOGIK_RULE_NL_NL | Bator | Ulan Bator
 MORFOLOGIK_RULE_NL_NL | Berenmeer | Grote Berenmeer
 MORFOLOGIK_RULE_NL_NL | Bergumermeer | Ligt in Friesland, in het noordoosten van Friesland, bij het Bergumermeer.
 MORFOLOGIK_RULE_NL_NL | Chile | Santiago de Chile
+MORFOLOGIK_RULE_NL_NL | Ciudad | Ciudad de la Paz
+MORFOLOGIK_RULE_NL_NL | Ciudad | Hoofdstad van Equatoriaal-Guinea. Ligt op een eiland. In 2026 wees het land Ciudad de la Paz op het vasteland aan als nieuwe hoofdstad. Die naam rekenen we ook 
+MORFOLOGIK_RULE_NL_NL | Daugava | Hoofdstad van Letland. Ligt aan de Oostzee, aan de rivier de Daugava.
 MORFOLOGIK_RULE_NL_NL | Douro | Een havenstad aan de Douro, bekend om de portwijn.
 MORFOLOGIK_RULE_NL_NL | Dyslexiemodus | > Dyslexiemodus (extra leessteun)
 MORFOLOGIK_RULE_NL_NL | Dyslexiemodus | Dyslexiemodus staat
@@ -44,8 +49,10 @@ MORFOLOGIK_RULE_NL_NL | Liège | Luik ligt in Wallonië, waar de mensen Frans sp
 MORFOLOGIK_RULE_NL_NL | Massif | Massif Central
 MORFOLOGIK_RULE_NL_NL | Menkemaborg | Ligt in Groningen. Hier staat de Menkemaborg, een oud landhuis met een gracht.
 MORFOLOGIK_RULE_NL_NL | Namib | Hier ligt de Namib, een woestijn langs de zee.
+MORFOLOGIK_RULE_NL_NL | Naoero | Een van de kleinste landen ter wereld: één eiland. Sinds 2026 heet het land officieel Naoero.
 MORFOLOGIK_RULE_NL_NL | Niveau-app | Klastoegang staat aan. In de Op Niveau-app tikken kinderen zonder account op Ik heb een koppelcode en typen deze code. Op een computer openen ze de link hierond
 MORFOLOGIK_RULE_NL_NL | Novaja | Novaja Zemlja
+MORFOLOGIK_RULE_NL_NL | Oelan | Oelan Bator
 MORFOLOGIK_RULE_NL_NL | Ontwikkelaarsmodus | Ontwikkelaarsmodus aan op dit apparaat.
 MORFOLOGIK_RULE_NL_NL | Oslofjord | Een fjord is een diepe inham van de zee. De Oslofjord is ongeveer 100 kilometer lang.
 MORFOLOGIK_RULE_NL_NL | Pompeji | Bij een uitbarsting viel er een dikke laag as op Pompeji. Nu kun je de oude stad bekijken.
@@ -66,6 +73,7 @@ MORFOLOGIK_RULE_NL_NL | Topotoets | Topotoets · groep 4 tot en met de brugklas
 MORFOLOGIK_RULE_NL_NL | Topotoets | Zo werkt Topo op Niveau · Provincies en hoofdsteden oefenen · Topografie Nederland oefenen · Topografie Europa oefenen · Topotoets oefenen
 MORFOLOGIK_RULE_NL_NL | Traiectum | De Romeinen staken hier de Maas over. Zo’n plek noemden ze Traiectum.
 MORFOLOGIK_RULE_NL_NL | Tyrrheense | Tyrrheense Zee
+MORFOLOGIK_RULE_NL_NL | Ulan | Ulan Bator
 MORFOLOGIK_RULE_NL_NL | Verde | Cabo Verde
 MORFOLOGIK_RULE_NL_NL | Vitosja | Hoofdstad van Bulgarije. Ligt aan de voet van de berg Vitosja.
 MORFOLOGIK_RULE_NL_NL | Vänern | Zweden heeft heel veel meren, zoals Vänern. Hoe zijn die ontstaan?
@@ -95,6 +103,8 @@ MORFOLOGIK_RULE_NL_NL | topotoets | 8. De topotoets van school oefenen
 MORFOLOGIK_RULE_NL_NL | topotoets | De kaart is leeg, zonder stippen of namen. Uw kind tikt zelf aan waar de plek ligt. Dit is het moeilijkst, en het lijkt het meest op een echte topotoets op scho
 MORFOLOGIK_RULE_NL_NL | topotoets | Heeft uw kind een topotoets op school? Dan zet u in het ouderportaal de plekken van de toets klaar. Geeft de leerkracht een klascode, dan haalt uw kind de plekk
 NL_MULTITOKEN_SPELLING_THREE | Santiago de Compostela | Santiago de Compostela
+NL_MULTITOKEN_SPELLING_THREE | Sri Jayawardenepura Kotte | Sri Jayawardenepura Kotte
+NL_MULTITOKEN_SPELLING_THREE | Sri Jayewardenepura Kotte | Sri Jayewardenepura Kotte
 NL_SIMPLE_REPLACE_IS_GEKEND_ | is gekend. | Twee keer achter elkaar goed is gekend. Daarna komt de plek terug na een paar dagen, een week en een maand, tot hij echt beheerst is.
 NL_SIMPLE_REPLACE_NL_EEN | nl een | Let op bij de iPad en iPhone: eerst op het beginscherm zetten, dan pas koppelen. De app op je beginscherm heeft een eigen geheugen, los van Safari. Koppel daaro
 NL_SIMPLE_REPLACE_PHNOM_PENH | Phnom Penh | Phnom Penh

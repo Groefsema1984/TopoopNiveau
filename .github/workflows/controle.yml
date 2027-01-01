@@ -69,6 +69,11 @@ jobs:
           python3 -m http.server 8796 --bind 127.0.0.1 >/dev/null 2>&1 &
           sleep 1
           POORT=8796 node tools/stemreservetest.js
+      - name: Gratis instaptoets in de app - Stoppen gaat naar Alle vakken, niveau bij alles goed
+        run: |
+          python3 -m http.server 8795 --bind 127.0.0.1 >/dev/null 2>&1 &
+          sleep 1
+          POORT=8795 node tools/instapstoptest.js
       - name: Lanceercheck (donkere telefoon, geen naamvraag, koppellink twee keer)
         run: |
           python3 -m http.server 8799 --bind 127.0.0.1 >/dev/null 2>&1 &

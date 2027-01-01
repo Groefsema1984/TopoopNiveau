@@ -53,7 +53,9 @@ const OPN_VAK = {
     mag(scherm) { return scherm === 'spel'; },
     uitslag() {
       const g = DATA.nl, laag = g.lagen.find(l => l.nr === S.start.nl.laag) || g.lagen[0];
-      const ns = laag.sets.map(x => OPN_VAK.niveauVan(x.id)).filter(Boolean), n = ns.length ? Math.min(...ns) : 1;
+      const ns = laag.sets.map(x => OPN_VAK.niveauVan(x.id)).filter(Boolean), laagste = ns.length ? Math.min(...ns) : 1;
+      // alles goed: minstens het niveau van de eigen groep (groep 5 = 3, klas 1 = 7), anders kwam niemand hoger dan 5 (controle 1-1-2027)
+      const n = S.start.nl.alles ? Math.max(laagste, Math.min(7, (S.groep || 3) - 2)) : laagste;
       return { n, delen: [['Nederland, begin bij', laag.naam]] };
     }
   }
