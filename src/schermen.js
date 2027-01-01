@@ -78,7 +78,7 @@ function schGebied(gid) {
   for (const l of g.lagen) {
     const sets = l.sets.filter(s => !setDicht(g, s)); if (!sets.length) continue;
     h += '<div class="kaart laag"><h3><span class="nr">' + l.nr + '</span>' + esc(l.naam) + (aan && aan.laag === l.nr ? '<span class="tip">Aanbevolen</span>' : '') + '</h3><div class="sets">' +
-      sets.map(s => '<button class="set" data-set="' + s.id + '"><b>' + esc(s.naam) + '</b><small>' + (s.waarom ? s.waarom.length + ' vragen' : s.items.length + ' plekken') + ' · ' + pctGekend(setIds(s)) + '% gekend' + (groepVan(s.id) ? ' · meestal in ' + groepVan(s.id) : '') + '</small>' + balk(s.items) + (S.stempel[s.id] ? '<span class="stempel">TOETS GEHAALD</span>' : '') + '</button>').join('') + '</div></div>';
+      sets.map(s => '<button class="set" data-set="' + s.id + '"><b>' + esc(s.naam) + '</b><small>' + (s.waarom ? s.waarom.length + ' vragen' : s.items.length + ' plekken') + ' · ' + pctGekend(setIds(s)) + '% gekend' + (groepVan(s.id) ? ' · meestal in ' + groepVan(s.id) : '') + '</small>' + balk(setIds(s)) + (S.stempel[s.id] ? '<span class="stempel">TOETS GEHAALD</span>' : '') + '</button>').join('') + '</div></div>';
   }
   h += '<div class="kaart laag"><h3>Wat ken je al?</h3><p class="klein zacht" style="margin:4px 0 10px">' + (S.start && S.start[g.id] ? 'Je deed de instaptoets op ' + esc(S.start[g.id].datum.split('-').reverse().join('-')) + '. ' + (instapMag(g).mag ? 'Je mag hem opnieuw doen.' : 'Je kunt de instaptoets één keer per maand opnieuw maken. Dat kan weer vanaf ' + instapVanafTekst(instapMag(g)) + '. Ging je de vorige keer omhoog, dan mag het meteen weer. Je ouder kan het ook eerder toestaan.') : 'Doe de instaptoets: hooguit ' + Math.min(3 * g.lagen.length, 15) + ' korte vragen. Weet je iets nog niet, dan stopt hij eerder. Dan weet je waar je kunt beginnen.') + '</p>' + (instapMag(g).mag ? '<button class="knop zacht" id="starttoets">Instaptoets</button>' : '') + '</div>';
   h += '</div></div></div>';
@@ -138,7 +138,8 @@ function schSet(gid, sid) {
   KAART.opTik = p => { const id = KAART.raak(p, set.items); if (id) { toast(g.items[id].n); zeg(g.items[id].n); } };
   document.querySelector('[data-terug]').onclick = () => set.ov || set.eigen ? go('home') : go('gebied', g.id);
   document.querySelectorAll('[data-spel]').forEach(b => b.onclick = () => { piep('tik'); startSpel(g, set, b.dataset.spel); });
-  $('#toetsknop').onclick = () => startToets(g, set);
+  if (set.waarom) $('#toetsknop').closest('.kaart').remove();   // waaromvragen hebben geen toets met nummers (controle 1-1-2027)
+  else $('#toetsknop').onclick = () => startToets(g, set);
   if ($('#werkbladknop')) $('#werkbladknop').onclick = () => { R = null; werkblad(g, set, false); };
 }
 

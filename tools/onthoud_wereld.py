@@ -104,7 +104,7 @@ ONTHOUD = {
     'w-3-zuid-amerika': 'Let op de lastige: de hoofdstad van Brazilië is Brasilia, die van Bolivia is Sucre. '
                         'Paramaribo is de hoofdstad van Suriname.',
     'w-3-oceanie': 'Canberra ligt in Australië en Wellington in Nieuw-Zeeland. '
-                   'De andere hoofdsteden liggen op kleine eilanden in de Stille Oceaan.',
+                   'Port Moresby ligt op Nieuw-Guinea. De andere hoofdsteden liggen op kleine eilanden in de Stille Oceaan.',
     'w-4-rivieren': 'De Nijl stroomt door Afrika naar de Middellandse Zee. De Amazone stroomt door Zuid-Amerika, '
                     'de Mississippi door de Verenigde Staten.',
     'w-4-zeeen': 'De Middellandse Zee ligt tussen Europa en Afrika. De Rode Zee ligt tussen Afrika en Arabië. '

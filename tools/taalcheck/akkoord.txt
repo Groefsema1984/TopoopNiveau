@@ -31,10 +31,12 @@ MORFOLOGIK_RULE_NL_NL | Garonne | Een stad aan de Garonne, bekend om de wijn.
 MORFOLOGIK_RULE_NL_NL | Gradennet | De wereld: Gradennet en tijdzones
 MORFOLOGIK_RULE_NL_NL | Gradennet | Gradennet en tijdzones
 MORFOLOGIK_RULE_NL_NL | Hindelooper | Ligt in Friesland. Bekend om het beschilderde Hindelooper houtwerk.
+MORFOLOGIK_RULE_NL_NL | Honshu | Hoofdstad van Japan. Ligt aan de oostkust van het grootste eiland, Honshu.
 MORFOLOGIK_RULE_NL_NL | Hooverdam | De Hooverdam houdt water van de Colorado tegen. Zo ontstond Lake Mead.
 MORFOLOGIK_RULE_NL_NL | Kameroenberg | Hier ligt de Kameroenberg, een vulkaan.
 MORFOLOGIK_RULE_NL_NL | Karelsbrug | De Karelsbrug gaat over de rivier de Moldau. De Erasmusbrug staat in Rotterdam, Tower Bridge in Londen.
 MORFOLOGIK_RULE_NL_NL | Karelsbrug | Hoofdstad van Tsjechië. Bekend om de Karelsbrug over de Moldau.
+MORFOLOGIK_RULE_NL_NL | Karelsbrug | Hoofdstad van Tsjechië. Ligt midden in Tsjechië. Bekend om de Karelsbrug over de Moldau.
 MORFOLOGIK_RULE_NL_NL | Karelsbrug | In Praag staat de Karelsbrug. Waarom was die brug vroeger zo belangrijk?
 MORFOLOGIK_RULE_NL_NL | Karelsbrug | Ruim 400 jaar was de Karelsbrug de enige brug over de Moldau in Praag. Alle handel moest eroverheen.
 MORFOLOGIK_RULE_NL_NL | Karelsbrug | de Karelsbrug
@@ -43,6 +45,7 @@ MORFOLOGIK_RULE_NL_NL | Klastoegang | Klastoegang Klascode dichtzetten
 MORFOLOGIK_RULE_NL_NL | Klastoegang | Klastoegang staat aan. In de Op Niveau-app tikken kinderen zonder account op Ik heb een koppelcode en typen deze code. Op een computer openen ze de link hierond
 MORFOLOGIK_RULE_NL_NL | Klastoegang | Klastoegang: kinderen zonder account mogen met deze code alleen deze plekken oefenen, tot en met de toetsdag. Kies dan ook een toetsdatum.
 MORFOLOGIK_RULE_NL_NL | Koera | Hoofdstad van Georgië. Ligt aan de rivier de Koera.
+MORFOLOGIK_RULE_NL_NL | Kuwait | Kuwait City
 MORFOLOGIK_RULE_NL_NL | Liège | In de stad Luik zelf staat op de borden Liège. Waarom?
 MORFOLOGIK_RULE_NL_NL | Liège | Liège is een oude naam uit Italië.
 MORFOLOGIK_RULE_NL_NL | Liège | Luik ligt in Wallonië, waar de mensen Frans spreken. Liège is de echte naam. Luik is de Nederlandse naam ervoor.

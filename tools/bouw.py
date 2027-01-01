@@ -65,6 +65,9 @@ STADNAAM = {  # Nederlandse schrijfwijze die op school gebruikt wordt
 }
 
 
+STIP_BIJ = {'land:KIR': (172.98, 1.42)}
+
+
 def krim_bij_oekraine(rus, ukr):
     """Natural Earth tekent de Krim bij Rusland (de feitelijke situatie). Op school en internationaal hoort hij bij Oekraïne."""
     krim = rus.intersection(box(32.0, 44.2, 36.65, 46.25))
@@ -207,6 +210,8 @@ class Gebied:
         g = self.p(geom)
         if punt_als_klein and g.area < punt_als_klein:
             c = g.representative_point() if not isinstance(g, MultiPolygon) else max(g.geoms, key=lambda q: q.area).representative_point()
+            if id_ in STIP_BIJ:   # atlassen zetten de naam bij de hoofdstad, niet bij het grootste eiland (Kiribati: Tarawa, controle 1-1-2027)
+                x, y = self.proj(*STIP_BIJ[id_]); c = Point(x, y)
             it = {'n': naam, 'c': cat, 'v': 'punt', 'p': [geo.r1(c.x), geo.r1(c.y)], 'lp': [geo.r1(c.x), geo.r1(c.y)]}
         else:
             rs = geo.ringen(g, tol, tol * tol * 0.5)

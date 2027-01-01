@@ -77,8 +77,8 @@ function noteer(id, goed, zeker) {
   const x = wst(id), nu = Date.now(); x.t = nu;
   if (EIGEN) setTimeout(eigenBewaarW, 0); else { gezinEvent({ t: 'antw', id, goed: !!goed, ...(zeker === true || zeker === false ? { zeker } : {}) }); if (!goed) foutEvent(id, zeker); }
   if (typeof R !== 'undefined' && R) R.mis = '';
-  if (!goed) { x.f++; x.r = 0; x.b = false; x.k = 0; x.h = 0; x.due = 0; if (zeker === true) x.zf = 1; return; }
-  x.g++; x.r++;
+  if (!goed) { x.f++; x.fr = (x.fr || 0) + 1; x.r = 0; x.b = false; x.k = 0; x.h = 0; x.due = 0; if (zeker === true) x.zf = 1; return; }
+  x.g++; x.r++; x.fr = 0;
   if (x.r >= (x.zf ? 3 : 2) && !x.k) { x.k = nu; x.h = 0; x.due = nu + HERHAAL[0] * DAG; x.zf = 0; }   // daarna gewoon terug na 2 dagen en een week (HERHAAL)
   else if (x.k && x.due && nu >= x.due) { x.h = (x.h || 0) + 1; x.b = true; x.due = nu + HERHAAL[Math.min(x.h, HERHAAL.length - 1)] * DAG; }
 }
@@ -277,5 +277,7 @@ function zegNu(t) { t = uitspraak(t); if (typeof aoedeLees === 'function') aoede
 function piep(s) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const t = AC.currentTime, n = s === 'goed' ? [660, 990] : s === 'ster' ? [523, 659, 784, 1047] : s === 'tik' ? [880] : [300, 220]; n.forEach((f, i) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = s === 'fout' ? 'triangle' : 'sine'; o.frequency.value = f; g.gain.setValueAtTime(.0001, t + i * .08); g.gain.exponentialRampToValueAtTime(.14, t + i * .08 + .02); g.gain.exponentialRampToValueAtTime(.0001, t + i * .08 + .2); o.connect(g); g.connect(AC.destination); o.start(t + i * .08); o.stop(t + i * .08 + .22); }); } catch (e) { } }
 // Gedeelde aoede.js meldt 'Voorlezen lukt nu even niet' via melding(); in Topo is dat een toast (bestond nog niet, dus bleef het stil zonder uitleg).
 function melding(t) { toast(t); }
+// Een kapotte verbinding geeft in de browser Engelse tekst ("Failed to fetch", "Load failed"). Laat een kind dan een gewone zin zien (controle 1-1-2027).
+function foutTekst(e) { const m = String((e && e.message) || ''); return !m || e instanceof TypeError || /fetch|load failed|network/i.test(m) ? 'Geen verbinding. Kijk of je internet hebt en probeer het opnieuw.' : m; }
 function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2400); }
 const $ = s => document.querySelector(s);

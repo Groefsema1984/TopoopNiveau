@@ -127,6 +127,7 @@ body[data-scherm=spel] .onder{display:none}
 @media (max-width:900px){.kaartvak{height:56dvh}}
 .kaartvak svg{width:100%;height:100%;display:block}
 .zoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px;z-index:2}
+.zoom.onder{position:static;flex-direction:row;justify-content:center;margin:8px 0 0}
 .zoom button{width:40px;height:40px;border-radius:8px;border:1px solid var(--lijn);background:var(--kaart);font:800 20px var(--kop);box-shadow:var(--schaduw)}
 .k-buur{fill:var(--buur);stroke:var(--grensl);stroke-width:.8}
 .k-land{fill:var(--land);stroke:#9d9886;stroke-width:1}
@@ -530,3 +531,6 @@ body[data-klas="1"] .voetlinks a[href*="prijzen"],body[data-klas="1"] .voetlinks
 .kijkvraag{margin-top:12px}.kijkvraag .kvvraag{font-weight:600;margin:4px 0 8px}.kvopties{display:flex;flex-direction:column;gap:6px}
 .kvoptie{text-align:left;justify-content:flex-start}.kvoptie.kvgoed{outline:2px solid var(--goed)}.kvoptie.kvfout{outline:2px solid var(--fout)}
 .kvfb p{margin:8px 0 0}.filmhulp>summary{list-style:none;cursor:pointer}.filmhulp>summary::-webkit-details-marker{display:none}
+/* Zeker en Twijfel samen op een eigen rij, de andere knoppen eronder (controle 1-1-2027) */
+.zekerrij{display:flex;gap:10px;flex:1 1 100%;flex-wrap:wrap}
+.zekerrij .zekerknop,.zekerrij .gokknop{flex:1}

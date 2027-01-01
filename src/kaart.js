@@ -54,7 +54,9 @@ class Kaart {
     if (!this.opt.klein) {
       const z = document.createElement('div'); z.className = 'zoom';
       z.innerHTML = '<button type="button" aria-label="Inzoomen">+</button><button type="button" aria-label="Uitzoomen">−</button><button type="button" aria-label="Hele kaart" style="font-size:16px">⤢</button>';
-      houder.appendChild(z);
+      // op een telefoon staan de knoppen onder de kaart: dan hoeft er rechts geen strook vrij en ligt er nooit een nummer onder een knop (controle 1-1-2027)
+      this.knopOnder = typeof matchMedia === 'function' && matchMedia('(max-width: 699px)').matches;
+      if (this.knopOnder) { z.classList.add('onder'); houder.after(z); } else houder.appendChild(z);
       const [bi, bu, bt] = z.querySelectorAll('button');
       bi.onclick = () => this.zoomRond(0.7); bu.onclick = () => this.zoomRond(1 / 0.7); bt.onclick = () => this.zet(this.thuis);
       this.bediening(); this.toetsenbord();
@@ -134,11 +136,22 @@ class Kaart {
     for (const id of ids || []) { const it = I[id]; if (!it) continue; const q = it.v === 'punt' ? it.p : it.lp; if (!q) continue;
       x0 = Math.min(x0, q[0] - m); x1 = Math.max(x1, q[0] + m); y0 = Math.min(y0, q[1] - m); y1 = Math.max(y1, q[1] + m); }
     let w = x1 - x0, h = y1 - y0; const r = this.svg.getBoundingClientRect();
-    if (!this.opt.klein && r.width && r.width < 700) {
+    if (!this.opt.klein && !this.knopOnder && r.width && r.width < 700) {
       const knop = 58; for (let k = 0; k < 3; k++) { const s = Math.max(w / r.width, h / r.height), leegRechts = (r.width * s - w) / 2; if (leegRechts >= knop * s) break; w += knop * s - leegRechts; }
       // houd de oude middenlijn: de extra strook komt alleen rechts
     }
     return [x0, y0, w, h];
+  }
+  // Is de oranje plek op het scherm kleiner dan 24 pixels, dan zoomen we in tot hij goed te zien is (Benoemen en Schrijven, controle 1-1-2027).
+  // Alleen inzoomen, nooit uitzoomen; Hele kaart (⤢) gaat terug naar het startkader.
+  zoomOpKlein(id) {
+    if (this._auto) { this._auto = false; this.zet(this.thuis); }   // vorige keer zelf ingezoomd: eerst terug naar het startkader
+    const it = this.g.items[id]; if (!it || it.v === 'punt' || !it.g) return; const r = this.svg.getBoundingClientRect(); if (!r.width) return;
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const ring of it.g) for (let i = 0; i < ring.length; i += 2) { x0 = Math.min(x0, ring[i]); x1 = Math.max(x1, ring[i]); y0 = Math.min(y0, ring[i + 1]); y1 = Math.max(y1, ring[i + 1]); }
+    const u = this.u(), px = Math.max(x1 - x0, y1 - y0) / u; if (!(px < 24)) return;
+    const [vx, vy, vw, vh] = this.vb, k = Math.max(px / 48, this.g.vb[2] / 40 / vw), cx = it.lp ? it.lp[0] : (x0 + x1) / 2, cy = it.lp ? it.lp[1] : (y0 + y1) / 2;
+    if (k >= 1) return; this.zet([cx - vw * k / 2, cy - vh * k / 2, vw * k, vh * k]); this._auto = true;
   }
   zet(vb, thuis) { if (thuis) this.thuis = vb.slice(); this.vb = vb.slice(); this.svg.setAttribute('viewBox', this.vb.map(v => +v.toFixed(2)).join(' ')); this.schaal(); }
   zoomRond(f, cx, cy) {

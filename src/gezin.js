@@ -146,7 +146,7 @@ function schGezinKoppel() {
     const code = $('#gzCode').value;
     if (code.replace(/[^A-Za-z0-9]/g, '').length === 6 && typeof klasToegangHalen === 'function') {   // klascode van school (klastoegang)
       try { await klasToegangHalen(code); toast('De overhoring staat klaar'); go(S.naam ? 'home' : 'welkom'); }
-      catch (e) { $('#gzMelding').innerHTML = '<div class="melding fout">' + esc(e.message) + '</div>'; b.disabled = false; }
+      catch (e) { $('#gzMelding').innerHTML = '<div class="melding fout">' + esc(foutTekst(e)) + '</div>'; b.disabled = false; }
       return;
     }
     if (code.replace(/[^A-Za-z0-9]/g, '').length !== 8 && typeof gsMasterIn === 'function' && await gsMasterIn(code)) { toast('Ontwikkelaarsmodus aan op dit apparaat.'); go(S.naam ? 'home' : 'welkom'); return; }

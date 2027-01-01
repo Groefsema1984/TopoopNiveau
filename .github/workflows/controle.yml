@@ -84,3 +84,23 @@ jobs:
           python3 -m http.server 8798 --bind 127.0.0.1 >/dev/null 2>&1 &
           sleep 1
           node tests/meldknop.test.js 8798
+      - name: Telefoon - zoomknoppen onder de kaart, kleine landen groot genoeg
+        run: |
+          python3 -m http.server 8794 --bind 127.0.0.1 >/dev/null 2>&1 &
+          sleep 1
+          POORT=8794 node tools/telefoonkaarttest.js
+      - name: Toets verder na herladen, vraag voor Stoppen, race, noodrem (controle 1-1-2027)
+        run: |
+          python3 -m http.server 8793 --bind 127.0.0.1 >/dev/null 2>&1 &
+          sleep 1
+          POORT=8793 node tools/deel2test.js
+      - name: Serverlogica RekenenopNiveau ophalen (voor de koppeltest)
+        uses: actions/checkout@v4
+        with:
+          repository: Groefsema1984/RekenenopNiveau
+          path: rekenen-platform
+          sparse-checkout: platform
+      - name: Koppelen met een ouderaccount (echte serverlogica op PGlite)
+        run: |
+          npm install --no-save playwright@1.49.1 @electric-sql/pglite@0.2.17
+          PLATFORM=$PWD/rekenen-platform/platform node tests/gezin.test.mjs

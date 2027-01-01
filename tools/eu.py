@@ -100,7 +100,7 @@ for a3 in alle:
         hfd_id[a3] = gb.punt(stad_id(nl, a3), nl, 'hoofdstad', lon, lat, hv=land_id[a3], tip='Hoofdstad van ' + met_lw(gb.items[land_id[a3]]['n']) + '.' + (' ' + FEIT_HFD[a3] if a3 in FEIT_HFD else ''))
 
 # ---------- grote steden (geen hoofdstad) ----------
-HANDMATIG = {'Aachen': (6.08, 50.78), 'Kortrijk': (3.27, 50.83), 'Leuven': (4.70, 50.88), 'Mechelen': (4.48, 51.03), 'Oostende': (2.92, 51.23)}
+HANDMATIG = {'Aachen': (6.08, 50.78), 'Kortrijk': (3.27, 50.83), 'Leuven': (4.70, 50.88), 'Mechelen': (4.48, 51.03), 'Oostende': (2.92, 51.23), 'Hasselt': (5.338, 50.930)}   # Hasselt: Natural Earth ligt 11 km naast de stad (controle 1-1-2027)
 
 
 def stad(eng, a3, nl=None, cat='plaats', tip=None):

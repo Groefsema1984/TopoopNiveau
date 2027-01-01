@@ -46,6 +46,7 @@ HFD_UITLEG = {'ISR': 'Dat zegt Israël zelf. Veel landen, ook Nederland, hebben 
               # kwaliteitscontrole 1-1-2027
               'GNQ': 'Ligt op een eiland. In 2026 wees het land Ciudad de la Paz op het vasteland aan als nieuwe hoofdstad. Die naam rekenen we ook goed.',
               'LKA': 'Het parlement zit in Kotte, vlak bij Colombo. Ook Kotte rekenen we goed.'}
+from ligging_hfd import LIGGING as HFD_LIGGING
 from feiten_eu import LAND as FEIT_LAND, HOOFDSTAD as FEIT_HFD   # Europese landen en hoofdsteden: zelfde zin als op de Europakaart
 from feiten_wereld import LAND as FEIT_WERELD, STAAT as FEIT_STAAT
 TIPS = {'RUS': 'Het grootste land ter wereld, in Europa én Azië.', 'CAN': 'Het op een na grootste land ter wereld.', 'CHN': 'Het land met de Chinese Muur.',
@@ -105,7 +106,7 @@ hfd_id = {}
 for a3 in landen:
     if a3 in H:
         nl, lon, lat, eng, _ = H[a3]
-        hfd_id[a3] = gb.punt(stad_id(nl, a3), nl, 'hoofdstad', lon, lat, hv=land_id[a3], tip='Hoofdstad van ' + met_lw(gb.items[land_id[a3]]['n']) + '.' + (' Volgens de grondwet; de regering zit in La Paz. Ook La Paz rekenen we goed.' if a3 == 'BOL' else ' ' + HFD_UITLEG[a3] if a3 in HFD_UITLEG else ' ' + FEIT_HFD[a3] if a3 in FEIT_HFD else ''))
+        hfd_id[a3] = gb.punt(stad_id(nl, a3), nl, 'hoofdstad', lon, lat, hv=land_id[a3], tip='Hoofdstad van ' + met_lw(gb.items[land_id[a3]]['n']) + '.' + (' Volgens de grondwet; de regering zit in La Paz. Ook La Paz rekenen we goed.' if a3 == 'BOL' else ' ' + HFD_UITLEG[a3] if a3 in HFD_UITLEG else ' ' + FEIT_HFD[a3] if a3 in FEIT_HFD else '') + (' ' + HFD_LIGGING[a3] if a3 in HFD_LIGGING else ''))
 
 BEKEND = ['NLD', 'BEL', 'DEU', 'FRA', 'GBR', 'ESP', 'ITA', 'RUS', 'TUR', 'USA', 'CAN', 'MEX', 'BRA', 'ARG', 'SUR', 'CHN', 'IND', 'JPN', 'IDN', 'AUS',
           'NZL', 'EGY', 'MAR', 'ZAF', 'NGA', 'KEN', 'SAU', 'GRL', 'THA', 'PER']
