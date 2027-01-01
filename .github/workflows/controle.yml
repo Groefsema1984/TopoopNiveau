@@ -64,6 +64,11 @@ jobs:
           python3 -m http.server 8797 --bind 127.0.0.1 >/dev/null 2>&1 &
           sleep 1
           POORT=8797 node tools/slimbloktest.js
+      - name: Voorlezen met reserve-opname als de stemsite niet laadt (nooit de computerstem)
+        run: |
+          python3 -m http.server 8796 --bind 127.0.0.1 >/dev/null 2>&1 &
+          sleep 1
+          POORT=8796 node tools/stemreservetest.js
       - name: Lanceercheck (donkere telefoon, geen naamvraag, koppellink twee keer)
         run: |
           python3 -m http.server 8799 --bind 127.0.0.1 >/dev/null 2>&1 &
