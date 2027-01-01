@@ -44,9 +44,39 @@ function wLees(id) { return (EIGEN && eigenW()[id]) || S.w[id]; }
 function stap(id) { const x = wLees(id); if (!x || (!x.g && !x.f)) return 0; if (x.b) return 3; if (x.r >= (x.zf ? 3 : 2)) return 2; return 1; }
 // zeker: true (Zeker), false (Twijfel) of leeg (tik op de kaart, toets). Zeker én fout (zf) moet 3 keer achter elkaar goed
 // voordat de plek gekend is; daarna komt hij terug na 2 dagen en een week, zoals elke plek (Sander 28-12, zelfde als de andere vakken).
+// Foutenanalyse voor het ouderaccount (thread 13, 1-1-2027; zoals t:'fout' in de motorvakken). Bij elk fout antwoord één event
+// met alleen woorden uit vaste lijsten: domein (N Nederland, E Europa, W Wereld: de volgorde van de ringen op het startscherm),
+// type (soort plek of vraag) en misc (soort denkfout). Nooit wat het kind typte of welke plek het aanwees.
+const FOUT_DOMEIN = { nl: 'N', eu: 'E', wereld: 'W' };
+const FOUT_TYPE = { deel: 'Werelddelen en oceanen', land: 'Landen', hoofdstad: 'Hoofdsteden', plaats: 'Grote plaatsen', water: 'Rivieren en waterwegen', zee: 'Zeeën en meren', gebied: 'Gebergtes en gebieden', landschap: 'Landschappen' };
+const FOUT_TYPES = ['Provincies', 'Mijn eerste kaart', 'Waarom ligt het daar?', 'Kaart lezen'].concat(Object.values(FOUT_TYPE));
+const FOUT_MISC = ['Verwisseld met een plek in de buurt', 'Verwisseld met een plek van dezelfde soort', 'Andere soort plek gekozen', 'Naast de plek getikt', 'Net ernaast', 'Ver ernaast', 'Naam niet gekend', 'Geen antwoord'];
+function foutGebied(id) { if (typeof R !== 'undefined' && R && R.g && (R.g.items[id] || /^v:/.test(id))) return R.g; for (const G of GEBIEDEN) if (DATA[G.id] && DATA[G.id].items[id]) return DATA[G.id]; return null; }
+function foutType(id, g) {
+  if (/^v:/.test(id)) return typeof R !== 'undefined' && R && R.set && R.set.vraagsoort === 'kaart' ? 'Kaart lezen' : 'Waarom ligt het daar?';
+  if (/^eerste:/.test(id)) return 'Mijn eerste kaart';
+  const it = g && g.items[id]; if (!it) return '';
+  return g.id === 'nl' && it.c === 'land' ? 'Provincies' : FOUT_TYPE[it.c] || '';
+}
+// welke denkfout: de aangewezen of gekozen plek (raak) tegenover de gevraagde plek (id). Alleen de soort, nooit de plek zelf.
+function foutMisVanPlek(raak, id, g) {
+  g = g || foutGebied(id); if (!g || !raak) return 'Naast de plek getikt';
+  const a = g.items[id], b = g.items[raak]; if (!a || !b) return '';
+  if (a.c !== b.c) return 'Andere soort plek gekozen';
+  const pt = x => x.v === 'punt' ? x.p : x.lp; const pa = pt(a); if (!pa) return 'Verwisseld met een plek van dezelfde soort';
+  const d = x => { const q = pt(x); return q ? Math.hypot(q[0] - pa[0], q[1] - pa[1]) : Infinity; };
+  const dichtst = Object.values(g.items).filter(x => x.c === a.c && x.id !== id).sort((x, y) => d(x) - d(y)).slice(0, 4).map(x => x.id);
+  return dichtst.indexOf(raak) >= 0 ? 'Verwisseld met een plek in de buurt' : 'Verwisseld met een plek van dezelfde soort';
+}
+function foutEvent(id, zeker) {
+  const g = foutGebied(id), dom = g && FOUT_DOMEIN[g.id]; if (!dom) return;
+  const type = foutType(id, g), mis = typeof R !== 'undefined' && R && R.mis;
+  gezinEvent(Object.assign({ t: 'fout', domein: dom }, FOUT_TYPES.indexOf(type) >= 0 ? { type } : {}, FOUT_MISC.indexOf(mis) >= 0 ? { misc: mis } : {}, zeker === true || zeker === false ? { zeker } : {}));
+}
 function noteer(id, goed, zeker) {
   const x = wst(id), nu = Date.now(); x.t = nu;
-  if (EIGEN) setTimeout(eigenBewaarW, 0); else gezinEvent({ t: 'antw', id, goed: !!goed, ...(zeker === true || zeker === false ? { zeker } : {}) });
+  if (EIGEN) setTimeout(eigenBewaarW, 0); else { gezinEvent({ t: 'antw', id, goed: !!goed, ...(zeker === true || zeker === false ? { zeker } : {}) }); if (!goed) foutEvent(id, zeker); }
+  if (typeof R !== 'undefined' && R) R.mis = '';
   if (!goed) { x.f++; x.r = 0; x.b = false; x.k = 0; x.h = 0; x.due = 0; if (zeker === true) x.zf = 1; return; }
   x.g++; x.r++;
   if (x.r >= (x.zf ? 3 : 2) && !x.k) { x.k = nu; x.h = 0; x.due = nu + HERHAAL[0] * DAG; x.zf = 0; }   // daarna gewoon terug na 2 dagen en een week (HERHAAL)

@@ -84,6 +84,15 @@ const POORT = 8791, root = path.join(__dirname, '..');
       KAART.toon(['land:GUY', 'deel:zuid-amerika', 'oceaan:atlantische-oceaan', 'land:BRA'], context(g, R.set)); KAART.doel('land:GUY');
       const n = KAART.nodes, l = [...n['land:GUY'].parentNode.children]; return { zelfde: n['deel:zuid-amerika'].parentNode === n['land:GUY'].parentNode, deel: l.indexOf(n['deel:zuid-amerika']), oc: l.indexOf(n['oceaan:atlantische-oceaan']), guy: l.indexOf(n['land:GUY']), bra: l.indexOf(n['land:BRA']) }; });
     assert.ok(lg.zelfde && lg.deel < lg.guy && lg.oc < lg.guy && lg.deel < lg.bra, 'werelddeel en oceaan onder de landen: ' + JSON.stringify(lg));
+    // Slimme Start met een waarom-set (Sander 1-1-2027): die start met de waarom-vragen, niet als aanwijsronde van de provincies
+    const sw = await p.evaluate(() => { const g = DATA.nl, s = g.sets['nl-1-waarom'], nu = Date.now();
+      OPN_VAK.start(g, s); const a = [R.m, R.qs.length, !!document.querySelector('#pv .vraag, #pv .opties')];
+      S.w[vk(s, s.waarom[0].id)] = { g: 2, f: 0, r: 2, k: nu - 9e8, h: 1, due: nu - 1000 };   // één waarom-vraag aan de beurt
+      const d = OPN_VAK.dueSets().find(x => x.s.id === 'nl-1-waarom'); OPN_VAK.herhaal(); const h = [R.set.id, R.m, R.qs.length];
+      const echt = s.waarom.filter(w => isDue(vk(s, w.id))).length; delete S.w[vk(s, s.waarom[0].id)]; return { a, d: d && d.due.length, echt, h }; });
+    assert.deepEqual(sw.a.slice(0, 2), ['waarom', 10], 'aanbevolen waarom-set start in de vorm waarom: ' + JSON.stringify(sw));
+    assert.ok(sw.d >= 1 && sw.d === sw.echt, 'herhalen telt bij een waarom-set de waarom-vragen die terugkomen, niet de plekken');
+    assert.ok(sw.h[0] !== 'nl-1-waarom' || (sw.h[1] === 'waarom' && sw.h[2] === sw.echt), 'herhalen van een waarom-set: alleen de vraag die terugkomt, als waarom-vraag');
     assert.deepEqual(fouten, [], 'geen JS-fouten');
     console.log('vragentest: ' + n + ' vragen, stand, percentage, Planning, Foutenbank, "Niet goed." en Zeker/Twijfel in orde');
   } finally { await b.close(); srv.kill(); }

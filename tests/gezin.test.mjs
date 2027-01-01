@@ -85,7 +85,9 @@ try {
   const v = (await q("select staat from public.voortgang where kind_id = $1 and app = 'topo'", [kind]))[0];
   ok(v && v.staat.w['prov:drenthe'].r === 2 && v.staat.pt === 40, 'voortgang opgeslagen in de ouderomgeving');
   ok(v && !v.staat.pin && !v.staat.gezin && !v.staat.code && !v.staat.toegang, 'pincode en sleutel blijven op het apparaat');
-  ok((await q('select count(*)::int n from public.leer_events where kind_id = $1', [kind]))[0].n === 3, 'antwoorden opgeslagen');
+  ok((await q('select count(*)::int n from public.leer_events where kind_id = $1', [kind]))[0].n === 4, 'antwoorden opgeslagen (3 antwoorden en 1 foutevent)');
+  const fe = await q("select data from public.leer_events where kind_id = $1 and data->>'t' = 'fout'", [kind]);
+  ok(fe.length === 1 && fe[0].data.domein === 'N' && fe[0].data.type === 'Provincies' && !JSON.stringify(fe[0].data).includes('zeeland'), 'foutevent op de server: domein en type, geen plek');
   ok(await page.evaluate(() => outbox().length) === 0, 'outbox leeg na opslaan');
 
   // tweede apparaat krijgt de voortgang
