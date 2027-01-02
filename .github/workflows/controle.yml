@@ -94,6 +94,11 @@ jobs:
           python3 -m http.server 8793 --bind 127.0.0.1 >/dev/null 2>&1 &
           sleep 1
           POORT=8793 node tools/deel2test.js
+      - name: Plaklijst, werkblad, race en namen (tweede controle 1-1-2027b)
+        run: |
+          python3 -m http.server 8790 --bind 127.0.0.1 >/dev/null 2>&1 &
+          sleep 1
+          POORT=8790 node tools/ronde2btest.js
       - name: Serverlogica RekenenopNiveau ophalen (voor de koppeltest)
         uses: actions/checkout@v4
         with:

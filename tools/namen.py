@@ -115,12 +115,17 @@ ALT = {
 }
 
 # per plek, als dezelfde naam ook bij een andere plek hoort (New York de stad, niet de staat)
-ALT_ID = {'plaats:us:new-york': ['New York City'], 'plaats:us:washington': ['Washington D.C.', 'Washington DC'],
+ALT_ID = {'plaats:us:new-york': ['New York City'],
+          # gewone namen die fout telden (controle 1-1-2027b)
+          'eiland:caraiben': ['Caraïben', 'Cariben'], 'land:SAH': ['West-Sahara'], 'plaats:us:washington': ['Washington D.C.', 'Washington DC'],
           # officiële of gangbare volledige namen (controle 1-1-2027)
           'plaats:de:frankfurt': ['Frankfurt am Main'], 'plaats:gb:newcastle': ['Newcastle upon Tyne'], 'plaats:es:palma-de-mallorca': ['Palma'],
           'plaats:be:bergen': ['Mons'], 'land:USA': ['USA'], 'land:GBR': ['UK'], 'plaats:kw:koeweit': ['Koeweit-Stad', 'Koeweit City', 'Kuwait City'],
           'plaats:mm:naypyidaw': ['Nay Pyi Taw', 'Naypyitaw']}
 # vormen die op de naam lijken maar een andere plek zijn: altijd fout, nooit 'bijna' (keuring 16, 27-12)
+# plaatsen die op elkaar lijken maar andere plaatsen zijn: geen spelfout (controle 1-1-2027b)
+NIET_PLAATS = {'Woerden': ['Wierden'], 'Wierden': ['Woerden'], 'Heusden': ['Leusden'], 'Leusden': ['Heusden'],
+               'Manchester': ['Winchester'], 'Winchester': ['Manchester'], 'Zaragoza': ['Tarragona'], 'Tarragona': ['Zaragoza']}
 NIET = {'Noordelijke IJszee': ['Zuidelijke IJszee', 'Zuidelijke Oceaan'], 'Zuidelijke Oceaan': ['Noordelijke IJszee', 'Noordelijke Oceaan', 'Zuidelijke', 'Noordelijke']}
 NIET_ID = {'plaats:us:new-york': ['New York staat', 'staat New York', 'deelstaat New York'],
            'regio:us:washington': ['Washington D.C.', 'Washington DC']}   # de staat; D.C. is de hoofdstad aan de andere kant (controle 1-1-2027)
@@ -150,7 +155,7 @@ def afwerken(items, lagen):
         extra = [a for a in ALT.get(it['n'], []) + ALT_ID.get(i, []) if a not in (it.get('alt') or [])]
         if extra:
             it['alt'] = (it.get('alt') or []) + extra
-        niet = NIET.get(it['n'], []) + NIET_ID.get(i, [])
+        niet = NIET.get(it['n'], []) + NIET_ID.get(i, []) + (NIET_PLAATS.get(it['n'], []) if it.get('c') in ('plaats', 'hoofdstad') else [])
         if niet:
             it['niet'] = niet
     # overlap binnen een set (bv. Mallorca in de Balearen, Rijnmond in de Randstad)

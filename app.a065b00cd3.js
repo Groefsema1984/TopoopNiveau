@@ -1,4 +1,4 @@
-const BOUW = '91db91b5e8';
+const BOUW = 'a065b00cd3';
 // ===== Op Niveau-app (App Store en Google Play) · © 2026 Op Niveau =====
 // De winkel-app zet "OpNiveauApp" in de user-agent. Dan: geen uitleg over het beginscherm, geen betaalknoppen (inStoreApp),
 // een knop terug naar alle vakken, en na het koppelen terug naar op-niveau.nl (zo koppelt één link alle vakken achter elkaar).
@@ -866,6 +866,7 @@ function keurNaam(inv, it, g) {
   const x = norm(zonderHaakjes(inv)); if (!x) return 'leeg';
   const namen = [it.n].concat(it.alt || [], it.kort || []); const opties = namen.map(norm).concat(namen.map(n => norm(zonderHaakjes(n))));
   if (opties.indexOf(x) >= 0) return 'goed';
+  if ((it.heel || []).some(n => norm(n) === x)) return 'goed';   // Brabant bij Noord-Brabant: goed, met de tip dat de hele naam langer is (controle 1-1-2027b)
   if ((it.niet || []).some(n => norm(n) === x)) return 'fout';
   // alleen de windrichting omgedraaid (Oostkapelle bij Westkapelle, Northampton bij Southampton): een andere plek, dus fout (controle 1-1-2027)
   if (namen.some(n => richtingOm(norm(n)).indexOf(x) >= 0)) return 'fout';   // lijkt op de naam, maar is een andere plek (Zuidelijke IJszee bij de Noordelijke)
@@ -1758,10 +1759,11 @@ function soortWoord(it) {
   if (/Hoogland/.test(it.n) && !/Scandinavisch|Schotse/.test(it.n)) return 'hoogland';
   return { werelddeel: 'werelddeel', oceaan: 'oceaan', rivier: 'rivier', kanaal: 'kanaal', zee: 'zee', meer: 'meer', zeestraat: 'zeestraat', eiland: 'eiland', schiereiland: 'schiereiland', gebergte: 'gebergte', woestijn: 'woestijn', dijk: 'dijk', streek: 'gebied' }[soortVan(it)] || '';
 }
-function soortNaam(it) {
+function soortNaam(it, set) {
+  set = set || (R && R.set);   // R kan leeg zijn (lijst van school plakken) of geen set hebben (werkblad): controle 1-1-2027b
   let w = soortWoord(it);
   if (w === 'stad') w = 'plaats';   // ook dorpen als Giethoorn en Volendam
-  if (w === 'hoofdstad' && R.set && /^nl-0/.test(R.set.id) && it.id !== 'plaats:nl:amsterdam') w = 'plaats';   // groep 4 leert alleen: Amsterdam is de hoofdstad
+  if (w === 'hoofdstad' && set && /^nl-0/.test(set.id) && it.id !== 'plaats:nl:amsterdam') w = 'plaats';   // groep 4 leert alleen: Amsterdam is de hoofdstad
   return w ? w.charAt(0).toUpperCase() + w.slice(1) : (CATNAAM[it.c] || ''); }
 // Twee plekken met dezelfde naam (de provincie en de stad Groningen, de staat en de stad Washington): zeg welke je bedoelt.
 const HET_WOORD = /^(land|eiland|eilanden|schiereiland|gebied|gebergte|hoogland|meer|kanaal|werelddeel|landschap|gewest)$/;
@@ -1829,7 +1831,8 @@ function vraagSchrijven(id, opt) {
     R.klaar = true; inv.disabled = true; const goed = k === 'goed' || k === 'bijna'; inv.classList.add(goed ? 'goed' : 'fout');
     if (k === 'bijna') { const naam = besteNaam(inv.value, it), kaal = zonderLw(inv.value, it); return antwoord(true, 'Je weet de plek. Let op de spelling: jij schreef ' + jijTip(kaal, naam) + ', het is <b>' + spelTip(kaal, naam) + '</b>.', naam); }
     if (!goed) R.mis = opgeven ? 'Geen antwoord' : 'Typte een andere naam';
-    antwoord(goed, goed ? '' : 'Het is <b>' + esc(it.n) + '</b>.');
+    const heel = goed && (it.heel || []).some(n => norm(n) === norm(zonderLw(inv.value, it)));
+    antwoord(goed, heel ? 'De hele naam is <b>' + esc(it.n) + '</b>.' : goed ? '' : 'Het is <b>' + esc(it.n) + '</b>.');
   };
   $('#ok').onclick = () => { if (zekerVraag()) R.zeker = true; ok(false); }; $('#weet').onclick = () => ok(true);
   if ($('#twijfel')) $('#twijfel').onclick = () => { R.zeker = false; ok(false); };
@@ -1967,7 +1970,8 @@ function volgendeRace() {
   KAART.opTik = p => {
     if (rest() <= 0) return; let raak = KAART.raak(p, ids, id);
     // in de race is er geen tijd om in te zoomen: een tik binnen 20 pixels van de gevraagde plek telt als goed (controle 1-1-2027)
-    if (raak !== id && afstand(it, p[0], p[1]) / KAART.u() <= 20) raak = id;
+    // maar alleen als de gevraagde plek dichterbij ligt dan elke andere plek van de set: een tik op Enschede is geen Hengelo (controle 1-1-2027b)
+    if (raak !== id) { const d = afstand(it, p[0], p[1]); if (d / KAART.u() <= 20 && ids.every(j => j === id || !R.g.items[j] || afstand(R.g.items[j], p[0], p[1]) > d)) raak = id; }
     if (raak === id) { R.goed++; noteer(id, true); punten(5); piep('goed'); KAART.flits(id, true); }
     else { piep('fout'); if (raak) KAART.flits(raak, false); (R.gemist = R.gemist || []).push(id); }   // een misser in de haast telt niet mee voor wat je kent; hij staat wel in de lijst aan het eind
     bewaar(); volgendeRace();
@@ -2175,7 +2179,7 @@ function werkblad(g, set, metAntwoord) {
   const ids = R && R.wb && R.wb.set === set.id ? R.wb.ids : schud(set.items).slice(0, Math.min(30, set.items.length));
   R = { wb: { set: set.id, ids } };
   SCHERM = 'werkblad'; document.body.dataset.scherm = 'werkblad'; try { profiel(); band(''); } catch (e) { }
-  const regels = ids.map((id, i) => '<li><span class="wbnr">' + (i + 1) + '.</span><span class="wbsoort">' + esc(soortNaam(g.items[id])) + '</span><span class="wblijn">' + (metAntwoord ? esc(g.items[id].n) : '') + '</span></li>').join('');
+  const regels = ids.map((id, i) => '<li><span class="wbnr">' + (i + 1) + '.</span><span class="wbsoort">' + esc(soortNaam(g.items[id], set)) + '</span><span class="wblijn">' + (metAntwoord ? esc(g.items[id].n) : '') + '</span></li>').join('');
   app().innerHTML = '<div class="wrap werkblad"><div class="rij wbknoppen" style="margin-bottom:14px"><button class="terug" id="wbterug">← Terug</button><span class="sp"></span>' +
     '<label class="wbvink"><input type="checkbox" id="wbant"' + (metAntwoord ? ' checked' : '') + '> Antwoorden invullen (om na te kijken)</label><button class="knop" id="wbdruk">Afdrukken</button></div>' +
     '<div class="wbkop"><div><span class="eyebrow">Topo op Niveau · werkblad</span><h1>' + esc(set.naam) + '</h1></div><div class="wbnaam">Naam: <span></span></div></div>' +
@@ -2864,7 +2868,7 @@ function herkenLijst(tekst, g, voorkeur) {
   };
   for (const r of regels) {
     const x = norm(zonderHaakjes(r)); if (!x) continue;
-    const precies = alle.filter(i => { const it = g.items[i]; return [it.n].concat(it.alt || []).some(n => norm(n) === x || norm(zonderHaakjes(n)) === x); });
+    const precies = alle.filter(i => { const it = g.items[i]; return [it.n].concat(it.alt || [], it.heel || []).some(n => norm(n) === x || norm(zonderHaakjes(n)) === x); });
     if (precies.length) { neem(r, precies); continue; }
     const bijna = alle.filter(i => keur(r, g.items[i], g) === 'bijna');
     if (bijna.length && bijna.every(i => g.items[i].n === g.items[bijna[0]].n)) { neem(r, bijna); gekozenUit.push(r + ' → ' + g.items[bijna[0]].n); } else onbekend.push(r);   // Utreht: stad en provincie heten allebei Utrecht
