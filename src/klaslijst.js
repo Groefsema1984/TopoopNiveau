@@ -88,7 +88,7 @@ function herkenLijst(tekst, g, voorkeur) {
   };
   for (const r of regels) {
     const x = norm(zonderHaakjes(r)); if (!x) continue;
-    const precies = alle.filter(i => { const it = g.items[i]; return [it.n].concat(it.alt || []).some(n => norm(n) === x || norm(zonderHaakjes(n)) === x); });
+    const precies = alle.filter(i => { const it = g.items[i]; return [it.n].concat(it.alt || [], it.heel || []).some(n => norm(n) === x || norm(zonderHaakjes(n)) === x); });
     if (precies.length) { neem(r, precies); continue; }
     const bijna = alle.filter(i => keur(r, g.items[i], g) === 'bijna');
     if (bijna.length && bijna.every(i => g.items[i].n === g.items[bijna[0]].n)) { neem(r, bijna); gekozenUit.push(r + ' → ' + g.items[bijna[0]].n); } else onbekend.push(r);   // Utreht: stad en provincie heten allebei Utrecht

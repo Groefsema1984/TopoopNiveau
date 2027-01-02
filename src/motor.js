@@ -215,6 +215,7 @@ function keurNaam(inv, it, g) {
   const x = norm(zonderHaakjes(inv)); if (!x) return 'leeg';
   const namen = [it.n].concat(it.alt || [], it.kort || []); const opties = namen.map(norm).concat(namen.map(n => norm(zonderHaakjes(n))));
   if (opties.indexOf(x) >= 0) return 'goed';
+  if ((it.heel || []).some(n => norm(n) === x)) return 'goed';   // Brabant bij Noord-Brabant: goed, met de tip dat de hele naam langer is (controle 1-1-2027b)
   if ((it.niet || []).some(n => norm(n) === x)) return 'fout';
   // alleen de windrichting omgedraaid (Oostkapelle bij Westkapelle, Northampton bij Southampton): een andere plek, dus fout (controle 1-1-2027)
   if (namen.some(n => richtingOm(norm(n)).indexOf(x) >= 0)) return 'fout';   // lijkt op de naam, maar is een andere plek (Zuidelijke IJszee bij de Noordelijke)

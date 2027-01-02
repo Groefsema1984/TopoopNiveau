@@ -376,6 +376,13 @@ EXTRA_ALT = {'nl:ijssel': ['Gelderse IJssel'], 'nl:grevelingen': ['Grevelingenme
              'landschap:rivieren': ['Rivierenland'], 'landschap:zand': ['Zandgebied'],
              # officiële en Friese namen (controle 1-1-2027)
              'plaats:nl:leeuwarden': ['Ljouwert'], 'plaats:nl:sneek': ['Snits'], 'plaats:nl:valkenburg': ['Valkenburg aan de Geul'], 'plaats:nl:bunschoten': ['Bunschoten-Spakenburg']}
+# Goed, maar alleen precies zo geschreven en met de tip dat de hele naam langer is (controle 1-1-2027b). Alleen op de kaart
+# van Nederland (in België bestaan Vlaams- en Waals-Brabant). De landschappen: de korte woorden uit de uitleg van de set.
+# Geen spelfouten: bij zulke korte woorden zou een tikfout in Venlo of Emmen anders als "bijna" tellen.
+HEEL = {'prov:noord-brabant': ['Brabant'], 'landschap:zeeklei': ['Klei'], 'landschap:laagveen': ['Veen'], 'landschap:rivieren': ['Rivieren'],
+        'landschap:zand': ['Zand'], 'landschap:heuvelland': ['Heuvels'], 'eerste:waddeneilanden': ['Wadden']}
+for i, kort in HEEL.items():
+    items[i]['heel'] = kort
 for i, extra in EXTRA_ALT.items():
     items[i]['alt'] = (items[i].get('alt') or []) + [a for a in extra if a not in (items[i].get('alt') or [])]
 uit = {'id': 'nl', 'naam': 'Nederland', 'vb': heel, 'basis': basis, 'lagen': lagen, 'items': items}
